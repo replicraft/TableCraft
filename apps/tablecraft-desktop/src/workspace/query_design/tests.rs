@@ -15,7 +15,7 @@ fn source() -> Vec<u8> {
     mutation_fixture::with_rows_and_sort_order(&rows, [9, 4, 0, 0])
 }
 
-fn scratch(harness: &mut Harness<'_, Desktop>) {
+pub(in crate::workspace) fn scratch(harness: &mut Harness<'_, Desktop>) {
     let document_revision = harness
         .state()
         .state
@@ -30,7 +30,7 @@ fn scratch(harness: &mut Harness<'_, Desktop>) {
     harness.run_steps(2);
 }
 
-fn sql(harness: &mut Harness<'_, Desktop>, sql: &str) {
+pub(in crate::workspace) fn sql(harness: &mut Harness<'_, Desktop>, sql: &str) {
     harness
         .get_by_role_and_label(Role::MultilineTextInput, "SQL query")
         .focus();
@@ -42,7 +42,7 @@ fn sql(harness: &mut Harness<'_, Desktop>, sql: &str) {
     harness.run_steps(2);
 }
 
-fn run(harness: &mut Harness<'_, Desktop>) {
+pub(in crate::workspace) fn run(harness: &mut Harness<'_, Desktop>) {
     harness
         .get_all_by_role_and_label(Role::Button, "Run query")
         .next()
@@ -52,7 +52,7 @@ fn run(harness: &mut Harness<'_, Desktop>) {
     finish_reads(harness);
 }
 
-fn design(harness: &mut Harness<'_, Desktop>) {
+pub(in crate::workspace) fn design(harness: &mut Harness<'_, Desktop>) {
     harness
         .get_by_role_and_label(Role::Button, "View")
         .click_accesskit();
@@ -111,7 +111,11 @@ fn actual_sql_run_supplies_clock_random_and_session_context_without_edit_identit
     assert_eq!(std::fs::read(path).unwrap(), original);
 }
 
-fn criterion(harness: &mut Harness<'_, Desktop>, index: usize, value: &str) {
+pub(in crate::workspace) fn criterion(
+    harness: &mut Harness<'_, Desktop>,
+    index: usize,
+    value: &str,
+) {
     harness
         .get_all_by_role_and_label(Role::TextInput, "Criterion")
         .nth(index)
@@ -429,5 +433,3 @@ mod aliases;
 mod predicate;
 
 mod declarations;
-
-mod update;

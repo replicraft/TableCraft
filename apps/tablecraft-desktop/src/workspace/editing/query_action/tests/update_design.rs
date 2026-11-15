@@ -1,14 +1,11 @@
 //! QBE UPDATE uses actual Build, typed prompts, review and the existing save actor.
-use super::{criterion, design, opened, run, scratch, sql};
+use crate::workspace::query_design::tests::{criterion, design, run, scratch, sql};
 use crate::workspace::{
     Desktop,
-    test_support::{finish_reads, finish_save},
+    test_support::{finish_reads, finish_save, opened},
 };
 use egui::{Event, Key, Modifiers, accesskit::Role};
-use egui_kittest::{
-    Harness,
-    kittest::{NodeT, Queryable},
-};
+use egui_kittest::{Harness, kittest::Queryable};
 use std::{
     fs,
     path::Path,

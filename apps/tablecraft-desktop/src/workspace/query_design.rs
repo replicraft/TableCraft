@@ -228,4 +228,4 @@ fn native_target(request: &QueryDesignRequest) -> runtime::QueryDesignTarget {
 }
 
 #[cfg(test)]
-mod tests;
+pub(in crate::workspace) mod tests;
