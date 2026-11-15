@@ -1,4 +1,5 @@
 //! Authored design inventories are presentation fixtures, never executed queries.
+mod local_select;
 use super::{Preview, fixtures};
 use crate::{
     ObjectKind, ObjectTarget, QueryDesignCompletion, QueryDesignRequest, SavedQuerySqlEligibility,

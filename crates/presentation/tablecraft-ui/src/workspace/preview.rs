@@ -49,6 +49,10 @@ pub enum Scene {
     TotalsError,
     QueryDesign,
     QueryDesignTotals,
+    QueryDesignLocalFields,
+    QueryDesignLocalWildcard,
+    QueryDesignLocalFieldsName,
+    QueryDesignLocalWildcardName,
     QuerySaveName,
     QueryDesignClose,
     SavedQueryDesign,
@@ -156,7 +160,7 @@ pub enum Scene {
 }
 
 impl Scene {
-    pub const ALL: [Self; 122] = [
+    pub const ALL: [Self; 126] = [
         Self::Datasheet,
         Self::RibbonCollapsed,
         Self::RibbonTemporary,
@@ -175,6 +179,10 @@ impl Scene {
         Self::TotalsError,
         Self::QueryDesign,
         Self::QueryDesignTotals,
+        Self::QueryDesignLocalFields,
+        Self::QueryDesignLocalWildcard,
+        Self::QueryDesignLocalFieldsName,
+        Self::QueryDesignLocalWildcardName,
         Self::QuerySaveName,
         Self::QueryDesignClose,
         Self::SavedQueryDesign,
@@ -330,6 +338,10 @@ impl Scene {
             Self::TotalsError => "totals-error",
             Self::QueryDesign => "query-design",
             Self::QueryDesignTotals => "query-design-totals",
+            Self::QueryDesignLocalFields => "query-design-local-fields",
+            Self::QueryDesignLocalWildcard => "query-design-local-wildcard",
+            Self::QueryDesignLocalFieldsName => "query-design-local-fields-name",
+            Self::QueryDesignLocalWildcardName => "query-design-local-wildcard-name",
             Self::QuerySaveName => "query-save-name",
             Self::QueryDesignClose => "query-design-close",
             Self::SavedQueryDesign => "saved-query-design",
@@ -544,6 +556,10 @@ impl Preview {
             Scene::TotalsError => self.prepare_totals_scene(true),
             Scene::QueryDesign => self.prepare_query_design(false, false),
             Scene::QueryDesignTotals => self.prepare_query_design_totals(),
+            Scene::QueryDesignLocalFields => self.prepare_local_select_design(false, false),
+            Scene::QueryDesignLocalWildcard => self.prepare_local_select_design(true, false),
+            Scene::QueryDesignLocalFieldsName => self.prepare_local_select_design(false, true),
+            Scene::QueryDesignLocalWildcardName => self.prepare_local_select_design(true, true),
             Scene::QuerySaveName => self.prepare_query_save_name(),
             Scene::QueryDesignClose => self.prepare_query_design_close(),
             Scene::SavedQueryDesign => self.prepare_saved_query_design(),
