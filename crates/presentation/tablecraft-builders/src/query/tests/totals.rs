@@ -140,6 +140,7 @@ fn declared_grouped_imports_preserve_hidden_keys_clauses_order_and_case_boundari
         "SELECT Customers.Name, SUM(Customers.Amount) AS Total FROM Customers GROUP BY Customers.Name HAVING SUM(Customers.Amount)>100",
         "SELECT Count(*) AS Rows FROM Customers",
         "SELECT Customers.Name FROM Customers GROUP BY Customers.Name",
+        "SELECT DISTINCT Name FROM Customers GROUP BY Name",
     ] {
         let imported = import(sql, &metadata()).unwrap_or_else(|error| panic!("{sql}: {error:?}"));
         assert!(imported.draft.totals);
@@ -150,7 +151,6 @@ fn declared_grouped_imports_preserve_hidden_keys_clauses_order_and_case_boundari
     }
     for sql in [
         "SELECT Sum(Amount) AS Total FROM Customers WHERE ID=1 OR ID=2 GROUP BY Name HAVING Sum(Amount)>10 OR Sum(Amount)<0",
-        "SELECT DISTINCT Name FROM Customers GROUP BY Name",
         "SELECT Count(*) AS Rows FROM Customers UNION SELECT Count(*) FROM Orders",
         "SELECT Name FROM Customers GROUP BY (SELECT ID FROM Orders)",
     ] {
