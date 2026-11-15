@@ -1,11 +1,13 @@
 //! Native directory framing and owner checks retain all historical record bytes.
+#[cfg(test)]
+mod tests;
 use super::super::refused;
 use crate::{
     EditError, InspectError,
     format::{
         bytes::{u16_at, u32_at},
         page::{DATA_SIGNATURE, OWNER_OFFSET, PAGE_BYTES},
-        reader::{Reader, row_count, row_range},
+        reader::{Reader, row_count},
         row::{
             DELETED_MASK, OFFSET_MASK, RELOCATED_MASK, reference_page, reference_slot, slot_offset,
         },
@@ -16,6 +18,8 @@ use crate::{
     },
 };
 use std::io::Cursor;
+
+const EMPTY_RETIRED_FLAGS: u16 = DELETED_MASK | RELOCATED_MASK;
 
 pub(super) fn framing(
     page: &[u8; PAGE_BYTES],
@@ -37,11 +41,11 @@ pub(super) fn framing(
     let mut end = PAGE_BYTES;
     for slot in 0..count {
         reader.tick()?;
-        let (word, start, previous) = row_range(page, slot)?;
+        let (word, start, previous) = physical_range(page, slot, count)?;
         if word & !(OFFSET_MASK | DELETED_MASK | RELOCATED_MASK) != 0 {
             return Err(refused());
         }
-        if start < slot_offset(count) || start >= previous || previous != end {
+        if start < slot_offset(count) || start > previous || previous != end {
             return Err(refused());
         }
         end = start;
@@ -50,6 +54,37 @@ pub(super) fn framing(
         return Err(refused());
     }
     Ok(count)
+}
+
+/// Physical preservation admits the native empty retired-slot marker. This
+/// grants no readable live row/LVAL location and does not relax row_range.
+fn physical_range(
+    page: &[u8],
+    slot: usize,
+    count: usize,
+) -> Result<(u16, usize, usize), EditError> {
+    if slot >= count {
+        return Err(InspectError::Malformed.into());
+    }
+    let word = u16_at(page, slot_offset(slot))?;
+    if word & !(OFFSET_MASK | DELETED_MASK | RELOCATED_MASK) != 0 {
+        return Err(InspectError::Unsupported.into());
+    }
+    let start = usize::from(word & OFFSET_MASK);
+    let end = if slot == 0 {
+        page.len()
+    } else {
+        usize::from(u16_at(page, slot_offset(slot - 1))? & OFFSET_MASK)
+    };
+    let empty_retired = word & EMPTY_RETIRED_FLAGS == EMPTY_RETIRED_FLAGS;
+    if start < slot_offset(count)
+        || start > end
+        || end > page.len()
+        || start == end && !empty_retired
+    {
+        return Err(InspectError::Malformed.into());
+    }
+    Ok((word, start, end))
 }
 
 pub(super) fn ordinary(
@@ -64,7 +99,12 @@ pub(super) fn ordinary(
     let mut live = 0_u32;
     for slot in 0..count {
         reader.tick()?;
-        let (word, start, end) = row_range(&page, slot)?;
+        let (word, start, end) = physical_range(&page, slot, count)?;
+        if start == end {
+            // Only a checked empty deleted/relocated tombstone reaches here.
+            // It has neither a live payload nor a forwarding pointer to read.
+            continue;
+        }
         if word & DELETED_MASK != 0 {
             // DROP tombstones both former direct and forwarded roots without
             // erasing their body. A capsule may retain its old larger span. Its
