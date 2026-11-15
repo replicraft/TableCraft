@@ -35,6 +35,7 @@ struct Build<'a> {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct Draft<'a> {
+    predicate_sql: Option<&'a str>,
     totals: Option<bool>,
     parameters_sql: Option<&'a str>,
     #[serde(borrow)]

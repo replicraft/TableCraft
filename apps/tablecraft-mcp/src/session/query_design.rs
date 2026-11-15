@@ -5,7 +5,8 @@ use std::sync::Arc;
 use tablecraft_builders::query::{
     DesignColumn, DesignExpression, DesignField, DesignJoin, DesignJoinKind, DesignSort,
     DesignSource, DesignTableMetadata, DesignTotal, MAX_DESIGN_COLUMNS, MAX_DESIGN_CRITERIA_ROWS,
-    MAX_DESIGN_JOINS, MAX_DESIGN_SOURCES, QueryDesignDraft, parse_parameters, render_parameters,
+    MAX_DESIGN_JOINS, MAX_DESIGN_SOURCES, QueryDesignDraft, parse_parameters,
+    parse_select_predicate, render_parameters, render_select_predicate,
 };
 use tablecraft_runtime::{Command, QueryDesignTarget, Response};
 
@@ -98,6 +99,8 @@ fn field_json(field: &DesignField) -> Value {
 
 fn draft_json(draft: &QueryDesignDraft) -> Result<Value, String> {
     let parameters_sql = render_parameters(&draft.parameters).map_err(|error| error.to_string())?;
+    let predicate_sql =
+        render_select_predicate(draft.predicate).map_err(|error| error.to_string())?;
     let sources = draft
         .sources
         .iter()
@@ -158,6 +161,7 @@ fn draft_json(draft: &QueryDesignDraft) -> Result<Value, String> {
         .collect::<Vec<_>>();
 
     Ok(json!({
+        "predicate_sql": predicate_sql,
         "totals": draft.totals,
         "parameters_sql": parameters_sql,
         "sources": sources,
@@ -305,7 +309,15 @@ fn parse_draft(args: &Value) -> Result<QueryDesignDraft, String> {
             .unwrap_or(""),
     )
     .map_err(|error| error.to_string())?;
+    let predicate = parse_select_predicate(
+        arg::optional(args, "predicate_sql")
+            .map(|_| arg::text(args, "predicate_sql"))
+            .transpose()?
+            .unwrap_or(""),
+    )
+    .map_err(|error| error.to_string())?;
     Ok(QueryDesignDraft {
+        predicate,
         totals: arg::boolean(args, "totals", false)?,
         parameters,
         sources,
@@ -405,3 +417,6 @@ mod totals_tests;
 
 #[cfg(test)]
 mod alias_tests;
+
+#[cfg(test)]
+mod predicate_tests;

@@ -129,7 +129,14 @@ builder and native metadata as the desktop Field row. The protocol does not pars
 Typed field expressions retain their actual `source_id` and field name; changing
 an alias does not replace those facts or discard other draft declarations.
 
-The returned draft includes `totals`, per-column `total` and `parameters_sql`.
+The returned draft includes `predicate_sql`, `totals`, per-column `total` and
+`parameters_sql`. The predicate is its canonical SELECT modifier spelling, such
+as `DISTINCT TOP 25 PERCENT`; empty means All. Omitted `predicate_sql` also means
+All for existing clients. The builder's strict SQL owner parses this field and
+rejects extra statements, clauses, zero counts and invalid percentages. Import
+and returned-draft Build preserve the actual predicate without an opaque handle
+or frontend SQL grammar. These facts describe model transport, not native save
+eligibility. New predicate round-trip verification is pending the release run.
 Total roles use `group_by`, `sum`, `avg`, `min`, `max`, `count`, `first`, `last`,
 `expression` and `where`. Omitted `totals` retains false; an omitted/null column
 role retains `group_by`. Where columns must already be hidden and unsorted;
