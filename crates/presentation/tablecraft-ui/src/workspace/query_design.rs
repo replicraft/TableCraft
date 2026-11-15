@@ -861,6 +861,21 @@ impl State {
 mod tests;
 
 impl QueryDesign {
+    pub(in crate::workspace) fn can_open_sql_view(&self) -> bool {
+        !self.has_unresolved_field_inputs()
+            && self
+                .session
+                .as_ref()
+                .is_none_or(|session| session.pending.is_none() && !session.add_tables)
+    }
+
+    pub(in crate::workspace) fn stored_sql_view_ready(&self) -> bool {
+        self.session
+            .as_ref()
+            .is_none_or(|session| !session.mode.owns_design())
+            && !self.has_unresolved_field_inputs()
+    }
+
     pub(in crate::workspace) fn save_revision(&self) -> Option<u64> {
         let session = self.session.as_ref()?;
         (session.mode == Mode::Design).then_some(session.revision)

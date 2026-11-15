@@ -343,6 +343,27 @@ impl State {
                                                         });
                                                         ui.close();
                                                     }
+                                                    if ui
+                                                        .add_enabled(
+                                                            self.can_open_saved_query_sql(&target),
+                                                            egui::Button::new(tr(
+                                                                ui,
+                                                                "query-sql-view",
+                                                            )),
+                                                        )
+                                                        .on_disabled_hover_text(tr(
+                                                            ui,
+                                                            "ribbon-unavailable",
+                                                        ))
+                                                        .clicked()
+                                                    {
+                                                        actions.push(Action::OpenSavedQuerySql {
+                                                            // NO_CLONE: The queued exact object intent owns
+                                                            // its identity beyond this borrowed catalog frame.
+                                                            target: target.clone(),
+                                                        });
+                                                        ui.close();
+                                                    }
                                                 });
                                                 if response.clicked() {
                                                     // NO_CLONE: Action::OpenObject needs its own

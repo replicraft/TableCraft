@@ -111,7 +111,7 @@ pub use row_identity::{RowOrdinalError, RowOrdinals};
 pub use save_display::SaveCleanupNotice;
 pub use saved_query::{
     SavedQuery, SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult, SavedQuerySqlEligibility,
-    SavedQuerySqlError, SavedQuerySqlRequest, SavedQueryTarget,
+    SavedQuerySqlError, SavedQuerySqlRequest, SavedQuerySqlView, SavedQueryTarget,
 };
 pub use saved_query_save::{
     SavedQuerySqlSaveCommand, SavedQuerySqlSaveIdentity, SavedQuerySqlSaveOperation,
@@ -342,6 +342,9 @@ pub enum Action {
     },
     InspectSavedQuery {
         target: SavedQueryTarget,
+    },
+    OpenSavedQuerySql {
+        target: ObjectTarget,
     },
     RunParameterizedQuery {
         inspection_id: u64,

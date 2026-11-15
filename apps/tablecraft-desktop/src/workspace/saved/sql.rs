@@ -4,11 +4,46 @@ use crate::workspace::request_read;
 use crate::workspace::{Desktop, PendingOperation};
 use tablecraft_runtime::{Command, QuerySqlDraft, QuerySqlEligibility};
 use tablecraft_ui::{
-    SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult, SavedQuerySqlEligibility,
-    SavedQueryTarget,
+    ObjectKind, ObjectTarget, SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult,
+    SavedQuerySqlEligibility, SavedQuerySqlView, SavedQueryTarget,
 };
 
 impl Desktop {
+    pub(in crate::workspace) fn open_saved_query_sql(&mut self, target: ObjectTarget) {
+        if self.editing.has_save()
+            || !self.state.can_open_saved_query_sql(&target)
+            || !self.reserve_filter_parking()
+        {
+            return;
+        }
+        let filter = self.take_active_filter();
+        let Some(open) = self.state.prepare_object_open(target) else {
+            self.filter = filter.map(|filter| filter.handle);
+            return;
+        };
+        self.park_filter(filter);
+        self.bind_active_filter();
+        let ObjectKind::SavedQuery { object_id, name } = open.tab.target.kind else {
+            return;
+        };
+        let target = SavedQueryTarget {
+            document_revision: open.tab.target.document_revision,
+            object_id,
+            name,
+        };
+        match self.state.begin_saved_query_sql_view(&target) {
+            Some(SavedQuerySqlView::Inspect) => self.inspect_saved_query_sql(target),
+            Some(SavedQuerySqlView::Build {
+                request,
+                draft,
+                completion,
+            }) => {
+                self.build_query_design(request, draft, completion);
+            }
+            None => {}
+        }
+    }
+
     pub(in crate::workspace) fn finish_saved_query_sql_close(
         &mut self,
         result: SavedQuerySqlCloseResult,

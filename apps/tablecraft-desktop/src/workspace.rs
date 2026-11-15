@@ -1266,6 +1266,7 @@ impl eframe::App for Desktop {
                 }
                 Action::CloseContents { request_id } => self.close_contents(request_id),
                 Action::InspectSavedQuery { target } => self.inspect_saved_query(target),
+                Action::OpenSavedQuerySql { target } => self.open_saved_query_sql(target),
                 Action::QueryDesignClose { result } => {
                     self.finish_query_design_close(result, ui.ctx());
                 }

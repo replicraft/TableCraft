@@ -386,6 +386,9 @@ impl Preview {
             // This synthetic host never owns a native save or read-reopen witness.
             Action::SavedQuerySqlSave { .. } => {}
             Action::InspectSavedQuery { target } => self.inspect_saved(target),
+            Action::OpenSavedQuerySql { .. } => {
+                self.state.error = Some(self.state.localizer.text("query-mock-error"));
+            }
             Action::RunSavedQuery { target, parameters } => {
                 if self.state.can_run_saved_query(&target, &parameters) {
                     self.state.error = None;

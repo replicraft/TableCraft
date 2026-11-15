@@ -10,6 +10,7 @@ use tablecraft_ui::{
 #[cfg(any(target_os = "macos", target_os = "linux", windows))]
 mod replacement;
 mod stale;
+mod update_inspection;
 
 fn finish(desktop: &mut Desktop, context: &egui::Context) {
     let mut frame = eframe::Frame::_new_kittest();

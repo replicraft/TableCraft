@@ -7,7 +7,7 @@ mod sql_editor;
 pub(super) use sql::Confirmation as SqlCloseConfirmation;
 pub use sql::{
     SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult, SavedQuerySqlEligibility,
-    SavedQuerySqlError, SavedQuerySqlRequest,
+    SavedQuerySqlError, SavedQuerySqlRequest, SavedQuerySqlView,
 };
 pub(in crate::workspace) use sql::{SqlResolution, copy_rebind_text};
 

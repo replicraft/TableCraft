@@ -1,5 +1,5 @@
 //! Dirty saved SQL belongs to its active or parked object, never a view slot.
-use super::{ObjectKind, ObjectTab, session::Session};
+use super::{ObjectKind, ObjectTab, ObjectTarget, session::Session};
 use crate::workspace::{
     State,
     saved_query::{SavedQueryState, SavedQueryTarget},
@@ -17,6 +17,25 @@ fn revision(tab: &ObjectTab, state: &SavedQueryState) -> Option<u64> {
 }
 
 impl State {
+    pub(in crate::workspace) fn saved_sql_view_ready_for(&self, target: &ObjectTarget) -> bool {
+        let Some(entry) = self
+            .objects
+            .entries
+            .iter()
+            .find(|entry| entry.tab.target == *target)
+        else {
+            return true;
+        };
+        if self.objects.active == Some(entry.tab.id) {
+            self.query_design.can_open_sql_view()
+        } else {
+            match &entry.session {
+                Some(Session::Saved { state, .. }) => state.design.can_open_sql_view(),
+                _ => false,
+            }
+        }
+    }
+
     /// Includes parked objects; document replacement must respect all drafts.
     pub fn has_modified_saved_query_sql(&self) -> bool {
         self.saved_query
