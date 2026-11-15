@@ -1,5 +1,7 @@
 //! Paid native declaration parameters and exact owned-model comparison.
+mod observation;
 use super::{SavedReadError, context::Context};
+pub use observation::{SavedQueryObservationError, saved_query_original_matches};
 use tablecraft_ace::{SelectQueryParameter, SelectQueryParameterType};
 use tablecraft_core::limits::Resource;
 use tablecraft_query::{

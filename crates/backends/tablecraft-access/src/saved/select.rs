@@ -1,10 +1,8 @@
 //! Paid SELECT declarations and exact readback shared by creation and replacement.
 pub(super) mod lower;
-mod observation;
 pub(super) mod projection;
 pub(super) mod readback;
 mod source;
-pub use observation::saved_select_original_matches;
 
 use super::{SavedReadError, context::Context, render};
 use tablecraft_ace::InspectError;

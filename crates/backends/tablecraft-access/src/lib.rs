@@ -52,7 +52,7 @@ pub use saved::{
 
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use saved::{
-    SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
+    SavedQueryObservationError, SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
     inspect_saved_select_query_replacement_source, prepare_saved_select_query_replacement,
-    saved_select_original_matches,
+    saved_query_original_matches,
 };
