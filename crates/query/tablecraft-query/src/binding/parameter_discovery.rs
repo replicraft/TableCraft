@@ -6,7 +6,7 @@ use super::{
 };
 use crate::{
     CollectionQueryResult, ExecutionOptions, QueryError, Source,
-    profile::{MAX_PARAMETERS, SOURCE_SCHEMA_POLICY},
+    profile::{MAX_PARAMETERS, PARAMETER_NAMES},
 };
 pub use eligibility::{ParameterDiscoveryMode, parameter_discovery_mode};
 use tablecraft_core::{
@@ -134,21 +134,18 @@ impl Binder<'_> {
             return Ok(None);
         };
         for index in start..self.parameters.len() {
-            self.work()?;
-            if SOURCE_SCHEMA_POLICY
-                .names
-                .equals(self.parameters[index].name.as_str(), name)
-            {
+            self.parameter_name_work(self.parameters[index].name.as_str().len(), name.len())?;
+            if PARAMETER_NAMES.equals(self.parameters[index].name.as_str(), name) {
                 return Ok(Some(crate::plan::Expr::Parameter(index)));
             }
         }
-        self.work()?;
-        if self.parameters.len() == MAX_PARAMETERS
-            || name.len() > SOURCE_SCHEMA_POLICY.max_name_bytes
-        {
+        self.parameter_name_work(name.len(), name.len())?;
+        if self.parameters.len() == MAX_PARAMETERS {
             return Err(QueryError::StructureLimit);
         }
         self.charge(name.len())?;
+        // NO_CLONE: The discovered immutable parameter scope survives the AST
+        // and later caller edits; its SchemaName needs its own spelling buffer.
         let mut owned = String::new();
         owned
             .try_reserve_exact(name.len())

@@ -1,5 +1,5 @@
 use super::{Binder, resolve};
-use crate::profile::{MAX_IN_VALUES, MAX_TEXT_BYTES};
+use crate::profile::{MAX_IN_VALUES, MAX_TEXT_BYTES, PARAMETER_NAMES};
 use crate::{
     QueryError,
     plan::{Expr, Slot},
@@ -34,12 +34,20 @@ impl Binder<'_> {
         if field.qualifier.is_some() {
             return Err(QueryError::UnknownName);
         }
-        let parameter = self.parameter_scope.iter().copied().find(|index| {
-            let parameter = &self.parameters[*index];
-            crate::profile::SOURCE_SCHEMA_POLICY
-                .names
-                .equals(parameter.name.as_str(), field.name.as_str())
-        });
+        let mut parameter = None;
+        for position in 0..self.parameter_scope.len() {
+            let index = self.parameter_scope[position];
+            self.parameter_name_work(
+                self.parameters[index].name.as_str().len(),
+                field.name.as_str().len(),
+            )?;
+            if crate::profile::PARAMETER_NAMES
+                .equals(self.parameters[index].name.as_str(), field.name.as_str())
+            {
+                parameter = Some(index);
+                break;
+            }
+        }
         Ok(if let Some(index) = parameter {
             Expr::Parameter(index)
         } else {

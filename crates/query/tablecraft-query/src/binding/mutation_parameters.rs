@@ -1,15 +1,12 @@
 //! Bounded declaration admission shared by explicitly parameterized mutations.
-use crate::{
-    QueryError,
-    profile::{MAX_PARAMETERS, SOURCE_SCHEMA_POLICY},
-};
+use crate::{QueryError, profile::MAX_PARAMETERS};
 use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_sql::query::Parameter;
 
-// Copy, constructor validation, schema-policy validation and scope preparation.
+// Copy, constructor validation, scope preparation and paid comparison work.
 const PARAMETER_NAME_PASSES: usize = 4;
 
-pub(super) fn admit(
+pub(crate) fn admit(
     declarations: &[Parameter],
     mut budget: Option<&mut ResourceBudget>,
     cancelled: &dyn Fn() -> bool,
@@ -23,9 +20,6 @@ pub(super) fn admit(
             return Err(QueryError::Cancelled);
         }
         let name_bytes = declaration.name.as_str().len();
-        if name_bytes > SOURCE_SCHEMA_POLICY.max_name_bytes {
-            return Err(QueryError::StructureLimit);
-        }
         // Prepay declaration validation and every prior-name duplicate
         // comparison. Staged binding separately charges retained bytes to its caller.
         let work = name_bytes

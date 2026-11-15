@@ -3,6 +3,11 @@
 use tablecraft_expressions::evaluation::EvalLimits;
 use tablecraft_schema::{NameComparison, SchemaPolicy};
 
+// Parameter identities are not source-object/column identities. Their contents
+// retain SchemaName invariants; syntax and caller pools own resource admission.
+// Native stored-prompt geometry remains with the native adapter.
+pub(crate) const PARAMETER_NAMES: NameComparison = NameComparison::AsciiInsensitive;
+
 pub(crate) const SOURCE_SCHEMA_POLICY: SchemaPolicy = SchemaPolicy {
     max_name_bytes: 255,
     max_columns: 256,

@@ -208,9 +208,12 @@ carry ordered names and buffered scalar rows; duplicate output names survive and
 become ambiguous when referenced. Plans, sources and results omit Debug/Serde
 payload representations. Typed errors contain no names, SQL or row payloads.
 
-The query-owned schema profile accepts 1–256 input columns and limits host schema/
-parameter names to 255 UTF-8 bytes. Shared SchemaName invariants require nonempty,
-control-free names; the generic schema crate has no fixed byte/width ceiling.
+The query-owned source schema profile accepts 1–256 input columns and limits host
+object/column names to 255 UTF-8 bytes. Logical parameter names retain nonempty,
+control-free SchemaName invariants and the selected parser/caller resource limits;
+they do not inherit source-object byte limits. Native saved-prompt storage and its
+UTF-16 geometry remain separate adapter checks. The generic schema crate has no
+fixed byte/width ceiling.
 Initial identifier matching folds ASCII case and otherwise
 requires exact spelling; this is explicitly not Access's locale identifier policy.
 Unknown unqualified names are errors unless explicitly declared PARAMETERS;

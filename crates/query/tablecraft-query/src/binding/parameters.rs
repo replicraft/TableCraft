@@ -1,6 +1,9 @@
 use super::Binder;
-use crate::{OutputType, QueryError, Source, profile::SOURCE_SCHEMA_POLICY};
-use tablecraft_core::{limits::ResourceBudget, values::Value};
+use crate::{OutputType, QueryError, Source, profile::PARAMETER_NAMES};
+use tablecraft_core::{
+    limits::{Resource, ResourceBudget},
+    values::Value,
+};
 use tablecraft_expressions::numeric::OperandDeclaration;
 use tablecraft_schema::{SchemaName, TypeDescriptor};
 use tablecraft_sql::query::DataType;
@@ -52,6 +55,19 @@ impl ParameterType {
 }
 
 impl Binder<'_> {
+    pub(super) fn parameter_name_work(
+        &mut self,
+        left: usize,
+        right: usize,
+    ) -> Result<(), QueryError> {
+        self.work()?;
+        let work = left.checked_add(right).ok_or(QueryError::StructureLimit)?;
+        if let Some(budget) = &mut self.budget {
+            budget.charge(Resource::Steps, work as u64)?;
+        }
+        Ok(())
+    }
+
     pub(super) fn bind_parameters(
         &mut self,
         declarations: &[tablecraft_sql::query::Parameter],
@@ -66,25 +82,21 @@ impl Binder<'_> {
             .map_err(|_| QueryError::Allocation)?;
         for parameter in declarations {
             let text = parameter.name.as_str();
-            if text.len() > SOURCE_SCHEMA_POLICY.max_name_bytes {
-                return Err(QueryError::StructureLimit);
-            }
+            self.parameter_name_work(text.len(), text.len())?;
             self.charge(text.len())?;
+            // NO_CLONE: A prepared parameter scope outlives the caller's editable
+            // AST. SchemaName owns its captured spelling independently of it.
             let mut owned = String::new();
             owned
                 .try_reserve_exact(text.len())
                 .map_err(|_| QueryError::Allocation)?;
             owned.push_str(text);
             let name = SchemaName::new(owned)?;
-            SOURCE_SCHEMA_POLICY
-                .validate_name(&name)
-                .map_err(|_| QueryError::StructureLimit)?;
-            if parameters.iter().any(|p| {
-                SOURCE_SCHEMA_POLICY
-                    .names
-                    .equals(p.name.as_str(), name.as_str())
-            }) {
-                return Err(QueryError::AmbiguousName);
+            for previous in &parameters {
+                self.parameter_name_work(previous.name.as_str().len(), name.as_str().len())?;
+                if PARAMETER_NAMES.equals(previous.name.as_str(), name.as_str()) {
+                    return Err(QueryError::AmbiguousName);
+                }
             }
             let data_type = resolve_parameter_type(&parameter.data_type)?;
             parameters.push(Parameter { name, data_type });

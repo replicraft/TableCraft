@@ -1,7 +1,7 @@
 //! Closed single-row VALUES syntax, checked before metadata or scalar evaluation.
 use crate::{
     QueryError,
-    profile::{MAX_BIND_NODES, MAX_PARAMETERS, MAX_TEXT_BYTES, SOURCE_SCHEMA_POLICY},
+    profile::{MAX_BIND_NODES, MAX_TEXT_BYTES, PARAMETER_NAMES, SOURCE_SCHEMA_POLICY},
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_expressions::evaluation::EvalLimits;
@@ -29,14 +29,7 @@ pub fn local_insert_table<'a>(
         return Err(QueryError::Unsupported);
     };
 
-    if query.parameters.len() > MAX_PARAMETERS {
-        return Err(QueryError::StructureLimit);
-    }
-    for declaration in &query.parameters {
-        if declaration.name.as_str().len() > SOURCE_SCHEMA_POLICY.max_name_bytes {
-            return Err(QueryError::StructureLimit);
-        }
-    }
+    crate::binding::mutation_parameters::admit(&query.parameters, Some(budget), cancelled)?;
 
     let mut nodes = 0;
     for expression in expressions {
@@ -123,10 +116,7 @@ fn expression_shape(
                     Resource::Steps,
                     (field.name.as_str().len() + declaration.name.as_str().len()) as u64,
                 )?;
-                if SOURCE_SCHEMA_POLICY
-                    .names
-                    .equals(field.name.as_str(), declaration.name.as_str())
-                {
+                if PARAMETER_NAMES.equals(field.name.as_str(), declaration.name.as_str()) {
                     return Ok(());
                 }
             }

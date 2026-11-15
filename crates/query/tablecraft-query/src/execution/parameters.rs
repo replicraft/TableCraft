@@ -4,6 +4,7 @@ use crate::{
     QueryError,
     binding::{Parameter, ValuesSource, bind_declared_parameters},
     discovery::DiscoveryState,
+    profile::PARAMETER_NAMES,
 };
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
@@ -39,10 +40,7 @@ impl<'a> Runtime<'a, '_> {
                     .checked_add(declared.name.as_str().len())
                     .ok_or(QueryError::StructureLimit)?;
                 self.budget.charge(Resource::Steps, work as u64)?;
-                if crate::profile::SOURCE_SCHEMA_POLICY
-                    .names
-                    .equals(name, declared.name.as_str())
-                {
+                if PARAMETER_NAMES.equals(name, declared.name.as_str()) {
                     if selected.is_some() {
                         return Err(QueryError::Parameter);
                     }

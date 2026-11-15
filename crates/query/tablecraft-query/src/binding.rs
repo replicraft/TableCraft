@@ -40,7 +40,7 @@ mod inserting;
 mod literals;
 mod multivalue;
 mod mutation;
-mod mutation_parameters;
+pub(crate) mod mutation_parameters;
 pub(crate) use inserting::{BoundInsertValues, ValuesSource, bind_insert_values};
 mod mutation_reads;
 mod mutation_relation;
