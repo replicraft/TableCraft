@@ -2,8 +2,8 @@
 use super::super::memo::Memo;
 use super::{Cell, ORDER, boundary, encode, ordinal};
 use crate::{
-    NativeSelectQueryDeclaration, NativeSelectQueryProjection, QueryAttribute, QueryCreationError,
-    SelectQueryDistinct, TableSchema,
+    InspectError, NativeSelectQueryDeclaration, NativeSelectQueryProjection, QueryAttribute,
+    QueryCreationError, SelectQueryDistinct, TableSchema,
     header::check,
     queries::select_flags::{DISTINCT, DISTINCT_ROW, PERCENT, TOP},
 };
