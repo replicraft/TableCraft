@@ -1,17 +1,19 @@
 //! The actual selected native plan, without fabricated common scalar facts.
 use tablecraft_ace::{
     NativeQueryStorageChange, RecoverableNativeLocalSelectQueryCreationPlan,
-    RecoverableNativeQueryCreationPlan,
+    RecoverableNativeQueryCreationPlan, RecoverableNativeSelectQueryCreationPlan,
 };
 use tablecraft_core::values::LegacyDateTime;
 
 /// Source-qualified creation selected positively from an owned query model.
-/// Neither variant is constructed from wire data or arbitrary AFTER bytes.
+/// No variant is constructed from wire data or arbitrary AFTER bytes.
 pub enum SavedQueryCreationPlan {
     /// The existing source-free signed-LONG constant declaration.
     Constant(RecoverableNativeQueryCreationPlan),
     /// Direct fields and dynamic wildcards over one actual local table.
     Local(RecoverableNativeLocalSelectQueryCreationPlan),
+    /// One local table with qualified clauses, expressions and declarations.
+    Select(RecoverableNativeSelectQueryCreationPlan),
 }
 
 impl SavedQueryCreationPlan {
@@ -20,6 +22,7 @@ impl SavedQueryCreationPlan {
         match self {
             Self::Constant(plan) => plan.intent().name(),
             Self::Local(plan) => plan.intent().name(),
+            Self::Select(plan) => plan.intent().name(),
         }
     }
 
@@ -28,6 +31,7 @@ impl SavedQueryCreationPlan {
         match self {
             Self::Constant(plan) => plan.intent().captured_at(),
             Self::Local(plan) => plan.intent().captured_at(),
+            Self::Select(plan) => plan.intent().captured_at(),
         }
     }
 
@@ -36,6 +40,7 @@ impl SavedQueryCreationPlan {
         match self {
             Self::Constant(plan) => plan.native_query_id(),
             Self::Local(plan) => plan.native_query_id(),
+            Self::Select(plan) => plan.native_query_id(),
         }
     }
 
@@ -44,6 +49,7 @@ impl SavedQueryCreationPlan {
         match self {
             Self::Constant(plan) => plan.storage_change(),
             Self::Local(plan) => plan.storage_change(),
+            Self::Select(plan) => plan.storage_change(),
         }
     }
 
@@ -52,6 +58,7 @@ impl SavedQueryCreationPlan {
         match self {
             Self::Constant(plan) => plan.before_bytes(),
             Self::Local(plan) => plan.before_bytes(),
+            Self::Select(plan) => plan.before_bytes(),
         }
     }
 
@@ -60,6 +67,7 @@ impl SavedQueryCreationPlan {
         match self {
             Self::Constant(plan) => plan.after_bytes(),
             Self::Local(plan) => plan.after_bytes(),
+            Self::Select(plan) => plan.after_bytes(),
         }
     }
 }

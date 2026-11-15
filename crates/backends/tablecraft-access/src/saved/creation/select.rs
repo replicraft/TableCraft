@@ -1,5 +1,5 @@
-//! One-table SELECT candidate lowering, separate from journalable save plans.
-mod lower;
+//! Shared SELECT lowering/readback; candidates and recoverable plans stay distinct.
+pub(super) mod lower;
 mod parameters;
 mod readback;
 mod source;
@@ -7,11 +7,10 @@ mod source;
 mod tests;
 
 use super::SavedQueryCreationOptions;
-use crate::saved::{SavedReadError, context::Context, reconstruct_saved_read, render};
-use std::io::Cursor;
+use crate::saved::{SavedReadError, context::Context, render};
 use tablecraft_ace::{
     InspectError, NativeImage, NativeSelectQueryCreationCandidate, QueryCreationError,
-    read_saved_query_definition,
+    RecoverableNativeSelectQueryCreationPlan,
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_sql::query::Query;
@@ -73,20 +72,15 @@ pub fn prepare_saved_select_query_creation_candidate(
     let definition = lower::capture(&image, query, options, native, &mut context)?;
     let scope = image.catalog().catalog().scope();
     let candidate = image.prepare_select_query_creation(definition, native, cancelled)?;
-    let observed = read_saved_query_definition(
-        &mut Cursor::new(candidate.candidate_bytes()),
+    readback::verify(
+        candidate.candidate_bytes(),
+        candidate.native_query_id(),
         scope,
-        options.destination,
+        query,
+        options,
         native,
-        cancelled,
+        &mut context,
     )?;
-    let actual = reconstruct_saved_read(observed, options.limits, context.budget, cancelled)?;
-    context.check()?;
-    if actual.definition().origin().native_id() != candidate.native_query_id()
-        || !readback::matches(query, actual.query(), &mut context)?
-    {
-        return Err(SavedSelectQueryCandidateError::Roundtrip);
-    }
     Ok(candidate)
 }
 
@@ -116,4 +110,41 @@ fn comparison_text(
         .charge(Resource::Steps, text.len() as u64)
         .map_err(SavedReadError::from)?;
     Ok(())
+}
+
+impl From<SavedSelectQueryCandidateError> for super::SavedQueryCreationError {
+    fn from(error: SavedSelectQueryCandidateError) -> Self {
+        match error {
+            SavedSelectQueryCandidateError::Native(error) => Self::Native(error),
+            SavedSelectQueryCandidateError::Metadata(error) => Self::Metadata(error),
+            SavedSelectQueryCandidateError::Construction(error) => Self::SelectIntent(error.into()),
+            SavedSelectQueryCandidateError::Unsupported => Self::Unsupported,
+            SavedSelectQueryCandidateError::Roundtrip => Self::Roundtrip,
+        }
+    }
+}
+
+pub(super) fn prepare(
+    image: NativeImage,
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<RecoverableNativeSelectQueryCreationPlan, super::SavedQueryCreationError> {
+    let mut context = Context::new(syntax, cancelled, options.limits);
+    context.check()?;
+    let definition = lower::capture(&image, query, options, native, &mut context)?;
+    let scope = image.catalog().catalog().scope();
+    let plan = image.plan_recoverable_select_query_creation(definition, native, cancelled)?;
+    readback::verify(
+        plan.after_bytes(),
+        plan.native_query_id(),
+        scope,
+        query,
+        options,
+        native,
+        &mut context,
+    )?;
+    Ok(plan)
 }

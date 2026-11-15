@@ -159,7 +159,6 @@ fn unsupported_owned_forms_refuse_without_evaluating_expressions_or_constructing
         "SELECT 1 / 0 AS Answer",
         "SELECT CLng(1 / 0) AS Answer",
         "SELECT [Missing] AS Answer",
-        "SELECT 43 AS Answer FROM Saved",
         "SELECT 43 AS Answer WHERE FALSE",
         "SELECT DISTINCT 43 AS Answer",
         "SELECT TOP 1 43 AS Answer",

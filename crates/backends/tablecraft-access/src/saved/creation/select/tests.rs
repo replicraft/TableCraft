@@ -1,5 +1,7 @@
 //! Actual SQL models against literal native rows and complete independent images.
+mod planning;
 use super::*;
+use std::io::Cursor;
 use tablecraft_core::values::LegacyDateTime;
 use tablecraft_model::CatalogScope;
 use tablecraft_sql::{ParseLimits, parse_query};

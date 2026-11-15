@@ -12,12 +12,13 @@ pub use select::{SavedSelectQueryCandidateError, prepare_saved_select_query_crea
 use super::{SavedReadError, context::Context, render};
 use tablecraft_ace::{
     InspectError, LocalSelectQueryCreationIntentError, NativeImage, QueryCreationIntentError,
+    SelectQueryCreationIntentError,
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_sql::{
     ParseLimits,
-    query::{Query, ReadBody, Statement},
-    select::{Select, SelectPredicate},
+    query::{Query, ReadBody, ReadQuery, Statement},
+    select::{Projection, Select, SelectPredicate},
 };
 use thiserror::Error;
 
@@ -50,6 +51,9 @@ pub enum SavedQueryCreationError {
     /// Native local declaration, source binding or complete-image proof.
     #[error(transparent)]
     LocalIntent(#[from] LocalSelectQueryCreationIntentError),
+    /// Native clause-bearing SELECT original, source or complete-image proof.
+    #[error(transparent)]
+    SelectIntent(#[from] SelectQueryCreationIntentError),
     /// The owned syntax is outside the selected native creation declarations.
     #[error("query is outside the native SELECT creation profiles")]
     Unsupported,
@@ -70,9 +74,9 @@ impl From<render::Error> for SavedQueryCreationError {
 
 /// Construct a distinct native query original from an already-owned SQL model.
 ///
-/// Positively select the closed signed-LONG constant declaration or one local
-/// table with direct fields and genuine wildcards. Both refuse parameters,
-/// clauses, modifiers, computed local projections and external selectors.
+/// Positively select the closed signed-LONG constant declaration, the existing
+/// unadorned direct-field/wildcard family, or the qualified clause-bearing local
+/// SELECT family. External, joined and other unsupported shapes remain refused.
 /// SQL callers pass their parsed Query; Save As callers can pass a real stored
 /// definition's reconstructed Query from the same captured image. No AST is
 /// cloned, expression evaluated, source expanded or durable namespace created.
@@ -92,39 +96,59 @@ pub fn prepare_saved_query_creation(
 ) -> Result<SavedQueryCreationPlan, SavedQueryCreationError> {
     let _span = tracing::debug_span!("access.saved_query.prepare_creation").entered();
     Context::new(syntax, cancelled, options.limits).check()?;
-    let select = select(query)?;
-    if select.from.is_empty() {
-        constant::prepare(image, query, options, native, syntax, cancelled)
-            .map(SavedQueryCreationPlan::Constant)
-    } else {
-        local::prepare(image, query, select, options, native, syntax, cancelled)
-            .map(SavedQueryCreationPlan::Local)
+    let (read, selected) = read_select(query)?;
+    if selected.from.is_empty() {
+        select(query)?;
+        return constant::prepare(image, query, options, native, syntax, cancelled)
+            .map(SavedQueryCreationPlan::Constant);
     }
+    if unadorned(query, read, selected)
+        && selected.projection.iter().all(|projection| {
+            matches!(
+                projection,
+                Projection::Field { .. } | Projection::Wildcard(_)
+            )
+        })
+    {
+        return local::prepare(image, query, selected, options, native, syntax, cancelled)
+            .map(SavedQueryCreationPlan::Local);
+    }
+    // This is positive written shape admission before consuming the source.
+    // Native failure remains terminal; no older family is retried.
+    select::lower::shape(query)?;
+    select::prepare(image, query, options, native, syntax, cancelled)
+        .map(SavedQueryCreationPlan::Select)
 }
 
-fn select(query: &Query) -> Result<&Select, SavedQueryCreationError> {
-    if !query.parameters.is_empty() {
-        return Err(SavedQueryCreationError::Unsupported);
-    }
+fn read_select(query: &Query) -> Result<(&ReadQuery, &Select), SavedQueryCreationError> {
     let Statement::Read(read) = &query.statement else {
         return Err(SavedQueryCreationError::Unsupported);
     };
     let ReadBody::Select(select) = &read.body else {
         return Err(SavedQueryCreationError::Unsupported);
     };
-    if !read.order_by.is_empty()
-        || read.owner_access
-        || select.predicate != SelectPredicate::All
-        || select.selection.is_some()
-        || !select.group_by.is_empty()
-        || select.having.is_some()
-        || !select.order_by.is_empty()
-        || select.owner_access
-        || select.into.is_some()
-        || select.into_external.is_some()
-        || select.external.is_some()
-    {
+    Ok((read, select))
+}
+
+fn unadorned(query: &Query, read: &ReadQuery, select: &Select) -> bool {
+    query.parameters.is_empty()
+        && read.order_by.is_empty()
+        && !read.owner_access
+        && select.predicate == SelectPredicate::All
+        && select.selection.is_none()
+        && select.group_by.is_empty()
+        && select.having.is_none()
+        && select.order_by.is_empty()
+        && !select.owner_access
+        && select.into.is_none()
+        && select.into_external.is_none()
+        && select.external.is_none()
+}
+
+fn select(query: &Query) -> Result<&Select, SavedQueryCreationError> {
+    let (read, selected) = read_select(query)?;
+    if !unadorned(query, read, selected) {
         return Err(SavedQueryCreationError::Unsupported);
     }
-    Ok(select)
+    Ok(selected)
 }

@@ -106,7 +106,7 @@ fn actual_direct_and_mixed_wildcard_models_keep_complete_native_images_and_order
 }
 
 #[test]
-fn local_syntax_refuses_whole_unsupported_shapes_before_native_capture() {
+fn joined_external_and_action_shapes_still_refuse_before_native_capture() {
     let source = raw::source(
         raw::Case::Ordinary,
         raw::Request {
@@ -121,19 +121,9 @@ fn local_syntax_refuses_whole_unsupported_shapes_before_native_capture() {
         },
     );
     for sql in [
-        "SELECT Id+1 FROM Items",
-        "SELECT CLng(Id) FROM Items",
-        "SELECT 1/0 AS Broken FROM Items",
-        "SELECT Id FROM Items WHERE TRUE",
-        "SELECT Id FROM Items GROUP BY Id",
-        "SELECT COUNT(Id) FROM Items",
-        "SELECT Id FROM Items ORDER BY Id",
-        "SELECT DISTINCT Id FROM Items",
-        "SELECT TOP 1 Id FROM Items",
         "SELECT A.Id FROM Items A INNER JOIN Items B ON A.Id=B.Id",
         "SELECT Id FROM Items, Items AS Other",
         "SELECT Id FROM (SELECT Id FROM Items) AS DerivedRows",
-        "PARAMETERS Minimum LONG; SELECT Id FROM Items",
         "SELECT Id INTO Copy FROM Items",
         "SELECT Id FROM Items IN 'foreign.accdb'",
         "SELECT Id FROM Items UNION ALL SELECT Id FROM Items",

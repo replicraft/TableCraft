@@ -1,5 +1,10 @@
 use super::{SavedSelectQueryCandidateError as Error, parameters};
 use crate::saved::context::Context;
+use crate::saved::{creation::SavedQueryCreationOptions, reconstruct_saved_read};
+use std::io::Cursor;
+use tablecraft_ace::read_saved_query_definition;
+use tablecraft_core::limits::ResourceBudget;
+use tablecraft_model::CatalogScope;
 use tablecraft_sql::query::Query;
 
 pub(super) fn matches(
@@ -28,4 +33,31 @@ pub(super) fn matches(
     // aliases, wildcard placement, predicates and every statement AST stay exact.
     context.check()?;
     Ok(expected.statement == actual.statement)
+}
+
+pub(super) fn verify(
+    bytes: &[u8],
+    native_id: i32,
+    scope: CatalogScope,
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    context: &mut Context<'_>,
+) -> Result<(), Error> {
+    let observed = read_saved_query_definition(
+        &mut Cursor::new(bytes),
+        scope,
+        options.destination,
+        native,
+        context.cancelled,
+    )?;
+    let actual =
+        reconstruct_saved_read(observed, options.limits, context.budget, context.cancelled)?;
+    context.check()?;
+    if actual.definition().origin().native_id() != native_id
+        || !matches(query, actual.query(), context)?
+    {
+        return Err(Error::Roundtrip);
+    }
+    Ok(())
 }

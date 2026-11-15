@@ -129,7 +129,7 @@ pub(super) fn capture(
     .map_err(Error::from)
 }
 
-pub(super) fn shape(query: &Query) -> Result<(&ReadQuery, &Select), Error> {
+pub(in crate::saved::creation) fn shape(query: &Query) -> Result<(&ReadQuery, &Select), Error> {
     let Statement::Read(read) = &query.statement else {
         return Err(Error::Unsupported);
     };
