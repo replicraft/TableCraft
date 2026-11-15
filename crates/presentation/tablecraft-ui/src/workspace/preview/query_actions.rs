@@ -168,9 +168,9 @@ impl Preview {
                 "Items"
             } else if matches!(sql.as_str(), INDEX_SQL | UNIQUE_INDEX_SQL | DROP_INDEX_SQL) {
                 "Archive"
-            } else if sql == MAKE_TABLE_SQL {
+            } else if sql.as_str() == MAKE_TABLE_SQL {
                 "CustomerArchive"
-            } else if sql == CREATE_SQL {
+            } else if sql.as_str() == CREATE_SQL {
                 "Contacts"
             } else {
                 "Customers"
@@ -215,7 +215,7 @@ impl Preview {
                         index: "ScoreIndex".into(),
                     },
                     INDEX_SQL | UNIQUE_INDEX_SQL => QuerySchemaEffect::CreateIndex {
-                        index: if sql == UNIQUE_INDEX_SQL {
+                        index: if sql.as_str() == UNIQUE_INDEX_SQL {
                             "ScoreUnique"
                         } else {
                             "ScoreIndex"
@@ -224,7 +224,7 @@ impl Preview {
                         column: "CopiedScore".into(),
                         native_number: 0,
                         descending: true,
-                        unique: sql == UNIQUE_INDEX_SQL,
+                        unique: sql.as_str() == UNIQUE_INDEX_SQL,
                         indexed_rows: fixtures::TOTAL_ROWS as usize,
                     },
                     MAKE_TABLE_SQL => QuerySchemaEffect::MakeTable {
