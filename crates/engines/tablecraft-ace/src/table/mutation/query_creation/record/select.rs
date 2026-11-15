@@ -17,7 +17,7 @@ use tablecraft_core::limits::ResourceBudget;
 
 const TOP_TEXT_BYTES: usize = u32::MAX.ilog10() as usize + 1;
 
-pub(super) fn select_fragments(
+pub(in crate::table::mutation::query_creation) fn fragments(
     schema: &TableSchema,
     native_id: i32,
     definition: &SelectQueryCreationDefinition,
