@@ -71,7 +71,12 @@ fn long_update_to_long_update_inline_then_read_preserves_old_memo_and_following_
         assert_eq!(observed.len(), 1);
         assert_eq!(observed[0].references, unrelated[0].references);
         assert_eq!(observed[0].payload, unrelated[0].payload);
-        let before_descriptor = unrelated[0].descriptor.clone();
+        // Repacking may move the unrelated row between iterations. Bind its
+        // descriptor to this actual BEFORE, while the initial payload/references
+        // above remain independent invariants across the whole sequence.
+        let preceding = memo::expressions(&before, id + 1);
+        assert_eq!(preceding.len(), 1);
+        let before_descriptor = preceding[0].descriptor.clone();
         let after_descriptor = observed[0].descriptor.clone();
         assert_eq!(
             &candidate.candidate_bytes()[after_descriptor],

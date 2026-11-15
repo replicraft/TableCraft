@@ -172,7 +172,7 @@ fn declaration_cancel_budget_and_actual_page_fit_failures_preserve_before() {
             &mut budget(),
             &|| false
         ),
-        Err(Error::Source)
+        Err(Error::Inspect(InspectError::UnknownTable))
     ));
 
     // Individually valid inline roles exceed the represented DATA directory and
