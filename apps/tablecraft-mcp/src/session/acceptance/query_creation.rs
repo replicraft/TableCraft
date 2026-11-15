@@ -270,7 +270,7 @@ fn source_changed_creation_retains_actual_actor_until_release_without_retry_or_p
     assert_eq!(complete["reopened"], false);
     assert!(session.active_save.is_none());
     assert_eq!(std::fs::read(&path).unwrap(), foreign);
-    assert!(!journal_path(path).exists());
+    assert!(!journal_path(&path).exists());
 }
 
 #[test]
@@ -331,7 +331,7 @@ fn failed_created_reopen_retains_exact_acknowledged_witness_for_readonly_retry()
         .unwrap();
     assert_eq!(result["rows"][0][0]["text"], "99");
     assert_eq!(std::fs::read(&path).unwrap(), expected.expected);
-    assert!(!journal_path(path).exists());
+    assert!(!journal_path(&path).exists());
 }
 
 #[test]
@@ -392,5 +392,5 @@ fn superseded_and_reopened_review_handles_cannot_create_an_unreviewed_definition
     );
     assert!(session.active_save.is_none());
     assert_eq!(std::fs::read(&path).unwrap(), source.before);
-    assert!(!journal_path(path).exists());
+    assert!(!journal_path(&path).exists());
 }

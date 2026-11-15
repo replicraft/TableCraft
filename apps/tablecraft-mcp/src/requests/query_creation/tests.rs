@@ -23,18 +23,19 @@ fn authored_sql_and_source_name_move_into_the_actual_command_without_payload_cop
     input["sql"] = Value::String(sql);
     input["source"]["name"] = Value::String(name);
     validate("review_query_creation", &input).unwrap();
+    let request = command("review_query_creation", input, 7).unwrap();
     let Command::ReviewQueryCreation {
         target,
         sql,
         destination,
-    } = command("review_query_creation", input, 7).unwrap()
+    } = &request
     else {
         panic!("actual authored command");
     };
     assert_eq!(sql.as_ptr(), sql_pointer);
     assert_eq!(sql.capacity(), sql_capacity);
     assert_eq!(target.draft_revision, 12);
-    assert_eq!(target.source.unwrap().name.as_ptr(), name_pointer);
+    assert_eq!(target.source.as_ref().unwrap().name.as_ptr(), name_pointer);
     assert_eq!(destination, "Created");
 }
 

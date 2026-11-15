@@ -163,5 +163,5 @@ async fn readonly_review_cannot_apply_and_application_grant_does_not_grant_schem
     .await;
     assert_eq!(completed["reopened"], true);
     assert_eq!(std::fs::read(&path).unwrap(), expected.expected);
-    assert!(!journal_path(path).exists());
+    assert!(!journal_path(&path).exists());
 }
