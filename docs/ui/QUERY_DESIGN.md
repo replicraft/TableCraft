@@ -123,8 +123,14 @@ or press Escape in Return to restore its prior Return setting; independent
 uniqueness edits remain. Zero and invalid percentages refuse at this application
 boundary. Typed predicate transport does not grant native Save admission.
 
-Verification of this addition is pending the source-pinned release run; existing
-workflow records below do not qualify these new controls.
+The [Return checkpoint](../../tests/results/queries/query-design-return-workflows-2026-11-15.json)
+records 802 shared UI and 473 desktop passes, including real TOP ties and Unique
+Values results, unresolved-input custody and first-frame Name cancellation.
+The sheet initially opens at the content right below the Ribbon; sort selectors
+have localized per-column accessibility labels. Sixteen English/German light/dark
+frames were rendered offscreen at 1280×820/1× and directly inspected on macOS.
+These observations do not qualify Windows/Access interaction or broader native
+Save admission.
 
 ## Grouped design and declarations
 

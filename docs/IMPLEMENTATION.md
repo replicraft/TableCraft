@@ -1,5 +1,22 @@
 # Implementation status
 
+## Working Query Design selection controls — 15 November 2026
+
+The shared Ribbon now edits custom Return counts/percentages and query uniqueness
+properties through the actual SQL/builders model. Incomplete text survives
+parking and preferences while blocking stale Build/Run/Save and close actions.
+MCP transports the same canonical predicate. Real desktop Build/Run tests retain
+TOP ties and show Unique Values changing the actual result, without native writes.
+
+The [Return checkpoint](../tests/results/queries/query-design-return-workflows-2026-11-15.json)
+records 802 UI and 473 desktop passes, with two existing desktop ignores; reused
+unchanged scopes include 102 SQL, 61 builders, 501 runtime and 89 MCP plus two
+stdio passes. Sixteen offscreen English/German light/dark frames were directly
+inspected. Strict lint, Rustdoc and dependency/layout guards passed. Failed and
+interrupted attempts remain pinned in the record. The broader native SELECT
+save/recovery route and identity-preserving definition replacement remain
+unfinished; these controls do not expand normal native Save admission.
+
 ## Clause-bearing SELECT construction — 15 November 2026
 
 The native engine and SQL adapter now construct and independently read back a

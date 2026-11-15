@@ -1,0 +1,1431 @@
+{
+  "date": "2026-11-15",
+  "source_commit": "8ba47f23f77ab52f8e4f9a19d6545e1d0fbbefa7",
+  "scope": "Working Query Design Return counts/percentages and mutually exclusive uniqueness properties, shared SQL/model/MCP transport, actual Desktop Build/Run, raw-input and modal ownership.",
+  "qualification_status": "headless_workflows_and_offscreen_surfaces_verified_without_expanding_native_save",
+  "platform": "Darwin arm64",
+  "current_checks": [
+    {
+      "source_revision": "8ba47f23f77ab52f8e4f9a19d6545e1d0fbbefa7",
+      "job": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "--all-targets",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 8.43,
+      "log": ".cache/ace-sql-qbe-return-complete-strict-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-qbe-return-complete-strict-20261115.log",
+        "bytes": 285,
+        "sha256": "f7e2ee6335bca7790ac25cc4621cc0dbdff7aae8d65909b7911a926e130190e7"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "8ba47f23f77ab52f8e4f9a19d6545e1d0fbbefa7",
+      "job": "ui",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ui",
+        "--lib",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 52.37,
+      "log": ".cache/ace-sql-qbe-return-complete-ui-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-qbe-return-complete-ui-20261115.log",
+        "bytes": 98495,
+        "sha256": "7a1dd20802785b04251d5fa01216b0f1149c21df8dbc290e5b284c2420a550dd"
+      },
+      "test_summaries": [
+        "test result: ok. 802 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.02s"
+      ]
+    },
+    {
+      "source_revision": "8ba47f23f77ab52f8e4f9a19d6545e1d0fbbefa7",
+      "job": "desktop",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-desktop",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 86.14,
+      "log": ".cache/ace-sql-qbe-return-complete-desktop-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-qbe-return-complete-desktop-20261115.log",
+        "bytes": 62900,
+        "sha256": "ce0affe317505f2225678d1f17bea41570a7772de4c556ee48d6962998752dcb"
+      },
+      "test_summaries": [
+        "test result: ok. 473 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 39.55s"
+      ]
+    },
+    {
+      "source_revision": "8ba47f23f77ab52f8e4f9a19d6545e1d0fbbefa7",
+      "job": "docs",
+      "command": [
+        "cargo",
+        "doc",
+        "-p",
+        "tablecraft-ui",
+        "--all-features",
+        "--no-deps",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 3.25,
+      "log": ".cache/ace-sql-qbe-return-complete-docs-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-qbe-return-complete-docs-20261115.log",
+        "bytes": 269,
+        "sha256": "825310b6a541f42072dc68963445bc2b05773a60559e51eeb6fde81a2d49fcce"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "8ba47f23f77ab52f8e4f9a19d6545e1d0fbbefa7",
+      "job": "renderer",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "tablecraft-ui",
+        "--example",
+        "render_preview",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 22.36,
+      "log": ".cache/ace-sql-qbe-return-complete-renderer-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-qbe-return-complete-renderer-20261115.log",
+        "bytes": 177,
+        "sha256": "0448687b80c8e7c750312f3ee6d95855f5f5ef3981bd5f3c886c57fa1417b72b"
+      },
+      "test_summaries": []
+    }
+  ],
+  "reused_passing_subsuites": {
+    "source_commit": "00b948c58348872fb0f07c83872e9a42a677502c",
+    "unchanged_source_roots": [
+      "crates/query/tablecraft-sql/",
+      "crates/presentation/tablecraft-builders/",
+      "crates/application/tablecraft-runtime/",
+      "apps/tablecraft-mcp/"
+    ],
+    "passing_scopes": [
+      "SQL: 102",
+      "builders: 61",
+      "runtime: 501 passed and 1 ignored",
+      "MCP: 89 unit/acceptance and 2 stdio",
+      "Six-package strict Clippy",
+      "SQL/builders Rustdoc"
+    ],
+    "batch_results": [
+      {
+        "source_revision": "00b948c58348872fb0f07c83872e9a42a677502c",
+        "job": "strict",
+        "command": [
+          "cargo",
+          "clippy",
+          "-p",
+          "tablecraft-sql",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-targets",
+          "--all-features",
+          "--offline",
+          "--locked",
+          "--release",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "returncode": 0,
+        "seconds": 5.38,
+        "log": ".cache/ace-sql-qbe-return-qualified-strict-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-qualified-strict-20261115.log",
+          "bytes": 171,
+          "sha256": "0c182b197e4555ccb70ff0e733043687a7b8203d9ccba0b672e4b74767ff2e37"
+        },
+        "test_summaries": []
+      },
+      {
+        "source_revision": "00b948c58348872fb0f07c83872e9a42a677502c",
+        "job": "libraries",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "tablecraft-sql",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-runtime",
+          "--lib",
+          "--all-features",
+          "--no-fail-fast",
+          "--offline",
+          "--locked",
+          "--release"
+        ],
+        "returncode": 101,
+        "seconds": 51.75,
+        "log": ".cache/ace-sql-qbe-return-qualified-libraries-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-qualified-libraries-20261115.log",
+          "bytes": 174918,
+          "sha256": "3b4435d66e85788bc0cee4a778b8dd47fae980b0c2f93110793c7e1c3863f79a"
+        },
+        "test_summaries": [
+          "test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+          "test result: ok. 501 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 16.74s",
+          "test result: ok. 102 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+          "test result: FAILED. 798 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.01s"
+        ]
+      },
+      {
+        "source_revision": "00b948c58348872fb0f07c83872e9a42a677502c",
+        "job": "hosts",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--no-fail-fast",
+          "--offline",
+          "--locked",
+          "--release"
+        ],
+        "returncode": 101,
+        "seconds": 146.67,
+        "log": ".cache/ace-sql-qbe-return-qualified-hosts-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-qualified-hosts-20261115.log",
+          "bytes": 722143,
+          "sha256": "9bfe46ddc08cbbb9ff1253d658293d5c42b198ef9b909b4e531b53cf7e8a8df4"
+        },
+        "test_summaries": [
+          "test result: FAILED. 472 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 28.87s",
+          "test result: ok. 89 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.52s",
+          "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s"
+        ]
+      },
+      {
+        "source_revision": "00b948c58348872fb0f07c83872e9a42a677502c",
+        "job": "docs",
+        "command": [
+          "cargo",
+          "doc",
+          "-p",
+          "tablecraft-sql",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ui",
+          "--all-features",
+          "--no-deps",
+          "--offline",
+          "--locked",
+          "--release"
+        ],
+        "returncode": 0,
+        "seconds": 11.7,
+        "log": ".cache/ace-sql-qbe-return-qualified-docs-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-qualified-docs-20261115.log",
+          "bytes": 3583,
+          "sha256": "8e77a53e51c1753fd903b6c6289203b819e82106aad97d36a32b7d54e82f9c1d"
+        },
+        "test_summaries": []
+      },
+      {
+        "source_revision": "00b948c58348872fb0f07c83872e9a42a677502c",
+        "job": "renderer",
+        "command": [
+          "cargo",
+          "build",
+          "-p",
+          "tablecraft-ui",
+          "--example",
+          "render_preview",
+          "--offline",
+          "--locked",
+          "--release"
+        ],
+        "returncode": 0,
+        "seconds": 33.81,
+        "log": ".cache/ace-sql-qbe-return-qualified-renderer-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-qualified-renderer-20261115.log",
+          "bytes": 1542,
+          "sha256": "5d49eaf78af83695a43d91cb8935be6eb14d6534012f03539b9c03c3854f1774"
+        },
+        "test_summaries": []
+      }
+    ],
+    "caveat": "The reused library/host batch itself failed in the then-current UI/Desktop tests. Only the named successful unchanged sub-suites are reused; current full UI/Desktop reruns above independently passed."
+  },
+  "prior_attempts": {
+    "initial_partial_and_deadlock": {
+      "path": ".cache/ace-sql-qbe-return-initial-attempt-20261115.json",
+      "bytes": 2168,
+      "sha256": "8c4e301258170ff8a4773111dcbdd6fba433f0e707f52685dc15886623d0633e"
+    },
+    "initial_library_log": {
+      "path": ".cache/ace-sql-qbe-return-batch-libraries-20261115.log",
+      "bytes": 143324,
+      "sha256": "5856e5fd2a4affc0090467b3427dc5f92d01b0ea291ead22a698aa52a71acf20"
+    },
+    "deadlock_sample": {
+      "path": ".cache/ace-sql-qbe-return-deadlock-20261115.sample.txt",
+      "bytes": 208385,
+      "sha256": "8c32ac8a53bcff3c1620cb4b7776f1c701ee27030e6f08883e511abdfb7c1fd9"
+    },
+    "desktop_test_private_api_compile_failure": [
+      {
+        "source_revision": "34c125334b6fe1abf574bbe98d264e25716ff096",
+        "job": "strict",
+        "command": [
+          "cargo",
+          "clippy",
+          "-p",
+          "tablecraft-sql",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-targets",
+          "--all-features",
+          "--offline",
+          "--locked",
+          "--release",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "returncode": 101,
+        "seconds": 7.43,
+        "log": ".cache/ace-sql-qbe-return-followup-strict-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-followup-strict-20261115.log",
+          "bytes": 1209,
+          "sha256": "49596bdb192b6ddf47f0c6b79348bb18a0ce3c489c02a859b869e355892d3b98"
+        },
+        "test_summaries": []
+      }
+    ],
+    "obsolete_import_strict_failure": [
+      {
+        "source_revision": "3ddce008a36f368a8c638a983e69235c8b039a21",
+        "job": "strict",
+        "command": [
+          "cargo",
+          "clippy",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "--all-targets",
+          "--all-features",
+          "--offline",
+          "--locked",
+          "--release",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "returncode": 101,
+        "seconds": 29.01,
+        "log": ".cache/ace-sql-qbe-return-final-strict-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-final-strict-20261115.log",
+          "bytes": 3542,
+          "sha256": "c0a268f9b7b12ef1e66e4aa184936f6e4d0c5e4295d9c706e47a698a52bd18eb"
+        },
+        "test_summaries": []
+      }
+    ],
+    "opening_modal_escape_failure_and_passing_desktop": [
+      {
+        "source_revision": "98fd4d0c22e235b783826a507dea8850f1572195",
+        "job": "strict",
+        "command": [
+          "cargo",
+          "clippy",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "--all-targets",
+          "--all-features",
+          "--offline",
+          "--locked",
+          "--release",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "returncode": 0,
+        "seconds": 5.96,
+        "log": ".cache/ace-sql-qbe-return-checkpoint-strict-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-checkpoint-strict-20261115.log",
+          "bytes": 171,
+          "sha256": "f40eaafd3f4a30fb24ea2ca35b32cb54be297faf80b995ae8c77357a5d87201e"
+        },
+        "test_summaries": []
+      },
+      {
+        "source_revision": "98fd4d0c22e235b783826a507dea8850f1572195",
+        "job": "ui",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "tablecraft-ui",
+          "--lib",
+          "--all-features",
+          "--offline",
+          "--locked",
+          "--release"
+        ],
+        "returncode": 101,
+        "seconds": 38.34,
+        "log": ".cache/ace-sql-qbe-return-checkpoint-ui-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-checkpoint-ui-20261115.log",
+          "bytes": 99230,
+          "sha256": "9854a85ba5ce7265a41bd13b45bf5dcec683cd5bdcbd6f245c986ddd32cc934a"
+        },
+        "test_summaries": [
+          "test result: FAILED. 801 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.63s"
+        ]
+      },
+      {
+        "source_revision": "98fd4d0c22e235b783826a507dea8850f1572195",
+        "job": "desktop",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "tablecraft-desktop",
+          "--all-features",
+          "--offline",
+          "--locked",
+          "--release"
+        ],
+        "returncode": 0,
+        "seconds": 154.32,
+        "log": ".cache/ace-sql-qbe-return-checkpoint-desktop-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-checkpoint-desktop-20261115.log",
+          "bytes": 65151,
+          "sha256": "e12c1093e01427f48eb99f64fbbe732bafe9a9822ca63082176dc84a2ec9d09c"
+        },
+        "test_summaries": [
+          "test result: ok. 473 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 38.15s"
+        ]
+      },
+      {
+        "source_revision": "98fd4d0c22e235b783826a507dea8850f1572195",
+        "job": "docs",
+        "command": [
+          "cargo",
+          "doc",
+          "-p",
+          "tablecraft-ui",
+          "--all-features",
+          "--no-deps",
+          "--offline",
+          "--locked",
+          "--release"
+        ],
+        "returncode": 0,
+        "seconds": 5.13,
+        "log": ".cache/ace-sql-qbe-return-checkpoint-docs-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-checkpoint-docs-20261115.log",
+          "bytes": 269,
+          "sha256": "8e8651bcde8d725da303ba8224ef878403448b061cb3a81a19408b5b7ed8d7f4"
+        },
+        "test_summaries": []
+      },
+      {
+        "source_revision": "98fd4d0c22e235b783826a507dea8850f1572195",
+        "job": "renderer",
+        "command": [
+          "cargo",
+          "build",
+          "-p",
+          "tablecraft-ui",
+          "--example",
+          "render_preview",
+          "--offline",
+          "--locked",
+          "--release"
+        ],
+        "returncode": 0,
+        "seconds": 26.11,
+        "log": ".cache/ace-sql-qbe-return-checkpoint-renderer-20261115.log",
+        "artifact": {
+          "path": ".cache/ace-sql-qbe-return-checkpoint-renderer-20261115.log",
+          "bytes": 177,
+          "sha256": "e374adf74e9e3884b334066be4b267277514bfabc96738488d6abce3da78291f"
+        },
+        "test_summaries": []
+      }
+    ]
+  },
+  "visual_report": {
+    "path": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/render-results.json",
+    "bytes": 32291,
+    "sha256": "809c22cf2996af376b40ecc7c7916247782126f7a652c09333639e31311feb9c"
+  },
+  "visual_frames": [
+    {
+      "scene": "custom",
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "custom",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-light-query-design-return-custom.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-light-custom-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "17% remains readable in the focused editable Return input; focus uses the existing accent stroke and Run remains enabled."
+      ],
+      "exit_code": 0,
+      "seconds": 0.547,
+      "artifact_sha256": "80e4677793140be3b80ed69d93c6bd07e0712c3ceb2c4384b8de8af1aa73138d",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "cab79258cce17e254343433a7c780d0a8d4ac9e5b1f9e749eedaaa508afe3048"
+    },
+    {
+      "scene": "custom",
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "custom",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-dark-query-design-return-custom.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-dark-custom-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "17% remains readable in the focused editable Return input; focus uses the existing accent stroke and Run remains enabled."
+      ],
+      "exit_code": 0,
+      "seconds": 0.064,
+      "artifact_sha256": "bc248afb313fdd947077d6e48024b6b975f5f3f0b55556fca6a0fb0d026b451d",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "985394a6cc84a2f1f0386c5840d47e64b19c9e245878c6e14a8988c73a14cd6a"
+    },
+    {
+      "scene": "custom",
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "custom",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-light-query-design-return-custom.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-light-custom-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "17% remains readable in the focused editable Return input; focus uses the existing accent stroke and Run remains enabled."
+      ],
+      "exit_code": 0,
+      "seconds": 0.078,
+      "artifact_sha256": "38603aeb6ccc53a823d38a8aede69e054d479f43ce776e157a50f4fc0f1e14da",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "3ad0630a2d15cae6dcd207ba40f3d897fe8064d399539bcc1c2a46a73030d7c4"
+    },
+    {
+      "scene": "custom",
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "custom",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-dark-query-design-return-custom.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-dark-custom-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "17% remains readable in the focused editable Return input; focus uses the existing accent stroke and Run remains enabled."
+      ],
+      "exit_code": 0,
+      "seconds": 0.073,
+      "artifact_sha256": "56cbd5e40db4752cd0baad282ded697166d5848f223fc687030371cd548bd190",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "2e4a17fdfc537d6c79fa0da527223d2fc9b287cede1c3f869102a683bc93aa7b"
+    },
+    {
+      "scene": "invalid",
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "invalid",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-light-query-design-return-invalid.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-light-invalid-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "Exact 0% authoring text remains visible with localized finish/cancel diagnosis. Run and Save As visibly disable; grid still fits."
+      ],
+      "exit_code": 0,
+      "seconds": 0.076,
+      "artifact_sha256": "a0330a0675f2908263c73ff9707de8e19edea87b5efea9daa3ec8aed10994841",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "f874efb13fa40ef132bac2b9f353c6404fe86c626abd455fcccfc6a638405cf2"
+    },
+    {
+      "scene": "invalid",
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "invalid",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-dark-query-design-return-invalid.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-dark-invalid-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "Exact 0% authoring text remains visible with localized finish/cancel diagnosis. Run and Save As visibly disable; grid still fits."
+      ],
+      "exit_code": 0,
+      "seconds": 0.146,
+      "artifact_sha256": "f431d0ba18a0034e2c823a92a5c0abfbe6b454f26fd8227d48e7f92e07f4f357",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "1c2a6d5d1e508027431baf2d2aa350ec9f8bf45cde4caa6d7a58482535206749"
+    },
+    {
+      "scene": "invalid",
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "invalid",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-light-query-design-return-invalid.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-light-invalid-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "Exact 0% authoring text remains visible with localized finish/cancel diagnosis. Run and Save As visibly disable; grid still fits."
+      ],
+      "exit_code": 0,
+      "seconds": 0.082,
+      "artifact_sha256": "eb949e898596c8be9cba4a0672bd000ff8d9b89689864602fa4f6f7d328623de",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "0600b3de705c051a6f1313666231464bd8a4f87c1682de35fad52d88cac92a43"
+    },
+    {
+      "scene": "invalid",
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "invalid",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-dark-query-design-return-invalid.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-dark-invalid-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "Exact 0% authoring text remains visible with localized finish/cancel diagnosis. Run and Save As visibly disable; grid still fits."
+      ],
+      "exit_code": 0,
+      "seconds": 0.089,
+      "artifact_sha256": "9b6e0ec837bd80905dc9ce94a6070279b8499b172c7a35078a6c14cb3ea0ecfd",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "2f8436a270e3689a28494b003f520cda6749de0b4daa92251e67934ec3945e11"
+    },
+    {
+      "scene": "properties",
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "properties",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-light-query-design-return-properties.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-light-properties-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "Sheet starts at the right below the Ribbon; translated labels, wrapped unavailable-properties note and close button fit. Run remains unobstructed."
+      ],
+      "exit_code": 0,
+      "seconds": 0.071,
+      "artifact_sha256": "c8d33693febb7fdf14484555797df8dd33ff8f27eb9b8746ebd9c5e8cc51feec",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "d12a6e0f8ea9492fe6a1ee7abbecad0dceaad201579b5ba46f68ab357a2b1d5d"
+    },
+    {
+      "scene": "properties",
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "properties",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-dark-query-design-return-properties.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-dark-properties-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "Sheet starts at the right below the Ribbon; translated labels, wrapped unavailable-properties note and close button fit. Run remains unobstructed."
+      ],
+      "exit_code": 0,
+      "seconds": 0.069,
+      "artifact_sha256": "0c51d65fba1991fbbe37dc8974273e8f2cf18fb229fd772cf0938e6ee703e4da",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "9979303ee20c5126355d7db5a959fc6880eb9b4b12a8839f748e2267bbbb66c3"
+    },
+    {
+      "scene": "properties",
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "properties",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-light-query-design-return-properties.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-light-properties-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "Sheet starts at the right below the Ribbon; translated labels, wrapped unavailable-properties note and close button fit. Run remains unobstructed."
+      ],
+      "exit_code": 0,
+      "seconds": 0.076,
+      "artifact_sha256": "30058b3c294380006a8172879c9635e6b53a3d49bc5a5a97833cfca5fddd5762",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "ab7a61fd7b48902fab23a8a50cdcfd1864243e38a616f95fe630e69ba7ca70fb"
+    },
+    {
+      "scene": "properties",
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "properties",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-dark-query-design-return-properties.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-dark-properties-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "Sheet starts at the right below the Ribbon; translated labels, wrapped unavailable-properties note and close button fit. Run remains unobstructed."
+      ],
+      "exit_code": 0,
+      "seconds": 0.082,
+      "artifact_sha256": "16e6f68051b2f8e711e68fe4a94649ea40d6ede2a94ff2b436165745c0820030",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "98568bd60cc104c0c77335395df0d955f7d89fe8385ff9e3c09d077e50e6240b"
+    },
+    {
+      "scene": "choices",
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "choices",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-light-query-design-return-choices.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-light-choices-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "All/Alle, 5, 25, 100, 5% and 25% choices fit below the Return arrow; complete Ribbon stays visible."
+      ],
+      "exit_code": 0,
+      "seconds": 0.063,
+      "artifact_sha256": "3d239e8804995556b36330091c466320aa16e3e276608bc47e0b7ae37dcadaee",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "12c7511276fc955ccfbcd9d421ff372c5b893dd19be47215117523c62499c91f"
+    },
+    {
+      "scene": "choices",
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "choices",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-dark-query-design-return-choices.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/en-US-dark-choices-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "All/Alle, 5, 25, 100, 5% and 25% choices fit below the Return arrow; complete Ribbon stays visible."
+      ],
+      "exit_code": 0,
+      "seconds": 0.062,
+      "artifact_sha256": "d1918dbf18857aa34874410adc78d1097fd173df1d5edd81716b7f83418cefbf",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "aad1147dc95b760058eddba346f722c47cfd14ce16c5a5c0f9dc99979bd9f4fb"
+    },
+    {
+      "scene": "choices",
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "choices",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-light-query-design-return-choices.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-light-choices-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "All/Alle, 5, 25, 100, 5% and 25% choices fit below the Return arrow; complete Ribbon stays visible."
+      ],
+      "exit_code": 0,
+      "seconds": 0.071,
+      "artifact_sha256": "9c0c106fc5fcf9a5b7895e5a96a1fd6c02d661ff07fb97d1987c829c58e49e7a",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "c2c52c36bcd68f3d8b4eaf7b8f3cb5a42d7090698ec1e7076e9555b1cb1e010c"
+    },
+    {
+      "scene": "choices",
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-return/metal-headless-8ba47f23f",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PREDICATE": "choices",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-dark-query-design-return-choices.png",
+      "log": ".cache/ui-previews/query-return/metal-headless-8ba47f23f/de-dark-choices-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete Query Design Ribbon, source card and grid remain visible at 1280x820/1x.",
+        "All/Alle, 5, 25, 100, 5% and 25% choices fit below the Return arrow; complete Ribbon stays visible."
+      ],
+      "exit_code": 0,
+      "seconds": 0.064,
+      "artifact_sha256": "079d6ad0649b96a1f2e2a72fe1ba4303d0080452c5f816dac21b2c3daeb4393e",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "46fa641464d06616e3404fe867167d581c79cd8a88f752aae6335a4b6c8ba031"
+    }
+  ],
+  "visual_context": {
+    "platform": "macOS-14.7.2-arm64-arm-64bit-Mach-O",
+    "logical_size": [
+      1280,
+      820
+    ],
+    "scale": 1,
+    "host": "normal presentation over inert preview facts",
+    "input_emulation": "Windows (renderer harness setting, not Windows execution)",
+    "native_windows": false,
+    "adapter_metadata": {
+      "requested_backend": "metal",
+      "observed_adapter": null,
+      "status": "render_preview does not export adapter/device metadata"
+    },
+    "reference_scope": "Actual retained access-query-design-insert-rows.png was opened for Return/All placement. No native Property Sheet or expanded Return capture exists; panel/dropdown and dark/localized appearance remain visual adaptations. Native interaction and Windows execution are not qualified.",
+    "remaining_visual_followups": [
+      "Generic Query view/Abfrageansicht footer remains the existing presentation; no native Property Sheet or expanded Return comparison was available."
+    ]
+  },
+  "visual_driver": {
+    "path": ".cache/ace-sql-return-presentation/render.py",
+    "bytes": 8591,
+    "sha256": "78e749ad928386f0535d03c9007a2307266f613218908c8b646c5c673986ee30"
+  },
+  "renderer_binary": {
+    "path": ".cache/ace-sql-return-presentation/render-preview-8ba47f23f",
+    "bytes": 39765056,
+    "sha256": "fba5b2ed05b98d5e1247a9bcac42b9f551bdbcac52644d706f82b549d5fa822e"
+  },
+  "reference": {
+    "path": ".cache/access-public-references/access-query-design-insert-rows.png",
+    "bytes": 8988,
+    "sha256": "49546726264c65bfbe5b536e41326187cd7b054e23fbfd5e53f7d5b85f957ce8"
+  },
+  "earlier_property_sheet_placement": {
+    "source_commit": "00b948c58348872fb0f07c83872e9a42a677502c",
+    "artifact": {
+      "path": ".cache/ui-previews/query-return-before/en-US-light-query-design-return-properties.png",
+      "bytes": 127286,
+      "sha256": "e3a1eb6cdf6e155e838caeccf7b3c10356e152cb05be01c34571c23a530fab77"
+    },
+    "observed": "Default sheet placement covered the upper-left Ribbon, including Run. Corrected by default placement below the Ribbon at the content right; positive pointer interaction passes in the current UI suite."
+  },
+  "source_inputs": [
+    {
+      "path": "Cargo.lock",
+      "bytes": 171671,
+      "sha256": "026eed1fc695a34761c04030a29027d939d4d57768341704d64ed4049ad7903b"
+    },
+    {
+      "path": "apps/tablecraft-desktop/src/workspace/query_design/tests.rs",
+      "bytes": 13749,
+      "sha256": "0e7d774197da43500576a41ee57df4083588d4fc9324a7bb090d968b086478a5"
+    },
+    {
+      "path": "apps/tablecraft-desktop/src/workspace/query_design/tests/predicate.rs",
+      "bytes": 6097,
+      "sha256": "f5d11db3fc69239c2d111231d7936fed07a640d0635257981b30ac1e66933344"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/requests/query_design.rs",
+      "bytes": 3438,
+      "sha256": "fc399a601eb03d99fe5bdcd836d40f360f7505ebcf988a20e52a6e732f29748a"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session/query_design.rs",
+      "bytes": 15931,
+      "sha256": "a20dcfd17f8375776497eb8ad5f1195915a0c06b8e1753c8f15209121a3e8d37"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session/query_design/predicate_tests.rs",
+      "bytes": 6161,
+      "sha256": "548a46ff32fecb6e4858d7d5e78aa1197714524051991007e26b798ff3c5cc1b"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/tests/query_design.rs",
+      "bytes": 7349,
+      "sha256": "eb088736640b11de14bd8d89b7bc12912aaaaa20107ea9229f22d6aaa7b06082"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/tests/query_design/predicate.rs",
+      "bytes": 3605,
+      "sha256": "fdd42c97fc960a8813762f5882e6bf3595e4b5bfac043b9517c4e6fdac731fff"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/tests/query_design/totals.rs",
+      "bytes": 8279,
+      "sha256": "43b746a665c8a605a006bfe3c0be07e6ebae3812dfe04916f519e9359cc1d97f"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query.rs",
+      "bytes": 1911,
+      "sha256": "f3c1a2d48ba26d9d3bbc4a39a96cff9a99811fffbd76e97ec2477b4485d32c95"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/build.rs",
+      "bytes": 19937,
+      "sha256": "195f10b8f6d48c80a2c60a3d53f432603a246c0fa95417e5f3ba7de24cd9a5bc"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/import.rs",
+      "bytes": 12771,
+      "sha256": "e2424edaebd938550934859068bf6a18a5211e6adb7b15533ef8665adb83efbc"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/model.rs",
+      "bytes": 2824,
+      "sha256": "09af1c65bb57eb4e27a85f631df5ecc503f7f3745c690e6939aabd1ca36fab70"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/predicate.rs",
+      "bytes": 4269,
+      "sha256": "9e4d6b68c0ecb913c836e33a98b16c725afdf9e66138d080bed06ac1f96ab1c5"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/tests.rs",
+      "bytes": 7348,
+      "sha256": "3e592d35d721100146ecd8cdf2ed147d743648b8567898c747bd6642d35128ad"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/tests/predicate.rs",
+      "bytes": 4055,
+      "sha256": "0bfa0ac0d1ed5007649d459ccd872f2f72f0cf9d22851e04908bd2ab925d327b"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/tests/totals.rs",
+      "bytes": 8899,
+      "sha256": "836aeb1c91572532572b74fbb5471d5febdac6c9dd4ed5e4b398e502073add88"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/totals.rs",
+      "bytes": 6488,
+      "sha256": "f7217522b26fe20e47c62e9c7c89b8033510cd89d90b71357d8ae67a1ac70ab1"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/Cargo.toml",
+      "bytes": 824,
+      "sha256": "8bb7ae9b848b6186228266e5beec097d93e3ec06a6767c8e003ac39d9f06d391"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/examples/render_preview.rs",
+      "bytes": 28421,
+      "sha256": "53b7a9b5d0ef4d3ad5b063a15ac58d1983ec3bb656e289daea4600718ba2335f"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/examples/render_preview/query_predicate.rs",
+      "bytes": 1660,
+      "sha256": "c04bba10add11df710c27e23793a52df509e4c8be7c610e79ff48e99a02e2228"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview/query_design.rs",
+      "bytes": 13050,
+      "sha256": "0a405e60bd4483e7aef8d85cae40f506ec17af14d90f0ecb50d294de44ce849b"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview/query_design/local_select.rs",
+      "bytes": 2939,
+      "sha256": "2f427f1fe3e7a33a1a2f161004875c5af817a2353ed7a6c89cf81172925a5b2e"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_creation/dialog.rs",
+      "bytes": 7459,
+      "sha256": "92edc79508b4c9c62e217dae27af631685e54ce45c3fc64d22a4471b38f50c55"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design.rs",
+      "bytes": 29443,
+      "sha256": "b2cea1fc3538fc9b57f44c67f3482a23afaeff3e1b5be931b652650788217a94"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/baseline.rs",
+      "bytes": 8550,
+      "sha256": "42b6a9bd6a2368ce74dcb0db9b89e4538a43ff94d991669e9a438e4d79e8f72d"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/field_inputs/state.rs",
+      "bytes": 1227,
+      "sha256": "ff3e9a71b08fd8c169d6c9611a41a8b9a7124921222354cf879f2a33596522c0"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/grid.rs",
+      "bytes": 18397,
+      "sha256": "bcb969d6dcf11b2e367cd956ca6c8d1187c8d4ab47ecb4ae565186176314b433"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/preferences.rs",
+      "bytes": 2296,
+      "sha256": "8f0968355764609fb1bafd70f688faf7fd7fec017be9bdf4847194e0009fbb01"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/rebind_memory.rs",
+      "bytes": 612,
+      "sha256": "51e4fb73b14a845c8fe4521efb45a14b585e442b09ec1e07db41aea2fd985a37"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/render.rs",
+      "bytes": 4286,
+      "sha256": "6e99a221c9d37caf0c75bb73b8f9c284924d65d76ea2c6d580e8bcb1e318668d"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/retention.rs",
+      "bytes": 5522,
+      "sha256": "8924e51e65a4881113e6fcc1d6d4573598b43562cf4f9f93f6a1af3b9c6bf20f"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/return_values.rs",
+      "bytes": 16026,
+      "sha256": "29e633608dff754e88d4bd69596c280fa4fcc0c21c5dabd3478456f265917b26"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/return_values/tests.rs",
+      "bytes": 6761,
+      "sha256": "a3f47656dc7a66729313454f3348cfaaf8859aa9a91d81eedea33ce567c7fb0d"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/return_values/tests/pending.rs",
+      "bytes": 2477,
+      "sha256": "93ac0f8153340eae74f794553ccf0a09847a7a92c66893ee668cd8fb7bc00396"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/ribbon.rs",
+      "bytes": 10610,
+      "sha256": "3e596e04152222fc66d1c3dba1911563dba8be85407b5176e8b3bb112f557430"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/ribbon/tests.rs",
+      "bytes": 12512,
+      "sha256": "825ea18fab8ac3372399a3599ead0e5a95c7c82c35094ef2d409613e6a14a194"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/sources.rs",
+      "bytes": 16086,
+      "sha256": "b409f7310be3df90f5088d72319b19fa05f5792931b81541029db674648f560a"
+    },
+    {
+      "path": "crates/query/tablecraft-sql/src/lib.rs",
+      "bytes": 904,
+      "sha256": "35fdfac22bf1fddd0588f04ff440ff5ce2bf24495b1fba7b65d1a1495b7b3b9a"
+    },
+    {
+      "path": "crates/query/tablecraft-sql/src/parser.rs",
+      "bytes": 5398,
+      "sha256": "64b4575c37d210f5f7eb313aea0dc6e81859b56a2679b013b13047fb1d6ea24e"
+    },
+    {
+      "path": "crates/query/tablecraft-sql/src/parser/access.rs",
+      "bytes": 10335,
+      "sha256": "91b05c26dfc133d0f6c27a1534b806f6ac53d121806c57e698183d2a4a7aac79"
+    },
+    {
+      "path": "crates/query/tablecraft-sql/src/parser/predicate.rs",
+      "bytes": 1408,
+      "sha256": "cb520be18fb5d63cfa0dd2323560c5208310d11bf1e26c0aa2b863b66bb7e34e"
+    },
+    {
+      "path": "crates/query/tablecraft-sql/src/parser/predicate/tests.rs",
+      "bytes": 1575,
+      "sha256": "f883a6c08c9ff66d51f76b952e310ea35b14b4c69c1778e446bee58816bc0dab"
+    },
+    {
+      "path": "crates/query/tablecraft-sql/src/select/format.rs",
+      "bytes": 16942,
+      "sha256": "e1ae144eeb28062785d9a229579c5cbf2918793c2aa3b72af2b589599d8acff6"
+    },
+    {
+      "path": "locales/de/query-design.ftl",
+      "bytes": 3125,
+      "sha256": "9fbf49bfcfba06ecf174949949cbdee6958dee3f93fb18486924c47d9d7ef640"
+    },
+    {
+      "path": "locales/en-US/query-design.ftl",
+      "bytes": 2696,
+      "sha256": "a9d5d8da268b7f01f089f67c442b20aca9713a32df297c7173feb01c1da2cbc6"
+    },
+    {
+      "path": "locales/es/query-design.ftl",
+      "bytes": 2971,
+      "sha256": "2da81e80ac4c98c93cc5324342c545710b054f33ae14874dbe1ac906f7a96612"
+    },
+    {
+      "path": "locales/ja/query-design.ftl",
+      "bytes": 3258,
+      "sha256": "b684e87de4968d5021807f1384d6113efae501a4fad3fe0bbf0c96466f7cf05f"
+    },
+    {
+      "path": "locales/ko/query-design.ftl",
+      "bytes": 3086,
+      "sha256": "fadcf9b29b3f81599b628bb33593fdaf0fa8ebb5293de121867eef1b7b682ccb"
+    },
+    {
+      "path": "locales/pt-BR/query-design.ftl",
+      "bytes": 3046,
+      "sha256": "db75155f23b07ee9eba59b8ce949d2e99919a5596d9f471f6c9471a976b52f62"
+    },
+    {
+      "path": "locales/ru/query-design.ftl",
+      "bytes": 4318,
+      "sha256": "276ef6b0b8666ab5c0416fa38a8088b27544a900258076582bbf5096ce7ce0a3"
+    },
+    {
+      "path": "locales/zh-CN/query-design.ftl",
+      "bytes": 2619,
+      "sha256": "22e00db6244ec4d4993e9613362f57da19ed42653b6ae3ca27a831439e4a9fb2"
+    },
+    {
+      "path": "scripts/check_dependency_boundaries.py",
+      "bytes": 7481,
+      "sha256": "44d13ca1baeae849b4a121c27a8eabdb1b54b846fadd1da6993a2fa3cff358b6"
+    }
+  ],
+  "boundaries": [
+    "Normal native saved-query creation still admits its existing constant/direct-field/wildcard routes. The wider clause-bearing SELECT constructor has no new normal Save authority here.",
+    "Native query original/recovery and adapter/runtime save integration remain separate work. Existing-definition Save with identity preservation remains separate from creating a new object.",
+    "TOP zero and invalid percentages remain refused at the builder/application boundary.",
+    "Property Sheet exposes only Unique Values and Unique Records; other properties and the Parameters command remain unavailable.",
+    "Source-free offscreen scenes are presentation evidence; actual native-source Desktop Run journeys are independently covered by the host tests.",
+    "No native application windows were opened. Windows/Access interaction and other file profiles are not qualified by these Darwin headless tests."
+  ]
+}

@@ -136,7 +136,9 @@ All for existing clients. The builder's strict SQL owner parses this field and
 rejects extra statements, clauses, zero counts and invalid percentages. Import
 and returned-draft Build preserve the actual predicate without an opaque handle
 or frontend SQL grammar. These facts describe model transport, not native save
-eligibility. New predicate round-trip verification is pending the release run.
+eligibility. The [Return checkpoint](../../tests/results/queries/query-design-return-workflows-2026-11-15.json)
+records 89 MCP unit/acceptance and two stdio passes, including actual Session
+predicate round trips and malformed/comment-tail refusal without native effects.
 Total roles use `group_by`, `sum`, `avg`, `min`, `max`, `count`, `first`, `last`,
 `expression` and `where`. Omitted `totals` retains false; an omitted/null column
 role retains `group_by`. Where columns must already be hidden and unsorted;
