@@ -1,7 +1,8 @@
 //! Fresh independent role/cell proof; never call the UPDATE producer to compare.
 use super::capture_source;
 use crate::{
-    NativeImage, QueryAttribute as A, QueryCreationError, UpdateQueryCreationDefinition,
+    NativeImage, NativeUpdateQueryDeclaration, QueryAttribute as A, QueryCreationError,
+    UpdateQueryCreationDefinition,
     header::check,
     queries::{
         creation::{
@@ -25,8 +26,8 @@ pub(super) fn verify(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
-    let original = capture_source(before, definition, budget, cancelled)?;
-    let fresh = capture_source(after, definition, budget, cancelled)?;
+    let original = capture_source(before, definition.declaration(), budget, cancelled)?;
+    let fresh = capture_source(after, definition.declaration(), budget, cancelled)?;
     local_source::equal(selected, &original, budget, cancelled)?;
     local_source::equal(&original, &fresh, budget, cancelled)?;
     proof::append::verify(
@@ -37,18 +38,27 @@ pub(super) fn verify(
             native_id,
             name: definition.name(),
             captured_at: definition.captured_at(),
-            added: definition.fragment_count()?,
+            added: definition
+                .declaration()
+                .fragment_count()
+                .ok_or(QueryCreationError::Definition)?,
         },
         |position, budget, cancelled| {
-            expected_at(definition, native_id, position, budget, cancelled)
+            expected_at(
+                definition.declaration(),
+                native_id,
+                position,
+                budget,
+                cancelled,
+            )
         },
         budget,
         cancelled,
     )
 }
 
-fn expected_at<'a>(
-    definition: &'a UpdateQueryCreationDefinition,
+pub(in crate::table::mutation::query_creation) fn expected_at<'a>(
+    definition: &'a NativeUpdateQueryDeclaration,
     native_id: i32,
     mut position: usize,
     budget: &mut ResourceBudget,

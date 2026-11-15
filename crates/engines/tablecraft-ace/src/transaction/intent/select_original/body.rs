@@ -9,7 +9,6 @@ use crate::{
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
 
-const VALUE_TAG: u8 = select_flags::VALUE_PARAMETER as u8;
 const PARAMETER_FLAGS_AT: usize = size_of::<u16>();
 const PARAMETER_LENGTH_AT: usize = PARAMETER_FLAGS_AT + size_of::<u16>();
 const PARAMETER_NAME_AT: usize = PARAMETER_LENGTH_AT + size_of::<u32>();
@@ -126,26 +125,8 @@ pub(in crate::transaction::intent) fn parameter<'a>(
     }
 
     let extra = (flags & TEXT_LENGTH != 0).then_some(length);
-    let tag = u8::try_from(tag).map_err(|_| Error::InvalidRecord)?;
-    let data_type = match tag {
-        VALUE_TAG => SelectQueryParameterType::Value,
-        data_type::BOOLEAN => SelectQueryParameterType::Boolean,
-        data_type::BYTE => SelectQueryParameterType::Byte,
-        data_type::INT16 => SelectQueryParameterType::Int16,
-        data_type::INT32 => SelectQueryParameterType::Int32,
-        data_type::CURRENCY => SelectQueryParameterType::Currency,
-        data_type::SINGLE => SelectQueryParameterType::Single,
-        data_type::DOUBLE => SelectQueryParameterType::Double,
-        data_type::DATE_TIME => SelectQueryParameterType::DateTime,
-        data_type::SHORT_BINARY => SelectQueryParameterType::Binary,
-        data_type::SHORT_TEXT => SelectQueryParameterType::Text { length: extra },
-        data_type::OLE => SelectQueryParameterType::LongBinary,
-        data_type::GUID => SelectQueryParameterType::Guid,
-        _ => return Err(Error::InvalidRecord),
-    };
-    if extra.is_some() && !matches!(data_type, SelectQueryParameterType::Text { .. }) {
-        return Err(Error::InvalidRecord);
-    }
+    let data_type =
+        SelectQueryParameterType::from_native_tag(tag, extra).ok_or(Error::InvalidRecord)?;
 
     let name = text(
         bytes,

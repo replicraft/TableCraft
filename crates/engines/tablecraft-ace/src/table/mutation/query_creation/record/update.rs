@@ -2,8 +2,8 @@
 use super::super::memo::Memo;
 use super::{Cell, ORDER, encode, ordinal};
 use crate::{
-    InspectError, QueryAttribute as A, QueryCreationError, TableSchema,
-    UpdateQueryCreationDefinition, header::check,
+    InspectError, NativeUpdateQueryDeclaration, QueryAttribute as A, QueryCreationError,
+    TableSchema, header::check,
 };
 use tablecraft_core::limits::ResourceBudget;
 
@@ -13,12 +13,14 @@ const ORDINARY_UPDATE_FLAGS: i16 = 0;
 pub(in crate::table::mutation::query_creation) fn fragments(
     schema: &TableSchema,
     native_id: i32,
-    definition: &UpdateQueryCreationDefinition,
+    definition: &NativeUpdateQueryDeclaration,
     memo: &mut Memo<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<Vec<u8>>, QueryCreationError> {
-    let count = definition.fragment_count()?;
+    let count = definition
+        .fragment_count()
+        .ok_or(QueryCreationError::Definition)?;
     budget.charge_allocation(count as u64, size_of::<Vec<u8>>() as u64)?;
     let mut rows = Vec::new();
     rows.try_reserve_exact(count)

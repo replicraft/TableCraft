@@ -1,18 +1,8 @@
 //! Inert UPDATE declaration validation shared with semantic-original decoding.
 use super::NativeUpdateQueryDeclaration;
-use crate::QueryAttribute;
 use crate::{format::data_type::MAX_SHORT_TEXT_UNITS, header::check, queries::select::validation};
 use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_schema::NameComparison;
-
-const BASE_ROWS: usize = [
-    QueryAttribute::Start,
-    QueryAttribute::Type,
-    QueryAttribute::Flags,
-    QueryAttribute::Table,
-    QueryAttribute::End,
-]
-.len();
 
 pub(crate) fn validate(
     value: &NativeUpdateQueryDeclaration,
@@ -27,11 +17,7 @@ pub(crate) fn validate(
     if value.assignments().is_empty() {
         return Err(validation::Error::Invalid);
     }
-    let rows = BASE_ROWS
-        .checked_add(value.parameters().len())
-        .and_then(|n| n.checked_add(value.assignments().len()))
-        .and_then(|n| n.checked_add(usize::from(value.selection().is_some())))
-        .ok_or(validation::Error::Invalid)?;
+    let rows = value.fragment_count().ok_or(validation::Error::Invalid)?;
     u32::try_from(rows).map_err(|_| validation::Error::Invalid)?;
     for (position, parameter) in value.parameters().iter().enumerate() {
         validation::parameter(parameter.name(), parameter.data_type(), budget, cancelled)?;

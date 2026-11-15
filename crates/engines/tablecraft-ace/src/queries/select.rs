@@ -1,5 +1,6 @@
 //! Inert one-source SELECT declaration leaves; no SQL parser or executable AST.
 mod declaration;
+mod parameter;
 pub(crate) mod validation;
 pub use declaration::NativeSelectQueryDeclaration;
 

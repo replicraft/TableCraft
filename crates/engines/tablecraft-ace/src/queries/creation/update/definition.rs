@@ -3,8 +3,7 @@ use crate::queries::{
     select::validation::Error as ValidationError, update::validation as update_validation,
 };
 use crate::{
-    NativeUpdateQueryAssignment, NativeUpdateQueryDeclaration, QueryAttribute, QueryCreationError,
-    UpdateQuerySpec,
+    NativeUpdateQueryAssignment, NativeUpdateQueryDeclaration, QueryCreationError, UpdateQuerySpec,
     format::data_type::MAX_SHORT_TEXT_UNITS,
     header::check,
     queries::creation::{
@@ -12,20 +11,12 @@ use crate::{
         parameters,
         text::copy_text,
     },
+    queries::update::BASE_UPDATE_FRAGMENT_COUNT,
 };
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
     values::LegacyDateTime,
 };
-
-const BASE_UPDATE_FRAGMENT_COUNT: usize = [
-    QueryAttribute::Start,
-    QueryAttribute::Type,
-    QueryAttribute::Flags,
-    QueryAttribute::Table,
-    QueryAttribute::End,
-]
-.len();
 
 /// Owned UPDATE definition with one explicit creation instant.
 /// Physical source admission occurs only in the consuming image factory.
@@ -34,6 +25,10 @@ pub struct UpdateQueryCreationDefinition {
 }
 
 impl UpdateQueryCreationDefinition {
+    pub(crate) fn declaration(&self) -> &NativeUpdateQueryDeclaration {
+        &self.declaration
+    }
+
     /// Capture the complete ordered UPDATE body as inert role data.
     /// Targets are not checked against source membership: saved syntax can name
     /// unresolved fields/sources, and no executable capability is issued here.
@@ -138,12 +133,5 @@ impl UpdateQueryCreationDefinition {
     /// Explicit catalog creation/update DATE.
     pub const fn captured_at(&self) -> LegacyDateTime {
         self.declaration.captured_at()
-    }
-    pub(crate) fn fragment_count(&self) -> Result<usize, QueryCreationError> {
-        BASE_UPDATE_FRAGMENT_COUNT
-            .checked_add(self.parameters().len())
-            .and_then(|count| count.checked_add(self.assignments().len()))
-            .and_then(|count| count.checked_add(usize::from(self.selection().is_some())))
-            .ok_or(QueryCreationError::Definition)
     }
 }

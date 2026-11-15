@@ -1,8 +1,17 @@
 //! Inert UPDATE declaration facts; SQL syntax and execution belong to consumers.
 pub(crate) mod validation;
 
-use crate::{NativeSelectQueryParameter, SelectQueryParameter};
+use crate::{NativeSelectQueryParameter, QueryAttribute, SelectQueryParameter};
 use tablecraft_core::values::LegacyDateTime;
+
+pub(crate) const BASE_UPDATE_FRAGMENT_COUNT: usize = [
+    QueryAttribute::Start,
+    QueryAttribute::Type,
+    QueryAttribute::Flags,
+    QueryAttribute::Table,
+    QueryAttribute::End,
+]
+.len();
 
 /// One ordered native Column role, without source binding or row authority.
 #[derive(Clone, Copy)]
@@ -59,6 +68,13 @@ pub struct NativeUpdateQueryDeclaration {
 }
 
 impl NativeUpdateQueryDeclaration {
+    pub(crate) fn fragment_count(&self) -> Option<usize> {
+        BASE_UPDATE_FRAGMENT_COUNT
+            .checked_add(self.parameters.len())
+            .and_then(|count| count.checked_add(self.assignments.len()))
+            .and_then(|count| count.checked_add(usize::from(self.selection.is_some())))
+    }
+
     /// Exact destination, not an executable statement.
     pub fn name(&self) -> &str {
         &self.name

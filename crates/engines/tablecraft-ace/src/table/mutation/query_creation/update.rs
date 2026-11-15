@@ -4,7 +4,7 @@ pub(super) mod proof;
 use super::{append, initialize, local_source, memo::Memo, record, source};
 use crate::{
     NativeImage, NativeImageSource, NativeLocalSelectProjection, NativeQueryStorageChange,
-    QueryCreationError, UpdateQueryCreationDefinition,
+    NativeUpdateQueryDeclaration, QueryCreationError, UpdateQueryCreationDefinition,
     header::check,
     queries::creation::{kind::QueryFamily, source_identity::QuerySourceIdentity},
 };
@@ -24,7 +24,7 @@ pub(crate) fn build(
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {
     check(budget, cancelled)?;
-    let selected = capture_source(image, definition, budget, cancelled)?;
+    let selected = capture_source(image, definition.declaration(), budget, cancelled)?;
     if source::missing_queries(image, budget, cancelled)? {
         let initialized = initialize::build(image, definition.captured_at(), budget, cancelled)?;
         let mut built = build_existing(&initialized, definition, selected, budget, cancelled)?;
@@ -68,7 +68,7 @@ fn build_existing(
     let fragments = record::update::fragments(
         &source.storage.queries,
         source.native_id,
-        definition,
+        definition.declaration(),
         &mut memo,
         budget,
         cancelled,
@@ -111,7 +111,7 @@ fn build_existing(
 
 pub(super) fn capture_source(
     image: &NativeImage,
-    definition: &UpdateQueryCreationDefinition,
+    definition: &NativeUpdateQueryDeclaration,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<QuerySourceIdentity, QueryCreationError> {
