@@ -36,6 +36,8 @@ mod rename;
 mod reviewed_delete;
 mod reviewed_insert;
 mod reviewed_update;
+#[cfg(feature = "ace16-create")]
+mod select_query_creation;
 mod table;
 mod table_drop;
 mod update;
@@ -72,6 +74,8 @@ pub use populated_table::StagedPopulatedAddTable;
 pub use query_creation::StagedQueryCreation;
 pub use query_expression::StagedQueryExpression;
 pub use rename::StagedTableRename;
+#[cfg(feature = "ace16-create")]
+pub use select_query_creation::StagedSelectQueryCreation;
 pub use table::OfflineTableEditor;
 pub use table_drop::StagedTableDrop;
 pub use update::StagedUpdate;

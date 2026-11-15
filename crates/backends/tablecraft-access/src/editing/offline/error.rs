@@ -16,7 +16,9 @@ use tablecraft_ace::{
     QueryExpressionEditsIntentError, QueryExpressionIntentError, QueryExpressionRecoveryError,
     TableDropIntentError, TableRenameIntentError, UnadornedFieldAdditionIntentError,
 };
-use tablecraft_ace::{LocalSelectQueryCreationIntentError, QueryCreationIntentError};
+use tablecraft_ace::{
+    LocalSelectQueryCreationIntentError, QueryCreationIntentError, SelectQueryCreationIntentError,
+};
 use tablecraft_io::{
     IoError,
     journal::{
@@ -71,6 +73,9 @@ pub enum Cause {
     /// Local SELECT original, source identity or complete V3 proof refused.
     #[error(transparent)]
     LocalSelectQueryCreationIntent(LocalSelectQueryCreationIntentError),
+    /// Clause-bearing SELECT original or native requalification failed.
+    #[error(transparent)]
+    SelectQueryCreationIntent(SelectQueryCreationIntentError),
     /// Numeric original CREATE, native source or complete image proof refused.
     #[error(transparent)]
     NumericIndexCreationIntent(NumericIndexCreateIntentError),
