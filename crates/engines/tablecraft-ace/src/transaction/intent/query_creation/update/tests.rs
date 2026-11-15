@@ -250,7 +250,7 @@ fn malformed_late_assignment_is_rejected_before_owned_allocation() {
         spec.query_id = id;
         assert!(Intent::decode(&literal(&before, &spec), &mut budget(), &|| false).is_err());
     }
-    for version in [b'1', b'2', b'3', b'9'] {
+    for version in *b"1239" {
         let mut bad = wire.clone();
         bad[7] = version;
         assert!(matches!(
