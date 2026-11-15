@@ -62,7 +62,10 @@ a changed source still refuses. Successful ordinary replacement retires that obs
 and reacquires the new stored fact. Stale or failed replies cannot publish it.
 
 **Native scope:** creation retains separate Constant, Local and clause-bearing
-Select plan families. The source-free Constant route accepts a signed Int32
+Select and Update plan families. Update preserves ordered assignments, declared
+parameters and optional WHERE over one local table/alias without evaluating them.
+Its Created publication uses inert SQL View; an ordinary retrieval Run does not
+execute the action. The source-free Constant route accepts a signed Int32
 literal and explicit output alias. Local preserves ordered direct fields and true
 wildcards over one physical table. Select additionally preserves parameters,
 computed projections, predicates, grouping/HAVING, ordering and typed uniqueness
@@ -76,7 +79,8 @@ property storage. Missing MSysQueries initialization retains its own checked
 native effect. Existing system DATA/index topology, append capacity, active/opaque
 payloads and the other [source restrictions](../access/queries/NATIVE_QUERY_CREATION.md)
 still govern admission. Source-free general expressions, joins, named/derived or
-external sources and other query bodies remain unfinished. Indexed system
+external sources and broader query bodies remain unfinished. Existing UPDATE
+definition replacement Save remains unfinished. Indexed system
 catalogs have a separate Constant-only source; indexed Local/general creation and
 replacement, older write profiles, QueryDef rename/delete and broader physical
 growth remain separate work. Ordinary SELECT replacement consumes its actual
@@ -93,6 +97,14 @@ immutable reopen witness. Runtime verifies its actual identity/TDEF and complete
 prior table membership against the same full AFTER. UI publication permits only
 that exact local system-table addition and the actual new query; the receipt
 remains query-only Created, with no user schema or row-count effect.
+
+## UPDATE creation verification
+
+The [15 November UPDATE Save checkpoint](../../tests/results/queries/update-query-save-workflows-2026-11-15.json)
+records actual SQL/QBE Save, Name Cancel, source-race cleanup, foreign-AFTER
+refusal and guarded retry. MCP uses the same shared services with independent
+read-only/application-write permission checks. Saving leaves user table values
+unchanged. Later explicit saved UPDATE Run has separate acceptance requirements.
 
 ## Verification status
 

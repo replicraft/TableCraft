@@ -1,5 +1,21 @@
 # Implementation status
 
+## UPDATE QueryDef Save — 15 November 2026
+
+New UPDATE definitions now use normal shared creation review, consuming SaveWorker,
+ACK and complete-image guarded reopen through Desktop and MCP. SQL Save/Save As
+and checked Design Build preserve authored text and native query identity without
+executing the action. The current native source is qualified unencoded ACE 16
+with unindexed system storage. Existing UPDATE replacement Save, indexed UPDATE
+and older native write profiles remain work.
+
+The [source-pinned checkpoint](../tests/results/queries/update-query-save-workflows-2026-11-15.json)
+records 4,384 passing library checks with explicit ignores, the separate corrected
+38-case Desktop creation run, and 93 MCP session plus three stdio tests. Failed
+message-assertion and module-registration attempts remain recorded. These are
+local release/headless checks; Windows/Access and visual parity remain separate.
+The later saved UPDATE action-inspection changes are pending their own batch.
+
 ## Query Save, UPDATE design and protected native sources — 15 November 2026
 
 Ordinary saved SELECT Save now positively selects its native expression-edit or
@@ -14,7 +30,8 @@ Design owner through parameter acquisition and matched/changed confirmation,
 and uses the existing reviewed row-action service. After ACK it restores the
 actual authoring source without replaying the action or marking the QueryDef
 saved. The separate [saved UPDATE reader](access/queries/NATIVE_SAVED_QUERIES.md#owned-update-reconstruction)
-returns inert syntax only; UPDATE QueryDef persistence is still unfinished.
+returns inert syntax only; UPDATE QueryDef creation now uses the normal Save services described above;
+existing UPDATE replacement remains unfinished.
 
 A separate [indexed-system Constant creation source](access/queries/NATIVE_QUERY_CREATION.md#indexed-system-constant-source)
 now checks supported default ACCDB roles, permissions, system index membership

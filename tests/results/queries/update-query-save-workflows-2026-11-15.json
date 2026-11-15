@@ -1,0 +1,1244 @@
+{
+  "date": "2026-11-15",
+  "platform": "Darwin arm64",
+  "scope": "Native UPDATE QueryDef creation through Runtime, Desktop and MCP Save, ACK and full-image guarded reopen. Saving metadata does not execute the action.",
+  "qualification_status": "local_release_headless_with_retained_failed_attempts",
+  "boundaries": [
+    "Unencoded ACE16 with qualified unindexed source storage; indexed UPDATE and older native write profiles remain unqualified.",
+    "Existing UPDATE definition replacement Save and explicit saved UPDATE Run are not qualified by this record.",
+    "No Windows/Access or new visual qualification.",
+    "Later runtime/action inspection changes are outside these captured source pins."
+  ],
+  "batches": {
+    "native_foundation": {
+      "results_artifact": {
+        "path": ".cache/access-gui-integration-update-persistence-tags-results-20261115.json",
+        "bytes": 9086,
+        "sha256": "900cf0d560a011f64b86d14d30adf9125d5482913bb81d51d69cb77114850aaa"
+      },
+      "checks": [
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-targets",
+            "--all-features",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "returncode": 0,
+          "seconds": 46.14,
+          "log": ".cache/access-gui-integration-update-persistence-tags-strict-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-strict-20261115.log",
+            "bytes": 174,
+            "sha256": "9006b498d62db2eb2faa7030fdcbe91e35c9187c7363dc97debe7d4bddc8830b"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "libraries",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--lib",
+            "--all-features",
+            "--no-fail-fast",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 329.62,
+          "log": ".cache/access-gui-integration-update-persistence-tags-libraries-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-libraries-20261115.log",
+            "bytes": 618214,
+            "sha256": "3e5037d9fc06a6ea4cb66af66298618b3f68dd1e165db0f2abeb53fceeb51f88"
+          },
+          "test_summaries": [
+            "test result: ok. 377 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 14.80s",
+            "test result: ok. 2312 passed; 0 failed; 274 ignored; 0 measured; 0 filtered out; finished in 11.77s",
+            "test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+            "test result: ok. 182 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+            "test result: ok. 511 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.39s",
+            "test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+            "test result: ok. 822 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.90s"
+          ]
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "primary-saved-update",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--lib",
+            "--all-features",
+            "primary_query_database_reconstructs_actual_saved_update_without_execution",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "--ignored"
+          ],
+          "returncode": 0,
+          "seconds": 1.02,
+          "log": ".cache/access-gui-integration-update-persistence-tags-primary-saved-update-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-primary-saved-update-20261115.log",
+            "bytes": 1603,
+            "sha256": "876d70ee11a27e1e340a46015888525dd86d8864d73d8e6bcb4ce7a4f1061ecc"
+          },
+          "test_summaries": [
+            "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 378 filtered out; finished in 0.02s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2586 filtered out; finished in 0.01s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 512 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "genuine-indexed",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--lib",
+            "--all-features",
+            "indexed_template",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "--ignored"
+          ],
+          "returncode": 0,
+          "seconds": 0.59,
+          "log": ".cache/access-gui-integration-update-persistence-tags-genuine-indexed-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-genuine-indexed-20261115.log",
+            "bytes": 2239,
+            "sha256": "18d5f57670d90121ff871b7b3b9cfc9d4991acd91bbb7927299e732797801045"
+          },
+          "test_summaries": [
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 0.00s",
+            "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2581 filtered out; finished in 0.14s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 512 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "protected-native",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--lib",
+            "--all-features",
+            "table::indexes::protected::tests",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "--ignored"
+          ],
+          "returncode": 0,
+          "seconds": 0.42,
+          "log": ".cache/access-gui-integration-update-persistence-tags-protected-native-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-protected-native-20261115.log",
+            "bytes": 2244,
+            "sha256": "c750684a60f4221a7ebccc6723d97b776110de64505240005614213e43ddb325"
+          },
+          "test_summaries": [
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 379 filtered out; finished in 0.00s",
+            "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2580 filtered out; finished in 0.01s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 512 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "hosts",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--no-fail-fast",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 130.56,
+          "log": ".cache/access-gui-integration-update-persistence-tags-hosts-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-hosts-20261115.log",
+            "bytes": 76986,
+            "sha256": "3a8af39ff9337776d5e73616290aec20337be69c387a6703bb1c6fc3a51bf68c"
+          },
+          "test_summaries": [
+            "test result: ok. 488 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 33.30s",
+            "test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.85s",
+            "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s"
+          ]
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "access-no-create",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-access",
+            "--lib",
+            "--no-default-features",
+            "--features",
+            "offline-write-session",
+            "editing::offline::plan",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 40.68,
+          "log": ".cache/access-gui-integration-update-persistence-tags-access-no-create-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-access-no-create-20261115.log",
+            "bytes": 2734,
+            "sha256": "123317960dbf2ee1af2f3256c71ae49ab6add407c76e9fd25b213a71cb6d4061"
+          },
+          "test_summaries": [
+            "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.13s"
+          ]
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "native-minimal",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 2.87,
+          "log": ".cache/access-gui-integration-update-persistence-tags-native-minimal-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-native-minimal-20261115.log",
+            "bytes": 173,
+            "sha256": "e68df58a69407b214136fd059fc0fa96a09f321dd223562d46973ff3f6599e3e"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "native-create",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--features",
+            "ace16-create",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 2.64,
+          "log": ".cache/access-gui-integration-update-persistence-tags-native-create-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-native-create-20261115.log",
+            "bytes": 173,
+            "sha256": "43d92a1103364a3be6f27edcdf16abd3015fd3742a4e3a96569657ebc04fd9ed"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "native-journal",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "--lib",
+            "--no-default-features",
+            "--features",
+            "journal",
+            "transaction::intent::query_replacement::tests",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 70.3,
+          "log": ".cache/access-gui-integration-update-persistence-tags-native-journal-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-native-journal-20261115.log",
+            "bytes": 1043,
+            "sha256": "7d45567a19ca46804cc83781a264c4c9c4f621dd99de9678ed79d89e5f9d4cd4"
+          },
+          "test_summaries": [
+            "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 953 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "update-journal",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "--lib",
+            "--no-default-features",
+            "--features",
+            "journal",
+            "transaction::intent::query_creation::update::tests",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 0.48,
+          "log": ".cache/access-gui-integration-update-persistence-tags-update-journal-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-update-journal-20261115.log",
+            "bytes": 788,
+            "sha256": "8360f10ce42d58e219e6cc0bd022f010738b4098e8ebc19bd63ce1441f0fdd08"
+          },
+          "test_summaries": [
+            "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 953 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "native-combined",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--features",
+            "journal,ace16-create",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 12.74,
+          "log": ".cache/access-gui-integration-update-persistence-tags-native-combined-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-native-combined-20261115.log",
+            "bytes": 174,
+            "sha256": "641e847387ea4f5341aeb1bfa91f1176a5f7581a0d769384c0c1e79fbb9f5e48"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "runtime-minimal",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-runtime",
+            "--no-default-features",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 4.78,
+          "log": ".cache/access-gui-integration-update-persistence-tags-runtime-minimal-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-runtime-minimal-20261115.log",
+            "bytes": 414,
+            "sha256": "3f0545522eab5274a64e4b6646f855cb7d712c536b0b40f537393fec1e38debd"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "runtime-offline",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-runtime",
+            "--no-default-features",
+            "--features",
+            "offline-edit",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 11.24,
+          "log": ".cache/access-gui-integration-update-persistence-tags-runtime-offline-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-runtime-offline-20261115.log",
+            "bytes": 415,
+            "sha256": "ea09ce84e2eab495ea7530b901ffd5dd58c0979e0acdde6f7c290b5857a8172c"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "host-strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-targets",
+            "--all-features",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "returncode": 0,
+          "seconds": 20.27,
+          "log": ".cache/access-gui-integration-update-persistence-tags-host-strict-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-host-strict-20261115.log",
+            "bytes": 862,
+            "sha256": "5fdbe6edf177f91b3792f701c350851c70a5c95380d29ae93f1b9f91440a13cd"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "f963221ee91f764e7721ca5600a1feb478e4a2a9",
+          "job": "docs",
+          "command": [
+            "cargo",
+            "doc",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--all-features",
+            "--no-deps",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 23.04,
+          "log": ".cache/access-gui-integration-update-persistence-tags-docs-20261115.log",
+          "source_tree": "1654b1bd8e3072cb9d5a80387719d763b5e16686",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-persistence-tags-docs-20261115.log",
+            "bytes": 873,
+            "sha256": "8ca51d9f9c9e07f180bc43f76da9ad380b03bc965fa40577740ccf908e432e20"
+          },
+          "test_summaries": []
+        }
+      ]
+    },
+    "normal_save": {
+      "results_artifact": {
+        "path": ".cache/access-gui-integration-update-normal-save-results-20261115.json",
+        "bytes": 9001,
+        "sha256": "0c9e2e789203c19ec5baf83ea3ff5ce0b5d5972c25f8af94be442240e71c0130"
+      },
+      "checks": [
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-targets",
+            "--all-features",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "returncode": 0,
+          "seconds": 54.61,
+          "log": ".cache/access-gui-integration-update-normal-save-strict-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-strict-20261115.log",
+            "bytes": 975,
+            "sha256": "8bd79a0cc6e6cb084fb7c38272a595622a25fbe7526afb9dc39614c74a37adbe"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "libraries",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--lib",
+            "--all-features",
+            "--no-fail-fast",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 195.22,
+          "log": ".cache/access-gui-integration-update-normal-save-libraries-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-libraries-20261115.log",
+            "bytes": 619229,
+            "sha256": "4cd75b28d4dd8eb313afb940279b232d139d81e39f8bef40a54abe3a2ab9bf95"
+          },
+          "test_summaries": [
+            "test result: ok. 380 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 14.97s",
+            "test result: ok. 2312 passed; 0 failed; 274 ignored; 0 measured; 0 filtered out; finished in 10.60s",
+            "test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+            "test result: ok. 182 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+            "test result: ok. 516 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.25s",
+            "test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+            "test result: ok. 822 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.04s"
+          ]
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "primary-saved-update",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--lib",
+            "--all-features",
+            "primary_query_database_reconstructs_actual_saved_update_without_execution",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "--ignored"
+          ],
+          "returncode": 0,
+          "seconds": 0.83,
+          "log": ".cache/access-gui-integration-update-normal-save-primary-saved-update-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-primary-saved-update-20261115.log",
+            "bytes": 1603,
+            "sha256": "4da21081dfd2e018cb31bbc3cc4d8a8851c7f32a6cc7fe8ef106ff7cdd52a6bf"
+          },
+          "test_summaries": [
+            "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 381 filtered out; finished in 0.01s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2586 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "genuine-indexed",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--lib",
+            "--all-features",
+            "indexed_template",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "--ignored"
+          ],
+          "returncode": 0,
+          "seconds": 0.54,
+          "log": ".cache/access-gui-integration-update-normal-save-genuine-indexed-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-genuine-indexed-20261115.log",
+            "bytes": 2239,
+            "sha256": "d72c159d1d856401c6e866311a17a1d61eb12051374bdf01798e9580f5789572"
+          },
+          "test_summaries": [
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 382 filtered out; finished in 0.00s",
+            "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2581 filtered out; finished in 0.14s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "protected-native",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--lib",
+            "--all-features",
+            "table::indexes::protected::tests",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "--ignored"
+          ],
+          "returncode": 0,
+          "seconds": 0.41,
+          "log": ".cache/access-gui-integration-update-normal-save-protected-native-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-protected-native-20261115.log",
+            "bytes": 2244,
+            "sha256": "5e050ea7ebf5e78eeeead1301b358fb91151eefb92e99608374bf2178f2e52b3"
+          },
+          "test_summaries": [
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 382 filtered out; finished in 0.00s",
+            "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2580 filtered out; finished in 0.01s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "hosts",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--no-fail-fast",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 101,
+          "seconds": 69.9,
+          "log": ".cache/access-gui-integration-update-normal-save-hosts-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-hosts-20261115.log",
+            "bytes": 78615,
+            "sha256": "4692a55b4fd1d941989be670db4d7a979b69902ba8fbe13d3b60776ce3453506"
+          },
+          "test_summaries": [
+            "test result: FAILED. 493 passed; 1 failed; 2 ignored; 0 measured; 0 filtered out; finished in 29.08s",
+            "test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.76s",
+            "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s"
+          ]
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "access-no-create",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-access",
+            "--lib",
+            "--no-default-features",
+            "--features",
+            "offline-write-session",
+            "editing::offline::plan",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 20.93,
+          "log": ".cache/access-gui-integration-update-normal-save-access-no-create-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-access-no-create-20261115.log",
+            "bytes": 2769,
+            "sha256": "0ec10d10f01fa31aba73dd266fd2518d268de4d92c37ed63495a7582e990070d"
+          },
+          "test_summaries": [
+            "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 0.14s"
+          ]
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "native-minimal",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 0.38,
+          "log": ".cache/access-gui-integration-update-normal-save-native-minimal-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-native-minimal-20261115.log",
+            "bytes": 62,
+            "sha256": "db7ce6990dfe9b50a2a6b1ec274713550a0035eba0cc61275e05974c0d3a5a79"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "native-create",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--features",
+            "ace16-create",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 0.2,
+          "log": ".cache/access-gui-integration-update-normal-save-native-create-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-native-create-20261115.log",
+            "bytes": 62,
+            "sha256": "b65d97c967cb13bb2fd061b2f5b86011ef366acea387375a92a9808f93395384"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "native-journal",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "--lib",
+            "--no-default-features",
+            "--features",
+            "journal",
+            "transaction::intent::query_replacement::tests",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 0.32,
+          "log": ".cache/access-gui-integration-update-normal-save-native-journal-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-native-journal-20261115.log",
+            "bytes": 808,
+            "sha256": "009325ff286c6d51a9cac35b36b06b5e91a4d6648f43e3fb768668eab88bae00"
+          },
+          "test_summaries": [
+            "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 953 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "update-journal",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "--lib",
+            "--no-default-features",
+            "--features",
+            "journal",
+            "transaction::intent::query_creation::update::tests",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 0.24,
+          "log": ".cache/access-gui-integration-update-normal-save-update-journal-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-update-journal-20261115.log",
+            "bytes": 788,
+            "sha256": "a791b0ec1818277ad7f3e3fc3cd51a40a7b111b7978ae263eb1959385c4a92a6"
+          },
+          "test_summaries": [
+            "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 953 filtered out; finished in 0.00s"
+          ]
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "native-combined",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--features",
+            "journal,ace16-create",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 0.22,
+          "log": ".cache/access-gui-integration-update-normal-save-native-combined-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-native-combined-20261115.log",
+            "bytes": 62,
+            "sha256": "a50f4a953f17e887d3844be51c0df233623b83d4462c96d5392c2671458d7fef"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "runtime-minimal",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-runtime",
+            "--no-default-features",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 1.85,
+          "log": ".cache/access-gui-integration-update-normal-save-runtime-minimal-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-runtime-minimal-20261115.log",
+            "bytes": 303,
+            "sha256": "5b10f7773c5923410602ab2c88d8c02c7973700b6812d654e40fabe8fc64eb46"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "runtime-offline",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-runtime",
+            "--no-default-features",
+            "--features",
+            "offline-edit",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 2.43,
+          "log": ".cache/access-gui-integration-update-normal-save-runtime-offline-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-runtime-offline-20261115.log",
+            "bytes": 303,
+            "sha256": "b92e58f11dc944c397bea183e4d105fb3266330672fa4662dd98156ff75f5f38"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "host-strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-targets",
+            "--all-features",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "returncode": 0,
+          "seconds": 9.07,
+          "log": ".cache/access-gui-integration-update-normal-save-host-strict-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-host-strict-20261115.log",
+            "bytes": 750,
+            "sha256": "b3b494ba358e2249ead1a2d2909f862dfc5fe8f83665f8352f2a9f461a1379b0"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "ac7edd39e55d7ce487fed5908462803509f7512d",
+          "job": "docs",
+          "command": [
+            "cargo",
+            "doc",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "--all-features",
+            "--no-deps",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 4.64,
+          "log": ".cache/access-gui-integration-update-normal-save-docs-20261115.log",
+          "source_tree": "753e9ef3d0ef715d2fb0080ebcd80b69cb40b636",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-docs-20261115.log",
+            "bytes": 650,
+            "sha256": "7bc23fdc1f07a7d3bf3c4d03268b07d1ded60053f6b6e5bdd5e7495c16269a63"
+          },
+          "test_summaries": []
+        }
+      ]
+    },
+    "normal_save_message_correction": {
+      "results_artifact": {
+        "path": ".cache/access-gui-integration-update-normal-save-wording-results-20261115.json",
+        "bytes": 508,
+        "sha256": "3a870aca25a7edd96c887a54a71f611718771f2a61e3e900fadbf041c6a22477"
+      },
+      "checks": [
+        {
+          "source_revision": "bfccc71fd8f4f04510acd1318686ec649a451875",
+          "job": "creation-hosts",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "workspace::editing::query_creation::tests",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 17.23,
+          "log": ".cache/access-gui-integration-update-normal-save-wording-creation-hosts-20261115.log",
+          "source_tree": "7885b142e56aa08f3feab4c22612205439a73b1b",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-normal-save-wording-creation-hosts-20261115.log",
+            "bytes": 6523,
+            "sha256": "68e3d7253ece92fe9203fd72695898f7380a463704e5d1fd3efc29f9ea2c50d2"
+          },
+          "test_summaries": [
+            "test result: ok. 38 passed; 0 failed; 0 ignored; 0 measured; 458 filtered out; finished in 1.25s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 90 filtered out; finished in 0.00s",
+            "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s"
+          ]
+        }
+      ]
+    },
+    "mcp_module_path_correction": {
+      "results_artifact": {
+        "path": ".cache/access-gui-integration-update-mcp-path-results-20261115.json",
+        "bytes": 861,
+        "sha256": "ebff0cda02846fa441174201b4eb94190df13d91cccb8736cef57d2f49418bc8"
+      },
+      "checks": [
+        {
+          "source_revision": "038266e16ca6f9485cdee8f6c368ef122122a539",
+          "job": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-mcp",
+            "--all-targets",
+            "--all-features",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "returncode": 0,
+          "seconds": 1.93,
+          "log": ".cache/access-gui-integration-update-mcp-path-strict-20261115.log",
+          "source_tree": "8e8de950d3ee24b5727a76ad65f668db68964596",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-mcp-path-strict-20261115.log",
+            "bytes": 163,
+            "sha256": "3ccce49ccb93ff6c5bbfc3b3a593ab7284be7ecbcb8d2c1db79923f8cb4e59e8"
+          },
+          "test_summaries": []
+        },
+        {
+          "source_revision": "038266e16ca6f9485cdee8f6c368ef122122a539",
+          "job": "mcp",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--no-fail-fast",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 0,
+          "seconds": 59.89,
+          "log": ".cache/access-gui-integration-update-mcp-path-mcp-20261115.log",
+          "source_tree": "8e8de950d3ee24b5727a76ad65f668db68964596",
+          "artifact": {
+            "path": ".cache/access-gui-integration-update-mcp-path-mcp-20261115.log",
+            "bytes": 14454,
+            "sha256": "c09796ccf7e986fe4fd85994f61b3346632a191afc0fdcd6b9fecd7216f3ed10"
+          },
+          "test_summaries": [
+            "test result: ok. 93 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.76s",
+            "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s"
+          ]
+        }
+      ]
+    }
+  },
+  "failed_attempts": [
+    {
+      "path": ".cache/access-gui-integration-update-mcp-strict-20261115.log",
+      "bytes": 3164,
+      "sha256": "29a4652114dfbf169400b9f02aaf24c4ee49f0a3a058a10bfcd5614cfa6f5742"
+    }
+  ],
+  "corrections": [
+    "Normal Save host batch has one failed legacy SELECT-only message assertion. The correction changes only that expected substring; the separate 38-case Desktop creation rerun passes. Other filtered harnesses do not count as rerun coverage.",
+    "The first MCP acceptance compile fails to resolve a nested integration-test module. An explicit path attribute fixes registration; the corrective MCP run passes strict Clippy, 93 session tests and 3 stdio tests."
+  ]
+}
