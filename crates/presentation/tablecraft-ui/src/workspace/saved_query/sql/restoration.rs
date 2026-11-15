@@ -27,14 +27,20 @@ impl Inputs {
         if draft.original.is_none() && draft.proposed.is_empty() {
             return Some(0);
         }
+        // copy_text reserves the payload length, not the mutable source's
+        // spare capacity. Charge those copies and real controls here; the
+        // completed snapshot is checked against its actual capacities below.
         let mut count = Counter::new(size_of::<Self>());
-        count.string(&draft.target.name);
-        count.optional(&draft.original);
-        count.string(&draft.proposed);
-        if let EligibilityObservation::CreatedObserved(text)
-        | EligibilityObservation::ActionRefreshObserved(text) = &draft.eligibility_observation
+        count.text(&draft.target.name);
+        if let Some(original) = &draft.original {
+            count.text(original);
+        }
+        count.text(&draft.proposed);
+        if let EligibilityObservation::CreatedObserved(Some(text))
+        | EligibilityObservation::ActionRefreshObserved(Some(text)) =
+            &draft.eligibility_observation
         {
-            count.optional(text);
+            count.text(text);
         }
         count.finish()
     }

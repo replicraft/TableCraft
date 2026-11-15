@@ -2,6 +2,7 @@
 use super::{query_object, query_target, state};
 use crate::SavedQuerySqlEligibility;
 use crate::workspace::objects::MAX_RETAINED_BYTES;
+use crate::workspace::saved_query::sql::restoration::Inputs;
 use crate::workspace::{ObjectKind, ObjectTarget, State};
 
 fn authored() -> State {
@@ -73,25 +74,66 @@ fn scratch_row_action_refresh_keeps_parked_saved_sql_without_restoring_eligibili
 }
 
 #[test]
+fn overreserved_short_input_fits_when_its_actual_snapshot_payload_fits() {
+    let mut state = authored();
+    let mut text = String::new();
+    text.try_reserve_exact(12 * 1024 * 1024).unwrap();
+    text.push_str("UPDATE Items SET Score=Score+8");
+    let source_capacity = text.capacity();
+    let source_pointer = text.as_ptr();
+    assert!(state.set_saved_query_sql_text(text));
+    let epoch = state.saved_query_sql().unwrap().2;
+
+    // A separate public scratch input owns most remaining capacity. This makes
+    // charging another copy of the saved source's 12 MiB spare capacity fail,
+    // while copying its actual short text still fits in the live workspace.
+    let available = MAX_RETAINED_BYTES - state.object_bytes().unwrap();
+    let mut scratch = String::new();
+    scratch.try_reserve_exact(available - 64 * 1024).unwrap();
+    scratch.push_str("SELECT 7 AS OtherDraft");
+    assert!(state.replace_query_sql(scratch));
+    let resident = state.object_bytes().unwrap();
+    let remaining = MAX_RETAINED_BYTES - resident;
+    let copied_cost = Inputs::capture_bytes(&state.saved_query).unwrap();
+    assert!(remaining < source_capacity);
+    assert!(copied_cost <= remaining);
+    assert!(state.capture_workspace_layout_for_query_action().is_some());
+    assert_eq!(state.saved_query_sql().unwrap().1.as_ptr(), source_pointer);
+    assert_eq!(
+        state.saved_query_sql().unwrap().1,
+        "UPDATE Items SET Score=Score+8"
+    );
+    assert_eq!(state.saved_query_sql().unwrap().2, epoch);
+    assert!(state.saved_query_sql_dirty());
+    assert!(state.error.is_none());
+}
+
+#[test]
 fn snapshot_capacity_refusal_keeps_live_input_and_exposes_a_memory_diagnosis() {
     let mut state = authored();
     let old = state.active_object().unwrap();
+    let previous_epoch = state.saved_query_sql().unwrap().2;
+    let available = MAX_RETAINED_BYTES - state.object_bytes().unwrap();
+    let mut text = String::new();
+    text.try_reserve_exact(available).unwrap();
+    text.push_str("UPDATE Items SET Score=Score+9");
+    let source_pointer = text.as_ptr();
+    assert!(text.capacity() <= available);
+    assert!(state.set_saved_query_sql_text(text));
     let epoch = state.saved_query_sql().unwrap().2;
-    let capacity = MAX_RETAINED_BYTES * 3 / 4;
-    state
-        .saved_query
-        .sql
-        .as_mut()
-        .unwrap()
-        .proposed
-        .try_reserve_exact(capacity)
-        .unwrap();
-    assert!(state.object_bytes().unwrap() < MAX_RETAINED_BYTES);
+    assert_eq!(epoch, previous_epoch + 1);
+
+    let resident = state.object_bytes().unwrap();
+    assert!(resident <= MAX_RETAINED_BYTES);
+    let remaining = MAX_RETAINED_BYTES - resident;
+    let minimum_copy = Inputs::capture_bytes(&state.saved_query).unwrap();
+    assert!(remaining < minimum_copy);
     assert!(state.capture_workspace_layout_for_query_action().is_none());
     assert_eq!(state.active_object().as_ref(), Some(&old));
+    assert_eq!(state.saved_query_sql().unwrap().1.as_ptr(), source_pointer);
     assert_eq!(
         state.saved_query_sql().unwrap().1,
-        "UPDATE Items SET Score=Score+7"
+        "UPDATE Items SET Score=Score+9"
     );
     assert_eq!(state.saved_query_sql().unwrap().2, epoch);
     assert!(state.saved_query_sql_dirty());
