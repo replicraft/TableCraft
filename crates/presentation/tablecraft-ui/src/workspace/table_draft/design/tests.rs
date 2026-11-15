@@ -638,3 +638,5 @@ fn foreground_type_menu_can_extend_below_the_clipped_grid_without_changing_the_d
     assert_eq!(editor.draft.fields()[1].kind(), DraftFieldType::ShortText);
     assert!(harness.state().1.is_empty());
 }
+
+mod insertion;

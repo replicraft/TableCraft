@@ -11,7 +11,7 @@ use super::{Editor, grid::Event, rename};
 use crate::localization::{message, tr};
 use crate::workspace::{DocumentView, ObjectKind, State, ribbon::Icon};
 use egui::{Ui, WidgetInfo, WidgetType};
-use egui_extras::{Column, TableBuilder};
+use egui_extras::{Column, TableBody, TableBuilder};
 use tablecraft_builders::table::{
     DraftField, DraftFieldId, DraftFieldType, MAX_DRAFT_FIELDS, TableDraft,
 };
@@ -32,14 +32,30 @@ const KEY_SIZE: f32 = 12.0;
 const SELECTOR_HALF_WIDTH: f32 = 3.0;
 const SELECTOR_HALF_HEIGHT: f32 = 4.0;
 
-#[derive(Default)]
 pub(in crate::workspace) struct Design {
     pub(in crate::workspace) active: bool,
     pub(super) requested: Option<bool>,
     pub(super) delete_requested: Option<DraftFieldId>,
+    pub(super) insert_requested: Option<super::field_insert::Request>,
     selected: Option<DraftFieldId>,
+    selection_generation: Option<u64>,
     lookup: bool,
     pending_focus: Option<(DraftFieldId, activation::Target)>,
+}
+
+impl Default for Design {
+    fn default() -> Self {
+        Self {
+            active: false,
+            requested: None,
+            delete_requested: None,
+            insert_requested: None,
+            selected: None,
+            selection_generation: Some(0),
+            lookup: false,
+            pending_focus: None,
+        }
+    }
 }
 
 impl Design {
@@ -52,6 +68,15 @@ impl Design {
 
     pub(super) fn select(&mut self, field: DraftFieldId) {
         self.selected = Some(field);
+        // Exhaustion disables new queued insertions; it never wraps an old
+        // request back into authority or prevents ordinary field selection.
+        self.selection_generation = self
+            .selection_generation
+            .and_then(|value| value.checked_add(1));
+    }
+
+    pub(super) fn selection_generation(&self) -> Option<u64> {
+        self.selection_generation
     }
 
     pub(super) fn selected_field<'a>(&self, draft: &'a TableDraft) -> Option<&'a DraftField> {
@@ -303,7 +328,26 @@ pub(super) fn show(
                     }
                 })
                 .body(|mut body| {
+                    let available = editor.draft.fields().len() < MAX_DRAFT_FIELDS
+                        && editor.rename.is_none()
+                        && editor.properties.raw_edit_available();
+                    let before = editor.new_field.before().filter(|before| {
+                        editor
+                            .draft
+                            .fields()
+                            .iter()
+                            .any(|field| field.id() == *before)
+                    });
                     for field in editor.draft.fields() {
+                        if before == Some(field.id()) {
+                            new_field_commit |= pending_row(
+                                &mut body,
+                                &mut editor.new_field,
+                                &mut editor.properties,
+                                available,
+                                &mut content_bottom,
+                            );
+                        }
                         body.row(ROW_HEIGHT, |mut row| {
                             row.col(|ui| {
                                 crate::datasheet::grid_cell(ui, true);
@@ -531,33 +575,27 @@ pub(super) fn show(
                             });
                         });
                     }
-                    body.row(ROW_HEIGHT, |mut row| {
-                        row.col(|ui| {
-                            content_bottom = ui.max_rect().bottom();
-                            crate::datasheet::grid_cell(ui, true);
-                        });
-                        row.col(|ui| {
-                            crate::datasheet::grid_cell(ui, false);
-                            let available = editor.draft.fields().len() < MAX_DRAFT_FIELDS
-                                && editor.rename.is_none()
-                                && editor.properties.raw_edit_available();
-                            ui.add_enabled_ui(available, |ui| {
-                                new_field_commit |=
-                                    editor.new_field.show_name(ui, &mut editor.properties);
+                    if before.is_none() {
+                        // Even a revoked/missing anchor keeps authored input visible;
+                        // commit still refuses that identity rather than appending.
+                        new_field_commit |= pending_row(
+                            &mut body,
+                            &mut editor.new_field,
+                            &mut editor.properties,
+                            available,
+                            &mut content_bottom,
+                        );
+                    } else {
+                        body.row(ROW_HEIGHT, |mut row| {
+                            row.col(|ui| {
+                                content_bottom = ui.max_rect().bottom();
+                                crate::datasheet::grid_cell(ui, true);
                             });
+                            for _ in 0..3 {
+                                row.col(|ui| crate::datasheet::grid_cell(ui, false));
+                            }
                         });
-                        row.col(|ui| {
-                            crate::datasheet::grid_cell(ui, false);
-                            let available = editor.draft.fields().len() < MAX_DRAFT_FIELDS
-                                && editor.rename.is_none()
-                                && editor.properties.raw_edit_available();
-                            ui.add_enabled_ui(available, |ui| {
-                                new_field_commit |=
-                                    editor.new_field.show_type(ui, &mut editor.properties);
-                            });
-                        });
-                        row.col(|ui| crate::datasheet::grid_cell(ui, false));
-                    });
+                    }
                 });
             if let Some(selector) = columns.first() {
                 let unoccupied = egui::Rect::from_min_max(
@@ -668,4 +706,34 @@ fn consume_unmodified_delete(ui: &Ui) -> bool {
         });
         consumed
     })
+}
+
+fn pending_row(
+    body: &mut TableBody<'_>,
+    new_field: &mut new_field::NewField,
+    properties: &mut properties::editor::Editors,
+    available: bool,
+    content_bottom: &mut f32,
+) -> bool {
+    let mut commit = false;
+    body.row(ROW_HEIGHT, |mut row| {
+        row.col(|ui| {
+            *content_bottom = ui.max_rect().bottom();
+            crate::datasheet::grid_cell(ui, true);
+        });
+        row.col(|ui| {
+            crate::datasheet::grid_cell(ui, false);
+            ui.add_enabled_ui(available, |ui| {
+                commit |= new_field.show_name(ui, properties);
+            });
+        });
+        row.col(|ui| {
+            crate::datasheet::grid_cell(ui, false);
+            ui.add_enabled_ui(available, |ui| {
+                commit |= new_field.show_type(ui, properties);
+            });
+        });
+        row.col(|ui| crate::datasheet::grid_cell(ui, false));
+    });
+    commit
 }

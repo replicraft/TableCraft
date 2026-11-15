@@ -126,18 +126,24 @@ pub(in crate::workspace) fn home(ui: &mut Ui, t: &Localizer, families: &[String]
     });
 }
 
+pub(in crate::workspace) enum TableDesignCommand {
+    PrimaryKey,
+    DeleteRows,
+    InsertRows,
+}
+
 pub(in crate::workspace) fn design(
     ui: &mut Ui,
     t: &Localizer,
     primary_available: bool,
     primary_selected: bool,
-    primary_clicked: &mut bool,
     delete_available: bool,
-    delete_clicked: &mut bool,
-) {
+    insert_available: bool,
+) -> Option<TableDesignCommand> {
+    let mut selected = None;
     group(ui, &t.text("ribbon-tools"), |ui| {
         ui.horizontal(|ui| {
-            *primary_clicked |= super::command_toggle(
+            if super::command_toggle(
                 ui,
                 Icon::Key,
                 &t.text("ribbon-primary-key"),
@@ -146,7 +152,10 @@ pub(in crate::workspace) fn design(
                 CommandSize::Large,
             )
             .on_disabled_hover_text(t.text("ribbon-unavailable"))
-            .clicked();
+            .clicked()
+            {
+                selected = Some(TableDesignCommand::PrimaryKey);
+            }
             unavailable(ui, t, Icon::Builder, "ribbon-builder", CommandSize::Large);
             unavailable(
                 ui,
@@ -156,14 +165,19 @@ pub(in crate::workspace) fn design(
                 CommandSize::Large,
             );
             ui.vertical(|ui| {
-                unavailable(
+                if super::command(
                     ui,
-                    t,
                     Icon::InsertRows,
-                    "ribbon-insert-rows",
+                    &t.text("ribbon-insert-rows"),
+                    insert_available,
                     CommandSize::Small,
-                );
-                *delete_clicked |= super::command(
+                )
+                .on_disabled_hover_text(t.text("ribbon-unavailable"))
+                .clicked()
+                {
+                    selected = Some(TableDesignCommand::InsertRows);
+                }
+                if super::command(
                     ui,
                     Icon::DeleteRows,
                     &t.text("ribbon-delete-rows"),
@@ -171,7 +185,10 @@ pub(in crate::workspace) fn design(
                     CommandSize::Small,
                 )
                 .on_disabled_hover_text(t.text("ribbon-unavailable"))
-                .clicked();
+                .clicked()
+                {
+                    selected = Some(TableDesignCommand::DeleteRows);
+                }
                 unavailable(
                     ui,
                     t,
@@ -230,6 +247,7 @@ pub(in crate::workspace) fn design(
             );
         });
     });
+    selected
 }
 
 /// Additional tabs retain their complete command groups. Only qualified

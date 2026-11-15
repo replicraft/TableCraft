@@ -1,6 +1,6 @@
 //! Dense Access-style commands; unavailable controls remain disabled and inert.
 mod font_picker;
-mod groups;
+pub(super) mod groups;
 mod icons;
 pub(super) mod keyboard;
 

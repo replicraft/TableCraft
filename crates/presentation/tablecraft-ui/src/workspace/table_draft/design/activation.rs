@@ -33,7 +33,7 @@ pub(super) fn apply(editor: &mut Editor, request: Request) -> bool {
     else {
         return false;
     };
-    editor.design.selected = Some(field.id());
+    editor.design.select(field.id());
     editor.new_field.deactivate();
     request.response.ctx.request_repaint();
     match request.target {

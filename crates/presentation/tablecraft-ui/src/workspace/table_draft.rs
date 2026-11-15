@@ -3,6 +3,7 @@ mod close;
 mod creating;
 pub(in crate::workspace) mod design;
 pub(super) mod field_delete;
+mod field_insert;
 mod gallery;
 mod grid;
 mod header;
@@ -102,12 +103,38 @@ impl Editor {
             return false;
         };
         let kind = self.new_field.kind;
-        let Ok(id) = self.draft.add_named_field(kind, &self.new_field.name) else {
+        let insertion = self.new_field.before();
+        let position = if let Some(before) = insertion {
+            let Some(position) = self
+                .draft
+                .fields()
+                .iter()
+                .position(|field| field.id() == before)
+            else {
+                self.new_field.refuse();
+                self.error = true;
+                return false;
+            };
+            Some(position)
+        } else {
+            None
+        };
+        let declaration = match insertion {
+            Some(before) => {
+                self.draft
+                    .insert_named_field_before(before, kind, &self.new_field.name)
+            }
+            None => self.draft.add_named_field(kind, &self.new_field.name),
+        };
+        let Ok(id) = declaration else {
             self.new_field.refuse();
             self.error = true;
             return false;
         };
         self.record.append_prepared(id, kind, record_revision);
+        if let Some(position) = position {
+            self.record.move_last_prepared(position);
+        }
         self.design.select(id);
         self.new_field.committed();
         self.error = false;
@@ -225,6 +252,7 @@ impl State {
             .inner;
         let view_requested = editor.design.requested.take();
         let delete_requested = editor.design.delete_requested.take();
+        let insert_requested = editor.design.insert_requested.take();
         match event {
             Some(grid::Event::Save) => {
                 self.request_table_draft_save();
@@ -239,6 +267,9 @@ impl State {
         }
         if let Some(field) = delete_requested {
             self.request_table_draft_field_delete(field);
+        }
+        if let Some(request) = insert_requested {
+            self.insert_table_draft_field(request);
         }
         if let Some(design) = view_requested {
             if design {

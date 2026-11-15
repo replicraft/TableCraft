@@ -1,9 +1,11 @@
-//! One bounded, uncommitted Design row. It never owns a draft field identifier.
+//! One bounded, uncommitted Design row with no newly declared field identity.
 use super::{properties::editor::Editors, type_key, types};
 use crate::localization::tr;
 use egui::{Key, Modifiers, Ui, WidgetInfo, WidgetType};
 use std::borrow::Cow;
-use tablecraft_builders::table::{DraftFieldType, MAX_DRAFT_NAME_BYTES, MAX_DRAFT_NAME_UNITS};
+use tablecraft_builders::table::{
+    DraftFieldId, DraftFieldType, MAX_DRAFT_NAME_BYTES, MAX_DRAFT_NAME_UNITS,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Focus {
@@ -19,6 +21,7 @@ pub(in crate::workspace::table_draft) struct NewField {
     type_chosen: bool,
     active: bool,
     type_id: Option<egui::Id>,
+    before: Option<DraftFieldId>,
 }
 
 impl Default for NewField {
@@ -31,6 +34,7 @@ impl Default for NewField {
             type_chosen: false,
             active: false,
             type_id: None,
+            before: None,
         }
     }
 }
@@ -45,12 +49,25 @@ impl NewField {
     }
 
     pub(in crate::workspace::table_draft) fn editing(&self) -> bool {
-        self.active || self.pending()
+        self.active || self.pending() || self.before.is_some()
     }
 
     pub(in crate::workspace::table_draft) fn deactivate(&mut self) {
         self.active = false;
         self.focus = None;
+        if !self.pending() {
+            self.before = None;
+        }
+    }
+
+    pub(in crate::workspace::table_draft) fn before(&self) -> Option<DraftFieldId> {
+        self.before
+    }
+
+    pub(in crate::workspace::table_draft) fn insert_before(&mut self, field: DraftFieldId) {
+        self.before = Some(field);
+        self.active = true;
+        self.focus = Some(Focus::Name);
     }
 
     pub(in crate::workspace::table_draft) fn pending(&self) -> bool {
@@ -76,11 +93,12 @@ impl NewField {
         self.rejected = false;
         self.type_chosen = false;
         self.active = false;
+        self.before = None;
         self.focus = Some(Focus::Name);
     }
 
     fn cancel(&mut self, editors: &mut Editors) {
-        if !self.pending() || !editors.record_raw_edit() {
+        if (!self.pending() && self.before.is_none()) || !editors.record_raw_edit() {
             return;
         }
         self.committed();

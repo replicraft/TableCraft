@@ -668,6 +668,30 @@ not introduce native ALTER TABLE, persisted schema conversion, additional field
 types or an alternative record-save path. Pending schema saves and unresolved
 outcomes keep their existing editing guards in both views.
 
+### Insert Rows in an unsaved Design
+
+Table Design's existing Insert Rows command opens the bounded new-field editor
+immediately before the selected unsaved declaration. It retains an exact target
+field identity while the name and datatype are edited. A valid commit inserts
+one ordinary field; invalid/duplicate names remain editable, and Escape cancels
+only that pending row. An empty visual row is not a stored field or a supplied
+record value. Existing field identities, key/properties and relative order stay
+unchanged. Raw record input moves with its field identity; the new field starts
+Omitted rather than receiving NULL, a generated value or a displayed default.
+
+The Ribbon request is checked again after this frame's editors against the same
+selected field and schema/record/property revisions. Stale requests do nothing.
+The 255-field limit still includes the generated ID. Insertion before that first
+AutoNumber field is unavailable, preserving the current native creator's required
+position zero. Saved-table Insert Rows remains disabled: its separate blank-row
+addition workflow appends a field and does not qualify positional ALTER TABLE.
+
+Save still follows the existing table-name confirmation, consuming schema review,
+save actor, acknowledgment and guarded reopening. Pending first-record input is
+retained for its own separate review/save. Source and rendering qualification of
+this Insert Rows binding remain pending; prior dated checks below are historical.
+The retained Design capture shows the command/grid, but not its interaction.
+
 ### Number Field Size and Decimal declarations
 
 Number is one authoring type with seven explicit Field Size choices, following

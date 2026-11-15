@@ -2,6 +2,7 @@
 pub(super) mod menus;
 mod view;
 
+use super::ribbon::groups::TableDesignCommand;
 use super::{Action, DocumentView, State, ribbon};
 use ribbon::{CommandSize, Icon, command, group};
 
@@ -38,27 +39,29 @@ impl State {
                 self.view_menu(ui, actions);
             });
             if self.ribbon_tab == ribbon::Tab::TableDesign {
-                let mut primary_clicked = false;
-                let mut delete_clicked = false;
-                ribbon::design(
+                match ribbon::design(
                     ui,
                     &t,
                     self.can_toggle_table_draft_primary_key(),
                     self.table_draft_primary_key_selected(),
-                    &mut primary_clicked,
                     self.can_delete_selected_table_draft_field()
                         || self.can_delete_selected_saved_field(),
-                    &mut delete_clicked,
-                );
-                if primary_clicked {
-                    self.toggle_table_draft_primary_key();
-                }
-                if delete_clicked {
-                    if self.table_draft_design_visible() {
-                        self.queue_delete_selected_table_draft_field();
-                    } else {
-                        self.begin_selected_saved_field_drop();
+                    self.can_insert_selected_table_draft_field(),
+                ) {
+                    Some(TableDesignCommand::PrimaryKey) => {
+                        self.toggle_table_draft_primary_key();
                     }
+                    Some(TableDesignCommand::InsertRows) => {
+                        self.queue_insert_selected_table_draft_field();
+                    }
+                    Some(TableDesignCommand::DeleteRows) => {
+                        if self.table_draft_design_visible() {
+                            self.queue_delete_selected_table_draft_field();
+                        } else {
+                            self.begin_selected_saved_field_drop();
+                        }
+                    }
+                    None => {}
                 }
                 return;
             }

@@ -77,6 +77,12 @@ impl RowDraft {
         self.revision = revision;
     }
 
+    /// The matching model insertion already succeeded after append reservation.
+    /// Moving the new omitted entry keeps all prior raw String owners intact.
+    pub(super) fn move_last_prepared(&mut self, position: usize) {
+        self.entries[position..].rotate_right(1);
+    }
+
     pub(super) fn prepend_generated_primary(&mut self, field: DraftFieldId, revision: u64) {
         self.entries.insert(
             0,
