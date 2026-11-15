@@ -132,3 +132,30 @@ fn literal_prompt_brackets_and_short_text_width_survive_full_image_creation() {
     let source = raw::source(Case::MissingStorage, expected);
     check(&source, expected, spec, &[None]);
 }
+
+#[test]
+fn full_native_after_accepts_a_255_utf16_unit_765_utf8_byte_literal_prompt() {
+    let prompt = "新".repeat(255);
+    assert_eq!(prompt.encode_utf16().count(), 255);
+    assert_eq!(prompt.len(), 765);
+    let projections = [field("Id", None, None)];
+    let raw_projections = [raw::Projection {
+        expression: "[Id]",
+        alias: None,
+    }];
+    let parameters = [Parameter {
+        name: &prompt,
+        data_type: ParameterType::Int32,
+    }];
+    let raw_parameters = [raw::Parameter {
+        name: &prompt,
+        native_type: 4,
+        length: None,
+    }];
+    let mut expected = request(&raw_projections);
+    expected.parameters = &raw_parameters;
+    let source = raw::source(Case::Ordinary, expected);
+    let mut spec = plain(&projections);
+    spec.parameters = &parameters;
+    check(&source, expected, spec, &[Some(0)]);
+}

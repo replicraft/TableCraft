@@ -399,3 +399,6 @@ mod comparison;
 
 #[path = "editing_columns/parameters.rs"]
 mod parameters;
+
+#[path = "editing_columns/parameter_names.rs"]
+mod parameter_names;

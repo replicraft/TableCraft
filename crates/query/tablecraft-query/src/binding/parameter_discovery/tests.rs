@@ -272,3 +272,5 @@ fn positive_metadata_mode_preserves_existing_named_domain_and_crosstab_paths() {
     );
     assert_eq!(data.scans.get(), 0);
 }
+
+mod parameter_names;
