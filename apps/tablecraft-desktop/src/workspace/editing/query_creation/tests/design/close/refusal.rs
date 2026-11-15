@@ -12,6 +12,11 @@ use tablecraft_ui::SavedQuerySqlError;
 fn unsupported_saved_alias_close_save_cancels_deferred_open_and_retains_the_actual_dirty_design() {
     let (directory, path, case, clock, mut harness) = opened();
     saved(&mut harness, "Saved");
+    let initial_clock_calls = clock.calls();
+    assert_eq!(
+        initial_clock_calls, 0,
+        "opening and inspection stay clock-free"
+    );
     let tab = harness.state().state.active_object().unwrap();
     // NO_CLONE: Preserve an independent exact baseline while the same live saved
     // editor builds and retains a different proposed SQL string after refusal.
@@ -92,8 +97,8 @@ fn unsupported_saved_alias_close_save_cancels_deferred_open_and_retains_the_actu
     );
     assert_eq!(
         clock.calls(),
-        0,
-        "existing-query refusal must not enter new-object review"
+        initial_clock_calls + 1,
+        "the selected existing SELECT replacement review captures one modification DATE"
     );
     assert_eq!(std::fs::read(&path).unwrap(), case.before);
     assert_eq!(std::fs::read(&other).unwrap(), case.before);
@@ -108,6 +113,10 @@ fn unsupported_saved_alias_close_save_cancels_deferred_open_and_retains_the_actu
     assert_eq!(harness.state().state.active_object().as_ref(), Some(&tab));
     assert!(harness.state().state.has_modified_query_design());
     assert!(harness.state().deferred_draft_action.is_none());
-    assert_eq!(clock.calls(), 0);
+    assert_eq!(
+        clock.calls(),
+        initial_clock_calls + 1,
+        "closing after refusal must not repeat the modification-clock capture"
+    );
     assert_eq!(std::fs::read(path).unwrap(), case.before);
 }
