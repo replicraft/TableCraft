@@ -7,7 +7,8 @@ the desktop connects scratch SQL Save, checked Design Build-to-Save and authored
 saved-query Save As to the shared creation review, consuming save worker and
 guarded reopen. Save As uses the current authored SQL, including a dirty saved
 editor; copying the stored definition remains a separate Runtime request.
-Ordinary existing-query Save retains the TCQE expression-replacement route below.
+Ordinary existing SELECT Save positively selects the TCQE expression-edit or
+TCQR full-definition replacement route below.
 
 A new query first asks for its name. OK starts the source-bound review and save;
 there is no additional mutation confirmation. Cancel issues no native request.
@@ -49,14 +50,15 @@ owner, established by the accepted Build/Run or selected Datasheet transition;
 historical row provenance cannot choose the current authoring model. Design Run
 owns its pending Results view before rows arrive. SQL-owned Results keeps current
 raw SQL for Save/Close-Save, while Design-owned Results keeps its typed draft.
-Saved SQL View uses its existing original/proposed close and TCQE save route.
+Saved SQL View uses its original/proposed close and positively selected native
+expression-edit or SELECT-replacement save route.
 
 Created publication preserves exact authored original/proposed strings and their
 text epoch. Ordinary edit eligibility comes from a separate real Runtime inspection,
 not from the Created receipt or display/canonical formatting. That observation may
 retain canonical stored SQL for later source comparison without rewriting authored
 text or Design. A later inspection compares against the actual stored observation;
-a changed source still refuses. Successful TCQE replacement retires that observation
+a changed source still refuses. Successful ordinary replacement retires that observation
 and reacquires the new stored fact. Stale or failed replies cannot publish it.
 
 **Native scope:** creation retains separate Constant, Local and clause-bearing
@@ -74,11 +76,11 @@ property storage. Missing MSysQueries initialization retains its own checked
 native effect. Existing system DATA/index topology, append capacity, active/opaque
 payloads and the other [source restrictions](../access/queries/NATIVE_QUERY_CREATION.md)
 still govern admission. Source-free general expressions, joins, named/derived or
-external sources, other query bodies, indexed real-template catalogs and older
-write profiles remain unfinished. General existing-definition Save, QueryDef
-rename/delete and broader physical growth are separate remaining work. The
-independent replacement candidate grants no normal publication authority;
-ordinary TCQE replacement retains its actual eligibility observation.
+external sources and other query bodies remain unfinished. Indexed system
+catalogs have a separate Constant-only source; indexed Local/general creation and
+replacement, older write profiles, QueryDef rename/delete and broader physical
+growth remain separate work. Ordinary SELECT replacement consumes its actual
+TCQR plan through Runtime; inert candidates never grant publication authority.
 
 The [15 November Save checkpoint](../../tests/results/queries/querydef-select-save-workflows-2026-11-15.json)
 records complete images, consuming reviews, guarded reopen, SQL/QBE Save and
@@ -144,6 +146,26 @@ read-only, while a source without qualified SQL shows the unavailable placeholde
 
 ## Current native boundary
 
+Reviewed UPDATE Run is a row action rather than QueryDef persistence. After its
+native ACK and fresh Open, the shared authoring source can retain a dirty UPDATE
+Design over the original stored SELECT. The [combined checkpoint](../../tests/results/queries/query-save-update-protected-native-2026-11-15.json)
+records actual saved-authoring prompt Cancel/No/Yes restoration and the passing
+Runtime observation rerun, while retaining the initial fixture-only failure. UPDATE definition
+Save/Save As remains unfinished.
+
+Ordinary SELECT Save uses a positively selected expression-edit or full-definition
+replacement plan. The [TCQR route](../access/queries/NATIVE_QUERY_REPLACEMENT.md#normal-save-services)
+retains actual query identity/name/DateCreate, captures DateUpdate once and can
+replace qualified declarations, aliases, projections, criteria and SELECT modifiers.
+It uses complete native source/image proof and its own original/V3 recovery,
+followed by the existing worker ACK and full-image guarded reopen. Exact authored
+SQL, current Design and parked dirty owners remain distinct from canonical stored
+observations. Current Runtime/Desktop and source-pinned feature results are in the
+[combined checkpoint](../../tests/results/queries/query-save-update-protected-native-2026-11-15.json);
+earlier expression-only results do not establish the added route.
+
+The expression-only route retains the narrower scope below.
+
 The complete-SQL route reviews existing projection and WHERE expressions in a
 qualified local SELECT against actual saved fragments from the same immutable
 ACE 16 image. Multiple saved definitions and MSysQueries DATA pages can coexist.
@@ -161,9 +183,9 @@ record-placement owner while preserving the file length, logical index roots
 and every byte outside its proved scope. Unsupported topology, parameters,
 compiled/cache/property payloads and unqualified ownership still refuse.
 
-`ReviewQuerySql` returns a distinct `ReviewedQuerySql` capability for
-`SaveWorker::start_query_sql`. Its ordered native request uses `TCQE0002` and the
-existing fixed-image checked V1 journal. Request version and journal version are
+`ReviewQuerySql` returns a consuming `ReviewedQuerySql` capability for
+`SaveWorker::start_query_sql`. A selected expression-edit plan uses `TCQE0002` and
+the existing fixed-image checked V1 journal. Request version and journal version are
 separate. The low-level literal review/`ReviewedQueryExpression`/TCQE0001 route
 keeps its original same-length, one-query, five-fragment language exactly; neither
 decoder retries a failed request as the other version. The
@@ -177,8 +199,8 @@ The host neither slices SQL nor encodes native fragments.
 
 The existing-expression replacement route does not create a QueryDef, implement
 Save As or initialize MSysQueries; those belong to the separate creation service
-above. Neither route qualifies broader query shapes or establishes Access 97–2019
-write parity. Independent SDK observations, TableCraft byte preservation and
+above. Each selected plan retains its own source/serializer restrictions; these
+services do not establish Access 97–2019 write parity. Independent SDK observations, TableCraft byte preservation and
 Microsoft Access behavior remain separate evidence. Native Microsoft Access
 save/reopen, DateUpdate/events and Windows execution comparisons remain unrun.
 The saved-SQL status/close surfaces have no retained native Access interaction

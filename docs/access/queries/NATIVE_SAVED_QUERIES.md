@@ -52,6 +52,26 @@ global orphan fragments, required headers, duplicate clauses, type/flag consiste
 dependencies and executable query completeness are not audited. Empty/unknown/
 incomplete metadata does not authorize SQL execution or a later write.
 
+## Owned UPDATE reconstruction
+
+`tablecraft-access::reconstruct_saved_update` separately consumes an actual
+`SavedQueryDefinition` into `SavedUpdate`: unchanged native fragments/identity
+plus owned SQL `Statement::Update`. The adapter recognizes the UPDATE catalog
+family and Type4; ordered Column.Name2 targets are strictly parsed as fields and
+Column.Expression remains the right-hand expression. Parameters, sources,
+qualified join forests and optional WHERE use the existing syntax owners and
+cumulative cancellation/resource controls. Boundary roles and singleton payloads
+remain validated. Current Flags admission is absent/zero; other modifiers and
+unrelated roles refuse.
+
+This API does not bind tables, inspect user rows, prompt, evaluate expressions,
+open providers or issue action/save authority. `SavedRead` remains retrieval-only;
+CLI saved retrieval and native UPDATE persistence are not expanded by this API.
+Raw fragment inspection remains available for unsupported definitions. The
+[combined checkpoint](../../../tests/results/queries/query-save-update-protected-native-2026-11-15.json)
+records the actual primary-reference reconstruction and adapter regressions,
+separately from historical SELECT records and Windows/Access execution.
+
 ## CLI
 
 ```sh

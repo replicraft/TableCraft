@@ -1,0 +1,3304 @@
+{
+  "date": "2026-11-15",
+  "platform": "Darwin arm64",
+  "scope": "Current normal SELECT replacement Save, QBE UPDATE Run/authoring restoration, inert saved UPDATE reading, Constant-only indexed-system source/protected native-role qualification.",
+  "qualification_status": "local_release_headless_with_explicit_sources_and_retained_failed_baseline",
+  "source_commit": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+  "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+  "source_equivalence": {
+    "tested_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+    "tested_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+    "publication_equivalent_revision": "d3d9016263cc035c19c5d15ca7f5db8301f6b73a",
+    "publication_equivalent_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+    "basis": "Root-supplied identity-only rewrite attestation; trees equal; execution revisions remain unchanged"
+  },
+  "baseline_result": "failed: one Runtime fixture-name collision; failed log remains failed",
+  "baseline_results_artifact": {
+    "path": ".cache/access-gui-integration-protected-selective-results-20261115.json",
+    "bytes": 8914,
+    "sha256": "4c4266037928d500c41c61493951a0bf0051d6526a9e2aa4031ec0f38cfee8e9"
+  },
+  "baseline_checks": [
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-targets",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 92.15,
+      "log": ".cache/access-gui-integration-protected-selective-strict-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-strict-20261115.log",
+        "bytes": 14801,
+        "sha256": "e92c7bb498c174b7d9efeb13f8b43c95a62769e54aba967793f0e27bbb8db647"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "libraries",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "--lib",
+        "--all-features",
+        "--no-fail-fast",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 101,
+      "seconds": 329.72,
+      "log": ".cache/access-gui-integration-protected-selective-libraries-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-libraries-20261115.log",
+        "bytes": 625619,
+        "sha256": "57677c8d2faa54b58172d1e755d8775deaee5c5cf32ade59b3752742a5fcadc3"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 370,
+            "failed": 0,
+            "ignored": 2,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 14.98,
+          "summary": "test result: ok. 370 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 14.98s",
+          "ignored_cases": [
+            "editing::offline::apply::tests::large_retained_native_plan_applies_and_reopens_with_paid_limits_and_cancel_ownership",
+            "saved::update::tests::primary_query_database_reconstructs_actual_saved_update_without_execution"
+          ]
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 2300,
+            "failed": 0,
+            "ignored": 273,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 13.06,
+          "summary": "test result: ok. 2300 passed; 0 failed; 273 ignored; 0 measured; 0 filtered out; finished in 13.06s",
+          "ignored_cases": [
+            "collation::like_units::tests::emit_french_like_dictionary",
+            "collation::like_units::tests::emit_general_like_dictionaries",
+            "properties::framing::tests::genuine_passive_bag_is_complete_and_permissive_record_tails_do_not_become_authority",
+            "properties::framing::tests::strict_property_framing_pays_metadata_pools_and_checks_every_cancel_boundary",
+            "queries::creation::tests::indexed_template::actual_default_acl_owner_index_and_protected_data_corruption_refuse_without_a_candidate",
+            "queries::creation::tests::indexed_template::genuine_default_template_creation_matches_all_data_index_map_and_protected_bytes",
+            "queries::expression_edit::tests::sdk_complete_images_qualify_projection_where_multiple_pages_and_repeated_roots",
+            "queries::fitting::tests::retained_sdk_constant_expression_matches_complete_independent_after",
+            "table::indexes::mutation::insertion::primary_tests::wide_primary_is_normal_action_metadata_only_and_legacy_qualifier_stays_int32",
+            "table::indexes::mutation::tree::siblings::preview_tests::preview_collect_repair_and_audit_preserve_existing_internal_chain_contract",
+            "table::indexes::protected::tests::genuine_protected_membership_and_complete_query_after_match_independent_observations",
+            "table::indexes::protected::tests::nonempty_conceptual_declarations_and_explicit_work_refusals_do_not_gain_carriers",
+            "table::indexes::protected::tests::protected_mapping_child_foreign_key_and_all_index_memberships_refuse_corruption",
+            "table::indexes::protected::tests::selective_key_projection_does_not_materialize_unused_binary_but_full_source_still_checks_it",
+            "table::indexes::protected::tests::valid_empty_decimal_precision_scale_preserves_full_independent_after",
+            "table::mutation::create_index_tests::reference::export_frozen_secondary_index_sources_and_expectations",
+            "table::mutation::create_index_tests::reference::qualify_extracted_secondary_index_builder_complete_byte_identity",
+            "table::mutation::creation_catalog_name_sources::export_catalog_name_sources_for_read_only_comparison",
+            "table::mutation::creation_fixed_float_sources::export_fixed_ieee_sources_for_read_only_comparison",
+            "table::mutation::creation_fixed_sources::export_independent_fixed_creation_sources_for_read_only_comparison",
+            "table::mutation::creation_multiple_sources::export_multiple_table_sources_for_read_only_comparison",
+            "table::mutation::creation_sources::qualify_canonical_creation_originals_without_mutation",
+            "table::mutation::creation_v2_sources::qualify_canonical_creation_v2_originals_without_mutation",
+            "table::mutation::creation_v2_sources::rust_fixture::qualify_rust_canonical_sources_before_production_creator",
+            "table::mutation::creation_variable_capacity_sources::export_variable_capacity_sources_for_read_only_comparison",
+            "table::mutation::creation_variable_sources::export_variable_creation_sources_for_read_only_comparison",
+            "table::mutation::fixed::preserved::fixed_scalar_sources::genuine::qualify_genuine_preserved_fixed_scalar_expected_images_before_producer",
+            "table::mutation::fixed::preserved::fixed_scalar_sources::genuine::qualify_genuine_preserved_fixed_scalar_originals_before_expected_or_producer",
+            "table::mutation::fixed::preserved::int32::genuine_sources::qualify_genuine_preserved_int32_originals_before_expected_or_producer",
+            "table::mutation::fixed::preserved::joint_fixed_sources::native_expected::qualify_genuine_preserved_joint_fixed_expectations_before_producer",
+            "table::mutation::fixed::preserved::mixed_normal_sources::export_actual_rich_mixed_sources_and_literal_expectations_create_new",
+            "table::mutation::fixed::preserved::text::genuine_sources::qualify_genuine_preserved_short_text_originals_before_expected_or_producer",
+            "table::mutation::fixed::preserved::text::growing::genuine_sources::qualify_genuine_preserved_text_growth_expectations_before_producer",
+            "table::mutation::fixed::preserved::text::joint::genuine_sources::qualify_genuine_preserved_joint_text_fixed_expectations_before_producer",
+            "table::mutation::fixed_records::indexed::actions::tests::action_capture_is_source_bound_and_preserves_i32_update_admission",
+            "table::mutation::guards::native_events::originals::bind_nine_original_native_event_references_and_preserve_unresolved_names",
+            "table::mutation::index_create::generated_sources::candidates::genuine_secondary_index_candidates_match_all_prefrozen_images",
+            "table::mutation::index_create::generated_sources::diagnose_generated_secondary_index_original_source_admission",
+            "table::mutation::index_ownership::tests::actual_retained_index_member_roles_allow_only_canonical_physical_aliases",
+            "table::mutation::index_ownership::tests::index_members_cannot_share_other_physical_index_data_or_metadata_roles",
+            "table::mutation::index_ownership::tests::selected_index_members_cannot_be_column_owned_or_live_lval_pages",
+            "table::mutation::no_required_programs::action_tests::action_certificate_and_empty_or_nonempty_insert_refuse_a_null_mask_hiding_unknown_extra_bytes",
+            "table::mutation::no_required_programs::action_tests::action_certificate_binds_the_same_image_even_when_another_image_has_identical_bytes",
+            "table::mutation::no_required_programs::catalog::roots::tests::genuine_forwarding_counts_logical_roots_once_and_retains_hidden_body_identity",
+            "table::mutation::no_required_programs::catalog::roots::tests::scoped_reader_rejects_unowned_intermediate_even_when_root_and_terminal_are_owned",
+            "table::mutation::no_required_programs::catalog::roots::tests::unknown_flags_orphan_hidden_shared_terminal_and_cycle_refuse_before_catalog_semantics",
+            "table::mutation::no_required_programs::guid_prior_stages::observe_actual_no_required_prior_stages_for_existing_guid_originals",
+            "table::mutation::no_required_programs::ignore_null_prior_stages::observe_actual_no_required_prior_stages_for_existing_ignore_null_originals",
+            "table::mutation::no_required_programs::properties::tests::original_sentinel_publish_zero_qualifies_but_unknown_code_keys_types_flags_and_values_refuse",
+            "table::mutation::no_required_programs::resource_tests::genuine_certificate_and_full_capability_cancel_at_entry_middle_and_terminal_poll",
+            "table::mutation::no_required_programs::resource_tests::genuine_certificate_and_full_capability_require_each_exact_resource_pool",
+            "table::mutation::no_required_programs::tests::genuine_originals_bind_and_all_nine_present_empty_carriers_refuse",
+            "table::mutation::normal_before_change_sources::export::export_normal_before_change_originals_and_modeled_outcomes_create_exclusive",
+            "table::mutation::normal_delete::binary_tests::binary_delete_direct_proof_rejects_masked_data_row_history_map_and_inactive_tail_changes",
+            "table::mutation::normal_delete::binary_tests::binary_delete_direct_proof_requires_the_exact_original_masked_raw_witness",
+            "table::mutation::normal_delete::binary_tests::literal_binary_delete_proof_accepts_all_sources_reverse_orders_and_empty_tables",
+            "table::mutation::normal_delete::indexed::text::tests::text_delete_proof_accepts_only_literal_complete_images_and_protects_causal_bytes",
+            "table::mutation::normal_delete::integral_tests::literal_integral_delete_images_prove_and_raw_carrier_history_and_count_forgeries_refuse",
+            "table::mutation::normal_delete::node_delete_sources::retained_node_delete_sources_preserve_owned_topology_history_and_full_fences",
+            "table::mutation::normal_delete::node_retirement_sources::node_child_retirement_sources_preserve_residuals_maps_history_aliases_and_full_rows",
+            "table::mutation::normal_delete::node_retirement_tests::direct_proof_rejects_fence_row_map_retired_residual_history_and_data_changes",
+            "table::mutation::normal_delete::node_retirement_tests::literal_node_retirement_proof_accepts_both_orders_and_exact_empty_after_sources",
+            "table::mutation::normal_delete::node_sources::healthy_node_empty_insert_preserves_every_original_byte_after_qualification",
+            "table::mutation::normal_delete::node_sources::sdk_node_originals_have_complete_native_source_rows_aliases_and_owned_tree_membership",
+            "table::mutation::normal_delete::recursive_node_sources::recursive_node_originals_require_current_native17_source_constraints_and_complete_owned_tree",
+            "table::mutation::normal_delete::recursive_retirement_sources::recursive_retirement_sources_match_independent_raw_replay_and_current_native_admission",
+            "table::mutation::normal_delete::recursive_retirement_tests::direct_proof_rejects_fence_row_map_retired_residual_history_and_data_changes",
+            "table::mutation::normal_delete::recursive_retirement_tests::literal_node_retirement_proof_accepts_both_orders_and_exact_empty_after_sources",
+            "table::mutation::normal_delete::recursive_retirement_tests::recursive_proof_preserves_originally_unlinked_internal_levels",
+            "table::mutation::normal_delete::repeated_retirement_sources::repeated_retirement_sources_match_independent_raw_replay_and_current_native_admission",
+            "table::mutation::normal_delete::repeated_retirement_tests::direct_proof_rejects_fence_row_map_retired_residual_history_and_data_changes",
+            "table::mutation::normal_delete::repeated_retirement_tests::earlier_all_empty_images_are_readable_but_not_chain_history_authority",
+            "table::mutation::normal_delete::repeated_retirement_tests::literal_node_retirement_proof_accepts_both_orders_and_exact_empty_after_sources",
+            "table::mutation::normal_delete::sparse_numeric_tests::literal_sparse_delete_images_prove_and_raw_carrier_history_and_count_forgeries_refuse",
+            "table::mutation::normal_delete::tail_chain_sources::actual_before_tail_chain_sources_preserve_retired_residuals_and_full_native_admission",
+            "table::mutation::normal_delete::tests::genuine_property_ole_payload_survives_row_deletion_exactly",
+            "table::mutation::normal_eof::tests::eof_claim_refuses_future_owned_hint_and_cross_role_aliases_without_a_candidate",
+            "table::mutation::normal_eof::tests::eof_claim_requires_global_free_even_when_original_scalar_source_is_healthy",
+            "table::mutation::normal_eof::tests::eof_complete_physical_plans_pay_exact_pools_and_every_cancellation_boundary",
+            "table::mutation::normal_eof::tests::eof_selection_preserves_fitting_noop_and_empty_requests_without_unused_pages",
+            "table::mutation::normal_fitted::binary_tests::binary_empty_noop_stale_and_declared_fitting_capacity_are_checked_before_publication",
+            "table::mutation::normal_fitted::binary_tests::binary_literal_proof_rejects_data_mask_capacity_history_row_and_protected_changes",
+            "table::mutation::normal_fitted::binary_tests::binary_public_planning_has_exact_pools_and_cancellable_complete_proof",
+            "table::mutation::normal_fitted::binary_tests::binary_update_empty_and_nonempty_requests_reject_readable_unknown_and_noncanonical_metadata",
+            "table::mutation::normal_fitted::binary_tests::binary_update_public_fitting_and_auto_plans_match_literals_with_original_tcni5",
+            "table::mutation::normal_fitted::binary_tests::stale_binary_physical_comparison_pays_its_own_payload_pass_before_conflict",
+            "table::mutation::normal_fitted::binary_update_sources::fitting_binary_updates_preserve_source_capacity_history_and_complete_membership",
+            "table::mutation::normal_fitted::owned_growth::alternate_tests::alternate_owned_capacity_and_hint_exhaustion_refuse_atomically",
+            "table::mutation::normal_fitted::owned_growth::alternate_tests::alternate_owned_physical_limits_and_cancellation_return_no_partial_plan",
+            "table::mutation::normal_fitted::owned_growth::alternate_tests::alternate_owned_unknown_or_shared_roles_never_return_a_candidate",
+            "table::mutation::normal_fitted::owned_growth::alternate_tests::available_original_root_wins_even_when_another_owned_candidate_is_empty",
+            "table::mutation::normal_fitted::owned_growth::mixed_event_sources::genuine_mixed_page_event_source_and_literal_after_read_before_any_writer",
+            "table::mutation::normal_fitted::owned_growth::tests::final_available_slot_after_empty_deleted_entries_preserves_every_original_slot",
+            "table::mutation::normal_fitted::owned_growth::tests::healthy_original_with_exhausted_slot_directory_refuses_growth_atomically",
+            "table::mutation::normal_fitted::owned_growth::tests::physical_owned_growth_pays_exact_pools_and_cancels_before_returning_a_plan",
+            "table::mutation::normal_fitted::proof::external_growth_tests::external_terminal_growth_fresh_proof_reconstructs_whole_images_without_staged_descriptors",
+            "table::mutation::normal_fitted::proof::external_mixed_tests::external_mixed_literal_proof_rejects_moved_descriptor_slack_payload_maps_and_counts",
+            "table::mutation::normal_fitted::proof::external_retirement_tests::external_retirement_fresh_proof_reconstructs_source_relative_maps_parents_and_residuals",
+            "table::mutation::normal_fitted::proof::external_tests::external_long_fresh_proof_reconstructs_whole_images_without_staged_descriptors",
+            "table::mutation::normal_fitted::proof::inline_tests::inline_long_fresh_proof_reconstructs_whole_images_without_staged_descriptors",
+            "table::mutation::normal_fitted::sentinel_source_controls::malformed_selected_lval_pairs_fail_full_source_not_just_pair_count",
+            "table::mutation::normal_fitted::sentinel_source_controls::memo_metadata_cannot_become_a_fitted_target_through_scalar_text_projection",
+            "table::mutation::normal_fitted::sentinel_source_controls::selected_sentinel_properties_lval_and_marker_bind_without_mutation",
+            "table::mutation::normal_fitted::text::carrier_tests::carrier_proof_rejects_mask_modes_footer_inactive_tail_history_keys_and_counts",
+            "table::mutation::normal_fitted::text::carrier_tests::collation_equivalent_but_wrong_original_carriers_refuse_before_plan_publication",
+            "table::mutation::normal_fitted::text::carrier_tests::literal_carrier_plans_and_unchanged_compressed_cells_prove_without_any_planner",
+            "table::mutation::normal_fitted::text::tests::literal_text_proof_derives_raw_general_keys_and_rejects_protected_forgeries",
+            "table::mutation::normal_fitted::text::tests::text_binding_rejects_stale_exact_carriers_duplicate_rows_and_unknown_empty_siblings",
+            "table::mutation::normal_fixed_scalar_sources::export::export_fixed_scalar_before_change_sources_create_new",
+            "table::mutation::normal_fixed_sql_sources::export::export_fixed_sql_discriminator_sources_create_new",
+            "table::mutation::normal_insert::binary_proof_tests::binary_null_empty_and_batch_request_order_are_part_of_the_original_proof",
+            "table::mutation::normal_insert::binary_proof_tests::literal_binary_plans_prove_without_producer_and_reject_raw_causal_forgeries",
+            "table::mutation::normal_insert::clock::tests::literal_clock_and_no_read_outcomes_prove_and_causal_forgeries_refuse_without_stage",
+            "table::mutation::normal_insert::complete::tests::complete_batch_exact_pools_and_recorded_cancellation_boundaries_precede_effects",
+            "table::mutation::normal_insert::complete::tests::fresh_direct_proof_rejects_extra_page_each_map_claim_visibility_and_protected_bytes",
+            "table::mutation::normal_insert::complete::tests::two_page_complete_rows_match_literal_images_and_original_tcna4_wires",
+            "table::mutation::normal_insert::eof::tests::direct_literal_eof_proof_rejects_map_visibility_count_null_and_protected_complement_forgeries",
+            "table::mutation::normal_insert::eof::tests::full_eof_insert_pays_exact_resource_pools_and_every_real_trace_cancellation_boundary",
+            "table::mutation::normal_insert::eof::tests::literal_batch_and_single_eof_insert_and_metadata_selection_match_independent_images",
+            "table::mutation::normal_insert::eof_sources::represented_eof_insert_sources_preserve_original_ole_and_exact_three_map_claims",
+            "table::mutation::normal_insert::feff_tests::literal_escaped_images_pass_independent_proof_and_then_match_complete_plans",
+            "table::mutation::normal_insert::feff_tests::readable_unescaped_alias_cannot_satisfy_the_original_feff_insert_request",
+            "table::mutation::normal_insert::feff_tests::wide_boundary_zero_remains_a_precise_unsupported_representation",
+            "table::mutation::normal_insert::incrementing::companion_after_sources::companion_after_sources_match_presence_counter_physical_rows_and_full_protected_complement",
+            "table::mutation::normal_insert::incrementing::companion_original_sources::existing_numbered_originals_bind_middle_generator_aliases_deleted_high_and_actual_counter_source",
+            "table::mutation::normal_insert::incrementing::companion_sources::companion_originals_preserve_variable_fixed_and_inactive_carriers_before_generation",
+            "table::mutation::normal_insert::incrementing::companion_tests::literal_companion_images_prove_and_protected_bytes_counts_and_intent_refuse",
+            "table::mutation::normal_insert::incrementing::multi_index_sources::source_conversion_and_batch_preserve_full_source_and_all_physical_aliases",
+            "table::mutation::normal_insert::incrementing::multi_index_tests::literal_batch_proof_binds_request_order_generated_ids_two_pages_and_every_alias",
+            "table::mutation::normal_insert::incrementing::tests::literal_increment_images_and_empty_requests_prove_from_original_presence",
+            "table::mutation::normal_insert::indexed::proof::optional::tests::direct_optional_proof_rejects_direction_null_history_rows_and_original_carrier_changes",
+            "table::mutation::normal_insert::indexed::proof::optional::tests::four_literal_optional_directional_images_prove_without_insertion_stage_authority",
+            "table::mutation::normal_insert::indexed::proof::text::azl_tests::explicit_azl_literal_proofs_preserve_property_payloads_rows_and_noop_origins",
+            "table::mutation::normal_insert::indexed::proof::text::tests::text_insert_proof_accepts_only_literal_complete_images_and_protects_causal_bytes",
+            "table::mutation::normal_insert::indexed::proof::tree::tests::independent_node_proof_accepts_literal_growth_and_original_empty_images",
+            "table::mutation::normal_insert::indexed::proof::tree::tests::independent_node_proof_rejects_fence_row_partition_history_and_inactive_complement_changes",
+            "table::mutation::normal_insert::inline_tests::all_literal_inline_images_prove_without_a_writer_and_reject_causal_forgeries",
+            "table::mutation::normal_insert::integral_tests::literal_integral_insert_images_prove_and_raw_carrier_history_and_count_forgeries_refuse",
+            "table::mutation::normal_insert::multipage_sources::multipage_insert_sources_preserve_ole_and_coalesce_six_bits_in_three_map_bytes",
+            "table::mutation::normal_insert::node_sources::node_insert_sources_preserve_owned_topology_and_explicit_population_partitions",
+            "table::mutation::normal_insert::omitted::date_tests::literal_date_after_images_pass_independent_proof_and_bit_mask_count_request_forgeries_fail",
+            "table::mutation::normal_insert::review_tests::explicit_empty_text_requires_its_real_insert_declaration",
+            "table::mutation::normal_insert::review_tests::healthy_full_slot_directory_refuses_even_when_record_byte_capacity_remains",
+            "table::mutation::normal_insert::review_tests::whole_batch_exhausts_original_byte_capacity_before_publishing_any_candidate",
+            "table::mutation::normal_insert::root_promotions::tests::literal_wider_root_promotions_prove_without_stage_or_prepared_index_facts",
+            "table::mutation::normal_insert::root_promotions::tests::manual_wider_proof_rejects_children_row_partition_history_masks_and_opaque_residuals",
+            "table::mutation::normal_insert::root_split::compound::tests::literal_compound_direct_proof_rejects_data_index_map_history_and_cardinality_forgeries",
+            "table::mutation::normal_insert::root_split::tests::complete_requests_match_both_literal_split_images_and_keep_original_tcna4_data",
+            "table::mutation::normal_insert::root_split::tests::literal_direct_proof_rejects_wrong_children_maps_history_tails_records_and_geometry",
+            "table::mutation::normal_insert::single_eof_sources::single_eof_insert_sources_qualify_healthy_near_capacity_and_one_new_visible_row",
+            "table::mutation::normal_insert::sparse_numeric_tests::literal_sparse_insert_images_prove_and_raw_carrier_history_and_count_forgeries_refuse",
+            "table::mutation::normal_insert::tests::complete_original_requests_match_literal_after_and_empty_keeps_image",
+            "table::mutation::normal_insert::tests::original_insert_exact_pools_and_cancellation_never_return_partial_plan",
+            "table::mutation::normal_insert::tests::original_payload_metadata_null_and_count_forgeries_fail_fresh_proof",
+            "table::mutation::normal_insert::tests::unsupported_new_lval_wide_switch_text_empty_text_and_wrong_carriers_refuse_without_plan",
+            "table::mutation::normal_insert::wide_primary_tests::literal_wide_primary_images_use_exact_carriers_and_reject_wrong_key_or_history",
+            "table::mutation::normal_nullable_fixed_int32_sources::export::export_nullable_fixed_int32_sources_create_new",
+            "table::mutation::normal_ordinary::generated_companion_original_sources::existing_generated_companion_originals_report_canonical_source_and_fixed_capability_without_staging",
+            "table::mutation::normal_ordinary::generated_companion_update_sources::generated_companion_score_sources_preserve_counters_defaults_and_full_canonical_source",
+            "table::mutation::normal_ordinary::generated_companion_update_tests::literal_score_proof_preserves_generated_counter_defaults_deleted_rows_and_index_complement",
+            "table::mutation::normal_ordinary::guid::proof::tests::indexed_guid_literal_populations_and_protected_bytes_have_fresh_proof",
+            "table::mutation::normal_ordinary::indexed::proof::binary_id::literal_id_primary_replay_rejects_other_bytes_wrong_counts_and_stale_requests",
+            "table::mutation::normal_ordinary::indexed::proof::ignore_null::independent_proof_refuses_required_unique_and_ambiguous_family_requests",
+            "table::mutation::normal_ordinary::indexed::proof::ignore_null::literal_omission_population_history_and_preservation_are_independently_proved",
+            "table::mutation::normal_ordinary::proof::guid::guid_native_permutation_and_inactive_null_payload_have_independent_full_image_proof",
+            "table::mutation::normal_ordinary::proof::ieee::ieee_literal_pairs_and_protected_bit_forgeries_have_independent_proof",
+            "table::mutation::normal_ordinary::proof::small_integral::byte_int16_literal_spans_and_null_inactive_bytes_are_independently_proved",
+            "table::mutation::normal_ordinary::retained_binary_marker_tests::action_certificate_cannot_substitute_for_sealed_canonical_update_source",
+            "table::mutation::normal_ordinary::retained_binary_marker_tests::literal_marker_plans_replay_complete_images_and_refuse_protected_bytes_counts_and_witnesses",
+            "table::mutation::normal_ordinary::retained_numeric_sources::genuine_retained_numeric_sources_admit_before_mutation",
+            "table::mutation::normal_ordinary::retained_numeric_sources::retained_numeric_source_limits_and_cancellation_never_publish_partial_admission",
+            "table::mutation::normal_ordinary::retained_selection_tests::retained_wide_indexed_empty_groups_still_refuse_before_any_mutation",
+            "table::mutation::normal_ordinary::retained_selection_tests::unchanged_wide_indexes_do_not_hide_unindexed_marker_during_capability_preflight",
+            "table::mutation::normal_ordinary::wide::node_tests::direct_wider_proof_refuses_stale_original_expected_carriers",
+            "table::mutation::normal_ordinary::wide::node_tests::literal_wider_indexed_plans_pass_fresh_manual_proof_in_both_original_orders",
+            "table::mutation::normal_ordinary::wide::node_tests::manual_wider_proof_rejects_history_row_mask_map_padding_and_original_tail_changes",
+            "table::mutation::normal_ordinary::wide::proof::ordinary_siblings::literal_wide_proof_protects_boolean_text_binary_footer_maps_and_complete_index_storage",
+            "table::mutation::normal_ordinary::wide::tests::direct_wider_proof_refuses_stale_original_expected_carriers",
+            "table::mutation::normal_ordinary::wide::tests::literal_wider_indexed_plans_pass_fresh_manual_proof_in_both_original_orders",
+            "table::mutation::normal_ordinary::wide::tests::manual_wider_proof_rejects_history_row_mask_map_padding_and_original_tail_changes",
+            "table::mutation::normal_ordinary::wide_leaf_compression_sources::wider_leaf_compression_source_eight_contexts_replay_complete_images_before_mutation",
+            "table::mutation::normal_ordinary::wide_node_original_sources::wide_node_originals_require_current_native17_source_and_complete_owned_trees",
+            "table::mutation::normal_ordinary::wide_node_update_sources::wider_node_update_sources_require_full_independent_replay_and_complete_current_source",
+            "table::mutation::normal_ordinary::wide_primary_prefix_sources::wider_primary_prefix_growth_source_eight_contexts_replay_complete_images_before_mutation",
+            "table::mutation::normal_ordinary::wide_root_promotion_sources::wider_root_promotions_source_eight_contexts_replay_complete_images_before_mutation",
+            "table::mutation::normal_ordinary::wide_split_original_sources::wider_split_originals_require_current_source_complete_aliases_and_represented_future_cells",
+            "table::mutation::normal_ordinary::wide_update_original_sources::wider_indexed_update_originals_require_actual_native17_source_and_all_alias_reads",
+            "table::mutation::normal_ordinary::wide_update_sources::wider_indexed_update_sources_require_complete_raw_replay_native_source_and_all_aliases",
+            "table::mutation::normal_ordinary_sources::alternate_owned::genuine_alternate_preowned_data_sources_and_growth_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::alternate_owned_second::alternate_owned_second_sources_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::binary_delete::binary_delete_original_and_literal_after_views_have_exact_membership_and_preservation",
+            "table::mutation::normal_ordinary_sources::binary_id_update::binary_id_sources_have_exact_primary_membership_and_full_source",
+            "table::mutation::normal_ordinary_sources::binary_indexed::binary_original_and_literal_after_views_have_exact_rows_keys_aliases_and_preservation",
+            "table::mutation::normal_ordinary_sources::byte_int16_update::literal_byte_int16_spans_preserve_complement_and_observe_source_admission",
+            "table::mutation::normal_ordinary_sources::competing_owned::competing_owned_reservations_sources_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::compound_eof::independent_compound_owned_and_eof_source_views",
+            "table::mutation::normal_ordinary_sources::compound_root_split::existing_compound_data_and_index_root_split_views_have_complete_source_coverage",
+            "table::mutation::normal_ordinary_sources::constant_default_originals::constant_defaults_are_typed_metadata_and_original_values_remain_explicit",
+            "table::mutation::normal_ordinary_sources::constant_default_sources::literal_default_omission_and_supplied_null_images_preserve_original_properties_and_bytes",
+            "table::mutation::normal_ordinary_sources::creation_constant_defaults::literal_constant_default_sources_preserve_metadata_presence_values_and_whole_bytes",
+            "table::mutation::normal_ordinary_sources::creation_date_defaults::date_default_literals_have_exact_bits_properties_presence_and_full_readonly_source",
+            "table::mutation::normal_ordinary_sources::creation_defaults::export_literal_creation_default_sources",
+            "table::mutation::normal_ordinary_sources::creation_integral_primary::export_literal_wide_primary_creation_sources",
+            "table::mutation::normal_ordinary_sources::creation_primary::export_literal_manual_primary_creation_sources",
+            "table::mutation::normal_ordinary_sources::creation_properties::export_literal_creation_property_sources",
+            "table::mutation::normal_ordinary_sources::eof_allocation::genuine_eof_allocation_sources_and_literal_after_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::export::export_ordinary_content_sources_and_literal_expectations",
+            "table::mutation::normal_ordinary_sources::external_lval_continuation::external_lval_growth_and_page_retirement_sources_have_full_ordinary_source",
+            "table::mutation::normal_ordinary_sources::external_lval_mixed::mixed_external_retirement_sources_have_exact_bytes_and_full_ordinary_source",
+            "table::mutation::normal_ordinary_sources::external_lval_originals::external_lval_sdk_originals_have_full_current_ordinary_source",
+            "table::mutation::normal_ordinary_sources::external_lval_update::external_lval_reuse_sources_read_full_rows_aliases_orphans_and_ordinary_source",
+            "table::mutation::normal_ordinary_sources::forwarded_delete::forwarded_delete_source_views_preserve_terminal_and_read_zero_live_rows",
+            "table::mutation::normal_ordinary_sources::genuine_targets::genuine_targets_and_literal_after_views_pass_native_read_checks",
+            "table::mutation::normal_ordinary_sources::guid_tuple_originals::fitted_guid_tuples_keep_complete_eligible_membership_and_observe_source",
+            "table::mutation::normal_ordinary_sources::guid_update_originals::existing_guid_originals_keep_data_keys_and_observe_source_admission",
+            "table::mutation::normal_ordinary_sources::guid_update_originals::indexed_updates::independently_authored_indexed_guid_updates_keep_complete_source_and_membership",
+            "table::mutation::normal_ordinary_sources::guid_update_originals::score_plan::original_score_plan_preserves_every_guid_owner_and_old_target_policy",
+            "table::mutation::normal_ordinary_sources::guid_update_spans::literal_unindexed_guid_states_preserve_all_other_bytes_and_observe_source_admission",
+            "table::mutation::normal_ordinary_sources::ieee_update::existing_ieee_pairs_read_exact_bits_and_observe_current_source_admission",
+            "table::mutation::normal_ordinary_sources::ignore_null_update::existing_ignore_null_single_key_images_keep_membership_history_and_native_source_status",
+            "table::mutation::normal_ordinary_sources::indexed_association_originals::original_two_page_geometry_and_index_membership_pass_native_admission",
+            "table::mutation::normal_ordinary_sources::indexed_delete::genuine_indexed_delete_literals_read_all_aliases_and_preserve_complete_complement",
+            "table::mutation::normal_ordinary_sources::indexed_delete_desc_nullable::genuine_desc_nullable_delete_literals_read_all_aliases_and_protect_complete_complement",
+            "table::mutation::normal_ordinary_sources::indexed_insert::original_only_manual_indexed_insert_views_have_complete_alias_membership",
+            "table::mutation::normal_ordinary_sources::indexed_insert_association::source_only_cross_page_rows_keys_aliases_and_complete_complement_match",
+            "table::mutation::normal_ordinary_sources::indexed_insert_desc_nullable::nullable_desc_manual_indexed_insert_views_have_complete_alias_membership",
+            "table::mutation::normal_ordinary_sources::indexed_sources::export::export_ordinary_counter_index_sources_and_literal_expectations",
+            "table::mutation::normal_ordinary_sources::indexed_targets::export::export_ordinary_indexed_target_originals_and_literal_after_views",
+            "table::mutation::normal_ordinary_sources::inline_lval::inline_memo_ole_literal_sources_read_and_preserve_full_ordinary_closure",
+            "table::mutation::normal_ordinary_sources::inline_lval_update::inline_lval_update_literals_have_complete_read_and_ordinary_source",
+            "table::mutation::normal_ordinary_sources::inline_sources::export_larger_ordinary_sources_and_literal_expectations",
+            "table::mutation::normal_ordinary_sources::insert::original_only_insert_source_views_preserve_existing_rows_ole_properties_and_maps",
+            "table::mutation::normal_ordinary_sources::insert_feff::escaped_leading_feff_survives_and_unescaped_text_is_explicitly_a_reader_alias",
+            "table::mutation::normal_ordinary_sources::insert_multirow::multirow_insert_source_views_read_literal_order_and_preserve_original_bytes",
+            "table::mutation::normal_ordinary_sources::integral_cross_byte::cross_byte_native_ordinals_have_exact_masks_rows_and_complete_membership",
+            "table::mutation::normal_ordinary_sources::integral_extra_followons::fresh_numeric_followons_have_literal_images_and_complete_native_membership",
+            "table::mutation::normal_ordinary_sources::integral_extra_originals::extra_integral_originals_separate_native_readability_from_current_source_limits",
+            "table::mutation::normal_ordinary_sources::integral_followons::numeric_followons_separate_sparse_read_support_from_current_dense_source_admission",
+            "table::mutation::normal_ordinary_sources::integral_indexed::integral_currency_literal_insert_delete_views_have_exact_complete_membership_and_source",
+            "table::mutation::normal_ordinary_sources::native17_creation::export_literal_native17_creation_sources",
+            "table::mutation::normal_ordinary_sources::native17_sessions::export_literal_native17_session_sources",
+            "table::mutation::normal_ordinary_sources::normal_autonumber::export_increment_and_random_default_sources",
+            "table::mutation::normal_ordinary_sources::normal_clock_defaults::date_now_sources_have_exact_raw_bits_presence_properties_and_complete_action_source",
+            "table::mutation::normal_ordinary_sources::normal_delete::original_only_delete_source_views_preserve_payloads_and_read_zero_live_rows",
+            "table::mutation::normal_ordinary_sources::owned_growth::genuine_sentinel_owned_growth_sources_read_before_any_new_writer",
+            "table::mutation::normal_ordinary_sources::owned_growth_joint::genuine_joint_growth_null_mask_and_present_id_sources_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::owned_growth_second::genuine_forwarded_second_edit_sources_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::property_lval::genuine_marker_property_and_readonly_ole_views_qualify_before_any_writer",
+            "table::mutation::normal_ordinary_sources::retained_binary_marker::observe_canonical_update_source_admission_from_pinned_originals",
+            "table::mutation::normal_ordinary_sources::retained_binary_marker::retained_binary_marker_sources_have_exact_bytes_and_full_read_actions_coverage",
+            "table::mutation::normal_ordinary_sources::retained_numeric::genuine_numeric_indexes_and_literal_marker_overlays_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::root_split::existing_genuine_root_split_originals_and_models_have_complete_current_source_coverage",
+            "table::mutation::normal_ordinary_sources::text_azl::explicit_azl_originals_and_literal_inserts_have_complete_property_and_action_source",
+            "table::mutation::normal_ordinary_sources::text_cardinality::fitting_text_cardinality_views_have_exact_raw_and_complete_action_source",
+            "table::mutation::normal_ordinary_sources::text_new_key::new_text_family_update_keeps_history_and_has_complete_readonly_source",
+            "table::mutation::normal_ordinary_sources::text_storage_carriers::indexed_text_storage_carriers_require_complete_source_and_preserve_raw_capacity_keys_and_history",
+            "table::mutation::normal_ordinary_sources::text_update::actions::text_action_certificate_stays_bound_and_cardinality_uses_its_own_proof",
+            "table::mutation::normal_ordinary_sources::text_update::actions::unknown_text_declarations_aliases_and_map_roles_refuse_full_action_source",
+            "table::mutation::normal_ordinary_sources::text_update::text_views_have_exact_raw_generic_reads_and_complete_action_source",
+            "table::mutation::normal_ordinary_sources::wide_scalar::export_literal_wide_scalar_insert_sources",
+            "table::mutation::normal_ordinary_sources::wide_sibling_after::wider_numeric_sibling_after_sources_match_literal_requests_and_complete_canonical_reads",
+            "table::mutation::normal_ordinary_sources::wide_sibling_originals::observe_wider_numeric_sibling_fixed_capability_and_target_facts",
+            "table::mutation::normal_ordinary_sources::wide_sibling_originals::wider_numeric_sibling_originals_have_complete_raw_read_and_canonical_source",
+            "table::mutation::ordinary_content::definition::selected_lval::selected_genuine_ole_declarations_keep_their_exact_nonzero_lval_pair",
+            "table::mutation::ordinary_content::definition::selected_lval::selected_lval_tail_and_unknown_descriptor_derivatives_refuse",
+            "table::mutation::ordinary_content::definition::selected_lval::selected_memo_descriptor_law_is_separate_from_payload_qualification",
+            "table::mutation::ordinary_content::definition::tests::pinned_genuine_user_declarations_classify_three_fields_and_four_logical_aliases",
+            "table::mutation::query_expression_edit::binding::tests::sdk_roots_bind_multiple_definitions_pages_forwarding_and_retired_targets",
+            "transaction::intent::planning::requalification::growth::eof_allocation_requalifies_complete_grown_images_and_original_profile_seven",
+            "transaction::intent::planning::requalification::growth::owned_growth_requalifies_exact_original_profile_six_images",
+            "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_actual_plan_matches_literal_original_and_independent_after",
+            "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_pending_mixed_grown_eof_committed_and_settled_are_exact",
+            "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_stale_budget_cancel_and_foreign_after_keep_write_owners"
+          ]
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_builders"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 69,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 0.02,
+          "summary": "test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_query"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 182,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 0.01,
+          "summary": "test result: ok. 182 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          },
+          "status": "FAILED",
+          "counts": {
+            "passed": 509,
+            "failed": 1,
+            "ignored": 1,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 17.39,
+          "summary": "test result: FAILED. 509 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.39s",
+          "ignored_cases": [
+            "tests::editing::genuine_jet4::genuine_jet4_reviewed_cell_save_matches_independent_whole_image"
+          ]
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_sql"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 103,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 0.03,
+          "summary": "test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 822,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 10.28,
+          "summary": "test result: ok. 822 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.28s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [
+        {
+          "name": "saved::update::tests::cancellation_native_budget_and_parser_limits_precede_syntax_publication",
+          "status": "ok",
+          "line": 612,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::complete_native_order_sorts_assignments_but_one_null_key_preserves_physical_order",
+          "status": "ok",
+          "line": 617,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::duplicate_singletons_missing_payload_and_column_alias_conflicts_refuse",
+          "status": "ok",
+          "line": 618,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::primary_query_database_reconstructs_actual_saved_update_without_execution",
+          "status": "ignored",
+          "line": 619,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::unknown_join_kinds_endpoints_and_duplicate_source_labels_remain_refusals",
+          "status": "ok",
+          "line": 620,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::native_prompt_geometry_and_literal_brackets_reuse_existing_parameter_owner",
+          "status": "ok",
+          "line": 621,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::update_targets_rhs_parameters_and_join_sources_remain_inert_owned_metadata",
+          "status": "ok",
+          "line": 622,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::incompatible_families_modifiers_and_unrelated_roles_cannot_become_update_syntax",
+          "status": "ok",
+          "line": 623,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::strict_target_and_rhs_parsing_never_repairs_incomplete_or_injected_sql",
+          "status": "ok",
+          "line": 624,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::page_fit_unknown_target_and_cancelled_or_unpaid_requests_publish_no_candidate",
+          "status": "ok",
+          "line": 1147,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::direct_fields_keep_real_numbers_spelling_aliases_and_dynamic_wildcard_position",
+          "status": "ok",
+          "line": 1148,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::equal_body_changes_only_the_explicit_update_date_and_equal_date_is_exact_noop",
+          "status": "ok",
+          "line": 1149,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::history::unrelated_external_query_keeps_its_exact_rows_and_payload_during_replacement",
+          "status": "ok",
+          "line": 1150,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::replacement_grows_real_chained_expression_storage_without_changing_query_identity",
+          "status": "ok",
+          "line": 1151,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::shrink_removes_old_parameters_groups_sorts_and_preserves_following_query_records",
+          "status": "ok",
+          "line": 1153,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::protected_generated_index_and_property_pages_survive_a_definition_change",
+          "status": "ok",
+          "line": 1154,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::growth_replaces_all_clauses_and_parameters_without_allocating_a_query",
+          "status": "ok",
+          "line": 1159,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::history::repeated_external_and_inline_saves_preserve_retained_pages_and_query_identity",
+          "status": "ok",
+          "line": 1210,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::walk::tests::complete_finish_requires_every_owned_page_and_an_unfiltered_closed_walk",
+          "status": "ok",
+          "line": 1322,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "tests::query_design::update::update_design_build_import_is_metadata_only_even_when_record_page_is_corrupt",
+          "status": "ok",
+          "line": 3812,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::replacement::old_expression_family_does_not_read_modification_clock",
+          "status": "ok",
+          "line": 3849,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::restoration::actual_refresh_normalizes_parameter_aliases_without_clock_plan_scan_or_file_changes",
+          "status": "FAILED",
+          "line": 3850,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::restoration::malformed_authored_original_is_not_replaced_with_actual_stored_sql",
+          "status": "ok",
+          "line": 3851,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::replacement::stale_select_plan_retains_actual_actor_and_full_witness_refuses_original_image",
+          "status": "ok",
+          "line": 3854,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::replacement::same_alias_long_expression_chooses_tcqr_before_any_expression_plan",
+          "status": "ok",
+          "line": 3861,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::replacement::real_existing_select_save_preserves_identity_and_reopens_complete_raw_after_before_run",
+          "status": "ok",
+          "line": 3867,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "workspace::objects::tests::action_sql_restore::overreserved_short_input_fits_when_its_actual_snapshot_payload_fits",
+          "status": "ok",
+          "line": 4497,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::objects::tests::action_sql_restore::scratch_row_action_refresh_keeps_parked_saved_sql_without_restoring_eligibility",
+          "status": "ok",
+          "line": 4498,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::objects::tests::action_sql_restore::snapshot_capacity_refusal_keeps_live_input_and_exposes_a_memory_diagnosis",
+          "status": "ok",
+          "line": 4499,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::action_input_restore_preserves_dirty_sql_epoch_and_rechecks_fresh_stored_baseline",
+          "status": "ok",
+          "line": 4739,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::action_inputs_keep_created_canonical_observation_and_refuse_another_saved_identity",
+          "status": "ok",
+          "line": 4741,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::later_native_baseline_resolution_retires_the_action_canonical_observation",
+          "status": "ok",
+          "line": 4742,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::pending_first_inspection_has_no_authored_baseline_to_restore",
+          "status": "ok",
+          "line": 4743,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::even_clean_action_inputs_cannot_silently_adopt_an_unrelated_stored_definition",
+          "status": "ok",
+          "line": 4744,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::semantic_refresh_fact_preserves_authored_text_and_retains_actual_canonical_baseline",
+          "status": "ok",
+          "line": 4747,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        }
+      ],
+      "failed_cases": [
+        {
+          "name": "tests::query_sql::restoration::actual_refresh_normalizes_parameter_aliases_without_clock_plan_scan_or_file_changes",
+          "status": "FAILED",
+          "line": 3850,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        }
+      ],
+      "failure_diagnostics": [
+        {
+          "name": "tests::query_sql::restoration::actual_refresh_normalizes_parameter_aliases_without_clock_plan_scan_or_file_changes",
+          "diagnosis": "thread 'tests::query_sql::restoration::actual_refresh_normalizes_parameter_aliases_without_clock_plan_scan_or_file_changes' (86640596) panicked at crates/application/tablecraft-runtime/src/tests/query_sql/restoration.rs:95:10:\ncalled `Result::unwrap()` on an `Err` value: Saved(Native(Model(AmbiguousName)))"
+        }
+      ],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "primary-saved-update",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "--lib",
+        "--all-features",
+        "primary_query_database_reconstructs_actual_saved_update_without_execution",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "--ignored"
+      ],
+      "returncode": 0,
+      "seconds": 0.78,
+      "log": ".cache/access-gui-integration-protected-selective-primary-saved-update-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-primary-saved-update-20261115.log",
+        "bytes": 1603,
+        "sha256": "62134784eccbd3df77bbc56e2325e30b4b6eccf8cb5ca27fcca71f0ac141ab3d"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 371
+          },
+          "seconds": 0.01,
+          "summary": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 371 filtered out; finished in 0.01s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 2573
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2573 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_builders"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 69
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_query"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 182
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 511
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 511 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_sql"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 103
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 822
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [
+        {
+          "name": "saved::update::tests::primary_query_database_reconstructs_actual_saved_update_without_execution",
+          "status": "ok",
+          "line": 5,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        }
+      ],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "genuine-indexed",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "--lib",
+        "--all-features",
+        "indexed_template",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "--ignored"
+      ],
+      "returncode": 0,
+      "seconds": 0.5,
+      "log": ".cache/access-gui-integration-protected-selective-genuine-indexed-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-genuine-indexed-20261115.log",
+        "bytes": 2239,
+        "sha256": "9aa20d723246238e9b4020e3653282ece49b110a19112e8fb144892235f37ca9"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 372
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 372 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 5,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 2568
+          },
+          "seconds": 0.12,
+          "summary": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2568 filtered out; finished in 0.12s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_builders"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 69
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_query"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 182
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 511
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 511 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_sql"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 103
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 822
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [
+        {
+          "name": "queries::creation::tests::indexed_template::actual_default_acl_owner_index_and_protected_data_corruption_refuse_without_a_candidate",
+          "status": "ok",
+          "line": 11,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::creation::tests::indexed_template::genuine_default_template_creation_matches_all_data_index_map_and_protected_bytes",
+          "status": "ok",
+          "line": 12,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_actual_plan_matches_literal_original_and_independent_after",
+          "status": "ok",
+          "line": 13,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_stale_budget_cancel_and_foreign_after_keep_write_owners",
+          "status": "ok",
+          "line": 14,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_pending_mixed_grown_eof_committed_and_settled_are_exact",
+          "status": "ok",
+          "line": 15,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        }
+      ],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "protected-native",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "--lib",
+        "--all-features",
+        "table::indexes::protected::tests",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "--ignored"
+      ],
+      "returncode": 0,
+      "seconds": 0.42,
+      "log": ".cache/access-gui-integration-protected-selective-protected-native-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-protected-native-20261115.log",
+        "bytes": 2133,
+        "sha256": "7d50ee784701039882859170a1882f6eb294d829777f73b6a361045500369d26"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 372
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 372 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 5,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 2568
+          },
+          "seconds": 0.01,
+          "summary": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2568 filtered out; finished in 0.01s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_builders"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 69
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_query"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 182
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 511
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 511 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_sql"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 103
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 822
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [
+        {
+          "name": "table::indexes::protected::tests::nonempty_conceptual_declarations_and_explicit_work_refusals_do_not_gain_carriers",
+          "status": "ok",
+          "line": 11,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::protected_mapping_child_foreign_key_and_all_index_memberships_refuse_corruption",
+          "status": "ok",
+          "line": 12,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::selective_key_projection_does_not_materialize_unused_binary_but_full_source_still_checks_it",
+          "status": "ok",
+          "line": 13,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::valid_empty_decimal_precision_scale_preserves_full_independent_after",
+          "status": "ok",
+          "line": 14,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::genuine_protected_membership_and_complete_query_after_match_independent_observations",
+          "status": "ok",
+          "line": 15,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        }
+      ],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "hosts",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--no-fail-fast",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 170.8,
+      "log": ".cache/access-gui-integration-protected-selective-hosts-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-hosts-20261115.log",
+        "bytes": 83043,
+        "sha256": "b657232dd37a61dd46cc2c3ec9144b08eb3916e5d63af64b86cdb1a669ad7785"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 486,
+            "failed": 0,
+            "ignored": 2,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 31.24,
+          "summary": "test result: ok. 486 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 31.24s",
+          "ignored_cases": [
+            "workspace::browser_acceptance::unlocode::original_ace2007_catalog_last_page_and_query_keep_the_source_unchanged",
+            "workspace::editing::tests::genuine_jet4::genuine_jet4_reviewed_cell_save_refreshes_and_reopens_exact_image"
+          ]
+        },
+        {
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_mcp"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 90,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 2.71,
+          "summary": "test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.71s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "tests/stdio.rs",
+            "binary": "stdio"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 2,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 0.37,
+          "summary": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [
+        {
+          "name": "workspace::editing::query_action::tests::update_design::late_update_expression_failure_has_no_partial_review_or_write_and_retains_prior_result",
+          "status": "ok",
+          "line": 434,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_action::tests::update_design::scratch_update_to_criteria_no_then_yes_preserves_rows_and_mutates_only_reviewed_native_values",
+          "status": "ok",
+          "line": 439,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_action::tests::update_design::saved_design_typed_prompt_cancel_no_yes_keeps_original_select_and_restores_dirty_update_owner",
+          "status": "ok",
+          "line": 440,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_creation::tests::select::changed_physical_source_retains_real_select_failure_custody_until_release_and_ack",
+          "status": "ok",
+          "line": 465,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_creation::tests::select::stale_actual_name_request_cannot_review_or_save_over_newer_authored_sql",
+          "status": "ok",
+          "line": 467,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_creation::tests::select::unsupported_join_save_keeps_name_authored_sql_prior_result_and_complete_source",
+          "status": "ok",
+          "line": 468,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_creation::tests::select::authored_grouped_parameter_select_name_cancel_then_full_save_reopen_and_saved_run",
+          "status": "ok",
+          "line": 473,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_creation::tests::select::first_general_expression_query_initializes_real_storage_and_runs_after_guarded_reopen",
+          "status": "ok",
+          "line": 474,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_creation::tests::select::real_qbe_computed_criteria_return_and_parameters_save_then_late_run_error_keeps_rows",
+          "status": "ok",
+          "line": 475,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::editing::query_creation::tests::select::unicode::native_width_unicode_parameter_saved_prompt_retains_exact_name_and_declared_long_input",
+          "status": "ok",
+          "line": 476,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "workspace::saved::sql::tests::replacement::full_saved_sql_shortcut_replaces_modifiers_aliases_and_filter_then_runs_typed_parameters",
+          "status": "ok",
+          "line": 668,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_desktop"
+          }
+        },
+        {
+          "name": "session::query_design::tests::update_design_round_trip_preserves_assignment_text_without_issuing_a_save",
+          "status": "ok",
+          "line": 758,
+          "harness": {
+            "kind": "unittests src/main.rs",
+            "binary": "tablecraft_mcp"
+          }
+        },
+        {
+          "name": "stdio_default_is_readonly_even_for_forced_calls_and_inert_action_query_reviews",
+          "status": "ok",
+          "line": 782,
+          "harness": {
+            "kind": "tests/stdio.rs",
+            "binary": "stdio"
+          }
+        },
+        {
+          "name": "stdio_initialize_discovery_native_creation_and_scoped_query_contracts",
+          "status": "ok",
+          "line": 783,
+          "harness": {
+            "kind": "tests/stdio.rs",
+            "binary": "stdio"
+          }
+        }
+      ],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "access-no-create",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-access",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "offline-write-session",
+        "editing::offline::plan",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 85.76,
+      "log": ".cache/access-gui-integration-protected-selective-access-no-create-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-access-no-create-20261115.log",
+        "bytes": 4629,
+        "sha256": "6e7103ad433445e09e909f2840bc581b0059554a102cd308b56ef7624595812e"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 16,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 116
+          },
+          "seconds": 0.14,
+          "summary": "test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.14s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "native-minimal",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 14.84,
+      "log": ".cache/access-gui-integration-protected-selective-native-minimal-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-native-minimal-20261115.log",
+        "bytes": 2657,
+        "sha256": "4ccfc8bcaa73f644b540cd87e0915d15b3626ed4b3c58b313592574a8e7d3f48"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "native-create",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "ace16-create",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 3.06,
+      "log": ".cache/access-gui-integration-protected-selective-native-create-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-native-create-20261115.log",
+        "bytes": 173,
+        "sha256": "ff991cf712e10f740169c47b7dec49de2eb643c6c0407278f90d064cb5e07c4d"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "native-journal",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "transaction::intent::query_replacement::tests",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 87.45,
+      "log": ".cache/access-gui-integration-protected-selective-native-journal-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-native-journal-20261115.log",
+        "bytes": 1746,
+        "sha256": "78cc4da1ea62a4a65262121d389c8e5f0e0770709cb1ae2959ac9a28161078d3"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 4,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 949
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 949 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "native-combined",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal,ace16-create",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 12.77,
+      "log": ".cache/access-gui-integration-protected-selective-native-combined-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-native-combined-20261115.log",
+        "bytes": 284,
+        "sha256": "79ee1be70b5f8c6e388f38cb2df4270aa586725b2df7c223eb5ee5db3d4b7393"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "runtime-minimal",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 14.63,
+      "log": ".cache/access-gui-integration-protected-selective-runtime-minimal-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-runtime-minimal-20261115.log",
+        "bytes": 3093,
+        "sha256": "4da9e8fa7f4c6d588dba790979c7275cf0598a686f15e92db4d74faf3d7360c9"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "runtime-offline",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--features",
+        "offline-edit",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 10.81,
+      "log": ".cache/access-gui-integration-protected-selective-runtime-offline-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-runtime-offline-20261115.log",
+        "bytes": 644,
+        "sha256": "bec4de5489f6d4b215ebb23e51b51d908a2358daa551f3e3d099bc35d6ea8026"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "host-strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-targets",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 28.84,
+      "log": ".cache/access-gui-integration-protected-selective-host-strict-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-host-strict-20261115.log",
+        "bytes": 3567,
+        "sha256": "39fb3fdba682b80605a74c9d33cf403afdb420e1bddd38b23d3238d91fcef1cd"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "renderer",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "tablecraft-ui",
+        "--example",
+        "render_preview",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 70.91,
+      "log": ".cache/access-gui-integration-protected-selective-renderer-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-renderer-20261115.log",
+        "bytes": 3112,
+        "sha256": "a7c015bf016e5fad9d4c963e372447455b878628fb3c5fb62550ccacd958603f"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "7ed8b363f63ccb2e28124c6d858207b370435c39",
+      "job": "docs",
+      "command": [
+        "cargo",
+        "doc",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "--all-features",
+        "--no-deps",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 31.35,
+      "log": ".cache/access-gui-integration-protected-selective-docs-20261115.log",
+      "source_tree": "b1a808ae149db6c3225c24e25f0afdfc9cfb1d0a",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-selective-docs-20261115.log",
+        "bytes": 3440,
+        "sha256": "8d9614d8620513c3ad588674bc2ce80e389f0be781b6bf5dc54e1efeb962e6f9"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    }
+  ],
+  "corrective_results_artifact": {
+    "path": ".cache/access-gui-integration-protected-corrective-results-20261115.json",
+    "bytes": 2872,
+    "sha256": "80a498f3ce084e6bf810a31f6a4b2cd0349d30dd5883645744207fa5932ecf31"
+  },
+  "corrective_source_tree": "2cfcae195139f58f36306d97a89bbc39139127b1",
+  "corrective_checks": [
+    {
+      "source_revision": "cada306e4793d06326ed4b75f52bfc2bb4c47535",
+      "job": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-targets",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 84.91,
+      "log": ".cache/access-gui-integration-protected-corrective-strict-20261115.log",
+      "source_tree": "2cfcae195139f58f36306d97a89bbc39139127b1",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-corrective-strict-20261115.log",
+        "bytes": 861,
+        "sha256": "90df463a4496d8930eb209ed6fd3108099876d4f2abbb60875785909f3b205bb"
+      },
+      "test_harnesses": [],
+      "selected_case_results": [],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "build_or_static"
+    },
+    {
+      "source_revision": "cada306e4793d06326ed4b75f52bfc2bb4c47535",
+      "job": "libraries",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "--lib",
+        "--all-features",
+        "--no-fail-fast",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 276.67,
+      "log": ".cache/access-gui-integration-protected-corrective-libraries-20261115.log",
+      "source_tree": "2cfcae195139f58f36306d97a89bbc39139127b1",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-corrective-libraries-20261115.log",
+        "bytes": 615512,
+        "sha256": "357d125535593129a2c1845e858b8162220a3300bbf6a5da3a3d96d50c298770"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 370,
+            "failed": 0,
+            "ignored": 2,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 15.26,
+          "summary": "test result: ok. 370 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 15.26s",
+          "ignored_cases": [
+            "editing::offline::apply::tests::large_retained_native_plan_applies_and_reopens_with_paid_limits_and_cancel_ownership",
+            "saved::update::tests::primary_query_database_reconstructs_actual_saved_update_without_execution"
+          ]
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 2300,
+            "failed": 0,
+            "ignored": 274,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 16.46,
+          "summary": "test result: ok. 2300 passed; 0 failed; 274 ignored; 0 measured; 0 filtered out; finished in 16.46s",
+          "ignored_cases": [
+            "collation::like_units::tests::emit_french_like_dictionary",
+            "collation::like_units::tests::emit_general_like_dictionaries",
+            "properties::framing::tests::genuine_passive_bag_is_complete_and_permissive_record_tails_do_not_become_authority",
+            "properties::framing::tests::strict_property_framing_pays_metadata_pools_and_checks_every_cancel_boundary",
+            "queries::creation::tests::indexed_template::actual_default_acl_owner_index_and_protected_data_corruption_refuse_without_a_candidate",
+            "queries::creation::tests::indexed_template::genuine_default_template_creation_matches_all_data_index_map_and_protected_bytes",
+            "queries::expression_edit::tests::sdk_complete_images_qualify_projection_where_multiple_pages_and_repeated_roots",
+            "queries::fitting::tests::retained_sdk_constant_expression_matches_complete_independent_after",
+            "table::indexes::mutation::insertion::primary_tests::wide_primary_is_normal_action_metadata_only_and_legacy_qualifier_stays_int32",
+            "table::indexes::mutation::tree::siblings::preview_tests::preview_collect_repair_and_audit_preserve_existing_internal_chain_contract",
+            "table::indexes::protected::tests::genuine_protected_membership_and_complete_query_after_match_independent_observations",
+            "table::indexes::protected::tests::nonempty_conceptual_declarations_and_explicit_work_refusals_do_not_gain_carriers",
+            "table::indexes::protected::tests::protected_mapping_child_foreign_key_and_all_index_memberships_refuse_corruption",
+            "table::indexes::protected::tests::selective_key_projection_does_not_materialize_unused_binary_but_full_source_still_checks_it",
+            "table::indexes::protected::tests::valid_alias_metadata_cannot_hide_an_unrepresented_physical_index",
+            "table::indexes::protected::tests::valid_empty_decimal_precision_scale_preserves_full_independent_after",
+            "table::mutation::create_index_tests::reference::export_frozen_secondary_index_sources_and_expectations",
+            "table::mutation::create_index_tests::reference::qualify_extracted_secondary_index_builder_complete_byte_identity",
+            "table::mutation::creation_catalog_name_sources::export_catalog_name_sources_for_read_only_comparison",
+            "table::mutation::creation_fixed_float_sources::export_fixed_ieee_sources_for_read_only_comparison",
+            "table::mutation::creation_fixed_sources::export_independent_fixed_creation_sources_for_read_only_comparison",
+            "table::mutation::creation_multiple_sources::export_multiple_table_sources_for_read_only_comparison",
+            "table::mutation::creation_sources::qualify_canonical_creation_originals_without_mutation",
+            "table::mutation::creation_v2_sources::qualify_canonical_creation_v2_originals_without_mutation",
+            "table::mutation::creation_v2_sources::rust_fixture::qualify_rust_canonical_sources_before_production_creator",
+            "table::mutation::creation_variable_capacity_sources::export_variable_capacity_sources_for_read_only_comparison",
+            "table::mutation::creation_variable_sources::export_variable_creation_sources_for_read_only_comparison",
+            "table::mutation::fixed::preserved::fixed_scalar_sources::genuine::qualify_genuine_preserved_fixed_scalar_expected_images_before_producer",
+            "table::mutation::fixed::preserved::fixed_scalar_sources::genuine::qualify_genuine_preserved_fixed_scalar_originals_before_expected_or_producer",
+            "table::mutation::fixed::preserved::int32::genuine_sources::qualify_genuine_preserved_int32_originals_before_expected_or_producer",
+            "table::mutation::fixed::preserved::joint_fixed_sources::native_expected::qualify_genuine_preserved_joint_fixed_expectations_before_producer",
+            "table::mutation::fixed::preserved::mixed_normal_sources::export_actual_rich_mixed_sources_and_literal_expectations_create_new",
+            "table::mutation::fixed::preserved::text::genuine_sources::qualify_genuine_preserved_short_text_originals_before_expected_or_producer",
+            "table::mutation::fixed::preserved::text::growing::genuine_sources::qualify_genuine_preserved_text_growth_expectations_before_producer",
+            "table::mutation::fixed::preserved::text::joint::genuine_sources::qualify_genuine_preserved_joint_text_fixed_expectations_before_producer",
+            "table::mutation::fixed_records::indexed::actions::tests::action_capture_is_source_bound_and_preserves_i32_update_admission",
+            "table::mutation::guards::native_events::originals::bind_nine_original_native_event_references_and_preserve_unresolved_names",
+            "table::mutation::index_create::generated_sources::candidates::genuine_secondary_index_candidates_match_all_prefrozen_images",
+            "table::mutation::index_create::generated_sources::diagnose_generated_secondary_index_original_source_admission",
+            "table::mutation::index_ownership::tests::actual_retained_index_member_roles_allow_only_canonical_physical_aliases",
+            "table::mutation::index_ownership::tests::index_members_cannot_share_other_physical_index_data_or_metadata_roles",
+            "table::mutation::index_ownership::tests::selected_index_members_cannot_be_column_owned_or_live_lval_pages",
+            "table::mutation::no_required_programs::action_tests::action_certificate_and_empty_or_nonempty_insert_refuse_a_null_mask_hiding_unknown_extra_bytes",
+            "table::mutation::no_required_programs::action_tests::action_certificate_binds_the_same_image_even_when_another_image_has_identical_bytes",
+            "table::mutation::no_required_programs::catalog::roots::tests::genuine_forwarding_counts_logical_roots_once_and_retains_hidden_body_identity",
+            "table::mutation::no_required_programs::catalog::roots::tests::scoped_reader_rejects_unowned_intermediate_even_when_root_and_terminal_are_owned",
+            "table::mutation::no_required_programs::catalog::roots::tests::unknown_flags_orphan_hidden_shared_terminal_and_cycle_refuse_before_catalog_semantics",
+            "table::mutation::no_required_programs::guid_prior_stages::observe_actual_no_required_prior_stages_for_existing_guid_originals",
+            "table::mutation::no_required_programs::ignore_null_prior_stages::observe_actual_no_required_prior_stages_for_existing_ignore_null_originals",
+            "table::mutation::no_required_programs::properties::tests::original_sentinel_publish_zero_qualifies_but_unknown_code_keys_types_flags_and_values_refuse",
+            "table::mutation::no_required_programs::resource_tests::genuine_certificate_and_full_capability_cancel_at_entry_middle_and_terminal_poll",
+            "table::mutation::no_required_programs::resource_tests::genuine_certificate_and_full_capability_require_each_exact_resource_pool",
+            "table::mutation::no_required_programs::tests::genuine_originals_bind_and_all_nine_present_empty_carriers_refuse",
+            "table::mutation::normal_before_change_sources::export::export_normal_before_change_originals_and_modeled_outcomes_create_exclusive",
+            "table::mutation::normal_delete::binary_tests::binary_delete_direct_proof_rejects_masked_data_row_history_map_and_inactive_tail_changes",
+            "table::mutation::normal_delete::binary_tests::binary_delete_direct_proof_requires_the_exact_original_masked_raw_witness",
+            "table::mutation::normal_delete::binary_tests::literal_binary_delete_proof_accepts_all_sources_reverse_orders_and_empty_tables",
+            "table::mutation::normal_delete::indexed::text::tests::text_delete_proof_accepts_only_literal_complete_images_and_protects_causal_bytes",
+            "table::mutation::normal_delete::integral_tests::literal_integral_delete_images_prove_and_raw_carrier_history_and_count_forgeries_refuse",
+            "table::mutation::normal_delete::node_delete_sources::retained_node_delete_sources_preserve_owned_topology_history_and_full_fences",
+            "table::mutation::normal_delete::node_retirement_sources::node_child_retirement_sources_preserve_residuals_maps_history_aliases_and_full_rows",
+            "table::mutation::normal_delete::node_retirement_tests::direct_proof_rejects_fence_row_map_retired_residual_history_and_data_changes",
+            "table::mutation::normal_delete::node_retirement_tests::literal_node_retirement_proof_accepts_both_orders_and_exact_empty_after_sources",
+            "table::mutation::normal_delete::node_sources::healthy_node_empty_insert_preserves_every_original_byte_after_qualification",
+            "table::mutation::normal_delete::node_sources::sdk_node_originals_have_complete_native_source_rows_aliases_and_owned_tree_membership",
+            "table::mutation::normal_delete::recursive_node_sources::recursive_node_originals_require_current_native17_source_constraints_and_complete_owned_tree",
+            "table::mutation::normal_delete::recursive_retirement_sources::recursive_retirement_sources_match_independent_raw_replay_and_current_native_admission",
+            "table::mutation::normal_delete::recursive_retirement_tests::direct_proof_rejects_fence_row_map_retired_residual_history_and_data_changes",
+            "table::mutation::normal_delete::recursive_retirement_tests::literal_node_retirement_proof_accepts_both_orders_and_exact_empty_after_sources",
+            "table::mutation::normal_delete::recursive_retirement_tests::recursive_proof_preserves_originally_unlinked_internal_levels",
+            "table::mutation::normal_delete::repeated_retirement_sources::repeated_retirement_sources_match_independent_raw_replay_and_current_native_admission",
+            "table::mutation::normal_delete::repeated_retirement_tests::direct_proof_rejects_fence_row_map_retired_residual_history_and_data_changes",
+            "table::mutation::normal_delete::repeated_retirement_tests::earlier_all_empty_images_are_readable_but_not_chain_history_authority",
+            "table::mutation::normal_delete::repeated_retirement_tests::literal_node_retirement_proof_accepts_both_orders_and_exact_empty_after_sources",
+            "table::mutation::normal_delete::sparse_numeric_tests::literal_sparse_delete_images_prove_and_raw_carrier_history_and_count_forgeries_refuse",
+            "table::mutation::normal_delete::tail_chain_sources::actual_before_tail_chain_sources_preserve_retired_residuals_and_full_native_admission",
+            "table::mutation::normal_delete::tests::genuine_property_ole_payload_survives_row_deletion_exactly",
+            "table::mutation::normal_eof::tests::eof_claim_refuses_future_owned_hint_and_cross_role_aliases_without_a_candidate",
+            "table::mutation::normal_eof::tests::eof_claim_requires_global_free_even_when_original_scalar_source_is_healthy",
+            "table::mutation::normal_eof::tests::eof_complete_physical_plans_pay_exact_pools_and_every_cancellation_boundary",
+            "table::mutation::normal_eof::tests::eof_selection_preserves_fitting_noop_and_empty_requests_without_unused_pages",
+            "table::mutation::normal_fitted::binary_tests::binary_empty_noop_stale_and_declared_fitting_capacity_are_checked_before_publication",
+            "table::mutation::normal_fitted::binary_tests::binary_literal_proof_rejects_data_mask_capacity_history_row_and_protected_changes",
+            "table::mutation::normal_fitted::binary_tests::binary_public_planning_has_exact_pools_and_cancellable_complete_proof",
+            "table::mutation::normal_fitted::binary_tests::binary_update_empty_and_nonempty_requests_reject_readable_unknown_and_noncanonical_metadata",
+            "table::mutation::normal_fitted::binary_tests::binary_update_public_fitting_and_auto_plans_match_literals_with_original_tcni5",
+            "table::mutation::normal_fitted::binary_tests::stale_binary_physical_comparison_pays_its_own_payload_pass_before_conflict",
+            "table::mutation::normal_fitted::binary_update_sources::fitting_binary_updates_preserve_source_capacity_history_and_complete_membership",
+            "table::mutation::normal_fitted::owned_growth::alternate_tests::alternate_owned_capacity_and_hint_exhaustion_refuse_atomically",
+            "table::mutation::normal_fitted::owned_growth::alternate_tests::alternate_owned_physical_limits_and_cancellation_return_no_partial_plan",
+            "table::mutation::normal_fitted::owned_growth::alternate_tests::alternate_owned_unknown_or_shared_roles_never_return_a_candidate",
+            "table::mutation::normal_fitted::owned_growth::alternate_tests::available_original_root_wins_even_when_another_owned_candidate_is_empty",
+            "table::mutation::normal_fitted::owned_growth::mixed_event_sources::genuine_mixed_page_event_source_and_literal_after_read_before_any_writer",
+            "table::mutation::normal_fitted::owned_growth::tests::final_available_slot_after_empty_deleted_entries_preserves_every_original_slot",
+            "table::mutation::normal_fitted::owned_growth::tests::healthy_original_with_exhausted_slot_directory_refuses_growth_atomically",
+            "table::mutation::normal_fitted::owned_growth::tests::physical_owned_growth_pays_exact_pools_and_cancels_before_returning_a_plan",
+            "table::mutation::normal_fitted::proof::external_growth_tests::external_terminal_growth_fresh_proof_reconstructs_whole_images_without_staged_descriptors",
+            "table::mutation::normal_fitted::proof::external_mixed_tests::external_mixed_literal_proof_rejects_moved_descriptor_slack_payload_maps_and_counts",
+            "table::mutation::normal_fitted::proof::external_retirement_tests::external_retirement_fresh_proof_reconstructs_source_relative_maps_parents_and_residuals",
+            "table::mutation::normal_fitted::proof::external_tests::external_long_fresh_proof_reconstructs_whole_images_without_staged_descriptors",
+            "table::mutation::normal_fitted::proof::inline_tests::inline_long_fresh_proof_reconstructs_whole_images_without_staged_descriptors",
+            "table::mutation::normal_fitted::sentinel_source_controls::malformed_selected_lval_pairs_fail_full_source_not_just_pair_count",
+            "table::mutation::normal_fitted::sentinel_source_controls::memo_metadata_cannot_become_a_fitted_target_through_scalar_text_projection",
+            "table::mutation::normal_fitted::sentinel_source_controls::selected_sentinel_properties_lval_and_marker_bind_without_mutation",
+            "table::mutation::normal_fitted::text::carrier_tests::carrier_proof_rejects_mask_modes_footer_inactive_tail_history_keys_and_counts",
+            "table::mutation::normal_fitted::text::carrier_tests::collation_equivalent_but_wrong_original_carriers_refuse_before_plan_publication",
+            "table::mutation::normal_fitted::text::carrier_tests::literal_carrier_plans_and_unchanged_compressed_cells_prove_without_any_planner",
+            "table::mutation::normal_fitted::text::tests::literal_text_proof_derives_raw_general_keys_and_rejects_protected_forgeries",
+            "table::mutation::normal_fitted::text::tests::text_binding_rejects_stale_exact_carriers_duplicate_rows_and_unknown_empty_siblings",
+            "table::mutation::normal_fixed_scalar_sources::export::export_fixed_scalar_before_change_sources_create_new",
+            "table::mutation::normal_fixed_sql_sources::export::export_fixed_sql_discriminator_sources_create_new",
+            "table::mutation::normal_insert::binary_proof_tests::binary_null_empty_and_batch_request_order_are_part_of_the_original_proof",
+            "table::mutation::normal_insert::binary_proof_tests::literal_binary_plans_prove_without_producer_and_reject_raw_causal_forgeries",
+            "table::mutation::normal_insert::clock::tests::literal_clock_and_no_read_outcomes_prove_and_causal_forgeries_refuse_without_stage",
+            "table::mutation::normal_insert::complete::tests::complete_batch_exact_pools_and_recorded_cancellation_boundaries_precede_effects",
+            "table::mutation::normal_insert::complete::tests::fresh_direct_proof_rejects_extra_page_each_map_claim_visibility_and_protected_bytes",
+            "table::mutation::normal_insert::complete::tests::two_page_complete_rows_match_literal_images_and_original_tcna4_wires",
+            "table::mutation::normal_insert::eof::tests::direct_literal_eof_proof_rejects_map_visibility_count_null_and_protected_complement_forgeries",
+            "table::mutation::normal_insert::eof::tests::full_eof_insert_pays_exact_resource_pools_and_every_real_trace_cancellation_boundary",
+            "table::mutation::normal_insert::eof::tests::literal_batch_and_single_eof_insert_and_metadata_selection_match_independent_images",
+            "table::mutation::normal_insert::eof_sources::represented_eof_insert_sources_preserve_original_ole_and_exact_three_map_claims",
+            "table::mutation::normal_insert::feff_tests::literal_escaped_images_pass_independent_proof_and_then_match_complete_plans",
+            "table::mutation::normal_insert::feff_tests::readable_unescaped_alias_cannot_satisfy_the_original_feff_insert_request",
+            "table::mutation::normal_insert::feff_tests::wide_boundary_zero_remains_a_precise_unsupported_representation",
+            "table::mutation::normal_insert::incrementing::companion_after_sources::companion_after_sources_match_presence_counter_physical_rows_and_full_protected_complement",
+            "table::mutation::normal_insert::incrementing::companion_original_sources::existing_numbered_originals_bind_middle_generator_aliases_deleted_high_and_actual_counter_source",
+            "table::mutation::normal_insert::incrementing::companion_sources::companion_originals_preserve_variable_fixed_and_inactive_carriers_before_generation",
+            "table::mutation::normal_insert::incrementing::companion_tests::literal_companion_images_prove_and_protected_bytes_counts_and_intent_refuse",
+            "table::mutation::normal_insert::incrementing::multi_index_sources::source_conversion_and_batch_preserve_full_source_and_all_physical_aliases",
+            "table::mutation::normal_insert::incrementing::multi_index_tests::literal_batch_proof_binds_request_order_generated_ids_two_pages_and_every_alias",
+            "table::mutation::normal_insert::incrementing::tests::literal_increment_images_and_empty_requests_prove_from_original_presence",
+            "table::mutation::normal_insert::indexed::proof::optional::tests::direct_optional_proof_rejects_direction_null_history_rows_and_original_carrier_changes",
+            "table::mutation::normal_insert::indexed::proof::optional::tests::four_literal_optional_directional_images_prove_without_insertion_stage_authority",
+            "table::mutation::normal_insert::indexed::proof::text::azl_tests::explicit_azl_literal_proofs_preserve_property_payloads_rows_and_noop_origins",
+            "table::mutation::normal_insert::indexed::proof::text::tests::text_insert_proof_accepts_only_literal_complete_images_and_protects_causal_bytes",
+            "table::mutation::normal_insert::indexed::proof::tree::tests::independent_node_proof_accepts_literal_growth_and_original_empty_images",
+            "table::mutation::normal_insert::indexed::proof::tree::tests::independent_node_proof_rejects_fence_row_partition_history_and_inactive_complement_changes",
+            "table::mutation::normal_insert::inline_tests::all_literal_inline_images_prove_without_a_writer_and_reject_causal_forgeries",
+            "table::mutation::normal_insert::integral_tests::literal_integral_insert_images_prove_and_raw_carrier_history_and_count_forgeries_refuse",
+            "table::mutation::normal_insert::multipage_sources::multipage_insert_sources_preserve_ole_and_coalesce_six_bits_in_three_map_bytes",
+            "table::mutation::normal_insert::node_sources::node_insert_sources_preserve_owned_topology_and_explicit_population_partitions",
+            "table::mutation::normal_insert::omitted::date_tests::literal_date_after_images_pass_independent_proof_and_bit_mask_count_request_forgeries_fail",
+            "table::mutation::normal_insert::review_tests::explicit_empty_text_requires_its_real_insert_declaration",
+            "table::mutation::normal_insert::review_tests::healthy_full_slot_directory_refuses_even_when_record_byte_capacity_remains",
+            "table::mutation::normal_insert::review_tests::whole_batch_exhausts_original_byte_capacity_before_publishing_any_candidate",
+            "table::mutation::normal_insert::root_promotions::tests::literal_wider_root_promotions_prove_without_stage_or_prepared_index_facts",
+            "table::mutation::normal_insert::root_promotions::tests::manual_wider_proof_rejects_children_row_partition_history_masks_and_opaque_residuals",
+            "table::mutation::normal_insert::root_split::compound::tests::literal_compound_direct_proof_rejects_data_index_map_history_and_cardinality_forgeries",
+            "table::mutation::normal_insert::root_split::tests::complete_requests_match_both_literal_split_images_and_keep_original_tcna4_data",
+            "table::mutation::normal_insert::root_split::tests::literal_direct_proof_rejects_wrong_children_maps_history_tails_records_and_geometry",
+            "table::mutation::normal_insert::single_eof_sources::single_eof_insert_sources_qualify_healthy_near_capacity_and_one_new_visible_row",
+            "table::mutation::normal_insert::sparse_numeric_tests::literal_sparse_insert_images_prove_and_raw_carrier_history_and_count_forgeries_refuse",
+            "table::mutation::normal_insert::tests::complete_original_requests_match_literal_after_and_empty_keeps_image",
+            "table::mutation::normal_insert::tests::original_insert_exact_pools_and_cancellation_never_return_partial_plan",
+            "table::mutation::normal_insert::tests::original_payload_metadata_null_and_count_forgeries_fail_fresh_proof",
+            "table::mutation::normal_insert::tests::unsupported_new_lval_wide_switch_text_empty_text_and_wrong_carriers_refuse_without_plan",
+            "table::mutation::normal_insert::wide_primary_tests::literal_wide_primary_images_use_exact_carriers_and_reject_wrong_key_or_history",
+            "table::mutation::normal_nullable_fixed_int32_sources::export::export_nullable_fixed_int32_sources_create_new",
+            "table::mutation::normal_ordinary::generated_companion_original_sources::existing_generated_companion_originals_report_canonical_source_and_fixed_capability_without_staging",
+            "table::mutation::normal_ordinary::generated_companion_update_sources::generated_companion_score_sources_preserve_counters_defaults_and_full_canonical_source",
+            "table::mutation::normal_ordinary::generated_companion_update_tests::literal_score_proof_preserves_generated_counter_defaults_deleted_rows_and_index_complement",
+            "table::mutation::normal_ordinary::guid::proof::tests::indexed_guid_literal_populations_and_protected_bytes_have_fresh_proof",
+            "table::mutation::normal_ordinary::indexed::proof::binary_id::literal_id_primary_replay_rejects_other_bytes_wrong_counts_and_stale_requests",
+            "table::mutation::normal_ordinary::indexed::proof::ignore_null::independent_proof_refuses_required_unique_and_ambiguous_family_requests",
+            "table::mutation::normal_ordinary::indexed::proof::ignore_null::literal_omission_population_history_and_preservation_are_independently_proved",
+            "table::mutation::normal_ordinary::proof::guid::guid_native_permutation_and_inactive_null_payload_have_independent_full_image_proof",
+            "table::mutation::normal_ordinary::proof::ieee::ieee_literal_pairs_and_protected_bit_forgeries_have_independent_proof",
+            "table::mutation::normal_ordinary::proof::small_integral::byte_int16_literal_spans_and_null_inactive_bytes_are_independently_proved",
+            "table::mutation::normal_ordinary::retained_binary_marker_tests::action_certificate_cannot_substitute_for_sealed_canonical_update_source",
+            "table::mutation::normal_ordinary::retained_binary_marker_tests::literal_marker_plans_replay_complete_images_and_refuse_protected_bytes_counts_and_witnesses",
+            "table::mutation::normal_ordinary::retained_numeric_sources::genuine_retained_numeric_sources_admit_before_mutation",
+            "table::mutation::normal_ordinary::retained_numeric_sources::retained_numeric_source_limits_and_cancellation_never_publish_partial_admission",
+            "table::mutation::normal_ordinary::retained_selection_tests::retained_wide_indexed_empty_groups_still_refuse_before_any_mutation",
+            "table::mutation::normal_ordinary::retained_selection_tests::unchanged_wide_indexes_do_not_hide_unindexed_marker_during_capability_preflight",
+            "table::mutation::normal_ordinary::wide::node_tests::direct_wider_proof_refuses_stale_original_expected_carriers",
+            "table::mutation::normal_ordinary::wide::node_tests::literal_wider_indexed_plans_pass_fresh_manual_proof_in_both_original_orders",
+            "table::mutation::normal_ordinary::wide::node_tests::manual_wider_proof_rejects_history_row_mask_map_padding_and_original_tail_changes",
+            "table::mutation::normal_ordinary::wide::proof::ordinary_siblings::literal_wide_proof_protects_boolean_text_binary_footer_maps_and_complete_index_storage",
+            "table::mutation::normal_ordinary::wide::tests::direct_wider_proof_refuses_stale_original_expected_carriers",
+            "table::mutation::normal_ordinary::wide::tests::literal_wider_indexed_plans_pass_fresh_manual_proof_in_both_original_orders",
+            "table::mutation::normal_ordinary::wide::tests::manual_wider_proof_rejects_history_row_mask_map_padding_and_original_tail_changes",
+            "table::mutation::normal_ordinary::wide_leaf_compression_sources::wider_leaf_compression_source_eight_contexts_replay_complete_images_before_mutation",
+            "table::mutation::normal_ordinary::wide_node_original_sources::wide_node_originals_require_current_native17_source_and_complete_owned_trees",
+            "table::mutation::normal_ordinary::wide_node_update_sources::wider_node_update_sources_require_full_independent_replay_and_complete_current_source",
+            "table::mutation::normal_ordinary::wide_primary_prefix_sources::wider_primary_prefix_growth_source_eight_contexts_replay_complete_images_before_mutation",
+            "table::mutation::normal_ordinary::wide_root_promotion_sources::wider_root_promotions_source_eight_contexts_replay_complete_images_before_mutation",
+            "table::mutation::normal_ordinary::wide_split_original_sources::wider_split_originals_require_current_source_complete_aliases_and_represented_future_cells",
+            "table::mutation::normal_ordinary::wide_update_original_sources::wider_indexed_update_originals_require_actual_native17_source_and_all_alias_reads",
+            "table::mutation::normal_ordinary::wide_update_sources::wider_indexed_update_sources_require_complete_raw_replay_native_source_and_all_aliases",
+            "table::mutation::normal_ordinary_sources::alternate_owned::genuine_alternate_preowned_data_sources_and_growth_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::alternate_owned_second::alternate_owned_second_sources_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::binary_delete::binary_delete_original_and_literal_after_views_have_exact_membership_and_preservation",
+            "table::mutation::normal_ordinary_sources::binary_id_update::binary_id_sources_have_exact_primary_membership_and_full_source",
+            "table::mutation::normal_ordinary_sources::binary_indexed::binary_original_and_literal_after_views_have_exact_rows_keys_aliases_and_preservation",
+            "table::mutation::normal_ordinary_sources::byte_int16_update::literal_byte_int16_spans_preserve_complement_and_observe_source_admission",
+            "table::mutation::normal_ordinary_sources::competing_owned::competing_owned_reservations_sources_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::compound_eof::independent_compound_owned_and_eof_source_views",
+            "table::mutation::normal_ordinary_sources::compound_root_split::existing_compound_data_and_index_root_split_views_have_complete_source_coverage",
+            "table::mutation::normal_ordinary_sources::constant_default_originals::constant_defaults_are_typed_metadata_and_original_values_remain_explicit",
+            "table::mutation::normal_ordinary_sources::constant_default_sources::literal_default_omission_and_supplied_null_images_preserve_original_properties_and_bytes",
+            "table::mutation::normal_ordinary_sources::creation_constant_defaults::literal_constant_default_sources_preserve_metadata_presence_values_and_whole_bytes",
+            "table::mutation::normal_ordinary_sources::creation_date_defaults::date_default_literals_have_exact_bits_properties_presence_and_full_readonly_source",
+            "table::mutation::normal_ordinary_sources::creation_defaults::export_literal_creation_default_sources",
+            "table::mutation::normal_ordinary_sources::creation_integral_primary::export_literal_wide_primary_creation_sources",
+            "table::mutation::normal_ordinary_sources::creation_primary::export_literal_manual_primary_creation_sources",
+            "table::mutation::normal_ordinary_sources::creation_properties::export_literal_creation_property_sources",
+            "table::mutation::normal_ordinary_sources::eof_allocation::genuine_eof_allocation_sources_and_literal_after_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::export::export_ordinary_content_sources_and_literal_expectations",
+            "table::mutation::normal_ordinary_sources::external_lval_continuation::external_lval_growth_and_page_retirement_sources_have_full_ordinary_source",
+            "table::mutation::normal_ordinary_sources::external_lval_mixed::mixed_external_retirement_sources_have_exact_bytes_and_full_ordinary_source",
+            "table::mutation::normal_ordinary_sources::external_lval_originals::external_lval_sdk_originals_have_full_current_ordinary_source",
+            "table::mutation::normal_ordinary_sources::external_lval_update::external_lval_reuse_sources_read_full_rows_aliases_orphans_and_ordinary_source",
+            "table::mutation::normal_ordinary_sources::forwarded_delete::forwarded_delete_source_views_preserve_terminal_and_read_zero_live_rows",
+            "table::mutation::normal_ordinary_sources::genuine_targets::genuine_targets_and_literal_after_views_pass_native_read_checks",
+            "table::mutation::normal_ordinary_sources::guid_tuple_originals::fitted_guid_tuples_keep_complete_eligible_membership_and_observe_source",
+            "table::mutation::normal_ordinary_sources::guid_update_originals::existing_guid_originals_keep_data_keys_and_observe_source_admission",
+            "table::mutation::normal_ordinary_sources::guid_update_originals::indexed_updates::independently_authored_indexed_guid_updates_keep_complete_source_and_membership",
+            "table::mutation::normal_ordinary_sources::guid_update_originals::score_plan::original_score_plan_preserves_every_guid_owner_and_old_target_policy",
+            "table::mutation::normal_ordinary_sources::guid_update_spans::literal_unindexed_guid_states_preserve_all_other_bytes_and_observe_source_admission",
+            "table::mutation::normal_ordinary_sources::ieee_update::existing_ieee_pairs_read_exact_bits_and_observe_current_source_admission",
+            "table::mutation::normal_ordinary_sources::ignore_null_update::existing_ignore_null_single_key_images_keep_membership_history_and_native_source_status",
+            "table::mutation::normal_ordinary_sources::indexed_association_originals::original_two_page_geometry_and_index_membership_pass_native_admission",
+            "table::mutation::normal_ordinary_sources::indexed_delete::genuine_indexed_delete_literals_read_all_aliases_and_preserve_complete_complement",
+            "table::mutation::normal_ordinary_sources::indexed_delete_desc_nullable::genuine_desc_nullable_delete_literals_read_all_aliases_and_protect_complete_complement",
+            "table::mutation::normal_ordinary_sources::indexed_insert::original_only_manual_indexed_insert_views_have_complete_alias_membership",
+            "table::mutation::normal_ordinary_sources::indexed_insert_association::source_only_cross_page_rows_keys_aliases_and_complete_complement_match",
+            "table::mutation::normal_ordinary_sources::indexed_insert_desc_nullable::nullable_desc_manual_indexed_insert_views_have_complete_alias_membership",
+            "table::mutation::normal_ordinary_sources::indexed_sources::export::export_ordinary_counter_index_sources_and_literal_expectations",
+            "table::mutation::normal_ordinary_sources::indexed_targets::export::export_ordinary_indexed_target_originals_and_literal_after_views",
+            "table::mutation::normal_ordinary_sources::inline_lval::inline_memo_ole_literal_sources_read_and_preserve_full_ordinary_closure",
+            "table::mutation::normal_ordinary_sources::inline_lval_update::inline_lval_update_literals_have_complete_read_and_ordinary_source",
+            "table::mutation::normal_ordinary_sources::inline_sources::export_larger_ordinary_sources_and_literal_expectations",
+            "table::mutation::normal_ordinary_sources::insert::original_only_insert_source_views_preserve_existing_rows_ole_properties_and_maps",
+            "table::mutation::normal_ordinary_sources::insert_feff::escaped_leading_feff_survives_and_unescaped_text_is_explicitly_a_reader_alias",
+            "table::mutation::normal_ordinary_sources::insert_multirow::multirow_insert_source_views_read_literal_order_and_preserve_original_bytes",
+            "table::mutation::normal_ordinary_sources::integral_cross_byte::cross_byte_native_ordinals_have_exact_masks_rows_and_complete_membership",
+            "table::mutation::normal_ordinary_sources::integral_extra_followons::fresh_numeric_followons_have_literal_images_and_complete_native_membership",
+            "table::mutation::normal_ordinary_sources::integral_extra_originals::extra_integral_originals_separate_native_readability_from_current_source_limits",
+            "table::mutation::normal_ordinary_sources::integral_followons::numeric_followons_separate_sparse_read_support_from_current_dense_source_admission",
+            "table::mutation::normal_ordinary_sources::integral_indexed::integral_currency_literal_insert_delete_views_have_exact_complete_membership_and_source",
+            "table::mutation::normal_ordinary_sources::native17_creation::export_literal_native17_creation_sources",
+            "table::mutation::normal_ordinary_sources::native17_sessions::export_literal_native17_session_sources",
+            "table::mutation::normal_ordinary_sources::normal_autonumber::export_increment_and_random_default_sources",
+            "table::mutation::normal_ordinary_sources::normal_clock_defaults::date_now_sources_have_exact_raw_bits_presence_properties_and_complete_action_source",
+            "table::mutation::normal_ordinary_sources::normal_delete::original_only_delete_source_views_preserve_payloads_and_read_zero_live_rows",
+            "table::mutation::normal_ordinary_sources::owned_growth::genuine_sentinel_owned_growth_sources_read_before_any_new_writer",
+            "table::mutation::normal_ordinary_sources::owned_growth_joint::genuine_joint_growth_null_mask_and_present_id_sources_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::owned_growth_second::genuine_forwarded_second_edit_sources_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::property_lval::genuine_marker_property_and_readonly_ole_views_qualify_before_any_writer",
+            "table::mutation::normal_ordinary_sources::retained_binary_marker::observe_canonical_update_source_admission_from_pinned_originals",
+            "table::mutation::normal_ordinary_sources::retained_binary_marker::retained_binary_marker_sources_have_exact_bytes_and_full_read_actions_coverage",
+            "table::mutation::normal_ordinary_sources::retained_numeric::genuine_numeric_indexes_and_literal_marker_overlays_read_before_any_writer",
+            "table::mutation::normal_ordinary_sources::root_split::existing_genuine_root_split_originals_and_models_have_complete_current_source_coverage",
+            "table::mutation::normal_ordinary_sources::text_azl::explicit_azl_originals_and_literal_inserts_have_complete_property_and_action_source",
+            "table::mutation::normal_ordinary_sources::text_cardinality::fitting_text_cardinality_views_have_exact_raw_and_complete_action_source",
+            "table::mutation::normal_ordinary_sources::text_new_key::new_text_family_update_keeps_history_and_has_complete_readonly_source",
+            "table::mutation::normal_ordinary_sources::text_storage_carriers::indexed_text_storage_carriers_require_complete_source_and_preserve_raw_capacity_keys_and_history",
+            "table::mutation::normal_ordinary_sources::text_update::actions::text_action_certificate_stays_bound_and_cardinality_uses_its_own_proof",
+            "table::mutation::normal_ordinary_sources::text_update::actions::unknown_text_declarations_aliases_and_map_roles_refuse_full_action_source",
+            "table::mutation::normal_ordinary_sources::text_update::text_views_have_exact_raw_generic_reads_and_complete_action_source",
+            "table::mutation::normal_ordinary_sources::wide_scalar::export_literal_wide_scalar_insert_sources",
+            "table::mutation::normal_ordinary_sources::wide_sibling_after::wider_numeric_sibling_after_sources_match_literal_requests_and_complete_canonical_reads",
+            "table::mutation::normal_ordinary_sources::wide_sibling_originals::observe_wider_numeric_sibling_fixed_capability_and_target_facts",
+            "table::mutation::normal_ordinary_sources::wide_sibling_originals::wider_numeric_sibling_originals_have_complete_raw_read_and_canonical_source",
+            "table::mutation::ordinary_content::definition::selected_lval::selected_genuine_ole_declarations_keep_their_exact_nonzero_lval_pair",
+            "table::mutation::ordinary_content::definition::selected_lval::selected_lval_tail_and_unknown_descriptor_derivatives_refuse",
+            "table::mutation::ordinary_content::definition::selected_lval::selected_memo_descriptor_law_is_separate_from_payload_qualification",
+            "table::mutation::ordinary_content::definition::tests::pinned_genuine_user_declarations_classify_three_fields_and_four_logical_aliases",
+            "table::mutation::query_expression_edit::binding::tests::sdk_roots_bind_multiple_definitions_pages_forwarding_and_retired_targets",
+            "transaction::intent::planning::requalification::growth::eof_allocation_requalifies_complete_grown_images_and_original_profile_seven",
+            "transaction::intent::planning::requalification::growth::owned_growth_requalifies_exact_original_profile_six_images",
+            "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_actual_plan_matches_literal_original_and_independent_after",
+            "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_pending_mixed_grown_eof_committed_and_settled_are_exact",
+            "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_stale_budget_cancel_and_foreign_after_keep_write_owners"
+          ]
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_builders"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 69,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 0.01,
+          "summary": "test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_query"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 182,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 0.01,
+          "summary": "test result: ok. 182 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 510,
+            "failed": 0,
+            "ignored": 1,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 18.31,
+          "summary": "test result: ok. 510 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 18.31s",
+          "ignored_cases": [
+            "tests::editing::genuine_jet4::genuine_jet4_reviewed_cell_save_matches_independent_whole_image"
+          ]
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_sql"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 103,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 0.03,
+          "summary": "test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 822,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 0
+          },
+          "seconds": 11.93,
+          "summary": "test result: ok. 822 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.93s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [
+        {
+          "name": "saved::update::tests::cancellation_native_budget_and_parser_limits_precede_syntax_publication",
+          "status": "ok",
+          "line": 339,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::complete_native_order_sorts_assignments_but_one_null_key_preserves_physical_order",
+          "status": "ok",
+          "line": 340,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::duplicate_singletons_missing_payload_and_column_alias_conflicts_refuse",
+          "status": "ok",
+          "line": 341,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::incompatible_families_modifiers_and_unrelated_roles_cannot_become_update_syntax",
+          "status": "ok",
+          "line": 344,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::primary_query_database_reconstructs_actual_saved_update_without_execution",
+          "status": "ignored",
+          "line": 346,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::native_prompt_geometry_and_literal_brackets_reuse_existing_parameter_owner",
+          "status": "ok",
+          "line": 347,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::strict_target_and_rhs_parsing_never_repairs_incomplete_or_injected_sql",
+          "status": "ok",
+          "line": 348,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::update_targets_rhs_parameters_and_join_sources_remain_inert_owned_metadata",
+          "status": "ok",
+          "line": 351,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "saved::update::tests::unknown_join_kinds_endpoints_and_duplicate_source_labels_remain_refusals",
+          "status": "ok",
+          "line": 353,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::direct_fields_keep_real_numbers_spelling_aliases_and_dynamic_wildcard_position",
+          "status": "ok",
+          "line": 873,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::equal_body_changes_only_the_explicit_update_date_and_equal_date_is_exact_noop",
+          "status": "ok",
+          "line": 874,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::page_fit_unknown_target_and_cancelled_or_unpaid_requests_publish_no_candidate",
+          "status": "ok",
+          "line": 875,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::history::unrelated_external_query_keeps_its_exact_rows_and_payload_during_replacement",
+          "status": "ok",
+          "line": 876,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::shrink_removes_old_parameters_groups_sorts_and_preserves_following_query_records",
+          "status": "ok",
+          "line": 877,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::growth_replaces_all_clauses_and_parameters_without_allocating_a_query",
+          "status": "ok",
+          "line": 878,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::replacement_grows_real_chained_expression_storage_without_changing_query_identity",
+          "status": "ok",
+          "line": 879,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::protected_generated_index_and_property_pages_survive_a_definition_change",
+          "status": "ok",
+          "line": 892,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::replacement::tests::history::repeated_external_and_inline_saves_preserve_retained_pages_and_query_identity",
+          "status": "ok",
+          "line": 909,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::walk::tests::complete_finish_requires_every_owned_page_and_an_unfiltered_closed_walk",
+          "status": "ok",
+          "line": 1050,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "tests::query_design::update::update_design_build_import_is_metadata_only_even_when_record_page_is_corrupt",
+          "status": "ok",
+          "line": 3540,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::replacement::old_expression_family_does_not_read_modification_clock",
+          "status": "ok",
+          "line": 3574,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::replacement::stale_select_plan_retains_actual_actor_and_full_witness_refuses_original_image",
+          "status": "ok",
+          "line": 3575,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::restoration::actual_refresh_normalizes_parameter_aliases_without_clock_plan_scan_or_file_changes",
+          "status": "ok",
+          "line": 3576,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::restoration::malformed_authored_original_is_not_replaced_with_actual_stored_sql",
+          "status": "ok",
+          "line": 3577,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::replacement::same_alias_long_expression_chooses_tcqr_before_any_expression_plan",
+          "status": "ok",
+          "line": 3588,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "tests::query_sql::replacement::real_existing_select_save_preserves_identity_and_reopens_complete_raw_after_before_run",
+          "status": "ok",
+          "line": 3594,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          }
+        },
+        {
+          "name": "workspace::objects::tests::action_sql_restore::overreserved_short_input_fits_when_its_actual_snapshot_payload_fits",
+          "status": "ok",
+          "line": 4213,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::objects::tests::action_sql_restore::scratch_row_action_refresh_keeps_parked_saved_sql_without_restoring_eligibility",
+          "status": "ok",
+          "line": 4214,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::objects::tests::action_sql_restore::snapshot_capacity_refusal_keeps_live_input_and_exposes_a_memory_diagnosis",
+          "status": "ok",
+          "line": 4217,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::action_input_restore_preserves_dirty_sql_epoch_and_rechecks_fresh_stored_baseline",
+          "status": "ok",
+          "line": 4455,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::action_inputs_keep_created_canonical_observation_and_refuse_another_saved_identity",
+          "status": "ok",
+          "line": 4457,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::even_clean_action_inputs_cannot_silently_adopt_an_unrelated_stored_definition",
+          "status": "ok",
+          "line": 4458,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::pending_first_inspection_has_no_authored_baseline_to_restore",
+          "status": "ok",
+          "line": 4459,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::later_native_baseline_resolution_retires_the_action_canonical_observation",
+          "status": "ok",
+          "line": 4461,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        },
+        {
+          "name": "workspace::saved_query::sql::tests::action_restoration::semantic_refresh_fact_preserves_authored_text_and_retains_actual_canonical_baseline",
+          "status": "ok",
+          "line": 4466,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          }
+        }
+      ],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "cada306e4793d06326ed4b75f52bfc2bb4c47535",
+      "job": "genuine-indexed",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "--lib",
+        "--all-features",
+        "indexed_template",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "--ignored"
+      ],
+      "returncode": 0,
+      "seconds": 1.22,
+      "log": ".cache/access-gui-integration-protected-corrective-genuine-indexed-20261115.log",
+      "source_tree": "2cfcae195139f58f36306d97a89bbc39139127b1",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-corrective-genuine-indexed-20261115.log",
+        "bytes": 2239,
+        "sha256": "1f1ce3481bb53aa44bab531167199ac2e54a258d08173cc3a99afa4bcce94688"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 372
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 372 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 5,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 2569
+          },
+          "seconds": 0.23,
+          "summary": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2569 filtered out; finished in 0.23s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_builders"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 69
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_query"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 182
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 511
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 511 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_sql"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 103
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 822
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [
+        {
+          "name": "queries::creation::tests::indexed_template::actual_default_acl_owner_index_and_protected_data_corruption_refuse_without_a_candidate",
+          "status": "ok",
+          "line": 11,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "queries::creation::tests::indexed_template::genuine_default_template_creation_matches_all_data_index_map_and_protected_bytes",
+          "status": "ok",
+          "line": 12,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_actual_plan_matches_literal_original_and_independent_after",
+          "status": "ok",
+          "line": 13,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_stale_budget_cancel_and_foreign_after_keep_write_owners",
+          "status": "ok",
+          "line": 14,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "transaction::intent::query_creation::tests::indexed_template::indexed_template_tcqc1_pending_mixed_grown_eof_committed_and_settled_are_exact",
+          "status": "ok",
+          "line": 15,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        }
+      ],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    },
+    {
+      "source_revision": "cada306e4793d06326ed4b75f52bfc2bb4c47535",
+      "job": "protected-native",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "--lib",
+        "--all-features",
+        "table::indexes::protected::tests",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "--ignored"
+      ],
+      "returncode": 0,
+      "seconds": 0.43,
+      "log": ".cache/access-gui-integration-protected-corrective-protected-native-20261115.log",
+      "source_tree": "2cfcae195139f58f36306d97a89bbc39139127b1",
+      "artifact": {
+        "path": ".cache/access-gui-integration-protected-corrective-protected-native-20261115.log",
+        "bytes": 2244,
+        "sha256": "4afb733eacb9ca7f31cdc5a0fc19ccd1be5c1d94da67b592440fdc8ca853430a"
+      },
+      "test_harnesses": [
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_access"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 372
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 372 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 6,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 2568
+          },
+          "seconds": 0.01,
+          "summary": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2568 filtered out; finished in 0.01s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_builders"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 69
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_query"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 182
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_runtime"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 511
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 511 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_sql"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 103
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        },
+        {
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ui"
+          },
+          "status": "ok",
+          "counts": {
+            "passed": 0,
+            "failed": 0,
+            "ignored": 0,
+            "measured": 0,
+            "filtered_out": 822
+          },
+          "seconds": 0.0,
+          "summary": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 822 filtered out; finished in 0.00s",
+          "ignored_cases": []
+        }
+      ],
+      "selected_case_results": [
+        {
+          "name": "table::indexes::protected::tests::valid_alias_metadata_cannot_hide_an_unrepresented_physical_index",
+          "status": "ok",
+          "line": 11,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::nonempty_conceptual_declarations_and_explicit_work_refusals_do_not_gain_carriers",
+          "status": "ok",
+          "line": 12,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::selective_key_projection_does_not_materialize_unused_binary_but_full_source_still_checks_it",
+          "status": "ok",
+          "line": 13,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::protected_mapping_child_foreign_key_and_all_index_memberships_refuse_corruption",
+          "status": "ok",
+          "line": 14,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::valid_empty_decimal_precision_scale_preserves_full_independent_after",
+          "status": "ok",
+          "line": 15,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        },
+        {
+          "name": "table::indexes::protected::tests::genuine_protected_membership_and_complete_query_after_match_independent_observations",
+          "status": "ok",
+          "line": 16,
+          "harness": {
+            "kind": "unittests src/lib.rs",
+            "binary": "tablecraft_ace"
+          }
+        }
+      ],
+      "failed_cases": [],
+      "failure_diagnostics": [],
+      "evidence_class": "behavioral"
+    }
+  ],
+  "correction_state": {
+    "complete": true,
+    "all_recorded_jobs_passed": true,
+    "exact_failed_runtime_case_passed": true,
+    "full_runtime_library_passed": true,
+    "focused_baseline_cases_preserved": true,
+    "new_physical_index_coverage_case_passed": true,
+    "ready_for_root_finalization": true
+  },
+  "exact_failed_runtime_case": "tests::query_sql::restoration::actual_refresh_normalizes_parameter_aliases_without_clock_plan_scan_or_file_changes",
+  "failed_case_cause": "Appended query reused an existing fixture name; actual metadata lookup returned Saved(Native(Model(AmbiguousName))). Test-only repair selects a distinct actual query name; semantic/source/clock assertions remain.",
+  "visual_evidence": {
+    "renderer_build_is_frame_inspection": false,
+    "new_frames_claimed": false,
+    "separate_checkpoints": [
+      {
+        "artifact": {
+          "path": "tests/results/queries/query-update-surfaces-2026-11-15.json",
+          "bytes": 10494,
+          "sha256": "51f44fb42e33cb2b973af6fbde7307ff6560eba188e6603c99f0ed7e1448a623"
+        },
+        "status": "directly_viewed_visual_checkpoint",
+        "source_revision": "d16d24d9e",
+        "scope": "Inert visual UPDATE design over authored preview facts; no database execution or native window.",
+        "reuse": "separate retained visual checkpoint; no new frame inspection claimed"
+      },
+      {
+        "artifact": {
+          "path": "tests/results/queries/query-parameters-surfaces-2026-11-15.json",
+          "bytes": 22190,
+          "sha256": "f6862798f0349320c1a9d1f89361f983560103d99d3c4dd2340b54a731782927"
+        },
+        "status": "directly_viewed_visual_checkpoint",
+        "source_revision": "547752655",
+        "scope": "Shared Query Parameters declaration dialog/menu over inert preview facts; no database action or native window.",
+        "reuse": "separate retained visual checkpoint; no new frame inspection claimed"
+      },
+      {
+        "artifact": {
+          "path": "tests/results/queries/query-design-return-workflows-2026-11-15.json",
+          "bytes": 56182,
+          "sha256": "51b475666c8f103b42edc2a8a32ad4839c5b4ed7ef822b030a8aa0b0bdd9a94a"
+        },
+        "status": "headless_workflows_and_offscreen_surfaces_verified_without_expanding_native_save",
+        "source_revision": "8ba47f23f77ab52f8e4f9a19d6545e1d0fbbefa7",
+        "scope": "Working Query Design Return counts/percentages and mutually exclusive uniqueness properties, shared SQL/model/MCP transport, actual Desktop Build/Run, raw-input and modal ownership.",
+        "reuse": "separate retained visual checkpoint; no new frame inspection claimed"
+      }
+    ]
+  },
+  "accounting_rules": [
+    "No sums combine packages, filtered invocations, baseline and corrective runs, or visual and behavioral cases.",
+    "Zero-test harness summaries retain their actual filtered counts and do not qualify their packages.",
+    "Explicit primary/indexed/protected ignored-filter executions are separate from ordinary ignored counts.",
+    "Headless Desktop/MCP/stdio cases are software evidence, not native Windows/Access execution.",
+    "Identity-only publication equivalence never changes the literal tested revision or failed baseline outcome."
+  ],
+  "remaining": [
+    "Indexed Local/general SELECT creation, broader user-table/permission sources, UPDATE QueryDef persistence and remaining lifecycle operations are unfinished.",
+    "Older native write profiles and Windows/Access permission/event/UI parity are not established."
+  ]
+}

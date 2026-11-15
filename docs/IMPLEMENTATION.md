@@ -1,5 +1,38 @@
 # Implementation status
 
+## Query Save, UPDATE design and protected native sources — 15 November 2026
+
+Ordinary saved SELECT Save now positively selects its native expression-edit or
+full-definition TCQR plan through the same consuming Runtime review, save worker,
+ACK and guarded reopen. SQL and saved Design retain their exact authored text,
+revision and object ownership; canonical stored observations do not replace that
+input. See [saved-query authoring](application/SAVED_QUERY_EDITING.md) and
+[normal definition replacement](access/queries/NATIVE_QUERY_REPLACEMENT.md#normal-save-services).
+
+Query Design UPDATE Run now builds real assignments and criteria, retains its
+Design owner through parameter acquisition and matched/changed confirmation,
+and uses the existing reviewed row-action service. After ACK it restores the
+actual authoring source without replaying the action or marking the QueryDef
+saved. The separate [saved UPDATE reader](access/queries/NATIVE_SAVED_QUERIES.md#owned-update-reconstruction)
+returns inert syntax only; UPDATE QueryDef persistence is still unfinished.
+
+A separate [indexed-system Constant creation source](access/queries/NATIVE_QUERY_CREATION.md#indexed-system-constant-source)
+now checks supported default ACCDB roles, permissions, system index membership
+and protected complex-resource storage. It preserves existing Owner/ACL records
+and all protected table/value bytes. This does not qualify indexed Local/general
+SELECT creation, older native profiles or native Access permission/event parity.
+
+The [combined checkpoint](../tests/results/queries/query-save-update-protected-native-2026-11-15.json)
+retains the failed baseline Runtime fixture case and the separate passing corrective
+run. Corrective library checks pass 2,300 native, 370 adapter, 69 builders, 182 query,
+510 Runtime, 103 SQL and 822 UI tests, with their recorded ignores. Explicit indexed
+source/recovery and protected-native filters pass five and six cases. The baseline
+host run passes 486 Desktop, 90 MCP and two stdio cases, including saved-authoring
+UPDATE restoration through prompt Cancel, No and Yes. Strict checks, feature
+combinations and Rustdoc retain their exact source pins. Visual checkpoints remain
+separate from these behavioral results and from Windows/Access comparison.
+Dated checkpoints below retain their captured scopes and counts.
+
 ## Native existing-SELECT recovery — 15 November 2026
 
 Full-definition native SELECT replacement now has a separate TCQR original,

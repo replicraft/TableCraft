@@ -38,8 +38,32 @@ Cold qualification checks complete BEFORE binding, freshly reconstructs the same
 query/source/field identities and whole AFTER, then retains the same CheckedV3
 owner for recovery or settled confirmation. Journal-only builds decode the data
 but refuse native reconstruction before target or journal effects. These are
-native capabilities; normal adapter/Runtime/GUI existing-query Save is still
-being integrated.
+native capabilities. Normal adapter/Runtime/GUI existing-query Save now consumes
+them through the separate service below.
+
+## Normal Save services
+
+`ReviewQuerySql` and the existing consuming save worker now positively select
+TCQE expression replacement or a distinct TCQR full-definition plan. No failed
+native plan or original decoder is retried as the other family. The wider route
+can retain changed declarations, aliases, projections, predicates, grouping,
+ordering and SELECT modifiers within its actual source/serializer profile.
+It captures DateUpdate once through the injected clock; native reconstruction
+and recovery retain that exact fact.
+
+Offline staging requalifies the immutable source under separate native/proof
+allowances. ACK and complete-image guarded reopen retain the actual existing
+query identity before publication, with no Created receipt or new UI tab.
+Source changes, failed saves and failed reopen preserve authoring input and
+terminal worker custody. SQL and saved Design use the same service; they do not
+encode native fragments. Canonical restored observations remain separate from
+exact authored original/proposed SQL and its revision.
+
+The [combined checkpoint](../../../tests/results/queries/query-save-update-protected-native-2026-11-15.json)
+records actual Runtime and headless Desktop full-definition Save/reopen/Run,
+strict checks and feature combinations. It retains the initial fixture-only
+Runtime failure and the separate passing corrective run; the earlier native
+checkpoint below remains evidence for its captured scope.
 
 ## Source and verification scope
 
@@ -60,5 +84,6 @@ UnsupportedSource without effects. Strict lint, minimal/creation/journal/combine
 builds and Rustdoc pass.
 
 This checkpoint starts from short existing expressions, including a genuine
-chained replacement. It does not qualify old external-to-external history, normal
-host Save, filesystem power-loss behavior or Windows/Access interaction.
+chained replacement. Its captured scope does not establish cumulative external
+history, the later host Save workflow, filesystem power-loss behavior or
+Windows/Access interaction. Those remain separate qualification obligations.

@@ -97,10 +97,10 @@ existing ownership and publication guarantees. Failed compilation and earlier
 behavioral attempts remain in that record.
 
 This is local release/headless evidence for the source certificate below.
-Indexed real-template system catalogs, broader source/body shapes, older write
-profiles and Windows/Access comparison remain unfinished. The independent
-replacement candidate stays separate from its [native recovery plan](NATIVE_QUERY_REPLACEMENT.md);
-normal existing-query Save integration remains unfinished.
+The separate indexed-system Constant source below has its own admission and
+qualification. Indexed Local/general SELECT creation, broader source/body shapes,
+older write profiles and Windows/Access comparison remain unfinished. Existing
+SELECT Save uses the distinct [replacement service](NATIVE_QUERY_REPLACEMENT.md#normal-save-services).
 
 ## Declaration and source
 
@@ -131,8 +131,8 @@ remain protected. Calculated/complex or otherwise unsupported selected metadata
 refuses, including through a wildcard. This declaration carries no SQL AST or
 arbitrary expression strings into the native engine.
 
-The current source requires unencoded ACE 16/subversion-zero storage, a complete
-17-column MSysObjects catalog, known system ancestry, empty permissions/relationships
+The ordinary unindexed source requires unencoded ACE 16/subversion-zero storage,
+a complete 17-column MSysObjects catalog, known system ancestry, empty permissions/relationships
 and no active or opaque catalog bodies. Protected ordinary local tables may coexist
 with saved queries. Their records, indexes, generated state and declarations remain
 unchanged; retained LvProp storage passes the existing property/LVAL ledger. Known
@@ -154,8 +154,9 @@ page geometry refuses; it is an implementation profile rather than an Access row
 or value limit. Standard and Retained image capture are admitted; fixed-update-purpose
 capture grants no such permission.
 
-Indexed or unsupported system storage, foreign/active/opaque objects, broader query
-serializers and other Jet/ACE write profiles remain outside this creation route.
+Indexed storage uses only the distinct Constant source below. Other unsupported
+system storage, foreign/active/opaque objects, broader query serializers and other
+Jet/ACE write profiles remain outside these creation routes.
 The local-table field/wildcard serializer retains this source certificate; it is
 not qualified by the historical constant-query checkpoint. Admission uses actual schema, ancestry, ownership
 and available geometry, without matching fixture lengths or page numbers.
@@ -167,6 +168,38 @@ seed; `-1` is a valid final allocation and prevents another creation. This follo
 the retained Jackcess synthetic-ID policy recorded in the checkpoint, not an
 observation of Microsoft's allocation chronology. Destination collisions use the
 Name field's actual native sort declaration and comparison service.
+
+## Indexed-system Constant source
+
+A distinct positive source branch supports Constant creation alongside qualified
+indexed system catalog/query storage in unencoded ACE 16. It validates actual
+system roles and ancestry, supported catalog/query keys, complete retained index
+membership and represented page allocation. Known inert application/property
+values remain preserved rather than matched to a reference's UI preferences.
+Actual Name AutoCorrect OFF and valid query-mode ownership remain required.
+
+Protected auxiliary tables retain their own native semantics. Empty Decimal9 and
+attachment conceptual tables receive zero-row/index structural proof, not new
+scalar codecs. The live complex-resource parent and attachment child use actual
+mapping/reference owners, real logical ROWs and qualified index key encodings,
+including the text composite. The attachment proof fetches only indexed members
+plus foreign key/identity; unused Binary values are not materialized. Complete
+physical/LVAL ownership and the old-byte complement still protect those values.
+Fresh AFTER repeats this source certificate.
+
+The source checks the supported default ACCDB permissions structure. Existing
+Owner/ACL bytes are unchanged; the new query uses an actually nullable Owner
+without invented grants or inheritance. This is a provisional physical/library
+contract, not observed native Save or permission parity. Secured/nondefault
+permissions and Jet4 user-level security are not admitted by it.
+
+This branch retains the Constant declaration/TCQC1 original and its exact image
+proof. It does not qualify indexed local-table SELECT creation or replacement,
+broader system index shapes, user-table sources or older profiles. Independent
+reader/full-image and checked recovery results are separated from Runtime/GUI
+and feature qualification in the [combined checkpoint](../../../tests/results/queries/query-save-update-protected-native-2026-11-15.json).
+Its indexed five cases and protected-native six cases execute explicitly; normal
+ignored counts do not stand in for those runs.
 
 ## Construction and proof
 

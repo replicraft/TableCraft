@@ -27,27 +27,30 @@ Desktop maps scratch SQL, current checked QBE Build and dirty saved SQL Save As
 onto this one authored service. Shared UI keeps exact editor/close associations;
 Runtime contains no egui or dialog state. Existing TCQE saved-expression reviews
 retain their separate original/journal languages. The
-[native creation contract](../access/queries/NATIVE_QUERY_CREATION.md) limits the
-current serializers to the distinct aliased signed Int32 constant and one local
-table SELECT ALL with direct fields/true wildcards in qualified unencoded ACE 16
-sources. The [local workflow checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
-records actual save/reopen/Run and stored-copy acceptance. The Access factory returns the
-actual selected Constant/Local native plan; Runtime consumes its corresponding
-nominal stage and exact TCQC1/TCQC2 recovery branch. Common review facts carry no
-placeholder scalar value or alias. Wildcards are stored dynamically and expand
-only during an explicit later Run. Parameters, computed local projections,
-clauses/modifiers, joins/derived/external sources and other query bodies refuse.
-Protected local tables may coexist; missing MSysQueries may be initialized only by the native source/allocation/proof branch. General query
-bodies, other storage topologies and other native profiles are not implied. The
-historical constant-query checks do not qualify the added Local route. The
-[MCP consumer](../interfaces/MCP.md#querydef-creation-and-stored-copies) now adapts
-these same issued reviews, save actor and guarded reopen with its explicit
-application-write startup grant.
+[native creation contract](../access/queries/NATIVE_QUERY_CREATION.md) retains
+separate Constant, Local and clause-bearing Select plans for qualified unencoded
+ACE 16 sources. Wider Select preserves declared parameters, computed projections,
+criteria, grouping/HAVING, sorting and typed Return/uniqueness facts over one
+qualified local table. Wildcards remain dynamic native projections. Runtime
+consumes the actual selected plan/stage and exact TCQC1/2/3 recovery family,
+without placeholder constant fields or decoder fallback. Joins/derived/external
+sources, other bodies and older profiles retain their explicit refusals. The
+separate indexed-system source is Constant-only; its protected native tables do
+not qualify wider serializers. Missing system storage retains its distinct native
+initializer and exact publication witness.
+
+Ordinary existing SELECT Save uses `ReviewQuerySql` and the same consuming worker,
+positively selecting its expression-edit or full-definition TCQR native plan.
+Complete source requalification and full-image guarded reopen precede publication
+of the existing identity. The injected clock is sampled once for a selected TCQR
+review; recovery does not resample it. Saved Design and SQL View share this service.
+The [MCP consumer](../interfaces/MCP.md#querydef-creation-and-stored-copies) retains
+its own actual tool/permission coverage; no new tool is implied by this paragraph.
 
 Shared UI compares exact typed models for Design changes independently of request
 freshness, and distinguishes current SQL/results ownership from an older hidden
 model. Nonempty scratch SQL closes through actual naming/creation; saved SQL View
-keeps its original/proposed TCQE route. Exact close cancellation cannot authorize a
+keeps its original/proposed expression-edit or SELECT-replacement route. Exact close cancellation cannot authorize a
 later unrelated save. The Results view carries current SQL/Design ownership
 separately from the provenance of cached rows. After Created publication, Desktop
 requests real ordinary SQL-edit eligibility through `InspectQuerySqlDraft`. Shared
@@ -903,13 +906,22 @@ continue to use actual schema/native values, independently of the hint tag.
 
 ## Reviewed SQL UPDATE actions
 
-One platform selection in `editing/mod.rs` chooses
-`editing/platform/native/` on macOS, Linux and Windows or
-`editing/platform/unsupported/` elsewhere. Each branch keeps its implementation
+Visual UPDATE Run first completes the shared checked Design Build. The exact
+submitted draft, authored SQL revision and object/document owner continue through
+parameter acquisition into the existing action review and consuming worker.
+Prompt Cancel and No do not write. Successful ACK uses an ordinary fresh Open and
+restores the actual scratch/saved Design authoring source, including dirty UPDATE
+text over an unchanged stored SELECT. It neither reruns the action nor marks that
+QueryDef saved. This restoration is distinct from full-AFTER guarded publication
+for definition Save. See [the designer contract](../ui/QUERY_DESIGN.md#update-design-and-reviewed-execution).
+
+One platform selection in `editing.rs` chooses
+`editing/native/` on macOS, Linux and Windows or
+`editing/unsupported/` elsewhere. Each branch keeps its implementation
 sliced by feature; common review facts, capability getters and inspected-source
 checks remain in the typed `editing/query_update.rs`, `editing/query_delete.rs`
 and `editing/query_insert.rs` services. Shared native preparation lives in
-`editing/platform/native/query_action.rs`; each operation retains its own sealed
+`editing/native/query_action.rs`; each operation retains its own sealed
 plan. Consumers import the selected implementation owner directly, without
 compatibility forwarding modules. Unsupported services retain explicit refusals
 and cannot issue native save authority. This consolidates repeated editing guards
@@ -1268,7 +1280,7 @@ cannot replace the current decision. UI facts are not native save authority.
 
 `SaveWorker::start_query_delete` consumes only the DELETE capability through the
 same nonreplaceable save owner as other edits. Native save orchestration is
-shared in `editing/platform/native/save/apply_query_action.rs`, with distinct typed UPDATE,
+shared in `editing/native/save/apply_query_action.rs`, with distinct typed UPDATE,
 DELETE and INSERT plans and staging methods. It checks source validity, opens the target
 exclusively and invokes
 `stage_reviewed_delete_with_budgets` against that retained descriptor. Fresh
