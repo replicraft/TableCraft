@@ -53,7 +53,10 @@ pub use parameter_discovery::{
     parameter_discovery_mode, prepare_with_parameter_discovery,
 };
 pub(crate) use parameters::{Parameter, bind_declared_parameters};
-pub use parameters::{ParameterType, resolve_parameter_type};
+pub use parameters::{
+    ParameterDeclarationFamily, ParameterType, ResolvedParameterDeclaration,
+    resolve_parameter_declaration, resolve_parameter_type,
+};
 mod projection;
 mod recordsets;
 mod relation;

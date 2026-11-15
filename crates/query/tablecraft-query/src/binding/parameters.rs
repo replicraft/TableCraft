@@ -2,8 +2,13 @@ use super::Binder;
 use crate::{OutputType, QueryError, Source, profile::SOURCE_SCHEMA_POLICY};
 use tablecraft_core::{limits::ResourceBudget, values::Value};
 use tablecraft_expressions::numeric::OperandDeclaration;
-use tablecraft_schema::{ScalarType, SchemaName, TypeDescriptor};
+use tablecraft_schema::{SchemaName, TypeDescriptor};
 use tablecraft_sql::query::DataType;
+
+mod declaration;
+pub use declaration::{
+    ParameterDeclarationFamily, ResolvedParameterDeclaration, resolve_parameter_declaration,
+};
 
 pub(crate) struct Parameter {
     pub name: SchemaName,
@@ -105,56 +110,5 @@ pub(crate) fn bind_declared_parameters<'a>(
 /// This performs no row reads, source binding, prompting or value conversion.
 /// Names, declaration counts and operation budgets remain the caller's checks.
 pub fn resolve_parameter_type(data_type: &DataType) -> Result<ParameterType, QueryError> {
-    if data_type.name == "VALUE" {
-        if !data_type.arguments.is_empty() {
-            return Err(QueryError::Unsupported);
-        }
-        return Ok(ParameterType::Value);
-    }
-
-    let kind = match data_type.name.as_str() {
-        "BIT" | "YESNO" | "BOOLEAN" | "LOGICAL" | "LOGICAL1" => ScalarType::Boolean,
-        "BYTE" | "TINYINT" | "INTEGER1" => ScalarType::Byte,
-        "SHORT" | "SMALLINT" | "INTEGER2" => ScalarType::Int16,
-        "LONG" | "LONGINTEGER" | "INTEGER" | "INT" | "INTEGER4" => ScalarType::Int32,
-        "BIGINT" | "LONGLONG" | "LARGE NUMBER" => ScalarType::Int64,
-        "SINGLE" | "REAL" | "IEEESINGLE" | "FLOAT4" => ScalarType::Single,
-        "DOUBLE" | "FLOAT" | "IEEEDOUBLE" | "FLOAT8" | "NUMBER" => ScalarType::Double,
-        "CURRENCY" | "MONEY" => ScalarType::Currency,
-        "DECIMAL" | "NUMERIC" | "DEC" => ScalarType::Decimal,
-        "TEXT"
-        | "CHAR"
-        | "CHARACTER"
-        | "VARCHAR"
-        | "LONGTEXT"
-        | "MEMO"
-        | "LONGCHAR"
-        | "ALPHANUMERIC"
-        | "STRING"
-        | "NCHAR"
-        | "NOTE"
-        | "NTEXT"
-        | "CHARACTER VARYING"
-        | "NATIONAL CHARACTER"
-        | "NATIONAL CHAR"
-        | "NATIONAL CHARACTER VARYING"
-        | "NATIONAL CHAR VARYING" => ScalarType::Text,
-        "GUID" | "UNIQUEIDENTIFIER" => ScalarType::Guid,
-        "DATETIME" | "DATE" | "TIME" | "TIMESTAMP" => ScalarType::DateTime,
-        "DATETIMEEXTENDED" => ScalarType::DateTimeExtended,
-        "BINARY" | "IMAGE" | "LONGBINARY" | "VARBINARY" | "GENERAL" | "OLEOBJECT"
-        | "BINARY VARYING" | "BIT VARYING" => ScalarType::Binary,
-        _ => return Err(QueryError::Unsupported),
-    };
-    let data_type = match data_type.arguments.as_slice() {
-        [] => TypeDescriptor::new(kind),
-        [n] if kind == ScalarType::Text && *n > 0 => TypeDescriptor::text(*n as usize)?,
-        [precision, scale] if kind == ScalarType::Decimal => {
-            let precision = u8::try_from(*precision).map_err(|_| QueryError::Unsupported)?;
-            let scale = u8::try_from(*scale).map_err(|_| QueryError::Unsupported)?;
-            TypeDescriptor::decimal(precision, scale).map_err(|_| QueryError::Unsupported)?
-        }
-        _ => return Err(QueryError::Unsupported),
-    };
-    Ok(ParameterType::Scalar(data_type))
+    Ok(resolve_parameter_declaration(data_type)?.parameter_type())
 }

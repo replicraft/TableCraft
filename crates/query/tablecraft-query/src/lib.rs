@@ -34,9 +34,10 @@ pub use output_types::OutputType;
 mod profile;
 pub mod source;
 pub use binding::{
-    BindingDepth, DiscoveredParameter, ParameterDiscoveryMode, ParameterOrigin, ParameterType,
-    PreparationOptions, PreparedParameterQuery, PreparedQuery, parameter_discovery_mode, prepare,
-    prepare_with_options, prepare_with_parameter_discovery, resolve_parameter_type,
+    BindingDepth, DiscoveredParameter, ParameterDeclarationFamily, ParameterDiscoveryMode,
+    ParameterOrigin, ParameterType, PreparationOptions, PreparedParameterQuery, PreparedQuery,
+    ResolvedParameterDeclaration, parameter_discovery_mode, prepare, prepare_with_options,
+    prepare_with_parameter_discovery, resolve_parameter_declaration, resolve_parameter_type,
 };
 pub use error::QueryError;
 pub use error::source::SourceFailure;
