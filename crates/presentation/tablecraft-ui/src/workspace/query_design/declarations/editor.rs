@@ -110,14 +110,18 @@ fn table(ui: &mut Ui, editor: &Editor, initial: bool, owns: bool) -> (Vec<Edit>,
         .num_columns(2)
         .spacing([4.0, 0.0])
         .show(ui, |ui| {
-            ui.add_sized(
-                [NAME_WIDTH, ROW_HEIGHT],
-                egui::Label::new(tr(ui, "qbe-parameter-name")).halign(egui::Align::LEFT),
-            );
-            ui.add_sized(
-                [TYPE_WIDTH, ROW_HEIGHT],
-                egui::Label::new(tr(ui, "qbe-parameter-data-type")).halign(egui::Align::LEFT),
-            );
+            for (width, key) in [
+                (NAME_WIDTH, "qbe-parameter-name"),
+                (TYPE_WIDTH, "qbe-parameter-data-type"),
+            ] {
+                ui.allocate_ui_with_layout(
+                    egui::vec2(width, ROW_HEIGHT),
+                    egui::Layout::left_to_right(egui::Align::Center),
+                    |ui| {
+                        ui.label(tr(ui, key));
+                    },
+                );
+            }
             ui.end_row();
         });
     declaration_grid(ui, header.response.rect, 1);
@@ -210,6 +214,7 @@ fn row(
     let label = format!("{} {}", tr(ui, "qbe-parameter-data-type"), index + 1);
     let picker = ComboBox::from_id_salt(("parameter_type", index))
         .width(TYPE_WIDTH)
+        .height(CHOICES.len() as f32 * (ui.spacing().interact_size.y + ui.spacing().item_spacing.y))
         .truncate()
         .selected_text(selected.as_ref())
         .show_ui(ui, |ui| {
