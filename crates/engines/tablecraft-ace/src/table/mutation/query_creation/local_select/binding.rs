@@ -1,11 +1,9 @@
 //! Actual source/field metadata; no query evaluation or row-derived declarations.
 use crate::{
     LocalSelectQueryCreationDefinition, NativeImage, NativeLocalSelectProjectionKind,
-    NativeTableStorage, QueryCreationError,
-    header::check,
-    inspect_table_schema,
-    queries::creation::local_select::LocalSelectSourceIdentity,
-    table::{layout::COMPLEX_FK_EXT_FLAG, mutation::schema_source},
+    NativeTableStorage, QueryCreationError, format::layout::COMPLEX_FK_EXT_FLAG, header::check,
+    inspect_table_schema, queries::creation::local_select::LocalSelectSourceIdentity,
+    table::mutation::schema_source,
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_schema::NameComparison;
