@@ -2,13 +2,10 @@
 use super::{harness, state};
 use crate::workspace::{EditInput, InsertInput, State};
 use egui::{Event, Key, accesskit::Role};
-use egui_kittest::kittest::Queryable;
+use egui_kittest::kittest::{NodeT, Queryable};
 use tablecraft_builders::table::{DraftFieldId, DraftFieldType};
 
-fn prepared() -> (
-    crate::workspace::State,
-    tablecraft_builders::table::DraftFieldId,
-) {
+fn prepared() -> (State, DraftFieldId) {
     let (mut state, first) = state();
     assert!(state.add_table_draft_field(DraftFieldType::Number));
     assert!(state.table_draft.as_mut().unwrap().commit_rename());
