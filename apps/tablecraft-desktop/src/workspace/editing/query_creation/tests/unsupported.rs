@@ -68,7 +68,7 @@ fn unsupported_constant_shape_retains_name_sql_source_and_previous_result_withou
             .state
             .error
             .as_ref()
-            .is_some_and(|message| message.contains("native SELECT creation"))
+            .is_some_and(|message| message.contains("native query creation"))
     );
     assert_eq!(
         clock.calls(),
