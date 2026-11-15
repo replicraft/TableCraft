@@ -21,6 +21,8 @@ mod navigation;
 mod query_collections;
 #[path = "render_preview/query_limits.rs"]
 mod query_limits;
+#[path = "render_preview/query_predicate.rs"]
+mod query_predicate;
 #[path = "render_preview/saved_sql.rs"]
 mod saved_sql;
 #[path = "render_preview/table_creation.rs"]
@@ -85,6 +87,18 @@ fn main() -> Result<(), Box<dyn Error>> {
         String::new()
     } else {
         format!("-query-collections-{query_collection_mode}")
+    };
+    let query_predicate = setting("TABLECRAFT_PREVIEW_QUERY_PREDICATE", "none")?;
+    if !query_predicate::is_mode(&query_predicate) {
+        return Err(io::Error::other("unknown query predicate preview mode").into());
+    }
+    if query_predicate != "none" && scenes != [Scene::QueryDesign] {
+        return Err(io::Error::other("query predicate rendering requires query-design").into());
+    }
+    let predicate_suffix = if query_predicate == "none" {
+        String::new()
+    } else {
+        format!("-return-{query_predicate}")
     };
     let query_limits = match setting("TABLECRAFT_PREVIEW_QUERY_LIMITS", "false")?.as_str() {
         "false" => false,
@@ -343,6 +357,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         + usize::from(field_rename != "none")
         + usize::from(database_options != "none")
         + usize::from(query_limits)
+        + usize::from(query_predicate != "none")
         + usize::from(update_mode != "none");
     if interaction_count > 1 {
         return Err(io::Error::other("choose one preview interaction workflow").into());
@@ -501,12 +516,15 @@ fn main() -> Result<(), Box<dyn Error>> {
         if query_limits {
             query_limits::prepare(&mut harness);
         }
+        if query_predicate != "none" {
+            query_predicate::prepare(&mut harness, &query_predicate);
+        }
         if query_collection_mode != "none" {
             query_collections::prepare(&mut harness, &query_collection_mode);
         }
         let image = harness.render().map_err(io::Error::other)?;
         let path = directory.join(format!(
-            "{}-{}-{}{}{}{ribbon_suffix}{gallery_suffix}{initial_suffix}{table_suffix}{navigation_suffix}{date_suffix}{rename_suffix}{saved_sql_suffix}{field_addition_suffix}{field_drop_suffix}{field_rename_suffix}{database_options_suffix}{query_limits_suffix}{query_collection_suffix}{update_suffix}{}.png",
+            "{}-{}-{}{}{}{ribbon_suffix}{gallery_suffix}{initial_suffix}{table_suffix}{navigation_suffix}{date_suffix}{rename_suffix}{saved_sql_suffix}{field_addition_suffix}{field_drop_suffix}{field_rename_suffix}{database_options_suffix}{query_limits_suffix}{predicate_suffix}{query_collection_suffix}{update_suffix}{}.png",
             locale.as_str(),
             theme_name,
             scene.as_str(),
