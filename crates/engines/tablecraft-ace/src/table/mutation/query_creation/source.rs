@@ -4,6 +4,7 @@ mod catalog;
 mod fragments;
 pub(super) mod initialization;
 mod schema;
+pub(super) mod template;
 
 use crate::{
     EditError, FileFormat, NativeImage, QueryCreationError, TableSchema, compare_general_text,

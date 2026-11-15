@@ -1,5 +1,6 @@
 //! Source-qualified new native query object; no ordinary system-row INSERT.
 mod append;
+mod indexed;
 mod initialize;
 pub(crate) mod local_select;
 mod local_source;
@@ -38,6 +39,9 @@ pub(crate) fn build(
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {
     check(budget, cancelled)?;
+    if source::template::selected(image, budget, cancelled)? {
+        return indexed::build(image, definition, budget, cancelled);
+    }
     if source::missing_queries(image, budget, cancelled)? {
         let initialized = initialize::build(image, definition.captured_at(), budget, cancelled)?;
         let mut built = build_existing(&initialized, definition, budget, cancelled)?;

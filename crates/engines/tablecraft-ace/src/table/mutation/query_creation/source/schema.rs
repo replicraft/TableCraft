@@ -4,6 +4,7 @@ use crate::{
     format::{data_type, row::COLUMN_COUNT_BYTES},
     header::check,
     inspect_table_schema,
+    table::indexes::mutation::insertion::query_storage::Storage as IndexedStorage,
 };
 use tablecraft_core::limits::ResourceBudget;
 
@@ -27,6 +28,37 @@ pub(super) fn capture(
         budget,
         cancelled,
     )?;
+    validate(image, &schema, parent, 0, budget, cancelled)?;
+    Ok(schema)
+}
+
+/// The actual system-key certificate has already checked every physical/logical
+/// definition, complete member population, native ROW and selected leaf owner.
+/// This observer supplies no index bypass to the old source constructor.
+pub(super) fn validate_indexed(
+    image: &NativeImage,
+    checked: &IndexedStorage<'_>,
+    parent: i32,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    let schema = checked.schema();
+    let count = match schema.name() {
+        "MSysObjects" => 2,
+        "MSysQueries" => 1,
+        _ => return Err(QueryCreationError::Source),
+    };
+    validate(image, schema, parent, count, budget, cancelled)
+}
+
+fn validate(
+    image: &NativeImage,
+    schema: &TableSchema,
+    parent: i32,
+    indexes: usize,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
     let origin = image
         .catalog()
         .origins()
@@ -39,13 +71,13 @@ pub(super) fn capture(
         || !origin.is_system()
         || origin.flags() & !OBJECT_FLAGS != 0
         || u32::try_from(origin.native_id()).ok() != Some(schema.definition_page())
-        || schema.layout.physical_indexes != 0
-        || schema.layout.logical_indexes != 0
+        || schema.layout.physical_indexes != indexes
+        || schema.layout.logical_indexes != indexes
         || schema.layout.max_columns != schema.columns().len()
     {
         return Err(QueryCreationError::Source);
     }
-    let expected: &[(&str, u8, bool)] = if name == "MSysObjects" {
+    let expected: &[(&str, u8, bool)] = if schema.name() == "MSysObjects" {
         &[
             ("Id", data_type::INT32, true),
             ("ParentId", data_type::INT32, true),
@@ -120,8 +152,8 @@ pub(super) fn capture(
     if variable != schema.layout.variable_slots {
         return Err(QueryCreationError::Source);
     }
-    fixed_spans(&schema, budget, cancelled)?;
-    Ok(schema)
+    fixed_spans(schema, budget, cancelled)?;
+    Ok(())
 }
 
 /// Layout decoding supplies each span and its maximum end, but it does not
