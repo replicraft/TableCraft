@@ -230,7 +230,7 @@ fn pending_grown_memo_mix_rolls_back_and_committed_update_settles_without_replay
                     &|| false,
                 )
                 .unwrap();
-            assert_eq!((target.writes, file.writes), writes);
+            assert_eq!(target.writes, writes.0);
             assert_eq!(
                 qualified.state(),
                 if state == 2 {
@@ -242,6 +242,9 @@ fn pending_grown_memo_mix_rolls_back_and_committed_update_settles_without_replay
             let outcome = qualified
                 .recover_retained(&mut target, &mut budget(), &|| false)
                 .unwrap();
+            // Recovery consumes the checked journal borrow. Inspection,
+            // qualification and recovery must all leave its bytes unwritten.
+            assert_eq!(file.writes, writes.1);
             assert_eq!(
                 outcome,
                 if state == 2 {
