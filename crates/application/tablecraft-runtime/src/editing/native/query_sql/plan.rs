@@ -9,6 +9,10 @@ use tablecraft_core::limits::{Resource, ResourceBudget};
 #[cfg(feature = "ace16-create")]
 const COMPARISON_CHUNK_BYTES: usize = 16 * 1024;
 
+#[expect(
+    clippy::large_enum_variant,
+    reason = "The consuming review state is already boxed and holds one plan; keep its move-only capability inline instead of adding another allocation."
+)]
 pub(in crate::editing) enum Plan {
     Expression(RecoverableNativeQueryExpressionEditsPlan),
     #[cfg(feature = "ace16-create")]
