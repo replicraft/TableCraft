@@ -1,5 +1,11 @@
 # Access visual references
 
+## UPDATE design grid — 15 November 2026
+
+The actual [Microsoft UPDATE grid](https://support.microsoft.com/en-us/access/media/acquerywithupdatecriterion.gif) was opened locally: 347 × 90 pixels, SHA-256 `dbcad9b4ee6253bbbed1fdd22b2040f44a01613d898dee444bd7a173b05cf499`. It shows Field, Table, Update To, Criteria and OR rows, with no Sort or Show rows.
+
+The [visual checkpoint](../../tests/results/queries/query-update-surfaces-2026-11-15.json) records four directly viewed normal-host offscreen frames, English/German light/dark at 1280 × 820/1× on macOS ARM64. The complete Ribbon fits; the grid, source card, assignment and criteria are readable. Metal was requested; actual adapter metadata is unavailable. Current-platform geometry, German/dark styling, the generic Query-view footer and the missing Update To caption colon remain approximations. The small reference supplies no complete modern Ribbon or confirmation-dialog capture. Native database qualification and the saved-Design input-restoration defect are separate from these inert frames; no Windows/Access interaction parity is claimed.
+
 ## Query Parameters declaration dialog — 15 November 2026
 
 The [Microsoft declaration-dialog image](https://support.microsoft.com/en-us/access/media/o15-ac-queryparameters-dialog.png) linked from [parameter query criteria](https://support.microsoft.com/en-us/access/query-criteria-part-3-prompting-for-input-by-using-a-parameter) was downloaded and opened locally. The article identifies Access 2013; the image is 325 × 224 pixels, SHA-256 `dc5ba93fbe34ed48de720a1408998bdb2dcbadabe904af83519f5c202edee14d`. It shows the Query Parameters declaration grid, distinct from Enter Parameter Value: Parameter/Data Type columns, empty trailing rows, a type menu and OK/Cancel. The type menu is transcribed in [Query Design](QUERY_DESIGN.md#grouped-design-and-declarations).

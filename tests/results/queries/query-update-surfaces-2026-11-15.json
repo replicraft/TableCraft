@@ -1,0 +1,234 @@
+{
+  "status": "directly_viewed_visual_checkpoint",
+  "source_revision_supplied_by_root": "d16d24d9e",
+  "binary": "target/release/examples/render_preview",
+  "binary_sha256": "8b92e5d2d5187943594e72cee8f7b3787c159ad925e556bfcd4c2560e3acc128",
+  "source_pins": [
+    {
+      "path": "crates/presentation/tablecraft-ui/examples/render_preview.rs",
+      "sha256": "db713c5dc69a008db283613923d150334b48ed6816db968458507607fa5dafc5"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview.rs",
+      "sha256": "aa7a3b109b327d9d81f2cc83f9be189f68a8c4d4a539ffec6f81c67d5b970633"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview/query_design.rs",
+      "sha256": "fc56e78d22d78782b471ab34078af1fce5f5b1f179570f947fe29f9ccebf9d66"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design.rs",
+      "sha256": "1bb14f60d008c005dd443d599f378b6a04f9ed79e76bd045c4e52158effe67ee"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/grid.rs",
+      "sha256": "a9a0bc968a01d4e7ea965d1d7cd527f56bf45d2787299f5bd209ba802858a306"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/operation.rs",
+      "sha256": "0db7382eeb5e574764fb5c8da3c39609dc23041212fa77c32bb589e695c47a7c"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/ribbon.rs",
+      "sha256": "197506c8c4022231f460d16a13a742daeac418b7f6b47805916a757a9ea976b6"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/model.rs",
+      "sha256": "1cf752992d95cb312698f5ad81dcc565dbe00d40196ca42fde2ca960a3e6c6c3"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/build.rs",
+      "sha256": "9f357f6a3453d29491fe51243dfbd974de264f640bd35749f3d5b0e8f0d01655"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/update.rs",
+      "sha256": "6442e2c280a6ac5826f7688baa1b95c56badf363fcdf9de56d035f64dd5568b7"
+    },
+    {
+      "path": "locales/en-US/query-design.ftl",
+      "sha256": "9e2e2dc14d3dbd3a5a38e5942d2e5585098a1e3b670086694b79ceeeda09c898"
+    },
+    {
+      "path": "locales/de/query-design.ftl",
+      "sha256": "d88390c5f9980856acc06ffdb72f3d04db35d2c50b155fe491dddf2493250b68"
+    }
+  ],
+  "platform": "macOS-14.7.2-arm64-arm-64bit-Mach-O",
+  "logical_size": [
+    1280,
+    820
+  ],
+  "scale": 1,
+  "host": "normal presentation over inert preview facts",
+  "input_emulation": "Windows (renderer harness setting, not Windows execution)",
+  "native_windows": false,
+  "adapter_metadata": {
+    "requested_backend": "metal",
+    "observed_adapter": null,
+    "status": "render_preview does not export adapter/device metadata"
+  },
+  "reference": {
+    "path": ".cache/ace-sql-qbe-update/reference/acquerywithupdatecriterion.gif",
+    "source_url": "https://support.microsoft.com/en-us/access/media/acquerywithupdatecriterion.gif",
+    "sha256": "dbcad9b4ee6253bbbed1fdd22b2040f44a01613d898dee444bd7a173b05cf499",
+    "dimensions": [
+      347,
+      90
+    ],
+    "locally_opened": true,
+    "scope": "UPDATE Field/Table/Update To/Criteria/or grid only; no Sort/Show. Complete modern Ribbon, German, dark theme and warning dialogs are unqualified adaptations."
+  },
+  "frames": [
+    {
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-update/d16d24d9e-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-update",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-update/d16d24d9e-metal/en-US-light-query-design-update.png",
+      "log": ".cache/ui-previews/query-design-update/d16d24d9e-metal/en-US-light-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Field/Table/Update To/Criteria/or rows follow the retained Microsoft grid organization.",
+        "Sort and Show are absent for UPDATE; the normal complete Ribbon fits and remains readable.",
+        "Source fields, assignment text, criterion and localized labels remain readable in this theme."
+      ],
+      "exit_code": 0,
+      "seconds": 0.53,
+      "artifact_sha256": "d11e9e056b97fbf8732998e8c7b6b3a58963515c19c96585033205d9041f0936",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "654a2ce1524e0a0d2802a1ad4b69c09567e74926fae5ec233ca51f8c634b081c"
+    },
+    {
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-update/d16d24d9e-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-update",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-update/d16d24d9e-metal/en-US-dark-query-design-update.png",
+      "log": ".cache/ui-previews/query-design-update/d16d24d9e-metal/en-US-dark-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Field/Table/Update To/Criteria/or rows follow the retained Microsoft grid organization.",
+        "Sort and Show are absent for UPDATE; the normal complete Ribbon fits and remains readable.",
+        "Source fields, assignment text, criterion and localized labels remain readable in this theme."
+      ],
+      "exit_code": 0,
+      "seconds": 0.057,
+      "artifact_sha256": "8c832b1fcece798112e63ada6519283aa3bb20bfd7dc31d56a3b3cbc03cdf77d",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "92d4c4b03a3f9ed9ed1887753d8baa0739363efc5864771fb3b6928c2f88ad3e"
+    },
+    {
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-update/d16d24d9e-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-update",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-update/d16d24d9e-metal/de-light-query-design-update.png",
+      "log": ".cache/ui-previews/query-design-update/d16d24d9e-metal/de-light-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Field/Table/Update To/Criteria/or rows follow the retained Microsoft grid organization.",
+        "Sort and Show are absent for UPDATE; the normal complete Ribbon fits and remains readable.",
+        "Source fields, assignment text, criterion and localized labels remain readable in this theme."
+      ],
+      "exit_code": 0,
+      "seconds": 0.073,
+      "artifact_sha256": "3843147175409cb836190f14334bf9f5eebc1646a9884d5a99135a85672b9e6c",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "19f583c24eb74b6688a5812c0415c8f31f4ebbdb03e953e61100351f9707ca60"
+    },
+    {
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-update/d16d24d9e-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-update",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-update/d16d24d9e-metal/de-dark-query-design-update.png",
+      "log": ".cache/ui-previews/query-design-update/d16d24d9e-metal/de-dark-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Field/Table/Update To/Criteria/or rows follow the retained Microsoft grid organization.",
+        "Sort and Show are absent for UPDATE; the normal complete Ribbon fits and remains readable.",
+        "Source fields, assignment text, criterion and localized labels remain readable in this theme."
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "artifact_sha256": "c68740b46f8aa306dbecfbe46bcd73ab316c5a9ac57abf2ae46f84cb7e9fd969",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "869c108715a8c7a439f2426abab7f5350fa011c534c12eeb8b737e372fa59d8c"
+    }
+  ],
+  "scope": "Inert visual UPDATE design over authored preview facts; no database execution or native window.",
+  "functional_scope": "Scratch UPDATE No/Yes and late-error desktop journeys passed at d16d24d9e; saved Design input restoration still has a separately tracked failing assertion. These frames do not qualify it.",
+  "follow_ups": [
+    "Generic Query-view footer remains an approximation.",
+    "Update To caption omits the colon shown in the native crop.",
+    "UPDATE QueryDef persistence remains unsupported."
+  ],
+  "render_record": {
+    "path": ".cache/ui-previews/query-design-update/d16d24d9e-metal/render-results.json",
+    "sha256": "3561543d412ede62c2f2b67124d08e20b6fb2d0aa44c18e27e6da348d4649a3c"
+  }
+}
