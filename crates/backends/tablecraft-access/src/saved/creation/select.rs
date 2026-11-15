@@ -1,18 +1,18 @@
-//! Shared SELECT lowering/readback; candidates and recoverable plans stay distinct.
-pub(super) mod lower;
-mod parameters;
-mod readback;
-mod source;
+//! Nominal native SELECT creation candidates and recoverable plans.
 #[cfg(test)]
 mod tests;
 
 use super::SavedQueryCreationOptions;
-use crate::saved::{SavedReadError, context::Context, render};
+use crate::saved::{
+    SavedReadError,
+    context::Context,
+    select::{SavedSelectQueryDeclarationError, lower, readback},
+};
 use tablecraft_ace::{
     InspectError, NativeImage, NativeSelectQueryCreationCandidate, QueryCreationError,
-    RecoverableNativeSelectQueryCreationPlan,
+    RecoverableNativeSelectQueryCreationPlan, SelectQueryCreationDefinition,
 };
-use tablecraft_core::limits::{Resource, ResourceBudget};
+use tablecraft_core::limits::ResourceBudget;
 use tablecraft_sql::query::Query;
 use thiserror::Error;
 
@@ -36,12 +36,13 @@ pub enum SavedSelectQueryCandidateError {
     Roundtrip,
 }
 
-impl From<render::Error> for SavedSelectQueryCandidateError {
-    fn from(error: render::Error) -> Self {
+impl From<SavedSelectQueryDeclarationError> for SavedSelectQueryCandidateError {
+    fn from(error: SavedSelectQueryDeclarationError) -> Self {
         match error {
-            render::Error::Metadata(error) => Self::Metadata(error),
-            render::Error::Unsupported => Self::Unsupported,
-            render::Error::Roundtrip => Self::Roundtrip,
+            SavedSelectQueryDeclarationError::Native(error) => Self::Native(error),
+            SavedSelectQueryDeclarationError::Metadata(error) => Self::Metadata(error),
+            SavedSelectQueryDeclarationError::Unsupported => Self::Unsupported,
+            SavedSelectQueryDeclarationError::Roundtrip => Self::Roundtrip,
         }
     }
 }
@@ -69,7 +70,7 @@ pub fn prepare_saved_select_query_creation_candidate(
     let _span = tracing::debug_span!("access.saved_query.prepare_select_candidate").entered();
     let mut context = Context::new(syntax, cancelled, options.limits);
     context.check()?;
-    let definition = lower::capture(&image, query, options, native, &mut context)?;
+    let definition = capture(&image, query, options, native, &mut context)?;
     let scope = image.catalog().catalog().scope();
     let candidate = image.prepare_select_query_creation(definition, native, cancelled)?;
     readback::verify(
@@ -77,39 +78,12 @@ pub fn prepare_saved_select_query_creation_candidate(
         candidate.native_query_id(),
         scope,
         query,
-        options,
+        options.destination,
+        options.limits,
         native,
         &mut context,
     )?;
     Ok(candidate)
-}
-
-fn vector<T>(
-    count: usize,
-    context: &mut Context<'_>,
-) -> Result<Vec<T>, SavedSelectQueryCandidateError> {
-    context.check()?;
-    context
-        .budget
-        .charge_allocation(count as u64, size_of::<T>() as u64)
-        .map_err(SavedReadError::from)?;
-    let mut result = Vec::new();
-    result
-        .try_reserve_exact(count)
-        .map_err(|_| SavedReadError::Allocation)?;
-    Ok(result)
-}
-
-fn comparison_text(
-    text: &str,
-    context: &mut Context<'_>,
-) -> Result<(), SavedSelectQueryCandidateError> {
-    context.check()?;
-    context
-        .budget
-        .charge(Resource::Steps, text.len() as u64)
-        .map_err(SavedReadError::from)?;
-    Ok(())
 }
 
 impl From<SavedSelectQueryCandidateError> for super::SavedQueryCreationError {
@@ -134,7 +108,7 @@ pub(super) fn prepare(
 ) -> Result<RecoverableNativeSelectQueryCreationPlan, super::SavedQueryCreationError> {
     let mut context = Context::new(syntax, cancelled, options.limits);
     context.check()?;
-    let definition = lower::capture(&image, query, options, native, &mut context)?;
+    let definition = capture(&image, query, options, native, &mut context)?;
     let scope = image.catalog().catalog().scope();
     let plan = image.plan_recoverable_select_query_creation(definition, native, cancelled)?;
     readback::verify(
@@ -142,9 +116,30 @@ pub(super) fn prepare(
         plan.native_query_id(),
         scope,
         query,
-        options,
+        options.destination,
+        options.limits,
         native,
         &mut context,
-    )?;
+    )
+    .map_err(SavedSelectQueryCandidateError::from)?;
     Ok(plan)
+}
+
+fn capture(
+    image: &NativeImage,
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    context: &mut Context<'_>,
+) -> Result<SelectQueryCreationDefinition, SavedSelectQueryCandidateError> {
+    lower::with_spec(image, query, native, context, |spec, native, cancelled| {
+        SelectQueryCreationDefinition::capture(
+            options.destination,
+            spec,
+            options.captured_at,
+            native,
+            cancelled,
+        )
+    })?
+    .map_err(SavedSelectQueryCandidateError::from)
 }

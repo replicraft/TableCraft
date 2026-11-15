@@ -9,7 +9,7 @@ mod tests;
 pub use plan::SavedQueryCreationPlan;
 pub use select::{SavedSelectQueryCandidateError, prepare_saved_select_query_creation_candidate};
 
-use super::{SavedReadError, context::Context, render};
+use super::{SavedReadError, context::Context, render, select as declaration};
 use tablecraft_ace::{
     InspectError, LocalSelectQueryCreationIntentError, NativeImage, QueryCreationIntentError,
     SelectQueryCreationIntentError,
@@ -115,7 +115,7 @@ pub fn prepare_saved_query_creation(
     }
     // This is positive written shape admission before consuming the source.
     // Native failure remains terminal; no older family is retried.
-    select::lower::shape(query)?;
+    declaration::lower::shape(query).map_err(SavedSelectQueryCandidateError::from)?;
     select::prepare(image, query, options, native, syntax, cancelled)
         .map(SavedQueryCreationPlan::Select)
 }

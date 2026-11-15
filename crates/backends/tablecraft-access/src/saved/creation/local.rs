@@ -1,7 +1,8 @@
 //! Borrowed SQL fields and genuine wildcard syntax into the native local family.
 use super::{SavedQueryCreationError as Error, SavedQueryCreationOptions};
-use crate::saved::{SavedReadError, context::Context, reconstruct_saved_read, render};
-use std::fmt::{self, Display, Write};
+use crate::saved::{
+    SavedReadError, context::Context, reconstruct_saved_read, select::projection::projection_body,
+};
 use std::io::Cursor;
 use tablecraft_ace::{
     LocalSelectField, LocalSelectProjection, LocalSelectQueryCreationDefinition,
@@ -13,17 +14,6 @@ use tablecraft_sql::{
     query::Query,
     select::{Name, Projection, Select, TableSource},
 };
-
-struct Wildcard<'a>(Option<&'a Name>);
-
-impl Display for Wildcard<'_> {
-    fn fmt(&self, output: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if let Some(qualifier) = self.0 {
-            write!(output, "{qualifier}.")?;
-        }
-        output.write_char('*')
-    }
-}
 
 pub(super) fn prepare(
     image: NativeImage,
@@ -133,22 +123,6 @@ pub(super) fn prepare(
         return Err(Error::Roundtrip);
     }
     Ok(plan)
-}
-
-pub(super) fn projection_body(
-    value: &Projection,
-    context: &mut Context<'_>,
-) -> Result<String, render::Error> {
-    match value {
-        Projection::Wildcard(qualifier) => {
-            let text = render::text(&Wildcard(qualifier.as_ref()), context)?;
-            if context.projection(&text)? != *value {
-                return Err(render::Error::Roundtrip);
-            }
-            Ok(text)
-        }
-        _ => render::projection(value, context),
-    }
 }
 
 fn comparison_work(query: &Query, context: &mut Context<'_>) -> Result<(), Error> {

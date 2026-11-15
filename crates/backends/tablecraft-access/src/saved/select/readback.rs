@@ -1,13 +1,13 @@
-use super::{SavedSelectQueryCandidateError as Error, parameters};
+use super::{SavedSelectQueryDeclarationError as Error, parameters};
 use crate::saved::context::Context;
-use crate::saved::{creation::SavedQueryCreationOptions, reconstruct_saved_read};
+use crate::saved::reconstruct_saved_read;
 use std::io::Cursor;
 use tablecraft_ace::read_saved_query_definition;
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_model::CatalogScope;
-use tablecraft_sql::query::Query;
+use tablecraft_sql::{ParseLimits, query::Query};
 
-pub(super) fn matches(
+pub(in crate::saved) fn matches(
     expected: &Query,
     actual: &Query,
     context: &mut Context<'_>,
@@ -35,24 +35,28 @@ pub(super) fn matches(
     Ok(expected.statement == actual.statement)
 }
 
-pub(super) fn verify(
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Keep exact target identity, model, syntax bounds and independent native/syntax pools explicit."
+)]
+pub(in crate::saved) fn verify(
     bytes: &[u8],
     native_id: i32,
     scope: CatalogScope,
     query: &Query,
-    options: SavedQueryCreationOptions<'_>,
+    name: &str,
+    limits: ParseLimits,
     native: &mut ResourceBudget,
     context: &mut Context<'_>,
 ) -> Result<(), Error> {
     let observed = read_saved_query_definition(
         &mut Cursor::new(bytes),
         scope,
-        options.destination,
+        name,
         native,
         context.cancelled,
     )?;
-    let actual =
-        reconstruct_saved_read(observed, options.limits, context.budget, context.cancelled)?;
+    let actual = reconstruct_saved_read(observed, limits, context.budget, context.cancelled)?;
     context.check()?;
     if actual.definition().origin().native_id() != native_id
         || !matches(query, actual.query(), context)?

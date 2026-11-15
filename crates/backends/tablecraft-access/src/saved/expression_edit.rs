@@ -47,6 +47,36 @@ impl From<render::Error> for SavedQuerySqlEditError {
     }
 }
 
+/// Select only the existing expression-fragment model before planning.
+/// This is a paid syntax fact, not native source qualification or authority.
+/// Every failure after selecting that family remains terminal.
+///
+/// # Errors
+/// Propagates cancellation and syntax resource exhaustion without another plan.
+pub fn is_saved_query_expression_edit(
+    original: &ParsedQuery,
+    proposed: &ParsedQuery,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<bool, SavedQuerySqlEditError> {
+    let mut context = Context::new(syntax, cancelled, limits);
+    context.check()?;
+    let comparison_work = limits
+        .max_tokens
+        .checked_mul(2)
+        .and_then(|tokens| tokens.checked_add(original.source().len()))
+        .and_then(|work| work.checked_add(proposed.source().len()))
+        .and_then(|work| u64::try_from(work).ok())
+        .ok_or(SavedReadError::SyntaxLimit)?;
+    context
+        .budget
+        .charge(Resource::Steps, comparison_work)
+        .map_err(SavedReadError::from)?;
+    diff::expression_shape(original.query(), proposed.query(), native, &mut context)
+}
+
 /// Review complete SQL against actual fragments from this same immutable image.
 ///
 /// Only existing projection/WHERE expression bodies change. All non-expression

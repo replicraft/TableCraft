@@ -1,4 +1,4 @@
-use super::{SavedSelectQueryCandidateError as Error, comparison_text, vector};
+use super::{SavedSelectQueryDeclarationError as Error, comparison_text, vector};
 use crate::saved::context::Context;
 use tablecraft_ace::{SelectQueryParameter, SelectQueryParameterType};
 use tablecraft_query::{
@@ -7,7 +7,7 @@ use tablecraft_query::{
 };
 use tablecraft_sql::query::Parameter;
 
-pub(super) fn lower<'a>(
+pub(in crate::saved) fn lower<'a>(
     declarations: &'a [Parameter],
     context: &mut Context<'_>,
 ) -> Result<Vec<SelectQueryParameter<'a>>, Error> {

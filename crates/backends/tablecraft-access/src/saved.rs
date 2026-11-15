@@ -3,7 +3,10 @@ mod compile;
 #[cfg(feature = "journal")]
 mod expression_edit;
 #[cfg(feature = "journal")]
-pub use expression_edit::{SavedQuerySqlEditError, prepare_saved_query_sql_expression_edits};
+pub use expression_edit::{
+    SavedQuerySqlEditError, is_saved_query_expression_edit,
+    prepare_saved_query_sql_expression_edits,
+};
 mod context;
 mod crosstab;
 mod error;
@@ -57,3 +60,16 @@ pub use creation::{
     SavedSelectQueryCandidateError, prepare_saved_query_creation,
     prepare_saved_select_query_creation_candidate,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+mod select_replacement;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use select_replacement::{
+    SavedSelectQueryReplacementError, inspect_saved_select_query_replacement_source,
+    prepare_saved_select_query_replacement,
+};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+mod select;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use select::SavedSelectQueryDeclarationError;

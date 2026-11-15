@@ -27,7 +27,10 @@ pub mod engineering;
 pub use editing::{NativeEditError, NativeEditor};
 mod saved;
 #[cfg(feature = "journal")]
-pub use saved::{SavedQuerySqlEditError, prepare_saved_query_sql_expression_edits};
+pub use saved::{
+    SavedQuerySqlEditError, is_saved_query_expression_edit,
+    prepare_saved_query_sql_expression_edits,
+};
 pub use saved::{
     SavedRead, SavedReadError, SavedSelect, SavedSelectError, reconstruct_saved_read,
     reconstruct_saved_select,
@@ -41,4 +44,10 @@ pub use saved::{
     SavedQueryCreationError, SavedQueryCreationOptions, SavedQueryCreationPlan,
     SavedSelectQueryCandidateError, prepare_saved_query_creation,
     prepare_saved_select_query_creation_candidate,
+};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use saved::{
+    SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
+    inspect_saved_select_query_replacement_source, prepare_saved_select_query_replacement,
 };

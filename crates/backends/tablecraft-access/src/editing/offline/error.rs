@@ -18,6 +18,7 @@ use tablecraft_ace::{
 };
 use tablecraft_ace::{
     LocalSelectQueryCreationIntentError, QueryCreationIntentError, SelectQueryCreationIntentError,
+    SelectQueryReplacementIntentError,
 };
 use tablecraft_io::{
     IoError,
@@ -76,6 +77,9 @@ pub enum Cause {
     /// Clause-bearing SELECT original or native requalification failed.
     #[error(transparent)]
     SelectQueryCreationIntent(SelectQueryCreationIntentError),
+    /// Existing SELECT replacement original or fresh native proof refused.
+    #[error(transparent)]
+    SelectQueryReplacementIntent(SelectQueryReplacementIntentError),
     /// Numeric original CREATE, native source or complete image proof refused.
     #[error(transparent)]
     NumericIndexCreationIntent(NumericIndexCreateIntentError),

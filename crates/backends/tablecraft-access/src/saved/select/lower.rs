@@ -1,12 +1,11 @@
 use super::{
-    SavedSelectQueryCandidateError as Error, comparison_text, parameters, source::ProjectionSource,
-    vector,
+    SavedSelectQueryDeclarationError as Error, comparison_text, parameters,
+    source::ProjectionSource, vector,
 };
-use crate::saved::{context::Context, creation::SavedQueryCreationOptions, render};
+use crate::saved::{context::Context, render};
 use tablecraft_ace::{
-    LocalSelectField, NativeImage, SelectQueryCreationDefinition, SelectQueryDistinct,
-    SelectQueryPredicate, SelectQueryProjection, SelectQuerySort, SelectQuerySource,
-    SelectQuerySpec, SelectQueryTop,
+    LocalSelectField, NativeImage, SelectQueryDistinct, SelectQueryPredicate,
+    SelectQueryProjection, SelectQuerySort, SelectQuerySource, SelectQuerySpec, SelectQueryTop,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_sql::{
@@ -14,13 +13,16 @@ use tablecraft_sql::{
     select::{Expression, Name, Projection, Select, SelectPredicate, TableSource},
 };
 
-pub(super) fn capture(
+/// The borrowed declaration exists only while paid rendered leaves are alive.
+/// Its actual consumer chooses the nominal creation or replacement constructor;
+/// no intermediate creation definition, AST copy or native effect is promoted.
+pub(in crate::saved) fn with_spec<T>(
     image: &NativeImage,
     query: &Query,
-    options: SavedQueryCreationOptions<'_>,
     native: &mut ResourceBudget,
     context: &mut Context<'_>,
-) -> Result<SelectQueryCreationDefinition, Error> {
+    capture: impl FnOnce(SelectQuerySpec<'_>, &mut ResourceBudget, &dyn Fn() -> bool) -> T,
+) -> Result<T, Error> {
     let (read, select) = shape(query)?;
     let [TableSource::Table(table)] = select.from.as_slice() else {
         return Err(Error::Unsupported);
@@ -33,7 +35,7 @@ pub(super) fn capture(
     let parameters = parameters::lower(&query.parameters, context)?;
     let mut bodies = vector(select.projection.len(), context)?;
     for projection in &select.projection {
-        let body = super::super::local::projection_body(projection, context)?;
+        let body = super::projection::projection_body(projection, context)?;
         // Rendered syntax bounds both nodes and retained string bytes in the
         // later exact structural comparison; aliases are paid separately.
         comparison_text(&body, context)?;
@@ -119,17 +121,10 @@ pub(super) fn capture(
         having: having.as_deref(),
         order_by: &sorts,
     };
-    SelectQueryCreationDefinition::capture(
-        options.destination,
-        spec,
-        options.captured_at,
-        native,
-        context.cancelled,
-    )
-    .map_err(Error::from)
+    Ok(capture(spec, native, context.cancelled))
 }
 
-pub(in crate::saved::creation) fn shape(query: &Query) -> Result<(&ReadQuery, &Select), Error> {
+pub(in crate::saved) fn shape(query: &Query) -> Result<(&ReadQuery, &Select), Error> {
     let Statement::Read(read) = &query.statement else {
         return Err(Error::Unsupported);
     };

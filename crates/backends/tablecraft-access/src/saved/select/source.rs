@@ -1,5 +1,5 @@
 //! Metadata-only source-first classification for declared parameter projections.
-use super::{SavedSelectQueryCandidateError as Error, comparison_text};
+use super::{SavedSelectQueryDeclarationError as Error, comparison_text};
 use crate::saved::context::Context;
 use tablecraft_ace::{NativeImage, TableSchema, inspect_table_schema};
 use tablecraft_core::limits::ResourceBudget;
