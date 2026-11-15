@@ -20,7 +20,10 @@ pub(in crate::table::mutation) struct Scope {
     ))]
     pub hint: RepresentedMap,
     pub pages: Vec<u32>,
-    #[cfg(feature = "ace16-write-preview")]
+    #[cfg(any(
+        feature = "ace16-write-preview",
+        all(feature = "journal", feature = "ace16-create")
+    ))]
     pub hint_reference: u32,
 }
 
@@ -65,7 +68,10 @@ impl Scope {
             ))]
             hint,
             pages,
-            #[cfg(feature = "ace16-write-preview")]
+            #[cfg(any(
+                feature = "ace16-write-preview",
+                all(feature = "journal", feature = "ace16-create")
+            ))]
             hint_reference,
         })
     }
