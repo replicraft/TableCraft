@@ -88,6 +88,7 @@ impl Desktop {
             QuerySqlEligibility::QualifiedExpressionSelect => {
                 SavedQuerySqlEligibility::QualifiedExpressionSelect
             }
+            QuerySqlEligibility::QualifiedSelect => SavedQuerySqlEligibility::QualifiedSelect,
             QuerySqlEligibility::Unavailable => SavedQuerySqlEligibility::Unavailable,
         };
         self.state

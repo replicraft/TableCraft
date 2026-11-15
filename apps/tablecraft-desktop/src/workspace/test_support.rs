@@ -7,6 +7,8 @@ pub(super) mod field_addition;
 pub(super) mod inserting;
 #[cfg(any(target_os = "macos", target_os = "linux", windows))]
 pub(super) mod objects;
+#[cfg(any(target_os = "macos", target_os = "linux", windows))]
+pub(super) mod query_clock;
 use super::Desktop;
 use eframe::App;
 use egui::accesskit::Role;

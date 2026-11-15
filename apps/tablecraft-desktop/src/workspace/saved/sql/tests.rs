@@ -7,6 +7,8 @@ use tablecraft_ui::{
     ObjectKind, ObjectTarget, SavedQuerySqlCloseDecision, SavedQuerySqlEligibility,
 };
 
+#[cfg(any(target_os = "macos", target_os = "linux", windows))]
+mod replacement;
 mod stale;
 
 fn finish(desktop: &mut Desktop, context: &egui::Context) {

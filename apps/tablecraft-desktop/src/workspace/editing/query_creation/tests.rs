@@ -7,9 +7,9 @@ mod unsupported;
 
 use crate::workspace::{
     Desktop,
-    test_support::{app_harness, finish_reads, finish_schema_save},
+    test_support::{finish_reads, finish_schema_save, query_clock},
 };
-use egui::{Context, Event, Key, Modifiers, accesskit::Role};
+use egui::{Event, Key, Modifiers, accesskit::Role};
 use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
@@ -21,7 +21,7 @@ use std::{
 };
 use tablecraft_core::values::{ExtendedDateTime, LegacyDateTime};
 use tablecraft_expressions::functions::dates::clock::ClockReading;
-use tablecraft_runtime::{Worker, journal_path};
+use tablecraft_runtime::journal_path;
 use tablecraft_testkit::{
     fixtures::access::saved_queries::creation as raw, support::expressions::clock::CountingClock,
 };
@@ -48,22 +48,9 @@ fn opened_source(
     Arc<CountingClock>,
     Harness<'static, Desktop>,
 ) {
-    let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("queries.accdb");
-    std::fs::write(&path, &case.before).unwrap();
     let reading =
         ClockReading::new(ExtendedDateTime::new(2023, 3, 15, 12, 0, 0, 0).unwrap()).unwrap();
-    let clock = Arc::new(CountingClock::new(reading));
-    let mut desktop = Desktop::new(Context::default(), None);
-    // NO_CLONE: The real worker retains the injected provider while the observer
-    // counts reads through actual review, save, guarded reopen and explicit Run.
-    desktop.worker = Worker::with_query_clock(|| {}, clock.clone());
-    // NO_CLONE: The actual Open flow owns its selected path independently of
-    // the filesystem observer retained by this acceptance test.
-    desktop.select_file(path.clone());
-    desktop.open();
-    let mut harness = app_harness(desktop);
-    finish_reads(&mut harness);
+    let (directory, path, clock, harness) = query_clock::opened(&case.before, reading);
     (directory, path, case, clock, harness)
 }
 
