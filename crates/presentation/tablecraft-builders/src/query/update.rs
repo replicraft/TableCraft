@@ -57,11 +57,11 @@ pub(super) fn build_ast(
         // NO_CLONE: The owned SQL AST retains its own declaration namespace
         // after this borrowed mutable design owner changes or is released.
         parameters: draft.parameters.clone(),
-        statement: Statement::Update(Update {
+        statement: Statement::Update(Box::new(Update {
             sources: relations(draft, metadata)?,
             assignments,
             selection: super::criteria::selection(draft, metadata)?,
-        }),
+        })),
     })
 }
 
