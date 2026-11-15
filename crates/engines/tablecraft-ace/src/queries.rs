@@ -1,7 +1,7 @@
 mod attribute;
 mod columns;
 mod metadata;
-mod parameter_prompt;
+pub(crate) mod parameter_prompt;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use parameter_prompt::encode_query_parameter_prompt;
 pub use parameter_prompt::{QueryParameterPromptError, decode_query_parameter_prompt};
