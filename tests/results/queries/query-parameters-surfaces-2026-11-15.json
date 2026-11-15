@@ -1,0 +1,469 @@
+{
+  "status": "directly_viewed_visual_checkpoint",
+  "source_revision_supplied_by_root": "547752655",
+  "binary": "target/release/examples/render_preview",
+  "binary_sha256": "c089657840573625c19c2e10a1c947f37d45a6e2a26167751eea6bd660d302a8",
+  "source_pins": [
+    {
+      "path": "crates/presentation/tablecraft-ui/examples/render_preview.rs",
+      "sha256": "db713c5dc69a008db283613923d150334b48ed6816db968458507607fa5dafc5"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/examples/render_preview/query_declarations.rs",
+      "sha256": "a1b60a85cc78aa1f5d11ed69b136e89b12196cabcff6e3711756a2de27c839f6"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview.rs",
+      "sha256": "bf0ebc6d54c2ceda8e67600f8416d15b08d2b572f9e2acbb1291f56346e89acd"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview/query_design.rs",
+      "sha256": "0a405e60bd4483e7aef8d85cae40f506ec17af14d90f0ecb50d294de44ce849b"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace.rs",
+      "sha256": "b28396255b4744fecb243436124250df31a3820725ad258ed0d137838a418fa9"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design.rs",
+      "sha256": "9dc10cdc9b1c41b0bc2a700f6564ce03e5c14ac6df19e5ed5b337d76bf3ec63a"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/declarations.rs",
+      "sha256": "e2c53279346296b2fa7452d6d7b06d7079b1e67001feb142a4009ff69537d728"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/declarations/editor.rs",
+      "sha256": "788a1465ec3e6e749242b8f02efc0ca8de27726f897e59be867d4348d863f2d9"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/declarations/rows.rs",
+      "sha256": "b49e6fce31b76b7990ba7373a5c45dd07fdfc2091faded4c334efdc84ca6dcae"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/declarations/types.rs",
+      "sha256": "c1ffa32b7abae9ff2bf0d3d4406db4d69ac5d2e5f5df5fa17dc185fadf28cbce"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/ribbon.rs",
+      "sha256": "eaa85450e7b1ccd5f48038191775e82d59622a1f840b9c550b47aebbbcb3ef94"
+    },
+    {
+      "path": "crates/presentation/tablecraft-builders/src/query/parameters.rs",
+      "sha256": "426cba55ea80407d55f5425f89a85a81a1533c60cfe2d767579059378526e6a5"
+    },
+    {
+      "path": "crates/query/tablecraft-sql/src/parser/parameter_type.rs",
+      "sha256": "8314344ea987d012f611b5868add50bac325df177ffae453088b2c4879939d92"
+    },
+    {
+      "path": "locales/en-US/query-design.ftl",
+      "sha256": "f37322c6045ad842e96cfcb3d101254fe156e44f07a79f7fa5ec62ea4683eaec"
+    },
+    {
+      "path": "locales/de/query-design.ftl",
+      "sha256": "c96f951567703b981a9ebeb3ee518ca8460875787b84adb0a203b61bb0aa3307"
+    }
+  ],
+  "platform": "macOS-14.7.2-arm64-arm-64bit-Mach-O",
+  "logical_size": [
+    1280,
+    820
+  ],
+  "scale": 1,
+  "host": "normal presentation over inert preview facts",
+  "input_emulation": "Windows (renderer harness setting, not Windows execution)",
+  "native_windows": false,
+  "adapter_metadata": {
+    "requested_backend": "metal",
+    "observed_adapter": null,
+    "status": "render_preview does not export adapter/device metadata"
+  },
+  "reference": {
+    "url": "https://support.microsoft.com/en-us/access/media/o15-ac-queryparameters-dialog.png",
+    "article": "https://support.microsoft.com/en-us/access/query-criteria-part-3-prompting-for-input-by-using-a-parameter",
+    "sha256": "dc5ba93fbe34ed48de720a1408998bdb2dcbadabe904af83519f5c202edee14d",
+    "pixels": [
+      325,
+      224
+    ],
+    "application": "Access 2013 (article applies-to)",
+    "locally_opened": true,
+    "scope": "English light declaration grid/menu. No native German/dark/complete modern Ribbon capture; current platform geometry, font/scale and theme/localization are adaptations."
+  },
+  "frames": [
+    {
+      "locale": "en-US",
+      "theme": "light",
+      "mode": "dialog",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-parameters/547752655-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PARAMETERS": "dialog",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-parameters/547752655-metal/en-US-light-query-design-parameters-dialog.png",
+      "log": ".cache/ui-previews/query-parameters/547752655-metal/en-US-light-query-design-parameters-dialog-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Parameter and Data Type headings align with their columns.",
+        "Blank trailing rows have visible rules; prompt text and OK/Cancel are readable.",
+        "Type selection closed its popup; the dialog is unobscured."
+      ],
+      "exit_code": 0,
+      "seconds": 0.547,
+      "artifact_sha256": "5088560b09d896247e0c5ded361bcd0bc8b008ce99a011f61d291962dbc9328d",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "ca2ac201258f3fa0b129e84108234cdba6328a3be1bd8b9c62f22eb2163edc66"
+    },
+    {
+      "locale": "en-US",
+      "theme": "light",
+      "mode": "types",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-parameters/547752655-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PARAMETERS": "types",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-parameters/547752655-metal/en-US-light-query-design-parameters-types.png",
+      "log": ".cache/ui-previews/query-parameters/547752655-metal/en-US-light-query-design-parameters-types-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Parameter and Data Type headings align with their columns.",
+        "Blank trailing rows have visible rules; prompt text and OK/Cancel are readable.",
+        "The open type menu shows all fifteen choices."
+      ],
+      "exit_code": 0,
+      "seconds": 0.07,
+      "artifact_sha256": "1a464366ad827b239a981a0aabb675cb1f853059c90f2d2052c76acc9113fc6e",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "ad3e7e6712fa866559b514d3a35c3526c9bf153a49cec15c567e1eb6dee44947"
+    },
+    {
+      "locale": "en-US",
+      "theme": "dark",
+      "mode": "dialog",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-parameters/547752655-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PARAMETERS": "dialog",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-parameters/547752655-metal/en-US-dark-query-design-parameters-dialog.png",
+      "log": ".cache/ui-previews/query-parameters/547752655-metal/en-US-dark-query-design-parameters-dialog-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Parameter and Data Type headings align with their columns.",
+        "Blank trailing rows have visible rules; prompt text and OK/Cancel are readable.",
+        "Type selection closed its popup; the dialog is unobscured."
+      ],
+      "exit_code": 0,
+      "seconds": 0.066,
+      "artifact_sha256": "0380e19cfbd06c19e5c04c1abfc45a173504c60dde99a5a87218293e40044ade",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "70ac12956c44dfd0a882b719cc2aefd638cfa8b53857024d7325691ce76cc045"
+    },
+    {
+      "locale": "en-US",
+      "theme": "dark",
+      "mode": "types",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-parameters/547752655-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PARAMETERS": "types",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-parameters/547752655-metal/en-US-dark-query-design-parameters-types.png",
+      "log": ".cache/ui-previews/query-parameters/547752655-metal/en-US-dark-query-design-parameters-types-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Parameter and Data Type headings align with their columns.",
+        "Blank trailing rows have visible rules; prompt text and OK/Cancel are readable.",
+        "The open type menu shows all fifteen choices."
+      ],
+      "exit_code": 0,
+      "seconds": 0.082,
+      "artifact_sha256": "113ed227c72817849763e110351e91f3bc2d1c26982f7fbf83b8bdaf2426c127",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "eb64947bccab3d9815686960364005b3aa6398156a936b961e862f0cbe31f6d0"
+    },
+    {
+      "locale": "de",
+      "theme": "light",
+      "mode": "dialog",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-parameters/547752655-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PARAMETERS": "dialog",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-parameters/547752655-metal/de-light-query-design-parameters-dialog.png",
+      "log": ".cache/ui-previews/query-parameters/547752655-metal/de-light-query-design-parameters-dialog-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Parameter and Data Type headings align with their columns.",
+        "Blank trailing rows have visible rules; prompt text and OK/Cancel are readable.",
+        "Type selection closed its popup; the dialog is unobscured."
+      ],
+      "exit_code": 0,
+      "seconds": 0.085,
+      "artifact_sha256": "05dee6f350ccd67b13634a95f96d962592a0fedb19afd9cd6d458007a43ca6ec",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "fee44bf388b6f04eec16391bc46d239737e9048ebee9ee4644999655b94dc771"
+    },
+    {
+      "locale": "de",
+      "theme": "light",
+      "mode": "types",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-parameters/547752655-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PARAMETERS": "types",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-parameters/547752655-metal/de-light-query-design-parameters-types.png",
+      "log": ".cache/ui-previews/query-parameters/547752655-metal/de-light-query-design-parameters-types-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Parameter and Data Type headings align with their columns.",
+        "Blank trailing rows have visible rules; prompt text and OK/Cancel are readable.",
+        "The open type menu shows all fifteen choices."
+      ],
+      "exit_code": 0,
+      "seconds": 0.076,
+      "artifact_sha256": "fbd90b72b131de0bece0eba2814e99b583e50480e6dc071da80038a0f10a744d",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "1e7a46e01944e6876219492f9508bab3aafabdfe2275b4f2b173b7852409ba17"
+    },
+    {
+      "locale": "de",
+      "theme": "dark",
+      "mode": "dialog",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-parameters/547752655-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PARAMETERS": "dialog",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-parameters/547752655-metal/de-dark-query-design-parameters-dialog.png",
+      "log": ".cache/ui-previews/query-parameters/547752655-metal/de-dark-query-design-parameters-dialog-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Parameter and Data Type headings align with their columns.",
+        "Blank trailing rows have visible rules; prompt text and OK/Cancel are readable.",
+        "Type selection closed its popup; the dialog is unobscured."
+      ],
+      "exit_code": 0,
+      "seconds": 0.07,
+      "artifact_sha256": "8c9d7a81a139184e8ff37e04d45420e8cd7859af8505953702f55764ca6a7be6",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "716c1adb4362fcbec76cc885f9b44ba5f275f92416c97e7facae1ee8bef6b359"
+    },
+    {
+      "locale": "de",
+      "theme": "dark",
+      "mode": "types",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-parameters/547752655-metal",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design",
+        "TABLECRAFT_PREVIEW_QUERY_PARAMETERS": "types",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-parameters/547752655-metal/de-dark-query-design-parameters-types.png",
+      "log": ".cache/ui-previews/query-parameters/547752655-metal/de-dark-query-design-parameters-types-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Parameter and Data Type headings align with their columns.",
+        "Blank trailing rows have visible rules; prompt text and OK/Cancel are readable.",
+        "The open type menu shows all fifteen choices."
+      ],
+      "exit_code": 0,
+      "seconds": 0.074,
+      "artifact_sha256": "c5795dd93dcd0ce1a8c35e6efb12bb58f6d58e8b88bee8d76ed6b474c07b8a11",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "ab765f48c10748f2b53d46e5acf8fc563f9a9a079c15e730764d203a5076a575"
+    }
+  ],
+  "scope": "Shared Query Parameters declaration dialog/menu over inert preview facts; no database action or native window.",
+  "source_revision": "547752655",
+  "functional_acceptance": "Current broad Rust verification remains pending; visual frames do not qualify database saves or native Access interaction.",
+  "render_record": {
+    "path": ".cache/ui-previews/query-parameters/547752655-metal/render-results.json",
+    "sha256": "ad89392791d3bbc99248a58e87edb9d0568718c6ed0a798d5a72b5d451de1d99"
+  },
+  "earlier_visual_attempts": [
+    {
+      "attempt": "de061a6af-metal",
+      "report": ".cache/ui-previews/query-parameters/de061a6af-metal/render-results.json",
+      "report_sha256": "83f2a27411473c0e0140817f10b341b5bba412bb0e56962e6df626667d8fc93b",
+      "frames_viewed": [
+        ".cache/ui-previews/query-parameters/de061a6af-metal/en-US-light-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/de061a6af-metal/en-US-light-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/de061a6af-metal/en-US-dark-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/de061a6af-metal/en-US-dark-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/de061a6af-metal/de-light-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/de061a6af-metal/de-light-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/de061a6af-metal/de-dark-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/de061a6af-metal/de-dark-query-design-parameters-types.png"
+      ],
+      "observations": [
+        "All eight frames viewed directly by Root.",
+        "Selecting Short Text left the menu open; dialog/types captures inverted the intended popup state.",
+        "Blank declaration rows lacked visible grid lines."
+      ],
+      "accepted": false
+    },
+    {
+      "attempt": "50bbf093e-metal",
+      "report": ".cache/ui-previews/query-parameters/50bbf093e-metal/render-results.json",
+      "report_sha256": "bff494538a2a99b619239bdd2cebbaa507d8501d95d0c7118052af6b488d0b1c",
+      "frames_viewed": [
+        ".cache/ui-previews/query-parameters/50bbf093e-metal/en-US-light-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/50bbf093e-metal/en-US-light-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/50bbf093e-metal/en-US-dark-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/50bbf093e-metal/en-US-dark-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/50bbf093e-metal/de-light-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/50bbf093e-metal/de-light-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/50bbf093e-metal/de-dark-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/50bbf093e-metal/de-dark-query-design-parameters-types.png"
+      ],
+      "observations": [
+        "All eight frames viewed directly by Root.",
+        "Type selection closes its menu and dialog/types states now agree with actual popup assertions.",
+        "Ruled blank rows are visible in both themes.",
+        "Headings remained centered; the default menu height displayed only the first nine choices."
+      ],
+      "accepted": false
+    },
+    {
+      "attempt": "cc54eaa39-metal",
+      "report": ".cache/ui-previews/query-parameters/cc54eaa39-metal/render-results.json",
+      "report_sha256": "cd1d5e49ae09e8d3aad8858ef21bf9f2ac7e93ce85cbd5d0e508b419cb18a593",
+      "frames_viewed": [
+        ".cache/ui-previews/query-parameters/cc54eaa39-metal/en-US-light-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/cc54eaa39-metal/en-US-light-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/cc54eaa39-metal/en-US-dark-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/cc54eaa39-metal/en-US-dark-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/cc54eaa39-metal/de-light-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/cc54eaa39-metal/de-light-query-design-parameters-types.png",
+        ".cache/ui-previews/query-parameters/cc54eaa39-metal/de-dark-query-design-parameters-dialog.png",
+        ".cache/ui-previews/query-parameters/cc54eaa39-metal/de-dark-query-design-parameters-types.png"
+      ],
+      "observations": [
+        "All eight frames viewed directly by Root.",
+        "Headings collapsed beside each other because child allocation did not retain minimum column widths.",
+        "Expanded type menu still clipped the final Value choice."
+      ],
+      "accepted": false
+    }
+  ],
+  "initial_sandbox_attempt": {
+    "path": ".cache/ui-previews/query-parameters/de061a6af-headless/render-results.json",
+    "result": "No adapter found; rerun permitted offscreen Metal rendering outside the restricted sandbox."
+  }
+}
