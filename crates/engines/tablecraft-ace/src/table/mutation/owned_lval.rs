@@ -5,3 +5,5 @@ pub(super) mod placement;
 
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub(super) mod property;
+
+pub(in crate::table::mutation) mod replay;

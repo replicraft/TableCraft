@@ -34,7 +34,7 @@ pub(in crate::table::mutation) enum EofAllocation {
 }
 
 impl EofAllocation {
-    fn expected_free(self) -> bool {
+    pub(in crate::table::mutation) fn expected_free(self) -> bool {
         match self {
             #[cfg(feature = "ace16-write-preview")]
             Self::RequireFree => true,

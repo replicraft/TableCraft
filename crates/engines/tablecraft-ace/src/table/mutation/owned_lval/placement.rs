@@ -5,6 +5,8 @@ use super::super::{SlotScalarUpdate, record_placement::space::Space, record_root
 use super::maps::{Family, Maps};
 #[cfg(feature = "ace16-write-preview")]
 use crate::format::row::{OFFSET_MASK, RELOCATED_MASK, reference_page, reference_slot};
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+use crate::limits::MAX_READ_FILE_BYTES;
 use crate::{
     InspectError, NativeImage,
     format::{
@@ -24,6 +26,23 @@ const FREE_OFFSET: usize = DATA_SIGNATURE.len();
 #[cfg(feature = "ace16-write-preview")]
 const POINTER_BYTES: usize = size_of::<u32>();
 const EMPTY_FREE: usize = PAGE_BYTES - ROW_COUNT_OFFSET - size_of::<u16>();
+
+#[derive(Clone, Copy)]
+pub(in crate::table::mutation) enum ImageEnvelope {
+    Standard,
+    #[cfg(all(feature = "journal", feature = "ace16-create"))]
+    Retained,
+}
+
+impl ImageEnvelope {
+    pub fn max_bytes(self) -> u64 {
+        match self {
+            Self::Standard => MAX_IMAGE_BYTES,
+            #[cfg(all(feature = "journal", feature = "ace16-create"))]
+            Self::Retained => MAX_READ_FILE_BYTES,
+        }
+    }
+}
 
 enum OrdinaryVisibility {
     Hidden,
@@ -69,10 +88,26 @@ pub(in crate::table::mutation) struct Plan {
     pub original_length: usize,
     pub length: usize,
     owner: u32,
+    envelope: ImageEnvelope,
 }
 
 impl Plan {
     pub fn new(image: &NativeImage, owner: u32, maps: Maps) -> Self {
+        Self::with_envelope(image, owner, maps, ImageEnvelope::Standard)
+    }
+
+    #[cfg(all(feature = "journal", feature = "ace16-create"))]
+    pub fn new_retained(image: &NativeImage, owner: u32, maps: Maps) -> Result<Self, EditError> {
+        image.require_retained_capture()?;
+        Ok(Self::with_envelope(
+            image,
+            owner,
+            maps,
+            ImageEnvelope::Retained,
+        ))
+    }
+
+    fn with_envelope(image: &NativeImage, owner: u32, maps: Maps, envelope: ImageEnvelope) -> Self {
         Self {
             maps,
             pages: Vec::new(),
@@ -81,6 +116,7 @@ impl Plan {
             original_length: image.as_bytes().len(),
             length: image.as_bytes().len(),
             owner,
+            envelope,
         }
     }
 
@@ -204,7 +240,7 @@ impl Plan {
         let length = self
             .length
             .checked_add(PAGE_BYTES)
-            .filter(|&length| length as u64 <= MAX_IMAGE_BYTES)
+            .filter(|&length| length as u64 <= self.envelope.max_bytes())
             .ok_or(InspectError::StructureLimit)?;
         let number =
             u32::try_from(self.length / PAGE_BYTES).map_err(|_| InspectError::StructureLimit)?;
@@ -470,7 +506,10 @@ impl Plan {
         Ok(target)
     }
 
-    #[cfg(feature = "ace16-write-preview")]
+    #[cfg(any(
+        feature = "ace16-write-preview",
+        all(feature = "journal", feature = "ace16-create")
+    ))]
     pub fn bytes_mut(
         &mut self,
         range: Range<usize>,
