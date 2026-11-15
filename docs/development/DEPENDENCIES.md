@@ -160,6 +160,13 @@ grant are present. The generated bundle remains in ignored cache. This is source
 and packaging evidence, not a new native-platform or application qualification.
 
 
+## MCP native creation acceptance — 14 November 2026
+
+MCP directly inherits the existing `tablecraft-core` only as a development
+dependency for its independent raw-fixture DATE constructor. The tests reconstruct
+expected complete images from the actual returned captured DATE bits. No external
+or production dependency is added; native planning remains in shared services.
+
 ## Local MCP transport and typed schemas — 9 November 2026
 
 `apps/tablecraft-mcp` adopts `rmcp` 3.8.0 (official Rust SDK, Apache-2.0), with default

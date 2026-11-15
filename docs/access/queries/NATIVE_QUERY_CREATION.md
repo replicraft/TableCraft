@@ -186,9 +186,10 @@ actual offline saves and Runtime stored-copy lifecycle. Actual Desktop SQL and Q
 field/wildcard selection both save, ACK, guarded-reopen and Run local rows; naming
 Cancel preserves the exact current owner. Current UI/Desktop checks and unchanged
 earlier native/adapter/Runtime scopes have distinct source pins and explicit
-ignores. Initial compile and selector failures remain in the record. MCP has no
-QueryDef creation consumer; its existing test results do not supply that missing
-surface. Native Windows/Access execution and interaction remain unverified.
+ignores. Initial compile and selector failures remain in the record. The
+[MCP creation checkpoint](../../../tests/results/queries/mcp-query-creation-workflows-2026-11-14.json)
+separately qualifies its actual issued-review, save/copy and guarded-reopen
+consumer. Native Windows/Access execution and interaction remain unverified.
 
 ## Historical constant-construction qualification
 

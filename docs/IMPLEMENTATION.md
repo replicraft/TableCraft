@@ -1,5 +1,22 @@
 # Implementation status
 
+## MCP QueryDef creation and copies — 14 November 2026
+
+The local MCP host now adapts the existing Runtime creation service through
+separate authored-SQL and stored-definition reviews, followed by an explicit
+application-write apply tool. It retains the actual consuming review, save actor,
+Created receipt and full-image guarded reopen; it adds no native write planner or
+query grammar. Failed guarded reads retain the same acknowledged witness for a
+read-only retry. Input SQL/source-name buffers move from protocol JSON without
+payload copies, and raw/native/path/clock/overwrite overrides are refused.
+
+The [protocol checkpoint](../tests/results/queries/mcp-query-creation-workflows-2026-11-14.json)
+records strict checks and 86 unit/acceptance plus two stdio passes at `910df7746`,
+including eight new request, Session and Actor cases. The initial test compilation
+failure remains recorded. The underlying native and GUI scopes below retain their
+own source pins and limits; no Windows/Access or older-profile qualification is
+inferred. See [the actual tools and permissions](interfaces/MCP.md#querydef-creation-and-stored-copies).
+
 ## Local SELECT QueryDef creation — 14 November 2026
 
 A distinct native Local declaration and `TCQC0002` original now connect one
@@ -24,7 +41,8 @@ unverified. The dated checks below retain their captured scope. See the
 [verification status](application/SAVED_QUERY_EDITING.md#verification-status).
 Parameters, computed local projections, clauses/modifiers, joins/derived/external
 sources, broader body serialization, model replacement, rename/delete/overwrite,
-other native profiles and an MCP creation consumer remain unfinished.
+other native profiles remain unfinished. MCP now consumes the same creation and
+stored-copy services through its [qualified local protocol workflow](interfaces/MCP.md#querydef-creation-and-stored-copies).
 
 ## Query Save/Save As and genuine saved Design — 13 November 2026
 

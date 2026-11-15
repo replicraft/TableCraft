@@ -7,7 +7,7 @@ desktop. It imports neither desktop nor egui and implements no native write
 planner. Its format/operation limits remain those of the shared runtime.
 
 ```sh
-cargo run -p tablecraft-mcp -- --root /absolute/path/to/databases
+cargo run --release -p tablecraft-mcp -- --root /absolute/path/to/databases
 ```
 
 This invocation is read-only. Grant only the write families needed by a trusted
@@ -17,7 +17,7 @@ local client at process startup:
 | --- | --- |
 | `--allow-data-write` | Apply reviewed row edits and INSERT/UPDATE/DELETE queries |
 | `--allow-schema-write` | Create a database; apply reviewed table, field and database-option edits |
-| `--allow-application-write` | Apply reviewed saved-query SQL or literal-expression edits |
+| `--allow-application-write` | Apply reviewed QueryDef creation/copies, saved-query SQL or literal-expression edits |
 | `--allow-maintenance` | Start checked recovery from a reserved native journal |
 
 Tool discovery filters physical write operations using the same immutable grants
@@ -67,7 +67,8 @@ Each process owns one document session.
    A failed guarded reopen retains that same witness for explicit retry.
 
 The host exposes qualified table creation/rename/deletion, field
-addition/rename/deletion, saved-query SQL and literal-expression editing, Name
+addition/rename/deletion, reviewed QueryDef creation/copies, saved-query SQL
+and literal-expression editing, Name
 AutoCorrect options, action queries, blank database creation and checked restart
 recovery. These are bounded implementations, not arbitrary DDL or general Access
 compatibility. Table deletion currently requires a qualified empty source.
@@ -79,10 +80,39 @@ infer query collation or edit syntax from display preferences. Filter, sort and
 totals tools use actual runtime handles. Visual query tools import/build/rebuild
 the shared checked model against native metadata; execution remains explicit.
 
-QueryDef creation/Save As has no MCP tool, consuming review registry or Created
-reopen consumer yet. The Runtime Constant/Local creation service and Desktop Name
-workflow do not expose that missing protocol surface. Query-design import/build
-tools below remain syntax/model services, not native QueryDef saves.
+### QueryDef creation and stored copies
+
+`review_query_creation` accepts the current `document_revision`, a caller-owned
+`draft_revision`, authored `sql` and a new `destination`. An optional `source`
+contains the actual saved-query `object_id` and `name`; it binds the origin while
+preserving the supplied dirty SQL. It never substitutes the stored body.
+`review_stored_query_copy` instead takes the current revision, saved `object_id`,
+`name` and destination, reconstructing the actual stored definition. It accepts
+no authored SQL override.
+
+Both return an inert `review_id` and `apply_operation`. Their common facts include
+the captured DATE bits, actual new native ID, destination and origin. They do not
+repeat the caller's SQL payload or invent a scalar alias/value for local queries.
+`apply_query_creation` consumes only that issued review and requires
+`--allow-application-write`. It uses the existing Runtime save actor, Created-only
+receipt and complete-image/native-ID guarded reopen. Poll and acknowledge it
+through the normal save workflow above. A failed guarded read keeps the same
+acknowledged witness; retrying acknowledgement repeats the read, not the write.
+
+The shared [native source and declaration restrictions](../access/queries/NATIVE_QUERY_CREATION.md)
+still apply: the constant profile or one local table's direct fields/wildcards.
+Computed local projections, clauses, parameters and general QueryDef replacement
+remain unfinished. Unknown raw originals, replacement bytes, paths, journals,
+clock/identity overrides and overwrite flags are rejected. Query-design
+import/build tools remain model services; a draft handle alone does not contain
+retained SQL or authorize saving.
+
+The [MCP creation checkpoint](../../tests/results/queries/mcp-query-creation-workflows-2026-11-14.json)
+records strict checks and 86 unit/acceptance plus two stdio passes at `910df7746`.
+Eight new cases cover allocation-preserving input transfer, wire closure, actual
+save/copy/full images and Run, permission separation, stale handles, source-change
+custody and guarded-read retry. The initial test compilation failure is retained.
+These are local macOS/headless checks, not native Windows/Access qualification.
 
 ### Query-design draft round trips
 

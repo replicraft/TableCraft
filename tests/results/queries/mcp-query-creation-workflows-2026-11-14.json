@@ -1,0 +1,208 @@
+{
+  "date": "2026-11-14",
+  "source_commit": "910df77463b025e16b782b8cb87ee9a037eb7e8e",
+  "scope": "Local stdio MCP QueryDef creation and stored-copy review using the existing shared Runtime Constant/Local save actor, permissions, custody, ACK and complete-image guarded reopen.",
+  "platform": "Darwin arm64",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "qualification_status": "selected_mcp_acceptance_passed",
+  "current_checks": [
+    {
+      "source_revision": "910df77463b025e16b782b8cb87ee9a037eb7e8e",
+      "job": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-mcp",
+        "--all-targets",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 3.75,
+      "log": ".cache/ace-sql-mcp-query-creation-qualified-strict-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-mcp-query-creation-qualified-strict-20261114.log",
+        "bytes": 163,
+        "sha256": "f48623d57b40f368a4980139d573fa0c7256dd2c1fdf1ffb876c667726fbbd7f"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "910df77463b025e16b782b8cb87ee9a037eb7e8e",
+      "job": "mcp",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 19.13,
+      "log": ".cache/ace-sql-mcp-query-creation-qualified-mcp-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-mcp-query-creation-qualified-mcp-20261114.log",
+        "bytes": 10946,
+        "sha256": "509724bf3b96a51e5951b7c0d8c09faa5b243509489f94230efd575f491f610c"
+      },
+      "test_summaries": [
+        "test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s"
+      ]
+    }
+  ],
+  "result_manifest": {
+    "path": ".cache/ace-sql-mcp-query-creation-qualified-results-20261114.json",
+    "bytes": 833,
+    "sha256": "ba9e6cb7753919bd48f7cae7b1e06a0168f4bf5f75e7aaaeab1fc12362f1c133"
+  },
+  "failed_attempt": {
+    "result_manifest": {
+      "path": ".cache/ace-sql-mcp-query-creation-results-20261114.json",
+      "bytes": 447,
+      "sha256": "437baf4b96efd3477551ecbfe4d3e44a26f789fa896cb3f90a87ea7a1db9df7c"
+    },
+    "checks": [
+      {
+        "source_revision": "e486708efd111c54304def439b14de72984c8c42",
+        "job": "strict",
+        "command": [
+          "cargo",
+          "clippy",
+          "-p",
+          "tablecraft-mcp",
+          "--all-targets",
+          "--all-features",
+          "--offline",
+          "--locked",
+          "--release",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "returncode": 101,
+        "seconds": 25.53,
+        "log": ".cache/ace-sql-mcp-query-creation-strict-20261114.log",
+        "artifact": {
+          "path": ".cache/ace-sql-mcp-query-creation-strict-20261114.log",
+          "bytes": 6147,
+          "sha256": "d7d13bade1e3ada7c8e16d51fbf61a36257a70652080d5da7e52c410b2485de6"
+        }
+      }
+    ]
+  },
+  "boundaries": [
+    "Native language and source admission are unchanged from the qualified Constant and one-local-table direct-field/wildcard services; no computed/parameter/clause/body or other-profile expansion is supplied by MCP.",
+    "Authored SQL creation and copying the actual stored definition remain distinct tools; a design handle alone does not contain saved SQL or grant native authority.",
+    "Only apply_query_creation needs the existing trusted --allow-application-write startup grant. Reviews are inert. This is local stdio, not remote authentication or general changeset authorization.",
+    "Protocol JSON cannot construct reviewed capabilities or override path, journal, original, captured clock, native identity or replacement bytes.",
+    "Existing Runtime counted-clock and native recovery evidence is retained separately; these MCP tests use returned exact captured DATE bits and do not claim their own injected clock.",
+    "Local macOS arm64 headless evidence does not establish Microsoft Access/Windows behavior or older native profile compatibility."
+  ],
+  "covered_behaviors": [
+    "Borrowed strict schema validation followed by moving original owned SQL/source-name storage into the real command; the allocation addresses and capacity remain unchanged.",
+    "Unknown authority fields, stale source revisions and stored-copy SQL overrides refuse before native work.",
+    "Actual scratch SQL and dirty saved SQL preserve authored-versus-stored request ownership, then save complete independently authored native AFTERs and Run reopened definitions.",
+    "Initialized local wildcard creation and a later actual stored copy retain full raw images and original/copy row results.",
+    "SourceChanged keeps the actual save actor until explicit release and ACK without a namespace or partial target write.",
+    "A failed complete-image Created reopen retains the exact acknowledged witness; restoring the expected file and retrying only the read succeeds.",
+    "Superseded, consumed and reopened review handles cannot create a different definition.",
+    "Default read-only Actor cannot apply or discover the apply tool; application-write grant permits this actual creation but does not grant schema writes."
+  ],
+  "underlying_local_workflow_record": {
+    "path": "tests/results/queries/querydef-local-select-workflows-2026-11-14.json",
+    "bytes": 36936,
+    "sha256": "6adfd026e5951782c72662f43365d2e3e38a8ae2d32645ad8619da6e075e48f5"
+  },
+  "source_inputs": [
+    {
+      "path": "Cargo.lock",
+      "bytes": 171652,
+      "sha256": "6ff169507b3dd6f2b80e530d93324e6c27f440798a595e0c31fc138e085b8ee8"
+    },
+    {
+      "path": "apps/tablecraft-mcp/Cargo.toml",
+      "bytes": 874,
+      "sha256": "9fa3e0754071aa647df22e5e42b7f13b5ff92ed61444320898264a205705fac8"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/actor/tests.rs",
+      "bytes": 10279,
+      "sha256": "8ec590a32346de15f11dff02cb4a9e08a679a841795f3c4fb538c63e272bd769"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/actor/tests/query_creation.rs",
+      "bytes": 5134,
+      "sha256": "0c88b3d5dd36cec4c0cb6b07f87921df81c20b0b36de0271cef4be7022fda767"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/permissions.rs",
+      "bytes": 7077,
+      "sha256": "afad59de675cb82c9ea2eefcee526021ade11b3ce94b21ab640c14947f6b06bd"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/requests.rs",
+      "bytes": 15734,
+      "sha256": "5f04c38cc8eae5612f0a868185ae55c70266bab6b5a25ee63d5ce59711c4e5cd"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/requests/query_creation.rs",
+      "bytes": 4379,
+      "sha256": "975d81a3df7d98f753a7f6b9ea164ae85dbe4e1b45e9099f430a5f44d969a039"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/requests/query_creation/tests.rs",
+      "bytes": 3459,
+      "sha256": "1c1dcba2e867e9da49b7a7623949adf961382bff6535953cc6608766329f1d13"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session.rs",
+      "bytes": 10116,
+      "sha256": "230564fd48f541b0a0b78e638550228456d5258d53df2396bad813050aad1d0f"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session/acceptance.rs",
+      "bytes": 376,
+      "sha256": "3429f46ce46cfe7e79b4d3174302489369ba86e60598742708e569e0b3e2611c"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session/acceptance/query_creation.rs",
+      "bytes": 12692,
+      "sha256": "894f8d42ec66ed1ffa3303b7960eaf167fdf0356aa7727117dad316e3dca4a68"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session/query_creation.rs",
+      "bytes": 2243,
+      "sha256": "517e3bdf9c0d11406e52b85d2e5c512c0c1e701271a46be62fa41e29d44db35c"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session/response.rs",
+      "bytes": 17131,
+      "sha256": "b6ead5cfb687f6e45ad0d5c1c985f4e4dfaa73ff89697dd389e379cbd0e3bd98"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session/reviewed.rs",
+      "bytes": 9866,
+      "sha256": "9eb4546d88ae026a20cffa6dd9fce2dae303382d0dad0d5cb8a4d997bb314c50"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/session/save.rs",
+      "bytes": 16559,
+      "sha256": "8b4fa70e26e5f561ae8eba8367c283b478e1700d56f19e31861da82653619b36"
+    },
+    {
+      "path": "apps/tablecraft-mcp/src/tools.rs",
+      "bytes": 9980,
+      "sha256": "a16ab1d4fdb50899e485a6a5c88d5fff1f9e8ffa20ac24ea6fbf8cef3c3173c8"
+    }
+  ]
+}

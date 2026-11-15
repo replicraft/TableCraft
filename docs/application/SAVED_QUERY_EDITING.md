@@ -99,8 +99,9 @@ scopes at `7a0c5f64e` pass 2,250, 349 and 499 tests respectively, with their
 feature run executes the real no-create recovery refusal and passes two tests.
 The latter activates offline support through the testkit development dependency.
 Strict eleven-package checks, feature builds, Rustdoc and existing MCP tests pass;
-MCP still has no creation consumer. Failed attempts and exact source/input/log
-pins remain recorded. Windows/Access behavior is unverified. The dated checks
+MCP creation/copy has a [separate protocol checkpoint](../../tests/results/queries/mcp-query-creation-workflows-2026-11-14.json)
+with its own actual lifecycle and permission checks. Failed attempts and exact
+source/input/log pins remain recorded. Windows/Access behavior is unverified. The dated checks
 below remain historical evidence for their stated sources and scopes.
 
 The [GUI lifecycle record](../../tests/results/queries/querydef-gui-lifecycle-2026-11-13.json)

@@ -39,8 +39,10 @@ only during an explicit later Run. Parameters, computed local projections,
 clauses/modifiers, joins/derived/external sources and other query bodies refuse.
 Protected local tables may coexist; missing MSysQueries may be initialized only by the native source/allocation/proof branch. General query
 bodies, other storage topologies and other native profiles are not implied. The
-historical constant-query checks do not qualify the added Local route. MCP has no
-QueryDef creation consumer and gains no such capability from these services.
+historical constant-query checks do not qualify the added Local route. The
+[MCP consumer](../interfaces/MCP.md#querydef-creation-and-stored-copies) now adapts
+these same issued reviews, save actor and guarded reopen with its explicit
+application-write startup grant.
 
 Shared UI compares exact typed models for Design changes independently of request
 freshness, and distinguishes current SQL/results ownership from an older hidden
