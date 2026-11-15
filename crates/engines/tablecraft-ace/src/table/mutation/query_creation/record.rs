@@ -66,7 +66,8 @@ pub(super) fn catalog(
     schema: &TableSchema,
     parent: i32,
     native_id: i32,
-    definition: &QueryCreationDefinition,
+    name: &str,
+    captured_at: LegacyDateTime,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, QueryCreationError> {
@@ -77,8 +78,8 @@ pub(super) fn catalog(
             "ParentId" => Cell::Long(parent),
             "Type" => Cell::Short(QUERY_OBJECT_TYPE),
             "Flags" => Cell::Long(0),
-            "DateCreate" | "DateUpdate" => Cell::Date(definition.captured_at()),
-            "Name" => Cell::Text(definition.name()),
+            "DateCreate" | "DateUpdate" => Cell::Date(captured_at),
+            "Name" => Cell::Text(name),
             _ => Cell::Null,
         },
         budget,
@@ -222,4 +223,102 @@ fn encode<'cell>(
         cancelled,
     )
     .map_err(Into::into)
+}
+
+/// Actual local source and ordered direct-field projection fragments.
+pub(super) fn local_fragments(
+    schema: &TableSchema,
+    native_id: i32,
+    definition: &crate::LocalSelectQueryCreationDefinition,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Vec<Vec<u8>>, QueryCreationError> {
+    let count = definition
+        .projections()
+        .len()
+        .checked_add(5)
+        .ok_or(QueryCreationError::Definition)?;
+    u32::try_from(count).map_err(|_| QueryCreationError::Definition)?;
+    budget.charge_allocation(count as u64, size_of::<Vec<u8>>() as u64)?;
+    let mut rows = Vec::new();
+    rows.try_reserve_exact(count)
+        .map_err(|_| InspectError::Allocation)?;
+    for attribute in [
+        QueryAttribute::Start,
+        QueryAttribute::Type,
+        QueryAttribute::Flags,
+    ] {
+        rows.push(boundary(schema, native_id, attribute, budget, cancelled)?);
+    }
+    rows.push(encode(
+        schema,
+        |name| match name {
+            "ObjectId" => Cell::Long(native_id),
+            "Attribute" => Cell::Byte(QueryAttribute::Table.code()),
+            "Order" => Cell::Binary(&ORDER),
+            "Name1" => Cell::Text(definition.table()),
+            "Name2" => definition.source_alias().map_or(Cell::Null, Cell::Text),
+            _ => Cell::Null,
+        },
+        budget,
+        cancelled,
+    )?);
+    for (position, field) in definition.projections().iter().enumerate() {
+        check(budget, cancelled)?;
+        let ordinal = u32::try_from(position)
+            .ok()
+            .and_then(|value| value.checked_add(1))
+            .ok_or(QueryCreationError::Definition)?
+            .to_be_bytes();
+        let expression = field.reference(budget, cancelled)?;
+        rows.push(encode(
+            schema,
+            |name| match name {
+                "ObjectId" => Cell::Long(native_id),
+                "Attribute" => Cell::Byte(QueryAttribute::Column.code()),
+                "Order" => Cell::Binary(&ordinal),
+                "Expression" => Cell::Text(&expression),
+                "Name1" => field.alias().map_or(Cell::Null, Cell::Text),
+                _ => Cell::Null,
+            },
+            budget,
+            cancelled,
+        )?);
+    }
+    rows.push(boundary(
+        schema,
+        native_id,
+        QueryAttribute::End,
+        budget,
+        cancelled,
+    )?);
+    Ok(rows)
+}
+
+fn boundary(
+    schema: &TableSchema,
+    native_id: i32,
+    attribute: QueryAttribute,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Vec<u8>, QueryCreationError> {
+    if !matches!(
+        attribute,
+        QueryAttribute::Start | QueryAttribute::Type | QueryAttribute::Flags | QueryAttribute::End
+    ) {
+        return Err(QueryCreationError::Definition);
+    }
+    encode(
+        schema,
+        |name| match (name, attribute) {
+            ("ObjectId", _) => Cell::Long(native_id),
+            ("Attribute", _) => Cell::Byte(attribute.code()),
+            ("Order", _) => Cell::Binary(&ORDER),
+            ("Flag", QueryAttribute::Type) => Cell::Short(SELECT_TYPE),
+            ("Flag", QueryAttribute::Flags) => Cell::Short(0),
+            _ => Cell::Null,
+        },
+        budget,
+        cancelled,
+    )
 }

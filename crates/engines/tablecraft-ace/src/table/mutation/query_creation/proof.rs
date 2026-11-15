@@ -1,5 +1,6 @@
 //! Fresh storage, independent requested-row reconstruction and literal complement.
 use super::source::{self, Source};
+use crate::NativeLocalSelectProjection;
 use crate::{
     InspectError, NativeImage, QueryAttribute, QueryCreationDefinition, QueryCreationError,
     TableSchema,
@@ -20,7 +21,7 @@ use arrayvec::ArrayString;
 use std::{fmt::Write, io::Cursor, ops::Range};
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
-    values::Value,
+    values::{LegacyDateTime, Value},
 };
 
 const INTEGER_TEXT_BYTES: usize = i32::MIN.unsigned_abs().ilog10() as usize + 2;
@@ -107,12 +108,11 @@ pub(super) fn verify(
             fresh.catalog_page,
             &new_catalog.records[old_catalog.count],
         )?,
-        Expected {
+        Expected::QueryCatalog {
             parent: old.parent,
             native_id: original.native_id,
-            catalog: CatalogRow::Query,
-            definition,
-            attribute: None,
+            name: definition.name(),
+            captured_at: definition.captured_at(),
         },
         budget,
         cancelled,
@@ -126,12 +126,10 @@ pub(super) fn verify(
                 fresh.query_page,
                 &new_queries.records[old_queries.count + ordinal],
             )?,
-            Expected {
-                parent: old.parent,
+            Expected::ConstantFragment {
                 native_id: original.native_id,
-                catalog: CatalogRow::Query,
                 definition,
-                attribute: Some(attribute),
+                attribute,
             },
             budget,
             cancelled,
@@ -215,78 +213,199 @@ pub(super) fn verify(
 }
 
 #[derive(Clone, Copy)]
-struct Expected<'a> {
-    parent: i32,
-    native_id: i32,
-    catalog: CatalogRow,
-    definition: &'a QueryCreationDefinition,
-    attribute: Option<QueryAttribute>,
+pub(super) enum Expected<'a> {
+    QueryCatalog {
+        parent: i32,
+        native_id: i32,
+        name: &'a str,
+        captured_at: LegacyDateTime,
+    },
+    QueryStorage {
+        parent: i32,
+        native_id: i32,
+        captured_at: LegacyDateTime,
+    },
+    SelectBoundary {
+        native_id: i32,
+        attribute: QueryAttribute,
+    },
+    ConstantFragment {
+        native_id: i32,
+        definition: &'a QueryCreationDefinition,
+        attribute: QueryAttribute,
+    },
+    LocalTable {
+        native_id: i32,
+        table: &'a str,
+        alias: Option<&'a str>,
+    },
+    LocalColumn {
+        native_id: i32,
+        field: &'a NativeLocalSelectProjection,
+        ordinal: u32,
+    },
 }
 
-#[derive(Clone, Copy)]
-enum CatalogRow {
-    Query,
-    Storage,
-}
-
-impl CatalogRow {
-    fn kind(self) -> i16 {
+impl<'a> Expected<'a> {
+    fn native_id(self) -> i32 {
         match self {
-            Self::Query => 5,
-            Self::Storage => 1,
+            Self::QueryCatalog { native_id, .. }
+            | Self::QueryStorage { native_id, .. }
+            | Self::SelectBoundary { native_id, .. }
+            | Self::ConstantFragment { native_id, .. }
+            | Self::LocalTable { native_id, .. }
+            | Self::LocalColumn { native_id, .. } => native_id,
         }
     }
-    fn flags(self) -> i32 {
+
+    fn attribute(self) -> Option<QueryAttribute> {
         match self {
-            Self::Query => 0,
-            Self::Storage => 0x8000_0002_u32 as i32,
+            Self::QueryCatalog { .. } | Self::QueryStorage { .. } => None,
+            Self::ConstantFragment { attribute, .. } | Self::SelectBoundary { attribute, .. } => {
+                Some(attribute)
+            }
+            Self::LocalTable { .. } => Some(QueryAttribute::Table),
+            Self::LocalColumn { .. } => Some(QueryAttribute::Column),
         }
     }
-}
 
-impl Expected<'_> {
-    fn name(&self) -> &str {
-        match self.catalog {
-            CatalogRow::Query => self.definition.name(),
-            CatalogRow::Storage => "MSysQueries",
+    fn literal(self) -> Option<i32> {
+        match self {
+            Self::ConstantFragment { definition, .. } => Some(definition.value()),
+            _ => None,
+        }
+    }
+
+    fn order(self) -> [u8; 4] {
+        match self {
+            Self::LocalColumn { ordinal, .. } => ordinal.to_be_bytes(),
+            _ => ORDER,
+        }
+    }
+
+    fn text<'b>(self, name: &str, literal: &'b str) -> Option<&'b str>
+    where
+        'a: 'b,
+    {
+        match (self, name) {
+            (Self::QueryCatalog { name, .. }, "Name") => Some(name),
+            (Self::QueryStorage { .. }, "Name") => Some("MSysQueries"),
+            (
+                Self::ConstantFragment {
+                    definition,
+                    attribute: QueryAttribute::Column,
+                    ..
+                },
+                "Name1",
+            ) => Some(definition.alias()),
+            (
+                Self::ConstantFragment {
+                    attribute: QueryAttribute::Column,
+                    ..
+                },
+                "Expression",
+            ) => Some(literal),
+            (Self::LocalTable { table, .. }, "Name1") => Some(table),
+            (Self::LocalTable { alias, .. }, "Name2") => alias,
+            (Self::LocalColumn { field, .. }, "Name1") => field.alias(),
+            _ => None,
+        }
+    }
+
+    fn required(self, name: &str) -> bool {
+        if self.attribute().is_none() {
+            return matches!(
+                name,
+                "Id" | "ParentId" | "Type" | "Flags" | "DateCreate" | "DateUpdate" | "Name"
+            );
+        }
+        if matches!(name, "ObjectId" | "Attribute" | "Order") {
+            return true;
+        }
+        if name == "Flag"
+            && matches!(
+                self.attribute(),
+                Some(QueryAttribute::Type | QueryAttribute::Flags)
+            )
+        {
+            return true;
+        }
+        match (self, name) {
+            (
+                Self::ConstantFragment {
+                    attribute: QueryAttribute::Column,
+                    ..
+                },
+                "Name1" | "Expression",
+            ) => true,
+            (Self::LocalTable { .. }, "Name1") | (Self::LocalColumn { .. }, "Expression") => true,
+            (Self::LocalTable { alias, .. }, "Name2") => alias.is_some(),
+            (Self::LocalColumn { field, .. }, "Name1") => field.alias().is_some(),
+            _ => false,
         }
     }
 
     fn matches(self, name: &str, actual: &Value, literal: &str) -> bool {
-        match (self.attribute, name, actual) {
-            (None, "Id", Value::Int32(value)) | (Some(_), "ObjectId", Value::Int32(value)) => {
-                *value == self.native_id
+        match (name, actual) {
+            ("Id", Value::Int32(value)) if self.attribute().is_none() => *value == self.native_id(),
+            ("ObjectId", Value::Int32(value)) if self.attribute().is_some() => {
+                *value == self.native_id()
             }
-            (None, "ParentId", Value::Int32(value)) => *value == self.parent,
-            (None, "Type", Value::Int16(value)) => *value == self.catalog.kind(),
-            (None, "Flags", Value::Int32(value)) => *value == self.catalog.flags(),
-            (None, "DateCreate" | "DateUpdate", Value::DateTime(value)) => {
-                *value == self.definition.captured_at()
+            ("ParentId", Value::Int32(value)) => match self {
+                Self::QueryCatalog { parent, .. } | Self::QueryStorage { parent, .. } => {
+                    *value == parent
+                }
+                _ => false,
+            },
+            ("Type", Value::Int16(value)) => match self {
+                Self::QueryCatalog { .. } => *value == 5,
+                Self::QueryStorage { .. } => *value == 1,
+                _ => false,
+            },
+            ("Flags", Value::Int32(value)) => match self {
+                Self::QueryCatalog { .. } => *value == 0,
+                Self::QueryStorage { .. } => *value == 0x8000_0002_u32 as i32,
+                _ => false,
+            },
+            ("DateCreate" | "DateUpdate", Value::DateTime(value)) => match self {
+                Self::QueryCatalog { captured_at, .. } | Self::QueryStorage { captured_at, .. } => {
+                    *value == captured_at
+                }
+                _ => false,
+            },
+            ("Attribute", Value::Byte(value)) => self
+                .attribute()
+                .is_some_and(|attribute| *value == attribute.code()),
+            ("Flag", Value::Int16(value)) => match self.attribute() {
+                Some(QueryAttribute::Type) => *value == 1,
+                Some(QueryAttribute::Flags) => *value == 0,
+                _ => false,
+            },
+            ("Order", Value::Binary(value)) if self.attribute().is_some() => {
+                value.as_slice() == self.order()
             }
-            (None, "Name", Value::Text(value)) => value == self.name(),
-            (Some(attribute), "Attribute", Value::Byte(value)) => *value == attribute.code(),
-            (Some(QueryAttribute::Type), "Flag", Value::Int16(value)) => *value == 1,
-            (Some(QueryAttribute::Flags), "Flag", Value::Int16(value)) => *value == 0,
-            (Some(_), "Order", Value::Binary(value)) => value.as_slice() == ORDER,
-            (Some(QueryAttribute::Column), "Name1", Value::Text(value)) => {
-                value == self.definition.alias()
+            ("Expression", Value::Text(value)) if matches!(self, Self::LocalColumn { .. }) => {
+                let Self::LocalColumn { field, .. } = self else {
+                    return false;
+                };
+                let parts = match (field.name(), field.qualifier()) {
+                    (Some(name), Some(qualifier)) => ["[", qualifier, "].[", name, "]"],
+                    (Some(name), None) => ["[", name, "]", "", ""],
+                    (None, Some(qualifier)) => ["[", qualifier, "].*", "", ""],
+                    (None, None) => ["*", "", "", "", ""],
+                };
+                parts.into_iter().flat_map(str::bytes).eq(value.bytes())
             }
-            (Some(QueryAttribute::Column), "Expression", Value::Text(value)) => value == literal,
-            (_, _, Value::Null) => !matches!(
-                (self.attribute, name),
-                (
-                    None,
-                    "Id" | "ParentId" | "Type" | "Flags" | "DateCreate" | "DateUpdate" | "Name"
-                ) | (Some(_), "ObjectId" | "Attribute" | "Order")
-                    | (Some(QueryAttribute::Type | QueryAttribute::Flags), "Flag")
-                    | (Some(QueryAttribute::Column), "Name1" | "Expression")
-            ),
+            (_, Value::Text(value)) => self
+                .text(name, literal)
+                .is_some_and(|expected| value == expected),
+            (_, Value::Null) => !self.required(name),
             _ => false,
         }
     }
 }
 
-fn verify_record(
+pub(super) fn verify_record(
     image: &NativeImage,
     schema: &TableSchema,
     actual: &[u8],
@@ -317,18 +436,22 @@ fn verify_record(
         return Err(QueryCreationError::Preservation);
     }
     let mut literal = ArrayString::<INTEGER_TEXT_BYTES>::new();
-    write!(literal, "{}", expected.definition.value())
-        .map_err(|_| QueryCreationError::Preservation)?;
+    if let Some(value) = expected.literal() {
+        write!(literal, "{value}").map_err(|_| QueryCreationError::Preservation)?;
+    }
     for (field, value) in schema.columns().iter().zip(&values) {
         check(budget, cancelled)?;
         budget.charge(Resource::Steps, field.name().len() as u64 + 1)?;
         let compared = match value {
             Value::Text(text) => {
                 text.len()
-                    + match field.name() {
-                        "Name" => expected.name().len(),
-                        "Name1" => expected.definition.alias().len(),
-                        "Expression" => literal.len(),
+                    + expected.text(field.name(), &literal).map_or(0, str::len)
+                    + match expected {
+                        Expected::LocalColumn { field, .. } => {
+                            field.name().map_or(1, str::len)
+                                + field.qualifier().map_or(0, str::len)
+                                + "[].[]".len()
+                        }
                         _ => 0,
                     }
             }
@@ -505,17 +628,17 @@ pub(super) fn append_scope(offset: usize, before: &Page, after: &Page) -> bool {
         || (after.start..before.start).contains(&offset)
 }
 
-pub(super) struct StorageRow<'a> {
+pub(super) struct StorageRow {
     pub parent: i32,
     pub native_id: i32,
-    pub definition: &'a QueryCreationDefinition,
+    pub captured_at: LegacyDateTime,
 }
 
 pub(super) fn verify_storage_record(
     image: &NativeImage,
     schema: &TableSchema,
     actual: &[u8],
-    row: StorageRow<'_>,
+    row: StorageRow,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
@@ -523,12 +646,10 @@ pub(super) fn verify_storage_record(
         image,
         schema,
         actual,
-        Expected {
+        Expected::QueryStorage {
             parent: row.parent,
             native_id: row.native_id,
-            catalog: CatalogRow::Storage,
-            definition: row.definition,
-            attribute: None,
+            captured_at: row.captured_at,
         },
         budget,
         cancelled,

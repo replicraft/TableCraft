@@ -6,8 +6,7 @@ pub(super) mod initialization;
 mod schema;
 
 use crate::{
-    EditError, FileFormat, NativeImage, QueryCreationDefinition, QueryCreationError, TableSchema,
-    compare_general_text,
+    EditError, FileFormat, NativeImage, QueryCreationError, TableSchema, compare_general_text,
     format::{
         allocation,
         bytes::u32_at,
@@ -43,7 +42,7 @@ pub(super) struct Source {
 
 pub(super) fn capture(
     image: &NativeImage,
-    definition: &QueryCreationDefinition,
+    destination: &str,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Source, QueryCreationError> {
@@ -66,7 +65,7 @@ pub(super) fn capture(
         if origin.parent_id() == storage.parent
             && compare_general_text(
                 order,
-                definition.name(),
+                destination,
                 object.name().as_str(),
                 budget,
                 cancelled,

@@ -1,11 +1,13 @@
 //! Independent QueryDef creation bytes, never using a production mutation codec.
 pub mod initialization;
+pub mod local_select;
 pub mod local_tables;
 use super::{Fragment, QUERY_ID, fragment_records};
 use crate::fixtures::access::{
     canonical_creation, canonical_native17_creation, packed_record::append_record, put16, put32,
     query_expression_edits,
 };
+use std::borrow::Cow;
 use tablecraft_core::values::LegacyDateTime;
 
 const PAGE: usize = 4096;
@@ -83,31 +85,6 @@ fn after_at(
     captured_at: LegacyDateTime,
     storage: QueryStorage,
 ) -> Vec<u8> {
-    let QueryStorage {
-        definition: query_definition,
-        data: query_data,
-    } = storage;
-    // NO_CLONE: The raw AFTER is independently mutable while callers retain the
-    // complete immutable BEFORE oracle for protected-byte/source comparisons.
-    let mut expected = before.to_vec();
-    let mut catalog = canonical_native17_creation::catalog_row(
-        &canonical_creation::catalog_record(native_query_id as u32, TABLES_ID, destination, 5, 0),
-    );
-    if destination.starts_with('\u{feff}') {
-        escape_short_text(&mut catalog, 0, 11, 3);
-    }
-    // Native17 fixed DATE fields are independently framed at these literal
-    // offsets; both are present and carry the same explicitly captured bits.
-    let timestamp = captured_at.to_bits().to_le_bytes();
-    catalog[12..20].copy_from_slice(&timestamp);
-    catalog[20..28].copy_from_slice(&timestamp);
-    assert_eq!(&catalog[catalog.len() - 3..], &[0xbf, 0, 0]);
-    append_record(
-        &mut expected[CATALOG_DATA * PAGE..(CATALOG_DATA + 1) * PAGE],
-        &catalog,
-    );
-    increase_rows(&mut expected, CATALOG_DEFINITION, 1);
-
     let expression = value.to_string();
     let fragments = [
         Fragment {
@@ -145,16 +122,71 @@ fn after_at(
             ..Default::default()
         },
     ];
-    for (ordinal, (_, mut row)) in fragment_records(&fragments).into_iter().enumerate() {
-        if ordinal == 3 && alias.starts_with('\u{feff}') {
-            escape_short_text(&mut row, 1, 4, 1);
+    append_query(
+        Cow::Borrowed(before),
+        native_query_id,
+        destination,
+        captured_at,
+        storage,
+        &fragments,
+    )
+}
+
+/// Independent catalog/record framing shared by the actual constant and local
+/// raw oracles. It consumes only raw fixture fragments, never production rows.
+fn append_query(
+    before: Cow<'_, [u8]>,
+    native_query_id: i32,
+    destination: &str,
+    captured_at: LegacyDateTime,
+    storage: QueryStorage,
+    fragments: &[Fragment<'_>],
+) -> Vec<u8> {
+    let QueryStorage {
+        definition: query_definition,
+        data: query_data,
+    } = storage;
+
+    // NO_CLONE: Borrowed input needs an independent mutable AFTER while callers
+    // retain BEFORE; an already owned initializer image moves without copying.
+    let mut expected = before.into_owned();
+
+    let mut catalog = canonical_native17_creation::catalog_row(
+        &canonical_creation::catalog_record(native_query_id as u32, TABLES_ID, destination, 5, 0),
+    );
+    if destination.starts_with('\u{feff}') {
+        escape_short_text(&mut catalog, 0, 11, 3);
+    }
+    // Native17 fixed DATE fields are independently framed at these literal
+    // offsets; both are present and carry the same explicitly captured bits.
+    let timestamp = captured_at.to_bits().to_le_bytes();
+    catalog[12..20].copy_from_slice(&timestamp);
+    catalog[20..28].copy_from_slice(&timestamp);
+    assert_eq!(&catalog[catalog.len() - 3..], &[0xbf, 0, 0]);
+    append_record(
+        &mut expected[CATALOG_DATA * PAGE..(CATALOG_DATA + 1) * PAGE],
+        &catalog,
+    );
+    increase_rows(&mut expected, CATALOG_DEFINITION, 1);
+
+    for (fragment, (_, mut row)) in fragments.iter().zip(fragment_records(fragments)) {
+        for (variable, name) in [(1, fragment.name1), (2, fragment.name2)] {
+            if name.is_some_and(|name| name.starts_with('\u{feff}')) {
+                escape_short_text(&mut row, variable, 4, 1);
+            }
         }
         append_record(
             &mut expected[query_data * PAGE..(query_data + 1) * PAGE],
             &row,
         );
     }
-    increase_rows(&mut expected, query_definition, 5);
+
+    increase_rows(
+        &mut expected,
+        query_definition,
+        u32::try_from(fragments.len()).unwrap(),
+    );
+
     expected
 }
 

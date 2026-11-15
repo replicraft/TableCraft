@@ -85,7 +85,7 @@ pub fn partial_query_storage(at: LegacyDateTime) -> Vec<u8> {
     partial
 }
 
-fn initialize(
+pub(super) fn initialize(
     before: &[u8],
     map_page: usize,
     definition_page: usize,

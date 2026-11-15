@@ -1,6 +1,7 @@
 //! Source-qualified new native query object; no ordinary system-row INSERT.
 mod append;
 mod initialize;
+pub(crate) mod local_select;
 mod proof;
 mod record;
 mod source;
@@ -34,7 +35,7 @@ pub(crate) fn build(
 ) -> Result<Built, QueryCreationError> {
     check(budget, cancelled)?;
     if source::missing_queries(image, budget, cancelled)? {
-        let initialized = initialize::build(image, definition, budget, cancelled)?;
+        let initialized = initialize::build(image, definition.captured_at(), budget, cancelled)?;
         let mut built = build_existing(&initialized, definition, budget, cancelled)?;
         let definition_page = image.catalog().header().page_count();
         built.storage_change = NativeQueryStorageChange::Initialized {
@@ -53,12 +54,13 @@ fn build_existing(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {
-    let source = source::capture(image, definition, budget, cancelled)?;
+    let source = source::capture(image, definition.name(), budget, cancelled)?;
     let catalog = record::catalog(
         &source.storage.catalog,
         source.storage.parent,
         source.native_id,
-        definition,
+        definition.name(),
+        definition.captured_at(),
         budget,
         cancelled,
     )?;

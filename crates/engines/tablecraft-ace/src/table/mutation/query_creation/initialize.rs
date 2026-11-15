@@ -4,12 +4,15 @@ mod proof;
 
 use super::{append, record, source::initialization as source};
 use crate::{
-    InspectError, NativeImage, NativeImageSource, QueryCreationDefinition, QueryCreationError,
+    InspectError, NativeImage, NativeImageSource, QueryCreationError,
     creation::{definition, profile::Fields, record::DataPage},
     format::{data_append::Page, page::PAGE_BYTES},
     header::check,
 };
-use tablecraft_core::limits::{Resource, ResourceBudget};
+use tablecraft_core::{
+    limits::{Resource, ResourceBudget},
+    values::LegacyDateTime,
+};
 
 const MAP_RECORD_BYTES: usize = 13;
 const MAP_BITMAP_START: usize = 1 + size_of::<u32>();
@@ -17,7 +20,7 @@ const MAP_WINDOW_PAGES: u32 = 8 * u8::BITS;
 
 pub(super) fn build(
     image: &NativeImage,
-    requested: &QueryCreationDefinition,
+    captured_at: LegacyDateTime,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<NativeImage, QueryCreationError> {
@@ -26,7 +29,7 @@ pub(super) fn build(
         &source.catalog,
         source.parent,
         source.definition_page,
-        requested.captured_at(),
+        captured_at,
         budget,
         cancelled,
     )?;
@@ -106,7 +109,7 @@ pub(super) fn build(
         budget,
         cancelled,
     )?;
-    proof::verify(image, &after, requested, budget, cancelled)?;
+    proof::verify(image, &after, captured_at, budget, cancelled)?;
     check(budget, cancelled)?;
     Ok(after)
 }

@@ -1,17 +1,20 @@
 //! Independent fresh source, literal system declaration and protected complement.
 use super::source;
 use crate::{
-    NativeImage, QueryCreationDefinition, QueryCreationError,
+    NativeImage, QueryCreationError,
     format::{layout::RECORD_COUNT_OFFSET, page::PAGE_BYTES},
     header::check,
     table::mutation::query_creation::{append, proof, source as existing},
 };
-use tablecraft_core::limits::{Resource, ResourceBudget};
+use tablecraft_core::{
+    limits::{Resource, ResourceBudget},
+    values::LegacyDateTime,
+};
 
 pub(super) fn verify(
     before: &NativeImage,
     after: &NativeImage,
-    requested: &QueryCreationDefinition,
+    captured_at: LegacyDateTime,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
@@ -73,7 +76,7 @@ pub(super) fn verify(
             parent: original.parent,
             native_id: i32::try_from(original.definition_page)
                 .map_err(|_| QueryCreationError::Preservation)?,
-            definition: requested,
+            captured_at,
         },
         budget,
         cancelled,

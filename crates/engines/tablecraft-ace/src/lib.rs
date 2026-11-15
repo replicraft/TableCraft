@@ -517,3 +517,19 @@ pub use queries::{
     NativeQueryCreationCandidate, NativeQueryStorageChange, QueryCreationDefinition,
     QueryCreationError,
 };
+
+#[cfg(feature = "journal")]
+pub use queries::{
+    LocalSelectField, LocalSelectProjection, NativeLocalSelectProjection,
+    NativeLocalSelectProjectionKind,
+};
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::{LocalSelectQueryCreationDefinition, NativeLocalSelectQueryCreationCandidate};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::RecoverableNativeLocalSelectQueryCreationPlan;
+#[cfg(feature = "journal")]
+pub use transaction::{
+    LocalSelectQueryCreationIntentError, NativeLocalSelectQueryCreationIntent,
+    QualifiedNativeLocalSelectQueryCreationRecovery,
+};

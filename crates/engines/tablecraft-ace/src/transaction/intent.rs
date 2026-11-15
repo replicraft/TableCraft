@@ -272,3 +272,10 @@ pub use unadorned_field_addition::{
     NativeUnadornedFieldAdditionIntent, QualifiedUnadornedFieldAdditionRecovery,
     RecoverableUnadornedFieldAdditionPlan,
 };
+
+#[cfg(feature = "ace16-create")]
+pub use query_creation::RecoverableNativeLocalSelectQueryCreationPlan;
+pub use query_creation::{
+    LocalSelectQueryCreationIntentError, NativeLocalSelectQueryCreationIntent,
+    QualifiedNativeLocalSelectQueryCreationRecovery,
+};

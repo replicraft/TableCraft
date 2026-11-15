@@ -344,3 +344,11 @@ pub use intent::{
     NativeUnadornedFieldAdditionIntent, QualifiedUnadornedFieldAdditionRecovery,
     RecoverableUnadornedFieldAdditionPlan,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use intent::RecoverableNativeLocalSelectQueryCreationPlan;
+#[cfg(feature = "journal")]
+pub use intent::{
+    LocalSelectQueryCreationIntentError, NativeLocalSelectQueryCreationIntent,
+    QualifiedNativeLocalSelectQueryCreationRecovery,
+};

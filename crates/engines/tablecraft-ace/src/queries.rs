@@ -27,3 +27,15 @@ pub use creation::{
     NativeQueryCreationCandidate, NativeQueryStorageChange, QueryCreationDefinition,
     QueryCreationError,
 };
+
+#[cfg(feature = "journal")]
+pub(crate) mod local_select;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use creation::local_select::{
+    LocalSelectQueryCreationDefinition, NativeLocalSelectQueryCreationCandidate,
+};
+#[cfg(feature = "journal")]
+pub use local_select::{
+    LocalSelectField, LocalSelectProjection, NativeLocalSelectProjection,
+    NativeLocalSelectProjectionKind,
+};

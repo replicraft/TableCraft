@@ -1,4 +1,8 @@
 //! Move-only names and independently proved QueryDef images.
+use super::local_select::{
+    LocalSelectQueryCreationDefinition, LocalSelectSourceIdentity,
+    NativeLocalSelectQueryCreationCandidate,
+};
 use super::{NativeQueryCreationCandidate, NativeQueryStorageChange, QueryCreationDefinition};
 use crate::NativeImage;
 
@@ -7,8 +11,14 @@ pub(crate) struct NativeQueryCreationParts {
     pub(crate) effect: NativeQueryCreationEffect,
 }
 
+enum Family {
+    Constant,
+    LocalSelect,
+}
+
 /// Only the qualified QueryDef constructor can produce this immutable effect.
 pub(crate) struct NativeQueryCreationEffect {
+    family: Family,
     before: NativeImage,
     after: NativeImage,
     native_id: i32,
@@ -16,6 +26,14 @@ pub(crate) struct NativeQueryCreationEffect {
 }
 
 impl NativeQueryCreationEffect {
+    pub(crate) const fn is_constant(&self) -> bool {
+        matches!(self.family, Family::Constant)
+    }
+
+    pub(crate) const fn is_local_select(&self) -> bool {
+        matches!(self.family, Family::LocalSelect)
+    }
+
     pub(crate) const fn storage_change(&self) -> NativeQueryStorageChange {
         self.storage_change
     }
@@ -44,6 +62,41 @@ impl NativeQueryCreationCandidate {
         NativeQueryCreationParts {
             definition: self.definition,
             effect: NativeQueryCreationEffect {
+                family: Family::Constant,
+                before: self.before,
+                after: self.after,
+                native_id: self.native_id,
+                storage_change: self.storage_change,
+            },
+        }
+    }
+}
+
+pub(crate) struct NativeLocalSelectQueryCreationParts {
+    definition: LocalSelectQueryCreationDefinition,
+    effect: NativeQueryCreationEffect,
+    source: LocalSelectSourceIdentity,
+}
+
+impl NativeLocalSelectQueryCreationParts {
+    pub(crate) fn into_parts(
+        self,
+    ) -> (
+        LocalSelectQueryCreationDefinition,
+        NativeQueryCreationEffect,
+        LocalSelectSourceIdentity,
+    ) {
+        (self.definition, self.effect, self.source)
+    }
+}
+
+impl NativeLocalSelectQueryCreationCandidate {
+    pub(crate) fn into_creation_parts(self) -> NativeLocalSelectQueryCreationParts {
+        NativeLocalSelectQueryCreationParts {
+            definition: self.definition,
+            source: self.source,
+            effect: NativeQueryCreationEffect {
+                family: Family::LocalSelect,
                 before: self.before,
                 after: self.after,
                 native_id: self.native_id,

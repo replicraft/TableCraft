@@ -52,7 +52,7 @@ pub enum QueryCreationIntentError {
     /// Complete original length or digest differs from the captured source.
     #[error("native query creation original image differs")]
     BeforeMismatch,
-    /// Allocated identity differs from fresh complete-source selection.
+    /// Allocated identity or sealed operation family differs from native construction.
     #[error("native query creation identity differs")]
     IdentityMismatch,
 }
@@ -159,6 +159,10 @@ impl NativeQueryCreationIntent {
     ) -> Result<(NativeQueryCreationEffect, Self), QueryCreationIntentError> {
         check(budget, cancelled)?;
         let NativeQueryCreationParts { definition, effect } = parts;
+        if !effect.is_constant() {
+            return Err(QueryCreationIntentError::IdentityMismatch);
+        }
+
         let (name, alias, value, captured_at) = definition.into_parts();
         let native_id = effect.native_query_id();
         let before_length = effect.before_bytes().len() as u64;
@@ -227,3 +231,11 @@ impl NativeQueryCreationIntent {
         ))
     }
 }
+
+mod local_select;
+#[cfg(feature = "ace16-create")]
+pub use local_select::RecoverableNativeLocalSelectQueryCreationPlan;
+pub use local_select::{
+    LocalSelectQueryCreationIntentError, NativeLocalSelectQueryCreationIntent,
+    QualifiedNativeLocalSelectQueryCreationRecovery,
+};

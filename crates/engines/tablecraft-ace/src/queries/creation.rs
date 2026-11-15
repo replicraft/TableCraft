@@ -1,6 +1,7 @@
 //! Native QueryDef creation candidate; no journal or application permission.
 mod definition;
 pub(crate) mod effect;
+pub(crate) mod local_select;
 #[cfg(test)]
 mod tests;
 
@@ -9,13 +10,13 @@ pub use definition::QueryCreationDefinition;
 use tablecraft_core::limits::{LimitError, ResourceBudget};
 use thiserror::Error;
 
-/// Refusal from native constant-SELECT object construction and fresh proof.
+/// Refusal from typed native SELECT object construction and fresh proof.
 #[derive(Debug, Error)]
 pub enum QueryCreationError {
     /// Native capture, cancellation, allocation or caller allowance failed.
     #[error(transparent)]
     Inspect(#[from] InspectError),
-    /// Destination, alias or requested constant declaration is invalid.
+    /// Destination, source, projection or constant declaration is invalid.
     #[error("native query creation declaration is unsupported")]
     Definition,
     /// Source schemas, ownership, programs or available placement are unsupported.
