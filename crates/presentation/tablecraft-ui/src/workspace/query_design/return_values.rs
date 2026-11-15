@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{
     localization::tr,
-    workspace::{State, objects::memory::Counter},
+    workspace::{State, objects::memory::Counter, ribbon::Icon},
 };
 use egui::{EventFilter, Ui};
 use std::{
@@ -13,7 +13,7 @@ use std::{
     sync::{Arc, atomic::AtomicUsize},
 };
 use tablecraft_builders::query::{
-    MAX_DESIGN_TEXT_BYTES, QueryDesignError, parse_return_values, return_values,
+    MAX_DESIGN_TEXT_BYTES, QueryDesignDraft, QueryDesignError, parse_return_values, return_values,
     set_unique_records, set_unique_values, unique_records, unique_values, with_return_values,
 };
 use tablecraft_sql::select::SelectPredicate;
@@ -36,9 +36,11 @@ impl ReturnInput {
     pub(super) fn unresolved(&self) -> bool {
         self.edit.as_ref().is_some_and(|edit| !edit.complete)
     }
+
     pub(super) fn bytes(&self) -> usize {
         self.edit.as_ref().map_or(0, |edit| edit.text.len())
     }
+
     pub(super) fn count(&self, count: &mut Counter) {
         if let Some(edit) = &self.edit {
             // Edit itself is inline in Session and already part of its fixed size.
@@ -46,6 +48,7 @@ impl ReturnInput {
             count.string(&edit.text);
         }
     }
+
     pub(super) fn snapshot(&self) -> Self {
         Self {
             edit: self.edit.as_ref().map(|edit| Edit {
@@ -67,7 +70,7 @@ impl Session {
 
     pub(super) fn editable_bytes(
         &self,
-        draft: &tablecraft_builders::query::QueryDesignDraft,
+        draft: &QueryDesignDraft,
     ) -> Result<usize, QueryDesignError> {
         let bytes = self
             .field_inputs
@@ -96,13 +99,17 @@ fn return_accessibility(
     value: Option<&str>,
     enabled: bool,
 ) {
+    // Resolve translations before entering egui's context write lock. The
+    // localizer lookup also accesses that context and cannot nest this lock.
+    let label = tr(ui, label);
+    let unavailable = (!enabled).then(|| tr(ui, "ribbon-unavailable"));
     ui.ctx().accesskit_node_builder(response.id, |node| {
-        node.set_label(tr(ui, label));
+        node.set_label(label);
         if let Some(value) = value {
             node.set_value(value);
         }
-        if !enabled {
-            node.set_description(tr(ui, "ribbon-unavailable"));
+        if let Some(unavailable) = unavailable {
+            node.set_description(unavailable);
             node.remove_action(egui::accesskit::Action::Click);
             node.remove_action(egui::accesskit::Action::Focus);
         }
@@ -117,7 +124,7 @@ impl State {
             // complete Ribbon surface visible without creating a hidden model.
             ui.add_enabled_ui(false, |ui| {
                 ui.horizontal(|ui| {
-                    ui.add(crate::workspace::ribbon::Icon::QueryReturn.image(ui, 16.0));
+                    ui.add(Icon::QueryReturn.image(ui, 16.0));
                     ui.label(tr(ui, "ribbon-return"));
                     let mut all = tr(ui, "ribbon-all");
                     let response = ui.add(egui::TextEdit::singleline(&mut all).desired_width(72.0));
@@ -136,7 +143,7 @@ impl State {
         };
         ui.add_enabled_ui(enabled, |ui| {
             ui.horizontal(|ui| {
-                ui.add(crate::workspace::ribbon::Icon::QueryReturn.image(ui, 16.0));
+                ui.add(Icon::QueryReturn.image(ui, 16.0));
                 ui.label(tr(ui, "ribbon-return"));
                 let all = tr(ui, "ribbon-all");
                 // Complete All is typed state. A locale change never reparses the
