@@ -1,5 +1,5 @@
 pub(crate) mod database;
-mod decode;
+pub(crate) mod decode;
 #[cfg(feature = "journal")]
 pub(crate) mod framing;
 mod inspect;

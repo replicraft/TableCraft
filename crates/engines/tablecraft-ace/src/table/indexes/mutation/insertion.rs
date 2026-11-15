@@ -8,6 +8,8 @@ mod preparation;
 mod primary_tests;
 #[cfg(feature = "ace16-write-preview")]
 mod profiles;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub(in crate::table) mod query_storage;
 #[cfg(feature = "journal")]
 pub(in crate::table) mod root_split;
 #[cfg(all(test, feature = "ace16-write-preview"))]

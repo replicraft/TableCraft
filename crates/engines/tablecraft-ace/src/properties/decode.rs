@@ -62,7 +62,7 @@ impl<'a> Cursor<'a> {
     }
 }
 
-pub(super) fn decode(
+pub(crate) fn decode(
     bytes: &[u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
