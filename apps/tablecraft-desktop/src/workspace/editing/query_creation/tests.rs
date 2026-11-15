@@ -309,3 +309,5 @@ fn dirty_saved_sql_save_as_uses_authored_text_and_retains_the_original_dirty_own
     assert_eq!(clock.calls(), 1);
     assert_eq!(std::fs::read(path).unwrap(), case.expected);
 }
+
+mod select;

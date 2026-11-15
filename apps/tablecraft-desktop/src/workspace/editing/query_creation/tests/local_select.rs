@@ -18,9 +18,9 @@ use tablecraft_testkit::{
 };
 use tablecraft_ui::{ObjectKind, ObjectTab};
 
-struct Expected<'a> {
-    columns: &'a [&'a str],
-    rows: &'a [&'a [Option<&'a str>]],
+pub(super) struct Expected<'a> {
+    pub(super) columns: &'a [&'a str],
+    pub(super) rows: &'a [&'a [Option<&'a str>]],
 }
 
 fn source(
@@ -47,7 +47,7 @@ fn source(
     }
 }
 
-fn assert_result(harness: &mut Harness<'_, Desktop>, expected: &Expected<'_>) {
+pub(super) fn assert_result(harness: &mut Harness<'_, Desktop>, expected: &Expected<'_>) {
     let headers = harness
         .get_all_by_role(Role::ColumnHeader)
         .filter_map(|node| node.accesskit_node().data().column_index())
@@ -84,7 +84,7 @@ fn assert_result(harness: &mut Harness<'_, Desktop>, expected: &Expected<'_>) {
     }
 }
 
-fn saved_run(harness: &mut Harness<'_, Desktop>, expected: &Expected<'_>) {
+pub(super) fn saved_run(harness: &mut Harness<'_, Desktop>, expected: &Expected<'_>) {
     harness
         .get_by_role_and_label(Role::Button, "Run saved query")
         .click_accesskit();
@@ -93,7 +93,7 @@ fn saved_run(harness: &mut Harness<'_, Desktop>, expected: &Expected<'_>) {
     assert_result(harness, expected);
 }
 
-fn complete(
+pub(super) fn complete(
     harness: &mut Harness<'_, Desktop>,
     path: &Path,
     source: &raw::Source,

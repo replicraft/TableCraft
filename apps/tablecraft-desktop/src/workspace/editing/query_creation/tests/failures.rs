@@ -12,7 +12,7 @@ use tablecraft_runtime::{
 };
 use tablecraft_ui::{Action, ObjectKind};
 
-fn begin_review(harness: &mut Harness<'_, Desktop>) {
+pub(super) fn begin_review(harness: &mut Harness<'_, Desktop>) {
     // The ordinary OK button uses this same issued shared action. Pause at its
     // real service boundary so physical-source races do not depend on CPU timing.
     let Some(Action::ReviewQueryCreation { request }) =
@@ -23,7 +23,9 @@ fn begin_review(harness: &mut Harness<'_, Desktop>) {
     harness.state_mut().save_query_creation(request);
 }
 
-fn review(harness: &Harness<'_, Desktop>) -> (u64, QueryCreationReview, ReviewedQueryCreation) {
+pub(super) fn review(
+    harness: &Harness<'_, Desktop>,
+) -> (u64, QueryCreationReview, ReviewedQueryCreation) {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
         assert!(
