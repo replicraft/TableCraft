@@ -120,10 +120,6 @@ pub fn prepare_saved_select_query_replacement(
 /// # Errors
 /// Refuses unsupported SELECT shape, native parameter declarations or source,
 /// cancellation and either cumulative caller pool. No clock is observed.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "Keep source, query identity/model, syntax limits and independent caller pools explicit."
-)]
 pub fn inspect_saved_select_query_replacement_source(
     image: &NativeImage,
     name: &str,
