@@ -1,6 +1,6 @@
 //! Optional inert settings do not become source fingerprints.
 use super::qualify;
-use crate::{NativeImage, QueryCreationError};
+use crate::{InspectError, NativeImage, QueryCreationError};
 use std::io::Cursor;
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_model::CatalogScope;
@@ -32,20 +32,38 @@ fn action_settings_alone_qualify_without_optional_application_metadata() {
 
 #[test]
 fn missing_ambiguous_or_unqualified_action_options_still_refuse() {
-    for properties in [
-        raw::name_auto_correct_disabled(),
-        raw::query_modes(&[(1, 4, &0_i32.to_le_bytes())]),
-        raw::name_auto_correct_disabled_with_query_mode(2),
-        raw::name_auto_correct_disabled_with_query_mode_values(&[
-            (1, 4, &0_i32.to_le_bytes()),
-            (1, 4, &1_i32.to_le_bytes()),
-        ]),
-        raw::name_auto_correct_disabled_with_query_mode_values(&[(0, 4, &0_i32.to_le_bytes())]),
-        raw::name_auto_correct_disabled_with_query_mode_values(&[(1, 2, &[0])]),
+    for (case, properties) in [
+        ("absent ANSI mode", raw::name_auto_correct_disabled()),
+        (
+            "absent Name AutoCorrect prerequisites",
+            raw::query_modes(&[(1, 4, &0_i32.to_le_bytes())]),
+        ),
+        (
+            "unknown ANSI value",
+            raw::name_auto_correct_disabled_with_query_mode(2),
+        ),
+        (
+            "unqualified ANSI flags",
+            raw::name_auto_correct_disabled_with_query_mode_values(&[(0, 4, &0_i32.to_le_bytes())]),
+        ),
+        (
+            "unqualified ANSI type",
+            raw::name_auto_correct_disabled_with_query_mode_values(&[(1, 2, &[0])]),
+        ),
     ] {
-        assert!(matches!(
-            check(&properties),
-            Err(QueryCreationError::Source)
-        ));
+        assert!(
+            matches!(check(&properties), Err(QueryCreationError::Source)),
+            "{case}"
+        );
     }
+    // Duplicate property identities fail the actual shared MR2 decoder before
+    // any operation-specific setting admission or ANSI-mode observation exists.
+    let duplicate = raw::name_auto_correct_disabled_with_query_mode_values(&[
+        (1, 4, &0_i32.to_le_bytes()),
+        (1, 4, &1_i32.to_le_bytes()),
+    ]);
+    assert!(matches!(
+        check(&duplicate),
+        Err(QueryCreationError::Inspect(InspectError::Malformed))
+    ));
 }
