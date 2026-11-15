@@ -3,7 +3,9 @@ use super::{Cause, MutationIntent};
 use crate::editing::offline::{OfflineWriteSession, SessionState};
 use sha2::{Digest, Sha256};
 use std::fs;
-use tablecraft_ace::QueryCreationIntentError;
+use tablecraft_ace::{
+    LocalSelectQueryCreationIntentError, QueryCreationIntentError, SelectQueryCreationIntentError,
+};
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_io::journal::filesystem::OfflineJournalPair;
 use tablecraft_model::CatalogScope;
@@ -48,11 +50,27 @@ fn tcqc_data_and_version_dispatch_remain_closed_without_native_creation_authorit
         MutationIntent::decode(&raw, &mut budget(), &|| false),
         Ok(MutationIntent::QueryCreation(_))
     ));
-    raw[7] = b'3';
+    // TCQC2/3 are recognized families; an unknown version must remain terminal.
+    raw[7] = b'9';
     assert!(matches!(
         MutationIntent::decode(&raw, &mut budget(), &|| false),
         Err(Cause::QueryCreationIntent(
             QueryCreationIntentError::UnsupportedVersion
+        ))
+    ));
+    // A TCQC1 body cannot be retried as a different known original family.
+    raw[7] = b'2';
+    assert!(matches!(
+        MutationIntent::decode(&raw, &mut budget(), &|| false),
+        Err(Cause::LocalSelectQueryCreationIntent(
+            LocalSelectQueryCreationIntentError::InvalidRecord
+        ))
+    ));
+    raw[7] = b'3';
+    assert!(matches!(
+        MutationIntent::decode(&raw, &mut budget(), &|| false),
+        Err(Cause::SelectQueryCreationIntent(
+            SelectQueryCreationIntentError::InvalidRecord
         ))
     ));
     raw[7] = b'1';
