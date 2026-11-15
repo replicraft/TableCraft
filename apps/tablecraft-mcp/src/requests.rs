@@ -6,6 +6,7 @@
 
 pub(crate) mod field_addition;
 mod filtering;
+pub(crate) mod query_creation;
 mod query_design;
 pub(crate) mod read_query;
 
@@ -435,6 +436,8 @@ pub(super) fn schema(operation: &str) -> Option<Map<String, Value>> {
             schemars::schema_for!(FieldTarget<'_>)
         }
         "review_field_rename" => schemars::schema_for!(FieldRename<'_>),
+        "review_query_creation" => schemars::schema_for!(query_creation::Authored<'_>),
+        "review_stored_query_copy" => schemars::schema_for!(query_creation::Stored<'_>),
         "review_query_sql" => schemars::schema_for!(QuerySql<'_>),
         "review_query_expression" => schemars::schema_for!(Expression<'_>),
         "save_status"
@@ -460,6 +463,7 @@ pub(super) fn schema(operation: &str) -> Option<Map<String, Value>> {
         | "apply_field_rename"
         | "apply_field_drop"
         | "apply_database_options"
+        | "apply_query_creation"
         | "apply_query_sql"
         | "apply_query_expression"
         | "apply_query_insert"
@@ -523,6 +527,9 @@ pub(super) fn validate(operation: &str, arguments: &Value) -> Result<(), String>
             check::<FieldTarget<'_>>(arguments)
         }
         "review_field_rename" => check::<FieldRename<'_>>(arguments),
+        "review_query_creation" | "review_stored_query_copy" => {
+            query_creation::validate(operation, arguments)
+        }
         "review_query_sql" => check::<QuerySql<'_>>(arguments),
         "review_query_expression" => check::<Expression<'_>>(arguments),
         "save_status"
@@ -546,6 +553,7 @@ pub(super) fn validate(operation: &str, arguments: &Value) -> Result<(), String>
         | "apply_field_rename"
         | "apply_field_drop"
         | "apply_database_options"
+        | "apply_query_creation"
         | "apply_query_sql"
         | "apply_query_expression"
         | "apply_query_insert"

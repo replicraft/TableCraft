@@ -4,8 +4,8 @@ use serde_json::{Value, json};
 use std::{path::PathBuf, sync::Arc};
 use tablecraft_runtime::{
     AddedColumnReopen, Command, CreatedTableReopen, DatabaseOptionsReopen, FieldDroppedReopen,
-    FieldRenamedReopen, QueryExpressionReopen, SaveKnownOutcome, SaveOutcome, SaveReceipt,
-    SaveReport, TableDroppedReopen, TableRenameReopen,
+    FieldRenamedReopen, QueryCreatedReopen, QueryExpressionReopen, SaveKnownOutcome, SaveOutcome,
+    SaveReceipt, SaveReport, TableDroppedReopen, TableRenameReopen,
 };
 
 pub(super) struct ActiveSave {
@@ -24,6 +24,7 @@ pub(super) enum Reopen {
     FieldAddition(Arc<AddedColumnReopen>),
     FieldRename(Arc<FieldRenamedReopen>),
     FieldDrop(Arc<FieldDroppedReopen>),
+    QueryCreation(Arc<QueryCreatedReopen>),
     QueryExpression(Arc<QueryExpressionReopen>),
     DatabaseOptions(Arc<DatabaseOptionsReopen>),
 }
@@ -45,6 +46,10 @@ impl Reopen {
                 .map_err(|error| error.to_string()),
             Self::FieldDrop(_) => outcome
                 .field_drop_reopen_facts()
+                .map(|facts| facts.replacement)
+                .map_err(|error| error.to_string()),
+            Self::QueryCreation(_) => outcome
+                .query_creation_reopen_facts()
                 .map(|facts| facts.replacement)
                 .map_err(|error| error.to_string()),
             Self::QueryExpression(_) => outcome
@@ -96,6 +101,11 @@ impl Reopen {
             // NO_CLONE: This complete-image owner must survive a failed DROP reopen and is
             // shared, not copied, into the worker's independently owned command.
             Self::FieldDrop(witness) => Command::OpenFieldDropped {
+                witness: Arc::clone(witness),
+            },
+            // NO_CLONE: The exact Created witness stays owned across a failed
+            // guarded read while this worker command shares it without payload copying.
+            Self::QueryCreation(witness) => Command::OpenQueryCreated {
                 witness: Arc::clone(witness),
             },
             // NO_CLONE: Retain the actual query-only expected-image owner across asynchronous

@@ -200,6 +200,14 @@ const OPERATIONS: &[(&str, &str)] = &[
         "review_query_expression",
         "Review a qualified literal expression replacement.",
     ),
+    (
+        "review_query_creation",
+        "Review authored SQL as a new QueryDef without saving or executing it.",
+    ),
+    (
+        "review_stored_query_copy",
+        "Review a new QueryDef copied from the actual stored definition.",
+    ),
     ("review_query_insert", "Review an inspected INSERT query."),
     ("review_query_delete", "Review an inspected DELETE query."),
     ("review_query_update", "Review an inspected UPDATE query."),
@@ -260,6 +268,7 @@ const APPLY_KINDS: &[&str] = &[
     "field_rename",
     "field_drop",
     "database_options",
+    "query_creation",
     "query_sql",
     "query_expression",
     "query_insert",

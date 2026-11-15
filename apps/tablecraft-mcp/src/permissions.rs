@@ -69,7 +69,9 @@ pub(super) fn access(operation: &str) -> Option<Access> {
         | "apply_field_drop"
         | "apply_database_options"
         | "create_database" => Access::SchemaWrite,
-        "apply_query_sql" | "apply_query_expression" => Access::ApplicationWrite,
+        "apply_query_creation" | "apply_query_sql" | "apply_query_expression" => {
+            Access::ApplicationWrite
+        }
         "start_reserved_recovery" => Access::Maintenance,
         "save_status"
         | "cancel_save"
@@ -112,6 +114,8 @@ pub(super) fn access(operation: &str) -> Option<Access> {
         | "inspect_database_options"
         | "review_disable_name_auto_correct"
         | "inspect_query_sql"
+        | "review_query_creation"
+        | "review_stored_query_copy"
         | "review_query_sql"
         | "review_query_expression"
         | "review_query_insert"

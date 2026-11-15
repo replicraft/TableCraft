@@ -4,6 +4,7 @@ mod auxiliary;
 mod command;
 mod creation;
 mod filtering;
+mod query_creation;
 mod query_design;
 mod response;
 mod retry;
@@ -171,6 +172,16 @@ impl Session {
                         | "rebuild_query_design"
                 ) {
                     return self.design_operation(operation, &args);
+                }
+                if matches!(
+                    operation,
+                    "review_query_creation" | "review_stored_query_copy"
+                ) {
+                    let revision = self.current_revision(&args)?;
+                    let command =
+                        crate::requests::query_creation::command(operation, args, revision)?;
+                    let response = self.request(command)?;
+                    return self.response(response);
                 }
                 let command = self.command(operation, &args)?;
                 let response = self.request(command)?;

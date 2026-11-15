@@ -7,9 +7,10 @@ use serde_json::{Value, json};
 use std::path::Path;
 use tablecraft_runtime::{
     ReviewedDatabaseOptions, ReviewedDelete, ReviewedEdit, ReviewedFieldAddition,
-    ReviewedFieldDrop, ReviewedFieldRename, ReviewedInsert, ReviewedQueryDelete,
-    ReviewedQueryExpression, ReviewedQueryInsert, ReviewedQuerySql, ReviewedQueryUpdate,
-    ReviewedTableCreation, ReviewedTableDrop, ReviewedTableRename, journal_path,
+    ReviewedFieldDrop, ReviewedFieldRename, ReviewedInsert, ReviewedQueryCreation,
+    ReviewedQueryDelete, ReviewedQueryExpression, ReviewedQueryInsert, ReviewedQuerySql,
+    ReviewedQueryUpdate, ReviewedTableCreation, ReviewedTableDrop, ReviewedTableRename,
+    journal_path,
 };
 
 pub(super) enum Reviewed {
@@ -22,6 +23,7 @@ pub(super) enum Reviewed {
     FieldAddition(ReviewedFieldAddition),
     FieldRename(ReviewedFieldRename),
     FieldDrop(ReviewedFieldDrop),
+    QueryCreation(ReviewedQueryCreation),
     QuerySql(ReviewedQuerySql),
     QueryExpression(ReviewedQueryExpression),
     QueryInsert(ReviewedQueryInsert),
@@ -42,6 +44,7 @@ impl Reviewed {
             Self::FieldAddition(_) => "apply_field_addition",
             Self::FieldRename(_) => "apply_field_rename",
             Self::FieldDrop(_) => "apply_field_drop",
+            Self::QueryCreation(_) => "apply_query_creation",
             Self::QuerySql(_) => "apply_query_sql",
             Self::QueryExpression(_) => "apply_query_expression",
             Self::QueryInsert(_) => "apply_query_insert",
@@ -62,6 +65,7 @@ impl Reviewed {
             Self::FieldAddition(capability) => capability.source_path(),
             Self::FieldRename(capability) => capability.source_path(),
             Self::FieldDrop(capability) => capability.source_path(),
+            Self::QueryCreation(capability) => capability.source_path(),
             Self::QuerySql(capability) => capability.source_path(),
             Self::QueryExpression(capability) => capability.source_path(),
             Self::QueryInsert(capability) => capability.source_path(),
@@ -83,6 +87,9 @@ impl Reviewed {
             }
             Self::FieldRename(capability) => Some(Reopen::FieldRename(capability.reopen_witness())),
             Self::FieldDrop(capability) => Some(Reopen::FieldDrop(capability.reopen_witness())),
+            Self::QueryCreation(capability) => {
+                Some(Reopen::QueryCreation(capability.reopen_witness()))
+            }
             Self::QuerySql(capability) => {
                 Some(Reopen::QueryExpression(capability.reopen_witness()))
             }
@@ -176,6 +183,9 @@ impl Session {
                 start!(start_field_rename, capability, FieldRename)
             }
             Reviewed::FieldDrop(capability) => start!(start_field_drop, capability, FieldDrop),
+            Reviewed::QueryCreation(capability) => {
+                start!(start_query_creation, capability, QueryCreation)
+            }
             Reviewed::QuerySql(capability) => start!(start_query_sql, capability, QuerySql),
             Reviewed::QueryExpression(capability) => {
                 start!(start_query_expression, capability, QueryExpression)
