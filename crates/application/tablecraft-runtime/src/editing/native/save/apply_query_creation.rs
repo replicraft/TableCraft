@@ -61,5 +61,17 @@ pub(super) fn apply_query_creation(
             };
             finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
         }
+        SavedQueryCreationPlan::Select(plan) => {
+            let staged = match session.stage_reviewed_select_query_creation_with_budgets(
+                plan,
+                &mut native,
+                &mut proof,
+                &cancel,
+            ) {
+                Ok(staged) => staged,
+                Err(failure) => return retain(failure, retained),
+            };
+            finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
+        }
     }
 }

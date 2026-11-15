@@ -199,6 +199,7 @@ fn issue(
         expected: match &plan {
             SavedQueryCreationPlan::Constant(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Local(plan) => plan.after_shared_bytes(),
+            SavedQueryCreationPlan::Select(plan) => plan.after_shared_bytes(),
         },
         document_revision: document.revision,
         // NO_CLONE: The read witness remains usable after SaveWorker consumes

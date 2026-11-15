@@ -1,6 +1,7 @@
 //! New QueryDef creation uses the actual read worker, save actor and guarded reopen.
 mod lifecycle;
 mod local_select;
+mod select;
 mod storage;
 
 use super::{request, terminal};
