@@ -1,5 +1,7 @@
-use super::{SavedSelectError, context::Context, identifier};
-use tablecraft_ace::{QueryAttribute, SavedQueryRow};
+use super::{SavedSelectError, context::Context};
+use tablecraft_ace::{
+    QueryAttribute, QueryParameterPromptError, SavedQueryRow, decode_query_parameter_prompt,
+};
 use tablecraft_core::limits::Resource;
 use tablecraft_sql::query::{DataType, Parameter};
 
@@ -32,7 +34,15 @@ pub(super) fn read(
             continue;
         }
         let name = row.name1().ok_or(SavedSelectError::InvalidMetadata)?;
-        let name = identifier::prompt(name)?;
+        let name = decode_query_parameter_prompt(name, context.budget, context.cancelled).map_err(
+            |error| match error {
+                QueryParameterPromptError::Invalid
+                | QueryParameterPromptError::RuntimeReference => SavedSelectError::Unsupported,
+                QueryParameterPromptError::Cancelled => SavedSelectError::Cancelled,
+                QueryParameterPromptError::Limit(error) => SavedSelectError::Limit(error),
+                QueryParameterPromptError::Allocation => SavedSelectError::Allocation,
+            },
+        )?;
         // Use the same ASCII-insensitive/otherwise-exact spelling policy as
         // owned query binding. Retain Unicode; do not normalize or approximate
         // native NLS identity, or interpret qualified Forms!/control syntax.

@@ -2,8 +2,11 @@
 mod definition;
 pub(crate) mod effect;
 pub(crate) mod local_select;
+pub(crate) mod select;
+pub(crate) mod source_identity;
 #[cfg(test)]
 mod tests;
+mod text;
 
 use crate::{EditError, FileFormat, InspectError, NativeImage, header::check};
 pub use definition::QueryCreationDefinition;

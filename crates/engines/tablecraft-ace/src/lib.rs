@@ -533,3 +533,16 @@ pub use transaction::{
     LocalSelectQueryCreationIntentError, NativeLocalSelectQueryCreationIntent,
     QualifiedNativeLocalSelectQueryCreationRecovery,
 };
+
+// Literal prompt metadata has no application/control resolution authority.
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::encode_query_parameter_prompt;
+pub use queries::{QueryParameterPromptError, decode_query_parameter_prompt};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::{
+    NativeSelectQueryCreationCandidate, NativeSelectQueryParameter, NativeSelectQueryProjection,
+    NativeSelectQuerySort, SelectQueryCreationDefinition, SelectQueryDistinct,
+    SelectQueryParameter, SelectQueryParameterType, SelectQueryPredicate, SelectQueryProjection,
+    SelectQuerySort, SelectQuerySource, SelectQuerySpec, SelectQueryTop,
+};

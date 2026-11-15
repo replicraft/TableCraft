@@ -1,8 +1,8 @@
 //! Move-only names and independently proved QueryDef images.
 use super::local_select::{
-    LocalSelectQueryCreationDefinition, LocalSelectSourceIdentity,
-    NativeLocalSelectQueryCreationCandidate,
+    LocalSelectQueryCreationDefinition, NativeLocalSelectQueryCreationCandidate,
 };
+use super::source_identity::QuerySourceIdentity;
 use super::{NativeQueryCreationCandidate, NativeQueryStorageChange, QueryCreationDefinition};
 use crate::NativeImage;
 
@@ -75,7 +75,7 @@ impl NativeQueryCreationCandidate {
 pub(crate) struct NativeLocalSelectQueryCreationParts {
     definition: LocalSelectQueryCreationDefinition,
     effect: NativeQueryCreationEffect,
-    source: LocalSelectSourceIdentity,
+    source: QuerySourceIdentity,
 }
 
 impl NativeLocalSelectQueryCreationParts {
@@ -84,7 +84,7 @@ impl NativeLocalSelectQueryCreationParts {
     ) -> (
         LocalSelectQueryCreationDefinition,
         NativeQueryCreationEffect,
-        LocalSelectSourceIdentity,
+        QuerySourceIdentity,
     ) {
         (self.definition, self.effect, self.source)
     }

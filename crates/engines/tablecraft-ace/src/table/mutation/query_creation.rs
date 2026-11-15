@@ -2,8 +2,10 @@
 mod append;
 mod initialize;
 pub(crate) mod local_select;
+mod local_source;
 mod proof;
 mod record;
+pub(crate) mod select;
 mod source;
 
 use crate::{

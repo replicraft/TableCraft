@@ -1,4 +1,7 @@
 //! Borrowed declared cells below the operation-specific system-row certificate.
+mod select;
+pub(super) use select::select_fragments;
+
 use super::super::{
     record_insertion::{build::assemble_with, fixed},
     record_serialization::{

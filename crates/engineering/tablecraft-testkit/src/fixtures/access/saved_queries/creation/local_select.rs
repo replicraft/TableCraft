@@ -47,7 +47,7 @@ pub struct Source {
     pub source_definition_page: u32,
 }
 
-fn base(case: Case) -> Vec<u8> {
+pub(super) fn base(case: Case) -> Vec<u8> {
     match case {
         Case::Ordinary => writable::source().before,
         Case::GeneratedPrimary => {
@@ -124,31 +124,8 @@ pub fn source(case: Case, request: Request<'_>) -> Source {
     assert!(!request.projections.is_empty());
 
     let before = base(case);
-    let (storage_before, storage, native_query_id) = if matches!(case, Case::MissingStorage) {
-        let definition = before.len() / PAGE;
-        let data = definition + 1;
-        (
-            Cow::Owned(initialization::initialize(
-                &before,
-                3,
-                definition,
-                data,
-                request.captured_at,
-            )),
-            QueryStorage { definition, data },
-            i32::MIN + 1,
-        )
-    } else {
-        let definition = before.len() / PAGE - 2;
-        (
-            Cow::Borrowed(before.as_slice()),
-            QueryStorage {
-                definition,
-                data: definition + 1,
-            },
-            EMPTY_ID + 1,
-        )
-    };
+    let (storage_before, storage, native_query_id) =
+        query_storage(&before, case, request.captured_at);
 
     let expected = append_local(storage_before, native_query_id, storage, request);
 
@@ -158,6 +135,38 @@ pub fn source(case: Case, request: Request<'_>) -> Source {
         native_query_id,
         source_native_id: 7,
         source_definition_page: 7,
+    }
+}
+
+pub(super) fn query_storage(
+    before: &[u8],
+    case: Case,
+    captured_at: LegacyDateTime,
+) -> (Cow<'_, [u8]>, QueryStorage, i32) {
+    if matches!(case, Case::MissingStorage) {
+        let definition = before.len() / PAGE;
+        let data = definition + 1;
+        (
+            Cow::Owned(initialization::initialize(
+                before,
+                3,
+                definition,
+                data,
+                captured_at,
+            )),
+            QueryStorage { definition, data },
+            i32::MIN + 1,
+        )
+    } else {
+        let definition = before.len() / PAGE - 2;
+        (
+            Cow::Borrowed(before),
+            QueryStorage {
+                definition,
+                data: definition + 1,
+            },
+            EMPTY_ID + 1,
+        )
     }
 }
 

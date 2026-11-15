@@ -1,6 +1,7 @@
 //! Fresh storage, independent requested-row reconstruction and literal complement.
+pub(super) mod append;
+
 use super::source::{self, Source};
-use crate::NativeLocalSelectProjection;
 use crate::{
     InspectError, NativeImage, QueryAttribute, QueryCreationDefinition, QueryCreationError,
     TableSchema,
@@ -17,6 +18,11 @@ use crate::{
     read_saved_query_definition,
     table::{record as native_record, record_layout},
 };
+use crate::{
+    NativeLocalSelectProjection, SelectQueryDistinct, SelectQueryParameterType,
+    SelectQueryPredicate,
+};
+use crate::{format::data_type, queries::select_flags};
 use arrayvec::ArrayString;
 use std::{fmt::Write, io::Cursor, ops::Range};
 use tablecraft_core::{
@@ -229,6 +235,24 @@ pub(super) enum Expected<'a> {
         native_id: i32,
         attribute: QueryAttribute,
     },
+    SelectFlags {
+        native_id: i32,
+        predicate: SelectQueryPredicate,
+    },
+    SelectParameter {
+        native_id: i32,
+        prompt: &'a str,
+        bracketed: bool,
+        data_type: SelectQueryParameterType,
+        ordinal: u32,
+    },
+    SelectExpression {
+        native_id: i32,
+        attribute: QueryAttribute,
+        expression: &'a str,
+        alias: Option<&'a str>,
+        ordinal: u32,
+    },
     ConstantFragment {
         native_id: i32,
         definition: &'a QueryCreationDefinition,
@@ -254,7 +278,10 @@ impl<'a> Expected<'a> {
             | Self::SelectBoundary { native_id, .. }
             | Self::ConstantFragment { native_id, .. }
             | Self::LocalTable { native_id, .. }
-            | Self::LocalColumn { native_id, .. } => native_id,
+            | Self::LocalColumn { native_id, .. }
+            | Self::SelectFlags { native_id, .. }
+            | Self::SelectParameter { native_id, .. }
+            | Self::SelectExpression { native_id, .. } => native_id,
         }
     }
 
@@ -264,6 +291,9 @@ impl<'a> Expected<'a> {
             Self::ConstantFragment { attribute, .. } | Self::SelectBoundary { attribute, .. } => {
                 Some(attribute)
             }
+            Self::SelectFlags { .. } => Some(QueryAttribute::Flags),
+            Self::SelectParameter { .. } => Some(QueryAttribute::Parameter),
+            Self::SelectExpression { attribute, .. } => Some(attribute),
             Self::LocalTable { .. } => Some(QueryAttribute::Table),
             Self::LocalColumn { .. } => Some(QueryAttribute::Column),
         }
@@ -278,7 +308,9 @@ impl<'a> Expected<'a> {
 
     fn order(self) -> [u8; 4] {
         match self {
-            Self::LocalColumn { ordinal, .. } => ordinal.to_be_bytes(),
+            Self::LocalColumn { ordinal, .. }
+            | Self::SelectParameter { ordinal, .. }
+            | Self::SelectExpression { ordinal, .. } => ordinal.to_be_bytes(),
             _ => ORDER,
         }
     }
@@ -308,6 +340,9 @@ impl<'a> Expected<'a> {
             (Self::LocalTable { table, .. }, "Name1") => Some(table),
             (Self::LocalTable { alias, .. }, "Name2") => alias,
             (Self::LocalColumn { field, .. }, "Name1") => field.alias(),
+            (Self::SelectFlags { predicate, .. }, "Name1") => predicate.top.map(|_| literal),
+            (Self::SelectExpression { expression, .. }, "Expression") => Some(expression),
+            (Self::SelectExpression { alias, .. }, "Name1") => alias,
             _ => None,
         }
     }
@@ -331,6 +366,17 @@ impl<'a> Expected<'a> {
             return true;
         }
         match (self, name) {
+            (Self::SelectFlags { predicate, .. }, "Name1") => predicate.top.is_some(),
+            (Self::SelectParameter { .. }, "Flag" | "Name1") => true,
+            (
+                Self::SelectParameter {
+                    data_type: SelectQueryParameterType::Text { length },
+                    ..
+                },
+                "LvExtra",
+            ) => length.is_some(),
+            (Self::SelectExpression { .. }, "Expression") => true,
+            (Self::SelectExpression { alias, .. }, "Name1") => alias.is_some(),
             (
                 Self::ConstantFragment {
                     attribute: QueryAttribute::Column,
@@ -376,11 +422,72 @@ impl<'a> Expected<'a> {
             ("Attribute", Value::Byte(value)) => self
                 .attribute()
                 .is_some_and(|attribute| *value == attribute.code()),
-            ("Flag", Value::Int16(value)) => match self.attribute() {
-                Some(QueryAttribute::Type) => *value == 1,
-                Some(QueryAttribute::Flags) => *value == 0,
+            ("Flag", Value::Int16(value)) => match self {
+                Self::SelectFlags { predicate, .. } => {
+                    let distinct = match predicate.distinct {
+                        SelectQueryDistinct::All => 0,
+                        SelectQueryDistinct::Distinct => select_flags::DISTINCT,
+                        SelectQueryDistinct::DistinctRow => select_flags::DISTINCT_ROW,
+                    };
+                    let top = predicate.top.map_or(0, |top| {
+                        if top.percent {
+                            select_flags::TOP | select_flags::PERCENT
+                        } else {
+                            select_flags::TOP
+                        }
+                    });
+                    *value == (distinct | top)
+                }
+                Self::SelectParameter { data_type, .. } => {
+                    *value
+                        == match data_type {
+                            SelectQueryParameterType::Value => select_flags::VALUE_PARAMETER,
+                            SelectQueryParameterType::Boolean => i16::from(data_type::BOOLEAN),
+                            SelectQueryParameterType::Byte => i16::from(data_type::BYTE),
+                            SelectQueryParameterType::Int16 => i16::from(data_type::INT16),
+                            SelectQueryParameterType::Int32 => i16::from(data_type::INT32),
+                            SelectQueryParameterType::Currency => i16::from(data_type::CURRENCY),
+                            SelectQueryParameterType::Single => i16::from(data_type::SINGLE),
+                            SelectQueryParameterType::Double => i16::from(data_type::DOUBLE),
+                            SelectQueryParameterType::DateTime => i16::from(data_type::DATE_TIME),
+                            SelectQueryParameterType::Binary => i16::from(data_type::SHORT_BINARY),
+                            SelectQueryParameterType::Text { .. } => {
+                                i16::from(data_type::SHORT_TEXT)
+                            }
+                            SelectQueryParameterType::LongBinary => i16::from(data_type::OLE),
+                            SelectQueryParameterType::Guid => i16::from(data_type::GUID),
+                        }
+                }
+                _ => match self.attribute() {
+                    Some(QueryAttribute::Type) => *value == 1,
+                    Some(QueryAttribute::Flags) => *value == 0,
+                    _ => false,
+                },
+            },
+            ("LvExtra", Value::Int32(value)) => match self {
+                Self::SelectParameter {
+                    data_type:
+                        SelectQueryParameterType::Text {
+                            length: Some(length),
+                        },
+                    ..
+                } => i32::try_from(length).ok() == Some(*value),
                 _ => false,
             },
+            ("Name1", Value::Text(value)) if matches!(self, Self::SelectParameter { .. }) => {
+                let Self::SelectParameter {
+                    prompt, bracketed, ..
+                } = self
+                else {
+                    return false;
+                };
+                let parts = if bracketed {
+                    ["[", prompt, "]"]
+                } else {
+                    ["", prompt, ""]
+                };
+                parts.into_iter().flat_map(str::bytes).eq(value.bytes())
+            }
             ("Order", Value::Binary(value)) if self.attribute().is_some() => {
                 value.as_slice() == self.order()
             }
@@ -439,6 +546,11 @@ pub(super) fn verify_record(
     if let Some(value) = expected.literal() {
         write!(literal, "{value}").map_err(|_| QueryCreationError::Preservation)?;
     }
+    if let Expected::SelectFlags { predicate, .. } = expected
+        && let Some(top) = predicate.top
+    {
+        write!(literal, "{}", top.count).map_err(|_| QueryCreationError::Preservation)?;
+    }
     for (field, value) in schema.columns().iter().zip(&values) {
         check(budget, cancelled)?;
         budget.charge(Resource::Steps, field.name().len() as u64 + 1)?;
@@ -452,6 +564,7 @@ pub(super) fn verify_record(
                                 + field.qualifier().map_or(0, str::len)
                                 + "[].[]".len()
                         }
+                        Expected::SelectParameter { prompt, .. } => prompt.len() + 2,
                         _ => 0,
                     }
             }

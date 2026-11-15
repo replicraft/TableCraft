@@ -5,7 +5,7 @@ mod proof;
 use super::{append, initialize, record, source};
 use crate::{
     LocalSelectQueryCreationDefinition, NativeImage, NativeImageSource, NativeQueryStorageChange,
-    QueryCreationError, header::check, queries::creation::local_select::LocalSelectSourceIdentity,
+    QueryCreationError, header::check, queries::creation::source_identity::QuerySourceIdentity,
 };
 use tablecraft_core::limits::ResourceBudget;
 
@@ -13,7 +13,7 @@ pub(crate) struct Built {
     pub after: NativeImage,
     pub native_id: i32,
     pub storage_change: NativeQueryStorageChange,
-    pub source: LocalSelectSourceIdentity,
+    pub source: QuerySourceIdentity,
 }
 
 pub(crate) fn build(
@@ -40,7 +40,7 @@ pub(crate) fn build(
 fn build_existing(
     image: &NativeImage,
     definition: &LocalSelectQueryCreationDefinition,
-    selected: LocalSelectSourceIdentity,
+    selected: QuerySourceIdentity,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {

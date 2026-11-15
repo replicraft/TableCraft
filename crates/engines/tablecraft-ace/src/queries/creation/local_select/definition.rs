@@ -1,4 +1,5 @@
 //! Typed direct-field components, not arbitrary native expression text or SQL ASTs.
+use crate::queries::creation::text::copy_text;
 use crate::queries::local_select::{
     LocalSelectField, LocalSelectProjection, NativeLocalSelectProjection,
 };
@@ -212,22 +213,6 @@ fn name(
     } else {
         Err(QueryCreationError::Definition)
     }
-}
-
-pub(crate) fn copy_text(
-    value: &str,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<String, QueryCreationError> {
-    check(budget, cancelled)?;
-    budget.charge_allocation(value.len() as u64, 1)?;
-    budget.charge(Resource::Steps, value.len() as u64)?;
-    let mut result = String::new();
-    result
-        .try_reserve_exact(value.len())
-        .map_err(|_| InspectError::Allocation)?;
-    result.push_str(value);
-    Ok(result)
 }
 
 fn copy_optional(

@@ -2,15 +2,9 @@
 mod definition;
 pub use definition::LocalSelectQueryCreationDefinition;
 
+use super::source_identity::QuerySourceIdentity;
 use crate::{NativeImage, NativeQueryStorageChange, QueryCreationError, header::check};
 use tablecraft_core::limits::ResourceBudget;
-
-/// Metadata identities freshly derived from the immutable source, never row data.
-pub(crate) struct LocalSelectSourceIdentity {
-    pub native_id: i32,
-    pub definition: u32,
-    pub numbers: Vec<Option<u16>>,
-}
 
 /// A completely proved immutable local SELECT image pair; not a save permission.
 pub struct NativeLocalSelectQueryCreationCandidate {
@@ -19,7 +13,7 @@ pub struct NativeLocalSelectQueryCreationCandidate {
     pub(super) definition: LocalSelectQueryCreationDefinition,
     pub(super) native_id: i32,
     pub(super) storage_change: NativeQueryStorageChange,
-    pub(super) source: LocalSelectSourceIdentity,
+    pub(super) source: QuerySourceIdentity,
 }
 
 impl NativeImage {
