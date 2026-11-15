@@ -118,6 +118,7 @@ fn table(ui: &mut Ui, editor: &Editor, initial: bool, owns: bool) -> (Vec<Edit>,
                     egui::vec2(width, ROW_HEIGHT),
                     egui::Layout::left_to_right(egui::Align::Center),
                     |ui| {
+                        ui.set_min_width(width);
                         ui.label(tr(ui, key));
                     },
                 );
@@ -214,7 +215,7 @@ fn row(
     let label = format!("{} {}", tr(ui, "qbe-parameter-data-type"), index + 1);
     let picker = ComboBox::from_id_salt(("parameter_type", index))
         .width(TYPE_WIDTH)
-        .height(CHOICES.len() as f32 * (ui.spacing().interact_size.y + ui.spacing().item_spacing.y))
+        .height(ui.ctx().content_rect().height())
         .truncate()
         .selected_text(selected.as_ref())
         .show_ui(ui, |ui| {
