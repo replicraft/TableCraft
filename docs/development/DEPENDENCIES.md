@@ -1,5 +1,14 @@
 # Adopted dependency and licensing baseline
 
+## Desktop SQL View acceptance oracle — 15 November 2026
+
+Desktop acceptance tests inherit the existing workspace `tablecraft-sql` parser
+as a development-only dependency to compare displayed saved UPDATE text with an
+independently authored query model. Runtime retains production parsing and
+reconstruction. The dependency guard allows this edge only for development and
+checks rejection of normal, optional and build declarations. Registry versions
+and the production desktop dependency closure remain unchanged.
+
 ## Query Design predicate ownership — 15 November 2026
 
 The shared UI directly consumes the existing workspace `tablecraft-sql` owner

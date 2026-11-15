@@ -38,6 +38,7 @@ tracing-subscriber.workspace = true
 [dev-dependencies]
 tablecraft-core.workspace = true
 tablecraft-expressions.workspace = true
+tablecraft-sql.workspace = true
 egui_kittest.workspace = true
 tablecraft-testkit = { workspace = true, features = ["access-support", "ace16-create-support", "expression-support"] }
 tempfile.workspace = true

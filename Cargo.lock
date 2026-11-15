@@ -5190,6 +5190,7 @@ dependencies = [
  "tablecraft-display",
  "tablecraft-expressions",
  "tablecraft-runtime",
+ "tablecraft-sql",
  "tablecraft-testkit",
  "tablecraft-ui",
  "tablecraft-update",

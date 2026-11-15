@@ -99,8 +99,8 @@ class BoundaryTests(unittest.TestCase):
         data, _, _ = self.desktop_workspace()
         self.assertEqual(violations(data), [])
 
-    def test_desktop_acceptance_values_and_clock_contracts_are_development_only(self):
-        for target in ["tablecraft-core", "tablecraft-expressions"]:
+    def test_desktop_acceptance_values_clocks_and_sql_oracles_are_development_only(self):
+        for target in ["tablecraft-core", "tablecraft-expressions", "tablecraft-sql"]:
             data, _, desktop = self.desktop_workspace()
             desktop["dependencies"].append({"name": target, "kind": "dev"})
             self.assertEqual(violations(data), [])
