@@ -88,7 +88,7 @@ Qualified targets also accept [explicit-row insertion](docs/access/writes/NORMAL
 Start the native desktop preview with an optional database path:
 
 ```sh
-cargo run -p tablecraft-desktop -- path/to/example.accdb
+cargo run --release -p tablecraft-desktop -- path/to/example.accdb
 ```
 
 The first desktop slice provides table navigation, bounded datasheets, field
@@ -121,7 +121,7 @@ light/dark themes and interface languages under File → Options.
 
 ## Documentation
 
-For local agent integration, run `cargo run -p tablecraft-mcp -- --root
+For local agent integration, run `cargo run --release -p tablecraft-mcp -- --root
 /absolute/path/to/databases` from an MCP client. The [MCP guide](docs/interfaces/MCP.md)
 describes the shared runtime's bounded read, review/apply and recovery workflows.
 
