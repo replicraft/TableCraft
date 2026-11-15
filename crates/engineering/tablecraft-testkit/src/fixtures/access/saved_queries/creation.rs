@@ -2,6 +2,7 @@
 pub mod initialization;
 pub mod local_select;
 pub mod local_tables;
+pub mod memo;
 pub mod replacement;
 pub mod select;
 use super::{Fragment, QUERY_ID, fragment_records};
@@ -171,7 +172,8 @@ fn append_query(
     );
     increase_rows(&mut expected, CATALOG_DEFINITION, 1);
 
-    for (fragment, (_, mut row)) in fragments.iter().zip(fragment_records(fragments)) {
+    let records = memo::records(&mut expected, query_definition, fragments);
+    for (fragment, (_, mut row)) in fragments.iter().zip(records) {
         for (variable, name) in [(1, fragment.name1), (2, fragment.name2)] {
             if name.is_some_and(|name| name.starts_with('\u{feff}')) {
                 escape_short_text(&mut row, variable, 4, 1);

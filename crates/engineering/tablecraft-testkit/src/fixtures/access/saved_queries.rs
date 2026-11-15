@@ -135,6 +135,13 @@ fn install_query_table(
 }
 
 fn fragment_records(fragments: &[Fragment<'_>]) -> Vec<(u16, Vec<u8>)> {
+    fragment_records_with(fragments, inline)
+}
+
+fn fragment_records_with(
+    fragments: &[Fragment<'_>],
+    mut memo: impl FnMut(&str) -> Vec<u8>,
+) -> Vec<(u16, Vec<u8>)> {
     fragments
         .iter()
         .map(|fragment| {
@@ -148,7 +155,7 @@ fn fragment_records(fragments: &[Fragment<'_>]) -> Vec<(u16, Vec<u8>)> {
                 fragment.order.map(<[u8]>::to_vec),
                 fragment.name1.map(text),
                 fragment.name2.map(text),
-                fragment.expression.map(inline),
+                fragment.expression.map(&mut memo),
             ] {
                 if let Some(value) = value {
                     row.extend(value);

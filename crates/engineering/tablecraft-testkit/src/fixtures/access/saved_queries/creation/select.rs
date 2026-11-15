@@ -3,7 +3,6 @@ use super::{Fragment, QueryStorage, append_query, local_select};
 use std::borrow::Cow;
 use tablecraft_core::values::LegacyDateTime;
 
-const PAGE: usize = 4096;
 const FIRST: [u8; 4] = [0, 0, 0, 1];
 
 /// Exact stored native prompt spelling, including any explicit literal brackets.
@@ -74,14 +73,10 @@ pub fn source(case: local_select::Case, request: Request<'_>) -> Source {
 /// A second complete append with caller-supplied expected identity. It uses only
 /// this raw owner's known storage placement, not the production allocator.
 pub fn after(before: &[u8], native_query_id: i32, request: Request<'_>) -> Vec<u8> {
-    let definition = before.len() / PAGE - 2;
     append(
         Cow::Borrowed(before),
         native_query_id,
-        QueryStorage {
-            definition,
-            data: definition + 1,
-        },
+        super::memo::query_storage(before),
         request,
     )
 }
