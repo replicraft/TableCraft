@@ -5,6 +5,7 @@ pub mod local_tables;
 pub mod memo;
 pub mod replacement;
 pub mod select;
+pub mod template;
 use super::{Fragment, QUERY_ID, fragment_records};
 use crate::fixtures::access::{
     canonical_creation, canonical_native17_creation, packed_record::append_record, put16, put32,

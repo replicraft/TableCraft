@@ -1,0 +1,72 @@
+//! Genuine private-template input and an independent complete append oracle.
+use super::{at, budget, retained_image};
+use crate::{QueryCreationDefinition, QueryCreationError, read_saved_query_definition};
+use sha2::{Digest, Sha256};
+use std::{env, fs};
+use tablecraft_testkit::fixtures::access::saved_queries::creation::template::{self, Fault};
+
+fn original() -> Vec<u8> {
+    let path = env::var_os("TABLECRAFT_QUERY_CREATION_TEMPLATE_SOURCE").unwrap();
+    let before = fs::read(path).unwrap();
+    // Reference provenance only: the engine never sees or admits by this hash.
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&before)),
+        "cde272fdb4b1cbf467ec58883f68b2f45ef0000cd440e85a09961dd17eea5c81"
+    );
+    before
+}
+
+fn definition() -> QueryCreationDefinition {
+    QueryCreationDefinition::capture("Created", "Answer", 99, at(), &mut budget(), &|| false)
+        .unwrap()
+}
+
+#[test]
+#[ignore = "requires the pinned private retained ACE16 template path"]
+fn genuine_default_template_creation_matches_all_data_index_map_and_protected_bytes() {
+    let source = template::created(original());
+    // The independent Python literal image is also the input to the separate
+    // Jackcess read-only observer. This pin is not engine admission authority.
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&source.expected)),
+        "57114fb9d1287ee12ff9c5e50e6338c3cb556bbcdcd681d1161c4709a5babd13"
+    );
+    let candidate = retained_image(&source.before)
+        .prepare_query_creation(definition(), &mut budget(), &|| false)
+        .unwrap();
+    assert_eq!(candidate.before_bytes(), source.before);
+    assert_eq!(candidate.candidate_bytes(), source.expected);
+    assert_eq!(candidate.native_query_id(), -2_147_483_639);
+    let fresh = retained_image(candidate.candidate_bytes());
+    let saved = read_saved_query_definition(
+        &mut fresh.reader(),
+        fresh.catalog().catalog().scope(),
+        "Created",
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap();
+    assert_eq!(saved.origin().native_id(), -2_147_483_639);
+    assert_eq!(saved.rows().len(), 5);
+    let projection = &saved.rows()[3];
+    assert_eq!(projection.expression(), Some("99"));
+    assert_eq!(projection.name1(), Some("Answer"));
+}
+
+#[test]
+#[ignore = "requires the pinned private retained ACE16 template path"]
+fn actual_default_acl_owner_index_and_protected_data_corruption_refuse_without_a_candidate() {
+    for fault in [
+        Fault::AclMask,
+        Fault::Owner,
+        Fault::IndexRow,
+        Fault::DataOwner,
+    ] {
+        let before = template::corrupt(original(), fault);
+        let image = retained_image(&before);
+        assert!(matches!(
+            image.prepare_query_creation(definition(), &mut budget(), &|| false),
+            Err(QueryCreationError::Source | QueryCreationError::Inspect(_))
+        ));
+    }
+}
