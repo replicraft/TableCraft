@@ -2,10 +2,7 @@
 use crate::workspace::Desktop;
 use crate::workspace::test_support::{finish_reads, opened};
 use egui::accesskit::Role;
-use egui_kittest::{
-    Harness,
-    kittest::{NodeT, Queryable},
-};
+use egui_kittest::{Harness, kittest::Queryable};
 use std::time::{Duration, Instant};
 use tablecraft_builders::query::QueryDesignError;
 use tablecraft_display::ScalarPresentation;
