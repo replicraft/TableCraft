@@ -37,7 +37,7 @@ fn open(harness: &mut Harness<'_, (State, Vec<Action>)>) {
 
 fn name(harness: &mut Harness<'_, (State, Vec<Action>)>, index: usize, text: &str) {
     harness
-        .get_by_role_and_label(Role::TextInput, format!("Parameter {index}"))
+        .get_by_role_and_label(Role::TextInput, &format!("Parameter {index}"))
         .focus();
     harness.run_steps(1);
     harness.key_press_modifiers(Modifiers::COMMAND, Key::A);
@@ -47,7 +47,7 @@ fn name(harness: &mut Harness<'_, (State, Vec<Action>)>, index: usize, text: &st
 
 fn long(harness: &mut Harness<'_, (State, Vec<Action>)>, index: usize) {
     harness
-        .get_by_role_and_label(Role::ComboBox, format!("Data Type {index}"))
+        .get_by_role_and_label(Role::ComboBox, &format!("Data Type {index}"))
         .click();
     harness.run_steps(2);
     harness.get_by_label("Long Integer").click();

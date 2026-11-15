@@ -20,6 +20,13 @@ struct Spec {
     owner: Option<&'static [u8]>,
 }
 
+/// Fixed role metadata used to qualify its corresponding catalog row.
+#[derive(Clone, Copy)]
+pub(super) struct RoleFacts {
+    pub(super) role: &'static str,
+    pub(super) owner: Option<&'static [u8]>,
+}
+
 const SPECS: &[Spec] = &[
     Spec {
         name: "Tables",
@@ -371,13 +378,16 @@ impl<'image> Objects<'image> {
         id: i32,
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
-    ) -> Result<Option<(&'static str, Option<&'static [u8]>)>, QueryCreationError> {
+    ) -> Result<Option<RoleFacts>, QueryCreationError> {
         for (position, origin) in self.roles.iter().enumerate() {
             check(budget, cancelled)?;
             budget.charge(Resource::Steps, 1)?;
             if origin.native_id() == id {
                 let spec = &SPECS[position];
-                return Ok(Some((spec.name, spec.owner)));
+                return Ok(Some(RoleFacts {
+                    role: spec.name,
+                    owner: spec.owner,
+                }));
             }
         }
         Ok(None)

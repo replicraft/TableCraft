@@ -37,8 +37,8 @@ pub(super) fn qualify(
             return Err(QueryCreationError::Source);
         };
         let facts = objects.facts(*id, budget, cancelled)?;
-        let role = facts.map(|(role, _)| role);
-        let owner = facts.and_then(|(_, owner)| owner);
+        let role = facts.map(|facts| facts.role);
+        let owner = facts.and_then(|facts| facts.owner);
         for (column, value) in schema.columns().iter().zip(row) {
             check(budget, cancelled)?;
             if column.fixed() || column.name() == "Name" {
