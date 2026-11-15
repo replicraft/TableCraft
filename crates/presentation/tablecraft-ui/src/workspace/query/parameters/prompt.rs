@@ -9,6 +9,7 @@ use egui::{Id, Key, Modifiers, Popup};
 
 const PROMPT_WIDTH: f32 = 320.0;
 const MAX_PROMPT_BODY_HEIGHT: f32 = 180.0;
+const MIN_BUTTON_WIDTH: f32 = 75.0;
 
 pub(in crate::workspace) struct PromptBody {
     pub(in crate::workspace) declarations: Vec<ParameterSpec>,
@@ -123,9 +124,10 @@ impl PromptBody {
                 );
                 text.size().x + ui.spacing().button_padding.x * 2.0
             };
-            let ok_width = button_width(&ok_label);
-            let cancel_width = button_width(&cancel_label);
-            let group_width = ok_width + cancel_width + ui.spacing().item_spacing.x;
+            let footer_button_width = button_width(&ok_label)
+                .max(button_width(&cancel_label))
+                .max(MIN_BUTTON_WIDTH);
+            let group_width = footer_button_width * 2.0 + ui.spacing().item_spacing.x;
             let button_height = ui.spacing().interact_size.y;
             ui.horizontal(|ui| {
                 ui.add_space((ui.available_width() - group_width).max(0.0));
@@ -136,7 +138,7 @@ impl PromptBody {
                 let ok = ui
                     .add_enabled_ui(admitted, |ui| {
                         ui.add_sized(
-                            egui::vec2(ok_width, button_height),
+                            egui::vec2(footer_button_width, button_height),
                             egui::Button::new(ok_label).wrap_mode(egui::TextWrapMode::Extend),
                         )
                     })
@@ -144,7 +146,7 @@ impl PromptBody {
                 confirm = admitted && (confirm || ok.clicked());
                 cancel |= ui
                     .add_sized(
-                        egui::vec2(cancel_width, button_height),
+                        egui::vec2(footer_button_width, button_height),
                         egui::Button::new(cancel_label).wrap_mode(egui::TextWrapMode::Extend),
                     )
                     .clicked();
