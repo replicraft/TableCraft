@@ -1,4 +1,5 @@
 //! The published binary speaks MCP over real stdio and uses the native creation actor.
+mod query_creation;
 use serde_json::{Value, json};
 use std::{
     io::{BufRead, BufReader, Write},

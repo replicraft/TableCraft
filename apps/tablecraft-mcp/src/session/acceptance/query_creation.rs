@@ -1,4 +1,5 @@
 //! Real MCP requests retain native capabilities, actors and exact Created witnesses.
+mod update;
 use crate::session::{
     Session,
     tests::{acknowledge, opened, save, terminal},
