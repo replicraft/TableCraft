@@ -1,6 +1,8 @@
 //! Actual owned SQL models retain independently authored native object bytes.
 use super::*;
-use tablecraft_ace::QueryCreationError;
+use crate::saved::reconstruct_saved_read;
+use std::io::Cursor;
+use tablecraft_ace::{QueryCreationError, read_saved_query_definition};
 use tablecraft_model::CatalogScope;
 use tablecraft_sql::parse_query;
 use tablecraft_testkit::fixtures::access::saved_queries::creation as raw;

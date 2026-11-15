@@ -61,7 +61,7 @@ fn authored_direct_fields_and_initialized_dynamic_wildcard_save_and_run_actual_l
         let clock = Arc::new(CountedClock(AtomicUsize::new(0)));
         // NO_CLONE: The injected worker and observer retain the same real clock
         // to detect reads during save, ACK, guarded reopen and explicit Run.
-        let worker = Worker::with_query_clock(|| {}, Arc::clone(&clock));
+        let worker = Worker::with_query_clock(|| {}, clock.clone());
         // NO_CLONE: The open command owns a path while the observer retains its
         // independent full-image and durable-namespace verification path.
         let Response::Opened {
@@ -288,7 +288,7 @@ fn stale_local_source_keeps_the_real_actor_until_release_without_namespace_or_re
     std::fs::write(&path, &source.before).unwrap();
     let clock = Arc::new(CountedClock(AtomicUsize::new(0)));
     // NO_CLONE: Retain an observer independently of the worker's clock owner.
-    let worker = Worker::with_query_clock(|| {}, Arc::clone(&clock));
+    let worker = Worker::with_query_clock(|| {}, clock.clone());
     // NO_CLONE: The read command owns its path while the observer retains access
     // to the real disk source that changes after nominal review.
     let Response::Opened {
