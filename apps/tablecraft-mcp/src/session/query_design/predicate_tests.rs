@@ -137,6 +137,7 @@ fn malformed_predicates_never_replace_the_checked_design_or_grant_native_authori
     for predicate in [
         "TOP 0",
         "TOP 101 PERCENT",
+        "TOP 1 1 --",
         "DISTINCT DISTINCTROW",
         "TOP 1 1 FROM Items; DELETE FROM Items; SELECT",
     ] {
