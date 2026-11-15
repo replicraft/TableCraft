@@ -668,27 +668,11 @@ fn read_rows<R: crate::NativeReadSource, P: KeyProfile, const N: usize>(
     {
         return Err(InspectError::Malformed);
     }
-    let mut entries = walker.entries;
-    if view.complete_ownership {
-        if walker.next_leaf != 0 || walker.gap {
-            return Err(InspectError::Malformed);
-        }
-        let mut visited = walker.visited;
-        let levels = visited.len().checked_ilog2().unwrap_or(0) as usize + 1;
-        reader.tick()?;
-        reader.work(
-            visited
-                .len()
-                .checked_mul(levels)
-                .ok_or(InspectError::StructureLimit)?,
-        )?;
-        visited.sort_unstable();
-        reader.work(owned.len())?;
-        if visited != owned {
-            return Err(InspectError::Malformed);
-        }
-        reader.tick()?;
-    }
+    let mut entries = if view.complete_ownership {
+        walker.finish_complete()?
+    } else {
+        walker.entries
+    };
     if view.table_order {
         reader.tick()?;
         let levels = u64::from(entries.len().checked_ilog2().unwrap_or(0)) + 1;

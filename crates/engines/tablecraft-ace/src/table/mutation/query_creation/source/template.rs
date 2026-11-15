@@ -2,6 +2,7 @@
 mod catalog;
 mod objects;
 mod permissions;
+mod protected;
 mod settings;
 
 use super::{allocator, schema};
@@ -171,8 +172,9 @@ pub(in crate::table::mutation::query_creation) fn capture_after<'image>(
         ledger::capture_retained(image.as_bytes(), image.catalog(), budget, cancelled)
             .map_err(super::edit_error)?,
     );
-    let physical =
-        storage::capture(image, catalog.schema(), budget, cancelled).map_err(super::edit_error)?;
+    let physical = storage::capture_physical(image, catalog.schema(), budget, cancelled)
+        .map_err(super::edit_error)?;
+    protected::qualify(&objects, budget, cancelled)?;
     let catalog_page = super::direct_page(image, catalog.schema(), budget, cancelled)?;
     if physical.catalog.as_slice() != [catalog_page] {
         return Err(QueryCreationError::Source);

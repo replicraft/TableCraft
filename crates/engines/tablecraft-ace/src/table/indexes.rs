@@ -25,6 +25,8 @@ mod entry_digest;
 pub(in crate::table) mod header;
 mod metadata;
 mod profile;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub(in crate::table) mod protected;
 #[cfg(feature = "journal")]
 mod retained_guid_tuple;
 pub use metadata::{IndexColumn, IndexInspection, NativeIndex};

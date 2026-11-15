@@ -6,6 +6,10 @@ use super::{
     page::{CHILD_BYTES, ROW_BYTES},
     profile::Coverage,
 };
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+use super::{numeric::NumericKey, profile::KeyType, text::TextProfile};
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+use crate::table::complex::attachments::protection::Protection;
 use crate::{
     InspectError, TableSchema,
     format::{
@@ -16,7 +20,11 @@ use crate::{
 };
 use component::{Component, Kind};
 use std::cmp::Ordering;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+use tablecraft_core::limits::ResourceBudget;
 use tablecraft_core::{limits::Resource, values::Value};
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+use tablecraft_schema::ScalarType;
 
 pub(super) const MAX_ENTRY_BYTES: usize = INDEX_KEY_BYTES + ROW_BYTES + CHILD_BYTES;
 
@@ -104,6 +112,72 @@ impl<'a> EncodedTupleProfile<'a> {
             memo,
         })
     }
+    /// Actual attachment member/reference carriers come from the resolved
+    /// family owner; ordinary tuple admission remains in new() unchanged.
+    #[cfg(all(feature = "journal", feature = "ace16-create"))]
+    pub(super) fn for_attachment(
+        index: &NativeIndex,
+        links: &'a Protection,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, InspectError> {
+        Coverage::CompleteTable.qualify(index)?;
+        if !(2..=INDEX_KEY_COLUMNS).contains(&index.columns.len()) {
+            return Err(InspectError::Unsupported);
+        }
+        let flat = links.column().flat_table();
+        let mut columns = std::array::from_fn(|_| None);
+        let mut variable = false;
+        for (slot, column) in columns.iter_mut().zip(&index.columns) {
+            check(budget, cancelled)?;
+            budget.charge(Resource::Steps, flat.columns().len() as u64)?;
+            let position = flat
+                .columns()
+                .iter()
+                .position(|field| field.number() == column.number())
+                .ok_or(InspectError::Malformed)?;
+            let field = &flat.columns()[position];
+            budget.charge(Resource::Steps, links.positions().len() as u64)?;
+            let projected = links
+                .positions()
+                .iter()
+                .position(|&native| native == position)
+                .ok_or(InspectError::Malformed)?;
+            let kind = match links.kind(position)? {
+                ScalarType::Int32 => Kind::Numeric(
+                    KeyType::Int32,
+                    NumericKey::new(ScalarType::Int32).map_err(|_| InspectError::Unsupported)?,
+                ),
+                ScalarType::Text if field.native_type() == data_type::SHORT_TEXT => {
+                    if field
+                        .text_sort_order()
+                        .and_then(|order| order.general_family())
+                        .is_none()
+                    {
+                        return Err(InspectError::Unsupported);
+                    }
+                    TextProfile::new(projected, field, column.descending())?;
+                    variable = true;
+                    Kind::Text(field)
+                }
+                _ => return Err(InspectError::Unsupported),
+            };
+            *slot = Some(Component {
+                column: projected,
+                descending: column.descending(),
+                kind,
+            });
+        }
+        if !variable {
+            return Err(InspectError::Unsupported);
+        }
+        Ok(Self {
+            columns,
+            count: index.columns.len(),
+            memo: false,
+        })
+    }
+
     fn columns(&self) -> impl Iterator<Item = &Component<'_>> {
         self.columns[..self.count].iter().flatten()
     }

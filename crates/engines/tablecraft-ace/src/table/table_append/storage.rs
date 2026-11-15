@@ -48,7 +48,7 @@ pub(in crate::table) fn capture<'image>(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Storage<'image>, EditError> {
-    let result = physical(image, catalog, budget, cancelled)?;
+    let result = capture_physical(image, catalog, budget, cancelled)?;
     // Existing complete key/membership checking remains the authority for live
     // indexes. Retired roots below have their own empty-leaf storage contract.
     for (object, origin) in image
@@ -79,7 +79,7 @@ pub(in crate::table) fn capture<'image>(
     Ok(result)
 }
 
-fn physical<'image>(
+pub(in crate::table) fn capture_physical<'image>(
     image: &'image NativeImage,
     catalog: &TableSchema,
     budget: &mut ResourceBudget,

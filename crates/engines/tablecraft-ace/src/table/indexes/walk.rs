@@ -100,6 +100,30 @@ impl<R: crate::NativeReadSource, P: KeyProfile, const N: usize> Walker<'_, '_, R
         }
     }
 
+    /// Finish an unfiltered walk only after every owned native INDEX page was
+    /// visited. This grants read-only complete membership, never edit authority.
+    pub(super) fn finish_complete(self) -> Result<Vec<KeyRef<P::Key>>, InspectError> {
+        if !self.profile.complete() || self.next_leaf != 0 || self.gap {
+            return Err(InspectError::Malformed);
+        }
+        let mut visited = self.visited;
+        let levels = visited.len().checked_ilog2().unwrap_or(0) as usize + 1;
+        self.reader.tick()?;
+        self.reader.work(
+            visited
+                .len()
+                .checked_mul(levels)
+                .ok_or(InspectError::StructureLimit)?,
+        )?;
+        visited.sort_unstable();
+        self.reader.work(self.owned.len())?;
+        if visited != self.owned {
+            return Err(InspectError::Malformed);
+        }
+        self.reader.tick()?;
+        Ok(self.entries)
+    }
+
     fn leaf(&mut self, number: u32, page: page::Page<P::Key>) -> Result<(), InspectError> {
         if [page.previous, page.next].into_iter().any(|sibling| {
             sibling == number || sibling != 0 && self.owned.binary_search(&sibling).is_err()

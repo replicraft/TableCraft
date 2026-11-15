@@ -4,6 +4,8 @@ mod discovery;
 pub use discovery::{inspect_attachment_declarations, inspect_attachment_members};
 mod metadata;
 mod metadata_only;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub(in crate::table) mod protection;
 pub use metadata_only::{
     AttachmentMetadataColumn, read_attachment_metadata, read_attachment_metadata_with_limits,
 };

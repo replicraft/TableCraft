@@ -1,4 +1,4 @@
-mod attachments;
+pub(in crate::table) mod attachments;
 mod encoding;
 mod history;
 mod links;

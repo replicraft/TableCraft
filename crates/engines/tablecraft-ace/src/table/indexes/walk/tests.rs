@@ -338,3 +338,59 @@ fn deep_frame_growth_obeys_explicit_byte_work_and_cancellation_budgets() {
     ));
     assert!(calls.get() > 300);
 }
+
+#[test]
+fn complete_finish_requires_every_owned_page_and_an_unfiltered_closed_walk() {
+    for (owned, selection, complete) in [
+        (&[2, 3, 4][..], Int64IndexSelection::All, true),
+        (&[1, 2, 3, 4][..], Int64IndexSelection::All, false),
+        (
+            &[2, 3, 4][..],
+            Int64IndexSelection::Range {
+                lower: Included(2),
+                upper: Included(2),
+            },
+            false,
+        ),
+    ] {
+        let bytes = tree();
+        let header = Header::parse(&bytes[..66], bytes.len() as u64).unwrap();
+        let mut source = Cursor::new(bytes);
+        let mut budget = ResourceBudget::new(1_000_000, 100, 100_000);
+        let mut reader = Reader {
+            source: &mut source,
+            header,
+            budget: &mut budget,
+            cancelled: &|| false,
+            reads: 0,
+        };
+        let profile = OwnedProfile(SingleKey {
+            column: 0,
+            key_type: KeyType::Int32,
+            descending: false,
+            selection,
+        });
+        let mut walker = Walker::<_, _, { page::MAX_ENTRY_BYTES }> {
+            reader: &mut reader,
+            owner: 1,
+            owned,
+            profile: &profile,
+            visited: Vec::new(),
+            entries: Vec::new(),
+            maximum_rows: 2,
+            previous_leaf: 0,
+            next_leaf: 0,
+            gap: false,
+        };
+        walker.visit(2).unwrap();
+        let result = walker.finish_complete();
+        if complete {
+            let entries = result.unwrap();
+            assert_eq!(entries.len(), 2);
+            assert_eq!((entries[0].key.0, entries[0].row), (Some(1), 768));
+            assert_eq!((entries[1].key.0, entries[1].row), (Some(2), 1024));
+        } else {
+            assert!(matches!(result, Err(InspectError::Malformed)));
+        }
+    }
+}
