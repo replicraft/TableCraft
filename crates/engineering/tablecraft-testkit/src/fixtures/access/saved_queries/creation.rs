@@ -172,13 +172,8 @@ fn append_query(
     );
     increase_rows(&mut expected, CATALOG_DEFINITION, 1);
 
-    let records = memo::records(&mut expected, query_definition, fragments);
-    for (fragment, (_, mut row)) in fragments.iter().zip(records) {
-        for (variable, name) in [(1, fragment.name1), (2, fragment.name2)] {
-            if name.is_some_and(|name| name.starts_with('\u{feff}')) {
-                escape_short_text(&mut row, variable, 4, 1);
-            }
-        }
+    let records = encoded_query_fragments(&mut expected, query_definition, fragments);
+    for (_, row) in records {
         append_record(
             &mut expected[query_data * PAGE..(query_data + 1) * PAGE],
             &row,
@@ -192,6 +187,24 @@ fn append_query(
     );
 
     expected
+}
+
+/// Raw fragment payloads retain the same Memo and leading-marker rules for
+/// creation and cumulative replacement without a production codec dependency.
+fn encoded_query_fragments(
+    bytes: &mut Vec<u8>,
+    definition: usize,
+    fragments: &[Fragment<'_>],
+) -> Vec<(u16, Vec<u8>)> {
+    let mut records = memo::records(bytes, definition, fragments);
+    for (fragment, (_, row)) in fragments.iter().zip(&mut records) {
+        for (variable, name) in [(1, fragment.name1), (2, fragment.name2)] {
+            if name.is_some_and(|name| name.starts_with('\u{feff}')) {
+                escape_short_text(row, variable, 4, 1);
+            }
+        }
+    }
+    records
 }
 
 /// Rekey the existing Saved object and every one of its five fragments together.

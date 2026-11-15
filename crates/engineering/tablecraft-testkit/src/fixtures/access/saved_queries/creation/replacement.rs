@@ -1,5 +1,7 @@
 //! Independent full-image existing SELECT replacement oracle.
-use super::{local_select::Case, select};
+use super::{encoded_query_fragments, local_select::Case, memo, select};
+use crate::fixtures::access::{canonical_native17_creation, packed_record::append_record, put32};
+use std::borrow::Cow;
 use tablecraft_core::values::LegacyDateTime;
 
 pub struct Source {
@@ -8,9 +10,10 @@ pub struct Source {
     pub native_query_id: i32,
 }
 
-/// Independently construct both complete definitions from the same raw base.
-/// Replacing fragments does not allocate another catalog query or native ID.
-/// Creation time stays the original literal; only the explicit update time moves.
+/// Construct a complete BEFORE, then replace its fragments cumulatively.
+/// Existing LVAL pages and unrelated records remain literal while newly encoded
+/// Memo values append through the independent raw map/record owner. Creation
+/// time and identity stay unchanged; only the explicit update time moves.
 pub fn source(
     case: Case,
     previous: select::Request<'_>,
@@ -19,22 +22,68 @@ pub fn source(
 ) -> Source {
     assert_eq!(previous.destination, replacement.destination);
     let old = select::source(case, previous);
-    let new = select::source(
-        case,
-        select::Request {
-            captured_at: previous.captured_at,
-            ..replacement
-        },
-    );
-    assert_eq!(old.before, new.before);
-    assert_eq!(old.native_query_id, new.native_query_id);
-    let mut expected = new.expected;
-    update_date(&mut expected, old.native_query_id, updated);
+    let expected = after(&old.expected, old.native_query_id, replacement, updated);
     Source {
         before: old.expected,
         expected,
         native_query_id: old.native_query_id,
     }
+}
+
+/// Independently replace the target in a complete raw cohort, preserving old
+/// LVAL history and unrelated queries rather than rebuilding from an empty base.
+pub fn after(
+    before: &[u8],
+    native_query_id: i32,
+    replacement: select::Request<'_>,
+    updated: LegacyDateTime,
+) -> Vec<u8> {
+    let storage = memo::query_storage(before);
+    // NO_CLONE: BEFORE remains an independent immutable golden while the full
+    // expected AFTER owns mutable map cells, appended LVAL pages and query rows.
+    let mut expected = before.to_vec();
+    let new_records = select::with_fragments(native_query_id, replacement, |fragments| {
+        encoded_query_fragments(&mut expected, storage.definition, fragments)
+    });
+    let mut replacement = Some(new_records);
+    let page = &before[storage.data * 4096..(storage.data + 1) * 4096];
+    let count = usize::from(u16::from_le_bytes(page[12..14].try_into().unwrap()));
+    let mut records = Vec::new();
+    let mut end = 4096;
+    let mut removed = 0;
+    for slot in 0..count {
+        let directory = 14 + 2 * slot;
+        let start = usize::from(u16::from_le_bytes(
+            page[directory..directory + 2].try_into().unwrap(),
+        ));
+        let row = &page[start..end];
+        end = start;
+        let id = i32::from_le_bytes(row[2..6].try_into().unwrap());
+        if id == native_query_id {
+            removed += 1;
+            if let Some(new_records) = replacement.take() {
+                for (flags, row) in new_records {
+                    assert_eq!(flags, 0);
+                    records.push(Cow::Owned(row));
+                }
+            }
+        } else {
+            records.push(Cow::Borrowed(row));
+        }
+    }
+    assert!(removed > 0 && replacement.is_none());
+    let mut packed = canonical_native17_creation::packed(storage.definition as u32, Vec::new());
+    for row in &records {
+        append_record(&mut packed, row);
+    }
+    expected[storage.data * 4096..(storage.data + 1) * 4096].copy_from_slice(&packed);
+    put32(
+        &mut expected,
+        storage.definition * 4096 + 16,
+        u32::try_from(records.len()).unwrap(),
+    );
+    update_date(&mut expected, native_query_id, updated);
+    expected
 }
 
 /// Add the same unrelated saved query after the target in both independent

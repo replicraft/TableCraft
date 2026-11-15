@@ -102,6 +102,25 @@ fn append(
     storage: QueryStorage,
     request: Request<'_>,
 ) -> Vec<u8> {
+    with_fragments(native_query_id, request, |fragments| {
+        append_query(
+            before,
+            native_query_id,
+            request.destination,
+            request.captured_at,
+            storage,
+            fragments,
+        )
+    })
+}
+
+/// Keep order buffers alive while a raw creation or replacement consumer encodes
+/// the same borrowed fragments; no fragment payload is copied to extend a lifetime.
+pub(super) fn with_fragments<T>(
+    native_query_id: i32,
+    request: Request<'_>,
+    consume: impl FnOnce(&[Fragment<'_>]) -> T,
+) -> T {
     assert!(!request.projections.is_empty());
     let parameters = orders(request.parameters.len());
     let columns = orders(request.projections.len());
@@ -170,12 +189,5 @@ fn append(
     }
     fragments.push(group(native_query_id, 255));
 
-    append_query(
-        before,
-        native_query_id,
-        request.destination,
-        request.captured_at,
-        storage,
-        &fragments,
-    )
+    consume(&fragments)
 }
