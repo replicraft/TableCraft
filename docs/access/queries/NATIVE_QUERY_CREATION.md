@@ -346,7 +346,7 @@ The retained implementation reference is
 [Jackcess DatabaseImpl](https://github.com/jahlborn/jackcess/blob/be0a2139b087a227d14cafd4ea231306a5a3a862/src/main/java/com/healthmarketscience/jackcess/impl/DatabaseImpl.java),
 specifically `getNextFreeSyntheticId` and its indexed/full-scan maximum selection.
 
-## Inert UPDATE adapter candidate
+## UPDATE candidates and recoverable creation
 
 `prepare_saved_update_query_creation_candidate` consumes a retained native image
 and borrows an actual owned SQL UPDATE model. Its separate candidate profile
@@ -361,6 +361,22 @@ The adapter uses the shared paid SQL renderer and declaration owner, then reads
 back the complete native UPDATE and compares the whole statement plus ordered
 semantic parameter declarations. Type spelling aliases use the Query resolver's
 actual family/descriptor rules; Binary and LongBinary remain distinct. DATE facts
-are caller-supplied and no clock is sampled. This non-journalable candidate does
-not introduce a normal Stage/Save/recovery route or change SELECT originals,
-retrieval execution, broader native profiles or Windows/Access qualification.
+are caller-supplied and no clock is sampled. The candidate remains separate and
+non-journalable; it is never promoted from arbitrary AFTER bytes.
+
+The normal `prepare_saved_query_creation` factory positively selects UPDATE from
+the actual statement variant and returns `SavedQueryCreationPlan::Update` from
+`plan_recoverable_update_query_creation`, with the same complete readback. Its
+exclusive `stage_reviewed_update_query_creation_with_budgets` route requalifies
+full BEFORE and reconstructed AFTER before creating a journal namespace. Apply,
+active recovery and retired confirmation use only the exact TCQC0004 original
+and checked V3; no older decoder or plan is retried. Query-only Created receipts
+carry no matched/changed record counts or table schema change. Failure retains
+the actual session/journal owner.
+
+This first UPDATE persistence profile retains qualified unindexed existing or
+initialized system storage. Indexed UPDATE, joins and older native profiles remain
+explicit targets, not implied by Constant-only indexed creation. Saving metadata
+never executes the UPDATE, broadens saved retrieval Run or establishes native
+Windows/Access parity. Runtime/GUI qualification remains separate from these
+library APIs and from historical SELECT checkpoints.

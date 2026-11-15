@@ -9,10 +9,10 @@ mod tests;
 pub use plan::SavedQueryCreationPlan;
 pub use select::{SavedSelectQueryCandidateError, prepare_saved_select_query_creation_candidate};
 
-use super::{SavedReadError, context::Context, render, select as declaration};
+use super::{SavedReadError, context::Context, render, select as declaration, update_creation};
 use tablecraft_ace::{
     InspectError, LocalSelectQueryCreationIntentError, NativeImage, QueryCreationIntentError,
-    SelectQueryCreationIntentError,
+    SelectQueryCreationIntentError, UpdateQueryCreationIntentError,
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_sql::{
@@ -54,8 +54,11 @@ pub enum SavedQueryCreationError {
     /// Native clause-bearing SELECT original, source or complete-image proof.
     #[error(transparent)]
     SelectIntent(#[from] SelectQueryCreationIntentError),
+    /// UPDATE original, native source or complete-image proof refused.
+    #[error(transparent)]
+    UpdateIntent(#[from] UpdateQueryCreationIntentError),
     /// The owned syntax is outside the selected native creation declarations.
-    #[error("query is outside the native SELECT creation profiles")]
+    #[error("query is outside the native query creation profiles")]
     Unsupported,
     /// The complete freshly reconstructed native model differs from the request.
     #[error("created query does not retain the supplied owned model")]
@@ -76,7 +79,9 @@ impl From<render::Error> for SavedQueryCreationError {
 ///
 /// Positively select the closed signed-LONG constant declaration, the existing
 /// unadorned direct-field/wildcard family, or the qualified clause-bearing local
-/// SELECT family. External, joined and other unsupported shapes remain refused.
+/// SELECT family, or the complete one-local-source UPDATE declaration. External,
+/// joined and other unsupported shapes remain refused. UPDATE is metadata here;
+/// preparing or saving its definition never executes the data action.
 /// SQL callers pass their parsed Query; Save As callers can pass a real stored
 /// definition's reconstructed Query from the same captured image. No AST is
 /// cloned, expression evaluated, source expanded or durable namespace created.
@@ -96,6 +101,10 @@ pub fn prepare_saved_query_creation(
 ) -> Result<SavedQueryCreationPlan, SavedQueryCreationError> {
     let _span = tracing::debug_span!("access.saved_query.prepare_creation").entered();
     Context::new(syntax, cancelled, options.limits).check()?;
+    if matches!(&query.statement, Statement::Update(_)) {
+        return update_creation::prepare(image, query, options, native, syntax, cancelled)
+            .map(SavedQueryCreationPlan::Update);
+    }
     let (read, selected) = read_select(query)?;
     if selected.from.is_empty() {
         select(query)?;

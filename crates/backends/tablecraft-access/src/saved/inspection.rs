@@ -36,7 +36,14 @@ impl SavedQueryInspection {
     }
 }
 
-pub(crate) fn reconstruct(
+/// Reconstruct an actual saved definition for explicit inert SQL inspection.
+/// Metadata chooses the qualified retrieval or UPDATE owner before parsing;
+/// this does not bind, execute, open providers or grant save authority.
+///
+/// # Errors
+/// Refuses unknown/incompatible families, malformed syntax, cancellation,
+/// allocation and caller-selected cumulative metadata/syntax resource failures.
+pub fn reconstruct_saved_query_inspection(
     definition: SavedQueryDefinition,
     limits: ParseLimits,
     budget: &mut ResourceBudget,

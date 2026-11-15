@@ -9,7 +9,7 @@ use super::{
 };
 use tablecraft_ace::{
     InspectError, NativeImage, NativeUpdateQueryCreationCandidate, QueryCreationError,
-    UpdateQueryCreationDefinition,
+    RecoverableNativeUpdateQueryCreationPlan, UpdateQueryCreationDefinition,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_sql::query::Query;
@@ -77,7 +77,30 @@ pub fn prepare_saved_update_query_creation_candidate(
     let _span = tracing::debug_span!("access.saved_query.prepare_update_candidate").entered();
     let mut context = Context::new(syntax, cancelled, options.limits);
     context.check()?;
-    let definition = lower::with_spec(query, native, &mut context, |spec, native, cancel| {
+    let definition = capture(query, options, native, &mut context)?;
+    let scope = image.catalog().catalog().scope();
+    let candidate = image.prepare_update_query_creation(definition, native, cancelled)?;
+    readback::verify(
+        candidate.candidate_bytes(),
+        candidate.native_query_id(),
+        scope,
+        query,
+        options,
+        native,
+        &mut context,
+    )?;
+    Ok(candidate)
+}
+
+// Both factories capture the same borrowed declaration; only their actual
+// native constructor and resulting authority differ.
+fn capture(
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    context: &mut Context<'_>,
+) -> Result<UpdateQueryCreationDefinition, SavedUpdateQueryCandidateError> {
+    let definition = lower::with_spec(query, native, context, |spec, native, cancel| {
         UpdateQueryCreationDefinition::capture(
             options.destination,
             spec,
@@ -86,8 +109,42 @@ pub fn prepare_saved_update_query_creation_candidate(
             cancel,
         )
     })??;
+    Ok(definition)
+}
+
+pub(super) fn prepare(
+    image: NativeImage,
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<RecoverableNativeUpdateQueryCreationPlan, super::creation::SavedQueryCreationError> {
+    let mut context = Context::new(syntax, cancelled, options.limits);
+    context.check()?;
+    let definition = capture(query, options, native, &mut context)?;
     let scope = image.catalog().catalog().scope();
-    let candidate = image.prepare_update_query_creation(definition, native, cancelled)?;
-    readback::verify(&candidate, scope, query, options, native, &mut context)?;
-    Ok(candidate)
+    let plan = image.plan_recoverable_update_query_creation(definition, native, cancelled)?;
+    readback::verify(
+        plan.after_bytes(),
+        plan.native_query_id(),
+        scope,
+        query,
+        options,
+        native,
+        &mut context,
+    )?;
+    Ok(plan)
+}
+
+impl From<SavedUpdateQueryCandidateError> for super::creation::SavedQueryCreationError {
+    fn from(error: SavedUpdateQueryCandidateError) -> Self {
+        match error {
+            SavedUpdateQueryCandidateError::Native(error) => Self::Native(error),
+            SavedUpdateQueryCandidateError::Metadata(error) => Self::Metadata(error),
+            SavedUpdateQueryCandidateError::Construction(error) => Self::UpdateIntent(error.into()),
+            SavedUpdateQueryCandidateError::Unsupported => Self::Unsupported,
+            SavedUpdateQueryCandidateError::Roundtrip => Self::Roundtrip,
+        }
+    }
 }

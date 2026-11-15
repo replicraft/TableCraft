@@ -186,7 +186,8 @@ fn binary_declaration_aliases_normalize_but_native_families_and_statement_change
         let mut context = Context::new(&mut syntax, &|| false, ParseLimits::default());
         assert!(matches!(
             readback::verify(
-                &candidate,
+                candidate.candidate_bytes(),
+                candidate.native_query_id(),
                 CatalogScope::new(61600),
                 changed.query(),
                 options(),

@@ -43,6 +43,8 @@ mod select_query_replacement;
 mod table;
 mod table_drop;
 mod update;
+#[cfg(feature = "ace16-create")]
+mod update_query_creation;
 
 #[cfg(all(test, any(target_os = "macos", target_os = "linux", windows)))]
 mod tests;
@@ -83,6 +85,8 @@ pub use select_query_replacement::StagedSelectQueryReplacement;
 pub use table::OfflineTableEditor;
 pub use table_drop::StagedTableDrop;
 pub use update::StagedUpdate;
+#[cfg(feature = "ace16-create")]
+pub use update_query_creation::StagedUpdateQueryCreation;
 
 use std::path::Path;
 use tablecraft_ace::{InspectError, NativeImage};

@@ -28,7 +28,8 @@ pub use editing::{NativeEditError, NativeEditor};
 mod saved;
 pub use saved::{
     SavedQueryInspection, SavedRead, SavedReadError, SavedSelect, SavedSelectError, SavedUpdate,
-    reconstruct_saved_read, reconstruct_saved_select, reconstruct_saved_update,
+    reconstruct_saved_query_inspection, reconstruct_saved_read, reconstruct_saved_select,
+    reconstruct_saved_update,
 };
 #[cfg(feature = "journal")]
 pub use saved::{

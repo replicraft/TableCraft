@@ -1,8 +1,8 @@
 //! Explicit inert inspection and retrieval reads sharing native work controls.
 use super::{NativeSource, query_error};
 use crate::{
-    SavedQueryInspection, SavedRead, SavedReadError, SavedSelect, reconstruct_saved_read,
-    reconstruct_saved_select, saved::inspection,
+    SavedQueryInspection, SavedRead, SavedReadError, SavedSelect,
+    reconstruct_saved_query_inspection, reconstruct_saved_read, reconstruct_saved_select,
 };
 use std::cell::OnceCell;
 use tablecraft_ace::{CatalogInspection, InspectError, read_saved_query_definition};
@@ -52,7 +52,7 @@ impl<R: tablecraft_ace::NativeReadSource> NativeSource<'_, R> {
             &mut budget,
             self.cancelled,
         )?;
-        Ok(inspection::reconstruct(
+        Ok(reconstruct_saved_query_inspection(
             definition,
             limits,
             &mut budget,

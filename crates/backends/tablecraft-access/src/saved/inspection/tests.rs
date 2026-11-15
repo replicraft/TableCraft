@@ -1,5 +1,5 @@
 //! Positive family choice is separate from retrieval and never retries decoding.
-use super::{SavedQueryInspection, reconstruct};
+use super::{SavedQueryInspection, reconstruct_saved_query_inspection};
 use crate::{NativeSavedReadError, NativeSource, SavedReadError};
 use std::{cell::Cell, io::Cursor};
 use tablecraft_ace::read_saved_query_definition;
@@ -95,6 +95,14 @@ fn actual_catalog_family_refuses_incompatible_type_and_unknown_actions_without_r
             &|| false,
         )
         .unwrap();
-        assert!(reconstruct(definition, ParseLimits::default(), &mut budget(), &|| false).is_err());
+        assert!(
+            reconstruct_saved_query_inspection(
+                definition,
+                ParseLimits::default(),
+                &mut budget(),
+                &|| false
+            )
+            .is_err()
+        );
     }
 }
