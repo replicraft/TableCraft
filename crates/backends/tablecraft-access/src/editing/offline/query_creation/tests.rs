@@ -9,6 +9,7 @@ use crate::{SavedQueryCreationOptions, SavedQueryCreationPlan, prepare_saved_que
 use std::{fs, io::Cursor};
 use tablecraft_ace::{
     InspectError, NativeImage, NativeRecoveryQualificationError, QueryCreationIntentError,
+    SelectQueryCreationIntentError,
 };
 use tablecraft_io::journal::RecoveryOutcome;
 use tablecraft_model::CatalogScope;
@@ -214,6 +215,14 @@ fn exact_family_dispatch_never_retries_other_query_intents_for_an_unknown_versio
         .encode(&mut budget(), &|| false)
         .unwrap();
     wire[7] = b'3';
+    assert!(matches!(
+        MutationIntent::decode(&wire, &mut budget(), &|| false),
+        Err(Cause::SelectQueryCreationIntent(
+            SelectQueryCreationIntentError::InvalidRecord
+        ))
+    ));
+
+    wire[7] = b'9';
     assert!(matches!(
         MutationIntent::decode(&wire, &mut budget(), &|| false),
         Err(Cause::QueryCreationIntent(
