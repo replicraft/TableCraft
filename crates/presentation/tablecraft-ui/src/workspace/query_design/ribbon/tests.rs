@@ -228,23 +228,20 @@ fn query_design_unavailable_commands_are_visible_in_both_hosts_and_cannot_dispat
     render(Vec::new());
     let (_, output) = render(Vec::new());
     let tree = output.platform_output.accesskit_update.unwrap();
-    let mut forced = Vec::new();
-    for label in ["Builder"] {
-        let (id, node) = tree
-            .nodes
-            .iter()
-            .find(|(_, node)| node.role() == Role::Button && node.label() == Some(label))
-            .expect("visible mock command");
-        assert!(node.is_disabled());
-        assert!(!node.supports_action(Action::Click));
-        assert!(!node.supports_action(Action::Focus));
-        forced.push(Event::AccessKitActionRequest(ActionRequest {
-            action: Action::Click,
-            target_tree: TreeId::ROOT,
-            target_node: *id,
-            data: None,
-        }));
-    }
+    let (id, node) = tree
+        .nodes
+        .iter()
+        .find(|(_, node)| node.role() == Role::Button && node.label() == Some("Builder"))
+        .expect("visible mock command");
+    assert!(node.is_disabled());
+    assert!(!node.supports_action(Action::Click));
+    assert!(!node.supports_action(Action::Focus));
+    let forced = vec![Event::AccessKitActionRequest(ActionRequest {
+        action: Action::Click,
+        target_tree: TreeId::ROOT,
+        target_node: *id,
+        data: None,
+    })];
     let (actions, _) = render(forced);
     assert!(actions.is_empty());
     assert_eq!(state.query_design_draft(), Some(&original));
