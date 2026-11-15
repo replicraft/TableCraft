@@ -6,9 +6,9 @@ use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
 };
-use std::fs;
+use std::{fs, sync::Arc};
 use tablecraft_testkit::fixtures::access::mutation_fixture;
-use tablecraft_ui::Action;
+use tablecraft_ui::QueryDesignCompletion;
 
 fn edit_return(harness: &mut Harness<'_, Desktop>, value: &str) {
     harness
@@ -101,23 +101,18 @@ fn comment_tail_raw_input_blocks_a_real_queued_build_and_close_until_escape() {
         .rows
         .as_ptr();
     let generation = harness.state().generation;
-    // Capture the actual UI-issued action before later authoring. The host's
-    // normal Build consumer must recheck it rather than execute the older draft.
-    let delayed = harness.state_mut().state.query_design_run_action().unwrap();
+    // Capture the public request and current model before later authoring. The
+    // real host Build consumer must recheck this delayed snapshot.
+    let request = harness.state().state.query_design_request().unwrap();
+    // NO_CLONE: The delayed host submission owns the earlier model while the UI
+    // continues mutating its live draft, exercising the actual stale-input guard.
+    let draft = Arc::new(harness.state().state.query_design_draft().unwrap().clone());
     edit_return(&mut harness, "1 1 --");
     assert!(harness.state().state.has_unresolved_query_design_edits());
-    let Action::BuildQueryDesign {
-        request,
-        draft,
-        completion,
-    } = delayed
-    else {
-        panic!("actual Design Run action");
-    };
     assert!(
         !harness
             .state_mut()
-            .build_query_design(request, draft, completion)
+            .build_query_design(request, draft, QueryDesignCompletion::Run)
     );
     assert_eq!(harness.state().generation, generation);
     assert!(!harness.state().state.busy);
