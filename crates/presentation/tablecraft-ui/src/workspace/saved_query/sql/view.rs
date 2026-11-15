@@ -57,9 +57,7 @@ impl State {
             // NO_CLONE: The saved editor retains this identity independently of
             // the host's consumed asynchronous request. Mutable registry/command
             // names cannot be borrowed through later object switches or replies.
-            let Some(name) = copy_text(&target.name) else {
-                return None;
-            };
+            let name = copy_text(&target.name)?;
             if !self.admit_object_bytes(Some(name.capacity())) {
                 return None;
             }
