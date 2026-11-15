@@ -2,10 +2,12 @@
 use super::runtime_target;
 use crate::workspace::request_read;
 use crate::workspace::{Desktop, PendingOperation};
-use tablecraft_runtime::{Command, QuerySqlDraft, QuerySqlEligibility};
+use tablecraft_runtime::{
+    Command, QuerySqlDraft, QuerySqlEligibility, SavedQueryBodyKind as RuntimeBodyKind,
+};
 use tablecraft_ui::{
-    ObjectKind, ObjectTarget, SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult,
-    SavedQuerySqlEligibility, SavedQuerySqlView, SavedQueryTarget,
+    ObjectKind, ObjectTarget, SavedQueryBodyKind, SavedQuerySqlCloseDecision,
+    SavedQuerySqlCloseResult, SavedQuerySqlEligibility, SavedQuerySqlView, SavedQueryTarget,
 };
 
 impl Desktop {
@@ -130,12 +132,17 @@ impl Desktop {
             QuerySqlEligibility::QualifiedSelect => SavedQuerySqlEligibility::QualifiedSelect,
             QuerySqlEligibility::Unavailable => SavedQuerySqlEligibility::Unavailable,
         };
+        let body_kind = Some(match draft.body_kind {
+            RuntimeBodyKind::Read => SavedQueryBodyKind::Read,
+            RuntimeBodyKind::Update => SavedQueryBodyKind::Update,
+        });
         self.state.set_saved_query_sql_refresh_inspection(
             request_id,
             request,
             draft.sql,
             eligibility,
             baseline_matches,
+            body_kind,
         );
     }
 
@@ -162,8 +169,17 @@ impl Desktop {
             QuerySqlEligibility::QualifiedSelect => SavedQuerySqlEligibility::QualifiedSelect,
             QuerySqlEligibility::Unavailable => SavedQuerySqlEligibility::Unavailable,
         };
-        self.state
-            .set_saved_query_sql_inspection(request_id, request, draft.sql, eligibility);
+        let body_kind = Some(match draft.body_kind {
+            RuntimeBodyKind::Read => SavedQueryBodyKind::Read,
+            RuntimeBodyKind::Update => SavedQueryBodyKind::Update,
+        });
+        self.state.set_saved_query_sql_inspection(
+            request_id,
+            request,
+            draft.sql,
+            eligibility,
+            body_kind,
+        );
     }
 }
 

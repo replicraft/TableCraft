@@ -1,5 +1,6 @@
 //! Actual UPDATE definition persistence is distinct from executing its action.
 mod failures;
+mod run;
 
 use super::{
     accept_name,

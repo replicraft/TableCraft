@@ -10,7 +10,7 @@ use crate::workspace::{
 use egui::accesskit::Role;
 use egui_kittest::kittest::Queryable;
 use std::time::{Duration, Instant};
-use tablecraft_runtime::{QueryCreatedBodyKind, SaveFailureKind, SaveOutcome};
+use tablecraft_runtime::{SaveFailureKind, SaveOutcome, SavedQueryBodyKind};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::local_select::Case;
 
 #[test]
@@ -25,11 +25,11 @@ fn actual_update_review_then_source_drift_keeps_failure_custody_and_never_publis
     name(&mut harness, false);
     begin_review(&mut harness);
     let (generation, review, capability) = review(&harness);
-    assert_eq!(review.body_kind, QueryCreatedBodyKind::Update);
+    assert_eq!(review.body_kind, SavedQueryBodyKind::Update);
     assert_eq!(review.native_id, source.native_query_id);
     assert_eq!(
         capability.reopen_witness().body_kind(),
-        QueryCreatedBodyKind::Update
+        SavedQueryBodyKind::Update
     );
     assert_eq!(
         capability.reopen_witness().native_query_id(),
@@ -139,7 +139,7 @@ fn acknowledged_update_with_foreign_after_keeps_draft_until_real_read_retry() {
     );
     assert_eq!(
         capability.reopen_witness().body_kind(),
-        QueryCreatedBodyKind::Update
+        SavedQueryBodyKind::Update
     );
     harness
         .state_mut()

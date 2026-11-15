@@ -5,8 +5,9 @@ use std::sync::Arc;
 use tablecraft_runtime::{
     Command, DiscoveredQuery, InspectedQuery, ParameterInput as RuntimeInput,
     ParameterSpec as RuntimeSpec, QueryOperation, QueryRunOptions,
+    SavedQueryTarget as RuntimeSavedTarget,
 };
-use tablecraft_ui::{Action, ParameterInput, ParameterSpec};
+use tablecraft_ui::{Action, ObjectKind, ParameterInput, ParameterSpec};
 
 pub(super) struct Inspected {
     inspection_id: u64,
@@ -86,21 +87,38 @@ impl Desktop {
             return;
         };
 
-        let Some(sql) = self.state.capture_query_draft() else {
+        let Some(sql) = self.state.capture_query_parameter_draft() else {
             return;
         };
 
         self.clear_query_parameters();
-        let Some(request_id) = request_read(
+        let command = if self.state.saved_query_sql_action_origin().is_some() {
+            let Some((target, draft_revision)) =
+                self.state.capture_saved_query_sql_action_owner(&sql)
+            else {
+                return;
+            };
+            Command::InspectSavedQuerySqlAction {
+                target: RuntimeSavedTarget {
+                    document_revision: target.document_revision,
+                    object_id: target.object_id,
+                    name: target.name,
+                },
+                draft_revision,
+                // NO_CLONE: Runtime and the issued acquisition retain handles to
+                // this same immutable SQL allocation across worker lifetimes.
+                sql: Arc::clone(&sql),
+            }
+        } else {
             Command::InspectQuery {
                 document_revision,
-                // NO_CLONE: Worker inspection owns SQL while UI pending acquisition retains the
-                // exact captured draft to reject stale SQL/revision responses.
-                sql: sql.clone(),
-            },
-            &self.worker,
-            &mut self.state,
-        ) else {
+                // NO_CLONE: The legacy generic command owns a String across its
+                // worker boundary; the shared issued UI frame retains its separate
+                // snapshot. The new saved-origin command shares its Arc instead.
+                sql: sql.as_ref().clone(),
+            }
+        };
+        let Some(request_id) = request_read(command, &self.worker, &mut self.state) else {
             self.read_request_rejected();
             return;
         };
@@ -146,6 +164,27 @@ impl Desktop {
         {
             self.clear_query_parameters();
             self.pending = PendingOperation::Read;
+            return;
+        }
+
+        let saved_owner_matches = match (
+            self.state.query_parameter_saved_sql_origin(request_id),
+            target.saved_sql_origin(),
+        ) {
+            (None, None) => true,
+            (Some((tab, revision)), Some((origin, issued_revision))) => {
+                revision == issued_revision
+                    && tab.target.document_revision == origin.document_revision
+                    && matches!(&tab.target.kind, ObjectKind::SavedQuery { object_id, name }
+                        if *object_id == origin.object_id && name == &origin.name)
+                    && target.operation() == QueryOperation::Update
+            }
+            _ => false,
+        };
+        if !saved_owner_matches {
+            self.clear_query_parameters();
+            self.pending = PendingOperation::Read;
+            self.state.error = Some(self.state.localizer.text("objects-open-refused"));
             return;
         }
 

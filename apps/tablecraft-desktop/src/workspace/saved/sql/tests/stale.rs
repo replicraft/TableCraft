@@ -1,6 +1,6 @@
 //! Deterministic host publication checks, without native requests or filesystem writes.
 use crate::workspace::{Desktop, PendingOperation};
-use tablecraft_runtime::{QuerySqlDraft, QuerySqlEligibility};
+use tablecraft_runtime::{QuerySqlDraft, QuerySqlEligibility, SavedQueryBodyKind};
 use tablecraft_ui::{Database, SavedQuery, SavedQuerySqlEligibility, SavedQueryTarget};
 
 fn target(object_id: u128, name: &str) -> SavedQueryTarget {
@@ -20,6 +20,7 @@ fn native(target: &SavedQueryTarget, sql: &str) -> QuerySqlDraft {
         },
         sql: Some(sql.to_owned()),
         eligibility: QuerySqlEligibility::QualifiedExpressionSelect,
+        body_kind: SavedQueryBodyKind::Read,
     }
 }
 
@@ -162,6 +163,7 @@ fn late_reply_for_parked_dirty_owner_cannot_touch_current_saved_query() {
         &request,
         Some("SELECT 7 AS [Other];".into()),
         SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None,
     ));
     let current_tab = desktop.state.active_object().unwrap();
     let expected = text(&desktop);
