@@ -1,5 +1,7 @@
 //! Complete physical role census, including declarations whose catalog root was retired.
 mod pages;
+#[cfg(test)]
+mod tests;
 
 use super::refused;
 use crate::{
@@ -122,6 +124,19 @@ fn physical<'image>(
         if census.roles[number as usize].is_some() {
             continue;
         }
+        let cell = global.cell(&mut reader, number)?;
+        if cell.before & cell.mask != 0 {
+            // Free pages may retain any former payload, including a TDEF
+            // signature. A live catalog declaration still requires allocation;
+            // it cannot disappear into this opaque preservation branch.
+            reader.work(image.catalog().origins().len())?;
+            if image.catalog().origins().iter().any(|origin| {
+                origin.type_code() == 1 && u32::try_from(origin.native_id()).ok() == Some(number)
+            }) {
+                global.require_allocated(&mut reader, number)?;
+            }
+            continue;
+        }
         let page = reader.page(number)?;
         if page[..TABLE_DEFINITION_SIGNATURE.len()] == TABLE_DEFINITION_SIGNATURE {
             reader.work(image.catalog().origins().len())?;
@@ -163,9 +178,10 @@ fn physical<'image>(
             Some(_) => global.require_allocated(&mut reader, number)?,
             None => {
                 let cell = global.cell(&mut reader, number)?;
-                let page = reader.page(number)?;
-                reader.work(page.len())?;
-                if cell.before & cell.mask == 0 || page.iter().any(|byte| *byte != 0) {
+                // No live role owns this page. Only the authoritative global
+                // free bit permits opaque preserved bytes; this issues no reuse
+                // or overwrite authority to an append/allocation consumer.
+                if cell.before & cell.mask == 0 {
                     return Err(refused());
                 }
             }
