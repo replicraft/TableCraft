@@ -13,6 +13,7 @@ pub(in crate::workspace) struct Preferences {
     submitted: Option<Submission>,
     field_inputs: super::field_inputs::FieldInputs,
     return_input: super::return_values::ReturnInput,
+    declarations: Option<super::declarations::Editor>,
 }
 
 impl QueryDesign {
@@ -31,6 +32,10 @@ impl QueryDesign {
             submitted: session.submitted.as_ref().map(Submission::share),
             field_inputs: session.field_inputs.snapshot(),
             return_input: session.return_input.snapshot(),
+            declarations: match &session.declarations {
+                Some(editor) => Some(editor.snapshot()?),
+                None => None,
+            },
         })
     }
 
@@ -50,6 +55,7 @@ impl QueryDesign {
                 submitted: preferences.submitted,
                 field_inputs: preferences.field_inputs,
                 return_input: preferences.return_input,
+                declarations: preferences.declarations,
                 ..Session::default()
             })),
         }

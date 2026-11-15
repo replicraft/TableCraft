@@ -42,6 +42,7 @@ impl State {
 
     fn native_mutation_blocked_without_saved_field(&self) -> bool {
         self.native_source_stale()
+            || self.query_design_declarations_open()
             || self.query_creation_name_open()
             || self.query_creation_save_open()
             || self.table_drop_open()

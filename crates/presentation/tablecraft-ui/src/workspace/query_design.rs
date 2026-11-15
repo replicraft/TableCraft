@@ -1,6 +1,7 @@
 //! Local QBE drafts require explicit source-bound canonicalization before execution.
 mod baseline;
 mod context_menu;
+mod declarations;
 mod dialog;
 mod field_inputs;
 mod grid;
@@ -59,6 +60,7 @@ struct Session {
     field_inputs: field_inputs::FieldInputs,
     return_input: return_values::ReturnInput,
     properties_open: bool,
+    declarations: Option<declarations::Editor>,
     result_revision: Option<u64>,
     totals_off_qualification: Option<(u64, bool)>,
     metadata: Vec<DesignTableMetadata>,
@@ -200,6 +202,10 @@ impl State {
     }
 
     fn query_design_ready(&self) -> bool {
+        !self.query_design_declarations_open() && self.query_design_source_ready()
+    }
+
+    fn query_design_source_ready(&self) -> bool {
         !self.schema_after_awaits_reopen()
             && self.query_design_request().is_some()
             && !self.busy

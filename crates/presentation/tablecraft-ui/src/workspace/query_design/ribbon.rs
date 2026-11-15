@@ -243,13 +243,17 @@ impl State {
                         {
                             session.properties_open = !session.properties_open;
                         }
-                        ribbon::unavailable_command(
+                        if command(
                             ui,
-                            &self.localizer,
                             Icon::Parameters,
-                            "qbe-parameters",
+                            &tr(ui, "qbe-parameters"),
+                            self.can_edit_query_design_declarations(),
                             CommandSize::Small,
-                        );
+                        )
+                        .clicked()
+                        {
+                            self.begin_query_design_declarations();
+                        }
                     });
                     ribbon::unavailable_command(
                         ui,

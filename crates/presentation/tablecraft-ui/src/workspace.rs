@@ -985,6 +985,7 @@ impl State {
             || self.query_design_close_open()
             || self.query_creation_name_open()
             || self.query_creation_save_open()
+            || self.query_design_declarations_open()
             || self.table_draft_save.is_some()
             || self.table_draft_field_delete_open()
             || self.insert_continuation_pending()
@@ -1095,6 +1096,7 @@ impl State {
         self.zoom_dialog(ui.ctx(), &mut actions);
         self.field_filter_dialog(ui.ctx(), &mut actions);
         self.query_design_dialog(ui.ctx(), &mut actions);
+        self.query_design_declarations_dialog(ui.ctx());
         self.table_draft_close_dialog(ui.ctx(), &mut actions);
         self.saved_query_sql_close_dialog(ui.ctx(), &mut actions);
         self.saved_query_sql_save_dialog(ui.ctx(), &mut actions);

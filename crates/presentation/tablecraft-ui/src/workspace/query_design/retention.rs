@@ -4,6 +4,7 @@ use crate::workspace::objects::memory::Counter;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use tablecraft_builders::query::{DesignExpression, DesignTableMetadata, QueryDesignDraft};
+use tablecraft_sql::query::Parameter;
 
 // Reserve strong/weak ownership counters and a full payload-alignment unit.
 // This is conservative logical accounting, not an assumed private Arc ABI.
@@ -19,6 +20,9 @@ impl QueryDesign {
             count_snapshots(&mut count, session);
             session.field_inputs.count(&mut count);
             session.return_input.count(&mut count);
+            if let Some(editor) = &session.declarations {
+                editor.count(&mut count);
+            }
             count_metadata(&mut count, &session.metadata);
             count.optional(&session.error);
             count.optional(&session.selected_table);
@@ -40,12 +44,7 @@ impl QueryDesign {
 }
 
 pub(super) fn count_draft(count: &mut Counter, draft: &QueryDesignDraft) {
-    count.vector(&draft.parameters);
-    for parameter in &draft.parameters {
-        count.add(parameter.name.retained_text_bytes());
-        count.string(&parameter.data_type.name);
-        count.vector(&parameter.data_type.arguments);
-    }
+    count_parameters(count, &draft.parameters);
     count.vector(&draft.sources);
     for source in &draft.sources {
         count.string(&source.table);
@@ -148,4 +147,14 @@ pub(super) fn completion_bytes(
     count_metadata(&mut count, metadata);
     count.optional(&session.selected_table);
     count.finish()
+}
+
+#[allow(clippy::ptr_arg)] // Retained accounting includes the actual parameter Vec capacity.
+pub(super) fn count_parameters(count: &mut Counter, parameters: &Vec<Parameter>) {
+    count.vector(parameters);
+    for parameter in parameters {
+        count.add(parameter.name.retained_text_bytes());
+        count.string(&parameter.data_type.name);
+        count.vector(&parameter.data_type.arguments);
+    }
 }

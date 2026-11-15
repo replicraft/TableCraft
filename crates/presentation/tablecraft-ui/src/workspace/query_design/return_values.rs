@@ -13,8 +13,9 @@ use std::{
     sync::{Arc, atomic::AtomicUsize},
 };
 use tablecraft_builders::query::{
-    MAX_DESIGN_TEXT_BYTES, QueryDesignDraft, QueryDesignError, parse_return_values, return_values,
-    set_unique_records, set_unique_values, unique_records, unique_values, with_return_values,
+    MAX_DESIGN_TEXT_BYTES, QueryDesignDraft, QueryDesignError, parameter_text_bytes,
+    parse_return_values, return_values, set_unique_records, set_unique_values, unique_records,
+    unique_values, with_return_values,
 };
 use tablecraft_sql::select::SelectPredicate;
 
@@ -66,18 +67,28 @@ impl ReturnInput {
 
 impl Session {
     pub(super) fn unresolved_inputs(&self) -> bool {
-        self.field_inputs.unresolved() || self.return_input.unresolved()
+        self.field_inputs.unresolved()
+            || self.return_input.unresolved()
+            || self.declarations.is_some()
     }
 
     pub(super) fn editable_bytes(
         &self,
         draft: &QueryDesignDraft,
     ) -> Result<usize, QueryDesignError> {
-        let bytes = self
+        let mut bytes = self
             .field_inputs
             .editable_bytes(draft)?
             .checked_add(self.return_input.bytes())
             .ok_or(QueryDesignError::Limit)?;
+        if let Some(editor) = &self.declarations {
+            let model = parameter_text_bytes(&draft.parameters)?;
+            let raw = editor.text_bytes().ok_or(QueryDesignError::Limit)?;
+            bytes = bytes
+                .checked_sub(model)
+                .and_then(|bytes| bytes.checked_add(raw.max(model)))
+                .ok_or(QueryDesignError::Limit)?;
+        }
         if bytes > MAX_DESIGN_TEXT_BYTES {
             return Err(QueryDesignError::Limit);
         }

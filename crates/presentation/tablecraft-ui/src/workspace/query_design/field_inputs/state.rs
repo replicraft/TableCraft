@@ -17,6 +17,12 @@ impl super::super::QueryDesign {
         let Some(session) = self.session.as_mut() else {
             return false;
         };
+        if let Some(editor) = &mut session.declarations {
+            editor.focus_requested = false;
+            session.error = Some(reason);
+            session.mode = super::super::Mode::Design;
+            return true;
+        }
         if session.return_input.unresolved() {
             session.return_input.reveal = true;
             session.error = Some(reason);

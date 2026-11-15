@@ -11,6 +11,9 @@ impl QueryDesign {
         count_draft(&mut count, &session.draft);
         session.field_inputs.count(&mut count);
         session.return_input.count(&mut count);
+        if let Some(editor) = &session.declarations {
+            editor.count(&mut count);
+        }
         count.finish()
     }
 }
