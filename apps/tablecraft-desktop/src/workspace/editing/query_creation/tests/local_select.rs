@@ -255,9 +255,14 @@ fn qbe(labels: &[&str], projections: &[local::Projection<'_>], expected: Expecte
     scratch(&mut harness);
     sql(&mut harness, "");
     design(&mut harness);
-    harness
-        .get_by_role_and_label(Role::Button, "Items")
-        .click_accesskit();
+    {
+        let mut choices = harness
+            .get_all_by_role_and_label(Role::Button, "Items")
+            .filter(|node| !node.accesskit_node().is_disabled());
+        let table = choices.next().expect("enabled Add Tables item");
+        assert!(choices.next().is_none(), "one enabled Add Tables item");
+        table.click_accesskit();
+    }
     harness.run_steps(1);
     harness
         .get_by_role_and_label(Role::Button, "Add")
