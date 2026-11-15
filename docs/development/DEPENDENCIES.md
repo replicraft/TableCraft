@@ -178,6 +178,19 @@ grant are present. The generated bundle remains in ignored cache. This is source
 and packaging evidence, not a new native-platform or application qualification.
 
 
+## MCP UPDATE QueryDef clock acceptance — 15 November 2026
+
+MCP acceptance inherits the existing workspace `tablecraft-expressions` only as a
+development dependency for its actual `ClockReading` contract, and enables
+Testkit's existing `expression-support` counting provider. The test installs a
+real Runtime Worker with that provider before opening any document. It observes
+review/copy clock calls and proves save, ACK, guarded reopen and inert inspection
+do not resample. The dependency guard permits only this development edge and
+rejects normal/build edges, including optional/target aliases. The cache-only
+lock delta changes the MCP package's local dependency list; registry versions,
+production features and third-party packages are unchanged. Rust/stdio execution
+remains pending Root qualification.
+
 ## MCP native creation acceptance — 14 November 2026
 
 MCP directly inherits the existing `tablecraft-core` only as a development

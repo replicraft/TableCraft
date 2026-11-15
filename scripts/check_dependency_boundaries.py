@@ -57,6 +57,7 @@ ALLOWED = {
 
 # Acceptance assertions and injected clocks do not add production host edges.
 DEVELOPMENT_ONLY = {
+    "tablecraft-mcp": {"tablecraft-expressions"},
     "tablecraft-desktop": {"tablecraft-core", "tablecraft-expressions", "tablecraft-sql"},
 }
 

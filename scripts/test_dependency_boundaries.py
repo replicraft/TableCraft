@@ -116,6 +116,25 @@ class BoundaryTests(unittest.TestCase):
                         violations(changed),
                     )
 
+    def test_mcp_counting_clock_contract_is_development_only(self):
+        data, _, _ = self.desktop_workspace()
+        mcp = package("tablecraft-mcp", "apps/tablecraft-mcp", ["tablecraft-runtime"], False)
+        mcp["dependencies"].append({"name": "tablecraft-expressions", "kind": "dev"})
+        data["packages"].append(mcp)
+        data["workspace_members"].append(mcp["id"])
+        self.assertEqual(violations(data), [])
+
+        for kind in [None, "build"]:
+            with self.subTest(kind=kind):
+                changed = deepcopy(data)
+                dependency = next(package for package in changed["packages"]
+                                  if package["name"] == "tablecraft-mcp")["dependencies"][-1]
+                dependency.update(kind=kind, optional=True, target="cfg(windows)", rename="clock")
+                self.assertIn(
+                    "tablecraft-mcp -> tablecraft-expressions: reviewed edge is development-only",
+                    violations(changed),
+                )
+
     def test_ui_can_consume_validated_schema_constraints_without_backend_services(self):
         data, ui, _ = self.desktop_workspace()
         ui["dependencies"].append({"name": "tablecraft-schema"})

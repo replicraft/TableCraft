@@ -28,5 +28,6 @@ tablecraft-display.workspace = true
 
 [dev-dependencies]
 tablecraft-core.workspace = true
+tablecraft-expressions.workspace = true
 tempfile.workspace = true
-tablecraft-testkit = { workspace = true, features = ["access-support", "ace16-create-support"] }
+tablecraft-testkit = { workspace = true, features = ["access-support", "ace16-create-support", "expression-support"] }

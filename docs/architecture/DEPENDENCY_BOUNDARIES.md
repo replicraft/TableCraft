@@ -111,6 +111,11 @@ checker was not relaxed to permit speculative agent/runtime dependencies.
 
 The local `tablecraft-mcp` application depends on runtime and headless
 builder/value/display contracts, with testkit restricted to development use.
+MCP acceptance may also import the expression owner's clock contracts through a
+reviewed development-only edge and Testkit's existing counting-clock support.
+This observes real review/save/reopen provider calls; normal, optional normal and
+build edges to expressions remain rejected. It adds no production query or native
+storage authority.
 Its SDK, Tokio transport and Schemars wire schemas do not enter library, desktop
 or ordinary CLI closures. It must not import desktop/UI or native adapter internals
 to bypass shared service admission. The executable owns only protocol/session
