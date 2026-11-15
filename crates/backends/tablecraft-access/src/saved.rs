@@ -88,3 +88,11 @@ mod update_creation;
 pub use update_creation::{
     SavedUpdateQueryCandidateError, prepare_saved_update_query_creation_candidate,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+mod definition_replacement;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use definition_replacement::{
+    SavedQueryDefinitionReplacementError, inspect_saved_query_definition_replacement_source,
+    prepare_saved_query_definition_replacement_candidate,
+};

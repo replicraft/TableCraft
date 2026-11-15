@@ -56,3 +56,9 @@ pub use saved::{
     inspect_saved_select_query_replacement_source, prepare_saved_select_query_replacement,
     saved_query_original_matches,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use saved::{
+    SavedQueryDefinitionReplacementError, inspect_saved_query_definition_replacement_source,
+    prepare_saved_query_definition_replacement_candidate,
+};
