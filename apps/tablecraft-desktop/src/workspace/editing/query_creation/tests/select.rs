@@ -11,10 +11,7 @@ use crate::workspace::{
     test_support::{finish_reads, finish_save},
 };
 use egui::{Event, Key, Modifiers, accesskit::Role};
-use egui_kittest::{
-    Harness,
-    kittest::{NodeT, Queryable},
-};
+use egui_kittest::{Harness, kittest::Queryable};
 use std::{
     fs,
     time::{Duration, Instant},
