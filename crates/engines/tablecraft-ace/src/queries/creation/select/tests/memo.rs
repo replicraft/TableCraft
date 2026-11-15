@@ -199,7 +199,7 @@ fn oversized_sql_literal_uses_chained_rows_with_real_map_candidate_and_eof_trans
 }
 
 #[test]
-fn shared_reserved_cyclic_and_truncated_external_storage_never_qualifies_as_a_new_source() {
+fn old_reserved_words_and_same_column_sharing_survive_but_cycles_and_truncation_refuse() {
     let expression = format!("'{}'", "X".repeat(2100));
     let projections = [
         raw::Projection {
@@ -218,8 +218,8 @@ fn shared_reserved_cyclic_and_truncated_external_storage_never_qualifies_as_a_ne
         alias: Some("Answer"),
     }];
     for fault in 0..4 {
-        // NO_CLONE: Each independently malformed complete source retains the
-        // immutable valid oracle while the native source proof observes it.
+        // NO_CLONE: Each independent source variation retains the original
+        // literal oracle; only cycles and missing live storage are corruption.
         let mut bytes = source.expected.clone();
         match fault {
             0 => bytes[observed[0].descriptor.start + 8] = 1,
@@ -251,6 +251,50 @@ fn shared_reserved_cyclic_and_truncated_external_storage_never_qualifies_as_a_ne
             &|| false,
         );
         match captured {
+            Ok(source_image) if fault < 2 => {
+                // Existing reserved bytes and same-column references are source
+                // data, not authority to canonicalize or retire old LVAL rows.
+                let raw_projections = [raw::Projection {
+                    expression: "99",
+                    alias: Some("Answer"),
+                }];
+                let mut later = request(&raw_projections);
+                later.destination = "Later";
+                let expected = raw::after(&bytes, source.native_query_id + 1, later);
+                let candidate = source_image
+                    .prepare_select_query_creation(
+                        definition("Later", &next_projections, &[]),
+                        &mut budget(),
+                        &|| false,
+                    )
+                    .unwrap();
+                equal_image(candidate.before_bytes(), &bytes);
+                equal_image(candidate.candidate_bytes(), &expected);
+                assert_eq!(candidate.native_query_id(), source.native_query_id + 1);
+                let fresh = image(candidate.candidate_bytes());
+                let original = read_saved_query_definition(
+                    &mut fresh.reader(),
+                    fresh.catalog().catalog().scope(),
+                    "Created",
+                    &mut budget(),
+                    &|| false,
+                )
+                .unwrap();
+                assert_eq!(original.origin().native_id(), source.native_query_id);
+                let expressions = original
+                    .rows()
+                    .iter()
+                    .filter(|row| {
+                        row.attribute()
+                            .is_some_and(|attribute| attribute.code() == 6)
+                    })
+                    .map(|row| row.expression())
+                    .collect::<Vec<_>>();
+                assert_eq!(
+                    expressions,
+                    [Some(expression.as_str()), Some(expression.as_str())]
+                );
+            }
             Ok(image) => assert!(matches!(
                 image.prepare_select_query_creation(
                     definition("Later", &next_projections, &[]),
