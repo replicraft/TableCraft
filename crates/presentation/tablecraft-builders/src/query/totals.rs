@@ -170,6 +170,7 @@ pub(super) fn build_ast(
     }
     let mut select = Select::from_projection(projection, relations(draft, metadata)?);
     select.selection = rows(before);
+    select.predicate = draft.predicate;
     select.group_by = group_by;
     select.having = rows(after);
     select.order_by = order_by;

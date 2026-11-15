@@ -6,6 +6,8 @@ use tablecraft_builders::query::{
     DesignColumn, DesignExpression, DesignSource, QueryDesignDraft, build,
 };
 
+use tablecraft_sql::select::SelectPredicate;
+
 impl Preview {
     pub(in crate::workspace::preview) fn prepare_local_select_design(
         &mut self,
@@ -32,6 +34,7 @@ impl Preview {
             vec![DesignColumn::field(1, "CustomerID".into()), customer]
         };
         let draft = QueryDesignDraft {
+            predicate: SelectPredicate::All,
             totals: false,
             parameters: Vec::new(),
             sources: vec![DesignSource {

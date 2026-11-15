@@ -8,7 +8,7 @@ use tablecraft_builders::query::{
 };
 use tablecraft_expressions::EvalError;
 use tablecraft_query::QueryError;
-use tablecraft_sql::{ParseLimits, parse_query};
+use tablecraft_sql::{ParseLimits, parse_query, select::SelectPredicate};
 use tablecraft_testkit::fixtures::access::mutation_fixture;
 
 fn draft() -> QueryDesignDraft {
@@ -31,6 +31,7 @@ fn draft() -> QueryDesignDraft {
     prefilter.criteria.push("> 1".into());
 
     QueryDesignDraft {
+        predicate: SelectPredicate::All,
         totals: true,
         parameters,
         sources: vec![DesignSource {

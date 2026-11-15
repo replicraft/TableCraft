@@ -10,8 +10,7 @@ use tablecraft_sql::{
     ParseLimits, parse_query,
     query::{Parameter, Query, ReadBody, Statement},
     select::{
-        BinaryOperator, Expression, FieldReference, JoinKind, Projection, Select, SelectPredicate,
-        TableSource,
+        BinaryOperator, Expression, FieldReference, JoinKind, Projection, Select, TableSource,
     },
 };
 
@@ -181,8 +180,7 @@ fn imported(
     mut select: Select,
     parameters: Vec<Parameter>,
 ) -> Result<QueryDesignDraft, QueryDesignError> {
-    if select.predicate != SelectPredicate::All
-        || select.into.is_some()
+    if select.into.is_some()
         || select.into_external.is_some()
         || select.external.is_some()
         || select.owner_access
@@ -200,6 +198,7 @@ fn imported(
             .iter()
             .any(|sort| roles::contains_aggregate(&sort.expression));
     let mut draft = QueryDesignDraft {
+        predicate: select.predicate,
         totals,
         parameters,
         ..QueryDesignDraft::default()

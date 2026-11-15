@@ -25,6 +25,7 @@ pub(super) fn validate_shape(draft: &QueryDesignDraft) -> Result<(), QueryDesign
         return Err(QueryDesignError::Limit);
     }
     draft_text_bytes(draft)?;
+    super::predicate::validate(draft.predicate)?;
     super::parameters::render_parameters(&draft.parameters)?;
     for (index, source) in draft.sources.iter().enumerate() {
         if let Some(alias) = &source.alias {
@@ -541,6 +542,7 @@ pub fn build_ast(
         return Err(QueryDesignError::NoProjection);
     }
     let mut select = Select::from_projection(projection, relations(draft, metadata)?);
+    select.predicate = draft.predicate;
     select.order_by = order;
     select.selection = super::criteria::selection(draft, metadata)?;
     let mut query = Query::from_select(select);

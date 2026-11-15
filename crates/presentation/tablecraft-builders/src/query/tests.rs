@@ -1,4 +1,5 @@
 mod parameters;
+mod predicate;
 mod totals;
 
 use super::*;
@@ -30,6 +31,7 @@ fn metadata() -> Vec<DesignTableMetadata> {
 
 fn draft() -> QueryDesignDraft {
     QueryDesignDraft {
+        predicate: tablecraft_sql::select::SelectPredicate::All,
         totals: false,
         parameters: Vec::new(),
         sources: vec![DesignSource {
@@ -97,6 +99,9 @@ fn explicit_join_kinds_and_typed_identifiers_do_not_become_sql_fragments() {
 fn supported_sql_round_trips_and_unsupported_clauses_are_not_dropped() {
     for sql in [
         "SELECT Name FROM Customers WHERE Amount > 1 ORDER BY Name DESC",
+        "SELECT DISTINCT Name FROM Customers",
+        "SELECT TOP 1 Name FROM Customers",
+        "SELECT DISTINCTROW TOP 25 PERCENT Name FROM Customers ORDER BY Name",
         "SELECT Customers.*, Orders.Name AS Label FROM Customers INNER JOIN Orders ON Customers.ID = Orders.ID",
         "SELECT Name FROM Customers WHERE (Name = 'A' AND Amount > 1) OR (Name = 'B' AND Amount < 5)",
     ] {
@@ -104,8 +109,8 @@ fn supported_sql_round_trips_and_unsupported_clauses_are_not_dropped() {
         assert_eq!(build(&built.draft, &metadata()).unwrap().sql, built.sql);
     }
     for sql in [
-        "SELECT DISTINCT Name FROM Customers",
-        "SELECT TOP 1 Name FROM Customers",
+        "SELECT TOP 0 Name FROM Customers",
+        "SELECT TOP 101 PERCENT Name FROM Customers",
         "SELECT Name FROM Customers UNION SELECT Name FROM Orders",
         "SELECT Name FROM Customers IN 'other.accdb'",
         "SELECT Name FROM Customers WHERE EXISTS (SELECT ID FROM Orders)",

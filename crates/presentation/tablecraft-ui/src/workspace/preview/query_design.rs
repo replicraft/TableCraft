@@ -10,6 +10,8 @@ use tablecraft_builders::query::{
     DesignSort, DesignSource, DesignTableMetadata, DesignTotal, QueryDesignDraft, build,
 };
 
+use tablecraft_sql::select::SelectPredicate;
+
 impl Preview {
     pub(super) fn prepare_query_design_totals(&mut self) {
         self.prepare_query_design(false, false);
@@ -23,6 +25,7 @@ impl Preview {
         filtered.show = false;
         filtered.criteria.push(">0".into());
         let draft = QueryDesignDraft {
+            predicate: SelectPredicate::All,
             totals: true,
             parameters: Vec::new(),
             sources: vec![DesignSource {
@@ -81,6 +84,7 @@ impl Preview {
             columns.push(column);
         }
         let draft = QueryDesignDraft {
+            predicate: SelectPredicate::All,
             totals: false,
             parameters: Vec::new(),
             sources: vec![
@@ -193,6 +197,7 @@ impl Preview {
         let mut name = DesignColumn::field(1, "CustomerName".into());
         name.criteria = vec!["Like \"A*\"".into()];
         let draft = QueryDesignDraft {
+            predicate: SelectPredicate::All,
             totals: false,
             parameters: Vec::new(),
             sources: vec![DesignSource {

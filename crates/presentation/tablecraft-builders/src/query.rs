@@ -5,6 +5,7 @@ mod field_cell;
 mod import;
 mod model;
 mod parameters;
+mod predicate;
 mod totals;
 
 pub use build::{build, build_ast, draft_text_bytes, expression_text, validate_metadata};
@@ -16,6 +17,10 @@ pub use model::{
 };
 
 pub use parameters::{parse_parameters, render_parameters};
+pub use predicate::{
+    parse_return_values, parse_select_predicate, render_select_predicate, return_values,
+    set_unique_records, set_unique_values, unique_records, unique_values, with_return_values,
+};
 pub use totals::validate_totals_off;
 
 use thiserror::Error;

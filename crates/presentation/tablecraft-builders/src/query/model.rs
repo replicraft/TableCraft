@@ -1,8 +1,10 @@
 use tablecraft_schema::ScalarType;
-use tablecraft_sql::query::Parameter;
+use tablecraft_sql::{query::Parameter, select::SelectPredicate};
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QueryDesignDraft {
+    /// Exact SQL selection facts; custom Return and uniqueness share this owner.
+    pub predicate: SelectPredicate,
     pub totals: bool,
     pub parameters: Vec<Parameter>,
     pub sources: Vec<DesignSource>,
@@ -105,4 +107,17 @@ pub struct DesignTableMetadata {
 pub struct BuiltQueryDesign {
     pub draft: QueryDesignDraft,
     pub sql: String,
+}
+
+impl Default for QueryDesignDraft {
+    fn default() -> Self {
+        Self {
+            predicate: SelectPredicate::All,
+            totals: false,
+            parameters: Vec::new(),
+            sources: Vec::new(),
+            joins: Vec::new(),
+            columns: Vec::new(),
+        }
+    }
 }

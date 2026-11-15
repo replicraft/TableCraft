@@ -1810,10 +1810,11 @@ This is an editor qualification boundary, not native toggle-off parity.
 
 SQL import accepts only a SELECT representable by this model, including qualified
 grouping, aggregates, HAVING and declared parameters. It rejects UNION,
-TOP/DISTINCT, external/derived sources, subqueries, unsupported join conditions
-and other omitted clauses. A canonical round-trip proof preserves projection,
-aliases, join tree, clause ownership, criteria grouping/order, sorting and typed
-declarations. Transparent relation parentheses and recognized aggregate call-name
+external/derived sources, subqueries, unsupported join conditions
+and other omitted clauses. The draft retains the SQL-owned selection predicate, including positive TOP
+counts/percentages and DISTINCT/DISTINCTROW combinations. A canonical round-trip
+proof preserves that predicate, projection, aliases, join tree, clause ownership,
+criteria grouping/order, sorting and typed declarations. Transparent relation parentheses and recognized aggregate call-name
 case are normalized; field and alias spelling remain owned. Unsupported
 criteria decompositions and changes to evaluation order refuse, leaving the
 caller's existing SQL and draft intact. Actual source fields take precedence over

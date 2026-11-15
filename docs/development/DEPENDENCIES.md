@@ -1,5 +1,14 @@
 # Adopted dependency and licensing baseline
 
+## Query Design predicate ownership — 15 November 2026
+
+The shared UI directly consumes the existing workspace `tablecraft-sql` owner
+for the Copy `SelectPredicate` stored in its actual query-design model. This is
+a library dependency with working input/baseline consumers, not a new package or
+SQL parser in the host. Strict Return/predicate parsing remains in builders using
+the SQL parser; UI strings never select native write authority. No registry
+package, version, feature expansion or platform inference is introduced.
+
 ## Portable power kernel — 9 November 2026
 
 The scalar `^` operator directly consumes already locked `libm` 0.2.16 (MIT,
