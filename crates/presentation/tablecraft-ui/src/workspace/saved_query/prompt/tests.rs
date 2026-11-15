@@ -691,9 +691,21 @@ fn painted_confirmation_group_aligns_with_the_value_field_without_reversing_butt
         let ok = painted_button(&localizer.text("saved-query-prompt-ok"));
         let cancel = painted_button(&localizer.text("saved-query-prompt-cancel"));
         assert!(ok.right() < cancel.left(), "OK precedes Cancel visually");
+        let ok_button = harness
+            .get_by_role_and_label(Role::Button, &localizer.text("saved-query-prompt-ok"))
+            .rect();
+        let cancel_button = harness
+            .get_by_role_and_label(Role::Button, &localizer.text("saved-query-prompt-cancel"))
+            .rect();
+        assert!(ok_button.contains_rect(ok));
+        assert!(cancel_button.contains_rect(cancel));
         assert!(
-            (input.right() - cancel.right()).abs() <= 12.0,
-            "footer text ends at the value field's right inset"
+            (ok_button.width() - cancel_button.width()).abs() <= 1.0,
+            "translated confirmation buttons retain equal widths"
+        );
+        assert!(
+            (input.right() - cancel_button.right()).abs() <= 1.0,
+            "the footer control ends at the value field's right edge"
         );
         harness
             .get_by_role_and_label(Role::TextInput, prompt)
