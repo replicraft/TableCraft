@@ -231,20 +231,12 @@ impl Draft {
     }
 
     pub(super) fn saved_baseline_replaced(&mut self) {
-        if matches!(
-            self.eligibility_observation,
-            EligibilityObservation::CreatedUnobserved
-                | EligibilityObservation::CreatedObservedOriginal
-                | EligibilityObservation::CreatedObserved(_)
-                | EligibilityObservation::ActionRefreshOriginal
-                | EligibilityObservation::ActionRefreshUnobserved
-                | EligibilityObservation::ActionRefreshObserved(_)
-        ) {
-            // Actual native publication replaces the stored baseline. Old
-            // canonical spelling is no longer an observation of that definition.
-            self.eligibility_observation = EligibilityObservation::CreatedUnobserved;
-            self.eligibility = SavedQuerySqlEligibility::Unavailable;
-        }
+        // The accepted native definition has a new baseline even when its prior
+        // inspection was ordinary. Old eligibility and canonical spelling do
+        // not observe this definition. Reuse the explicit fresh-observation
+        // phase so inspection keeps submitted text and its accepted epoch.
+        self.eligibility_observation = EligibilityObservation::CreatedUnobserved;
+        self.eligibility = SavedQuerySqlEligibility::Unavailable;
     }
 
     pub(in crate::workspace) fn interrupt(&mut self) {

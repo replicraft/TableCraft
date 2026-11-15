@@ -2,6 +2,7 @@
 mod auto_ack;
 mod guards;
 mod interaction;
+mod observation;
 mod workspace;
 
 use super::*;
