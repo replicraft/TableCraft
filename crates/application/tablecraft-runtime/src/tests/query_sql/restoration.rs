@@ -22,7 +22,9 @@ fn actual_refresh_normalizes_parameter_aliases_without_clock_plan_scan_or_file_c
     let source = raw::source(
         Case::Ordinary,
         raw::Request {
-            destination: "Saved",
+            // The real source already retains Saved and Empty; append a distinct
+            // QueryDef so metadata observation has one unambiguous native owner.
+            destination: "RestoredCanonical",
             table: "Items",
             source_alias: None,
             flags: 0,
@@ -61,7 +63,7 @@ fn actual_refresh_normalizes_parameter_aliases_without_clock_plan_scan_or_file_c
     };
     let query = queries
         .into_iter()
-        .find(|query| query.name == "Saved")
+        .find(|query| query.name == "RestoredCanonical")
         .unwrap();
     let target = SavedQueryTarget {
         document_revision,
