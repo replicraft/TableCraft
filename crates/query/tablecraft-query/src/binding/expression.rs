@@ -41,9 +41,7 @@ impl Binder<'_> {
                 self.parameters[index].name.as_str().len(),
                 field.name.as_str().len(),
             )?;
-            if crate::profile::PARAMETER_NAMES
-                .equals(self.parameters[index].name.as_str(), field.name.as_str())
-            {
+            if PARAMETER_NAMES.equals(self.parameters[index].name.as_str(), field.name.as_str()) {
                 parameter = Some(index);
                 break;
             }
