@@ -61,6 +61,11 @@ pub enum Response {
         draft: QuerySqlDraft,
     },
     #[cfg(feature = "offline-edit")]
+    RestoredQuerySqlDraft {
+        draft: QuerySqlDraft,
+        baseline_matches: bool,
+    },
+    #[cfg(feature = "offline-edit")]
     QuerySqlReviewed {
         review: QuerySqlReview,
         capability: ReviewedQuerySql,

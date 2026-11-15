@@ -50,4 +50,5 @@ pub use saved::{
 pub use saved::{
     SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
     inspect_saved_select_query_replacement_source, prepare_saved_select_query_replacement,
+    saved_select_original_matches,
 };

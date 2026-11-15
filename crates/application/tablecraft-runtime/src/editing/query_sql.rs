@@ -1,6 +1,8 @@
 //! Inert native SQL presentation and distinct complete-SQL mutation review.
 mod capability;
 mod display;
+#[cfg(feature = "ace16-create")]
+mod observation;
 pub use capability::ReviewedQuerySql;
 
 use super::platform;
@@ -71,6 +73,10 @@ pub enum QuerySqlEditError {
     /// Full SELECT declaration, source or TCQR proof refused.
     #[error(transparent)]
     SelectBackend(SavedSelectQueryReplacementError),
+    #[cfg(feature = "ace16-create")]
+    /// Metadata-only semantic original comparison failed in its real syntax owner.
+    #[error(transparent)]
+    Declaration(SavedSelectQueryDeclarationError),
 }
 
 impl From<SavedQuerySqlEditError> for QuerySqlEditError {
@@ -118,6 +124,20 @@ impl Document {
                 eligibility,
             },
         })
+    }
+
+    #[cfg(not(feature = "ace16-create"))]
+    pub(crate) fn inspect_restored_query_sql_draft(
+        &mut self,
+        target: &SavedQueryTarget,
+        _original_sql: &str,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Response, Error> {
+        check(cancelled)?;
+        if target.document_revision != self.revision {
+            return Err(Error::StaleSavedQuery);
+        }
+        Err(QuerySqlEditError::Unsupported.into())
     }
 
     pub(crate) fn review_query_sql(

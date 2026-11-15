@@ -25,6 +25,13 @@ mod query_delete;
 mod query_expression;
 mod query_insert;
 mod query_sql;
+#[cfg(any(
+    feature = "ace16-create",
+    target_os = "macos",
+    target_os = "linux",
+    windows
+))]
+mod query_syntax;
 mod query_update;
 mod replacing;
 mod save;

@@ -2,6 +2,8 @@
 mod preconditions;
 #[cfg(feature = "ace16-create")]
 mod replacement;
+#[cfg(feature = "ace16-create")]
+mod restoration;
 mod workflow;
 use super::{request, saved::opened};
 use crate::{

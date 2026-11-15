@@ -1,6 +1,6 @@
 //! Lease-free complete-SQL review over one actual immutable native image.
 pub(in crate::editing) mod plan;
-use super::query_syntax::{parsed, syntax_budget};
+use crate::editing::query_syntax::{parsed, syntax_budget};
 use crate::{
     Error, QuerySqlEditError, QuerySqlEligibility, QuerySqlReview, Response, SavedQueryTarget,
     controls::{SCOPE, action_review_budget, check},

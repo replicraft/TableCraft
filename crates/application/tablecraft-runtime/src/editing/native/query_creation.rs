@@ -1,5 +1,5 @@
 //! Lease-free review of one actual source and one captured creation DATE.
-use super::query_syntax::{parsed, syntax_budget};
+use crate::editing::query_syntax::{parsed, syntax_budget};
 use crate::{
     Error, QueryCreatedReopen, QueryCreationOrigin, QueryCreationReview, QueryCreationTarget,
     Response, ReviewedQueryCreation, SavedQueryTarget,

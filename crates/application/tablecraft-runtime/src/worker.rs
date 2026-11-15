@@ -212,6 +212,14 @@ impl Worker {
                 .ok_or(Error::NoDatabase)?
                 .inspect_query_sql_draft(target, cancelled),
             #[cfg(feature = "offline-edit")]
+            Command::InspectRestoredQuerySqlDraft {
+                target,
+                original_sql,
+            } => document
+                .as_mut()
+                .ok_or(Error::NoDatabase)?
+                .inspect_restored_query_sql_draft(target, original_sql, cancelled),
+            #[cfg(feature = "offline-edit")]
             Command::ReviewQuerySql {
                 target,
                 original_sql,
@@ -846,6 +854,10 @@ impl Worker {
                         Command::ReviewTableRename { .. } => "review_table_rename",
                         #[cfg(feature = "offline-edit")]
                         Command::InspectQuerySqlDraft { .. } => "inspect_query_sql_draft",
+                        #[cfg(feature = "offline-edit")]
+                        Command::InspectRestoredQuerySqlDraft { .. } => {
+                            "inspect_restored_query_sql_draft"
+                        }
                         #[cfg(feature = "offline-edit")]
                         Command::ReviewQuerySql { .. } => "review_query_sql",
                         #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]

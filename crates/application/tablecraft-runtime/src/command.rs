@@ -86,6 +86,11 @@ pub enum Command {
         target: SavedQueryTarget,
     },
     #[cfg(feature = "offline-edit")]
+    InspectRestoredQuerySqlDraft {
+        target: SavedQueryTarget,
+        original_sql: String,
+    },
+    #[cfg(feature = "offline-edit")]
     ReviewQuerySql {
         target: SavedQueryTarget,
         original_sql: String,

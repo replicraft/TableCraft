@@ -29,7 +29,6 @@ pub(in crate::editing) mod query_delete;
 pub(in crate::editing) mod query_expression;
 pub(in crate::editing) mod query_insert;
 pub(in crate::editing) mod query_sql;
-mod query_syntax;
 pub(in crate::editing) mod query_update;
 mod reopen_image;
 pub(in crate::editing) mod replacing;
