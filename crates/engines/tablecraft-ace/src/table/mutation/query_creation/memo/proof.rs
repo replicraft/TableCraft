@@ -226,12 +226,11 @@ impl<'a> MemoProof<'a> {
         } else {
             PAGE_BYTES
         };
-        let mut ordinal = old_count;
-        for event in self
+        let events = self
             .events
             .iter()
-            .filter(|event| reference_page(event.reference) == page)
-        {
+            .filter(|event| reference_page(event.reference) == page);
+        for (ordinal, event) in (old_count..).zip(events) {
             check(budget, cancelled)?;
             if usize::from(reference_slot(event.reference)) != ordinal
                 || event.range.end != start + end
@@ -239,7 +238,6 @@ impl<'a> MemoProof<'a> {
             {
                 return Err(QueryCreationError::Preservation);
             }
-            ordinal += 1;
             end = event.range.start - start;
         }
         if usize::from(u16_at(new, FREE_OFFSET)?) != end - slot_offset(final_count) {

@@ -8,7 +8,6 @@ use crate::{
     InspectError, NativeImage, QueryAttribute, QueryCreationDefinition, QueryCreationError,
     TableSchema,
     format::{
-        bytes::u32_at,
         data_append::Page,
         data_type::{LONG_TEXT, SHORT_TEXT},
         layout::RECORD_COUNT_OFFSET,
