@@ -118,7 +118,8 @@ impl SavedQueryState {
                 }
             }
             if baseline.is_none()
-                && let super::draft::EligibilityObservation::CreatedObserved(observed) =
+                && let super::draft::EligibilityObservation::CreatedObserved(observed)
+                | super::draft::EligibilityObservation::ActionRefreshObserved(observed) =
                     &sql.eligibility_observation
             {
                 count.optional(observed);

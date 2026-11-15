@@ -42,6 +42,7 @@ pub enum SavedQuerySqlError {
 pub(super) enum Phase {
     Inspection,
     CreatedEligibilityInspection,
+    ActionRefreshInspection,
     Review,
     Reviewed(u64),
 }
@@ -55,6 +56,9 @@ pub(super) enum EligibilityObservation {
     CreatedObservedOriginal,
     CreatedObserved(Option<String>),
     Observed,
+    ActionRefreshOriginal,
+    ActionRefreshUnobserved,
+    ActionRefreshObserved(Option<String>),
 }
 
 pub(super) struct Pending {
@@ -145,7 +149,9 @@ impl Draft {
         count.string(&self.target.name);
         count.optional(&self.original);
         count.string(&self.proposed);
-        if let EligibilityObservation::CreatedObserved(sql) = &self.eligibility_observation {
+        if let EligibilityObservation::CreatedObserved(sql)
+        | EligibilityObservation::ActionRefreshObserved(sql) = &self.eligibility_observation
+        {
             count.optional(sql);
         }
         if let Some(pending) = &self.pending {
@@ -214,7 +220,12 @@ impl Draft {
             EligibilityObservation::CreatedUnobserved
                 | EligibilityObservation::CreatedObservedOriginal
                 | EligibilityObservation::CreatedObserved(_)
+                | EligibilityObservation::ActionRefreshOriginal
+                | EligibilityObservation::ActionRefreshUnobserved
+                | EligibilityObservation::ActionRefreshObserved(_)
         ) {
+            // Actual native publication replaces the stored baseline. Old
+            // canonical spelling is no longer an observation of that definition.
             self.eligibility_observation = EligibilityObservation::CreatedUnobserved;
             self.eligibility = SavedQuerySqlEligibility::Unavailable;
         }

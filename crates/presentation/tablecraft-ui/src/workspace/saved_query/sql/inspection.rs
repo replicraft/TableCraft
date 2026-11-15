@@ -43,6 +43,112 @@ impl State {
         })
     }
 
+    /// A row-action refresh retained saved input that needs a fresh native observation.
+    pub fn saved_query_sql_needs_action_refresh_inspection(&self) -> bool {
+        self.saved_query.sql.as_ref().is_some_and(|draft| {
+            matches!(
+                draft.eligibility_observation,
+                EligibilityObservation::ActionRefreshOriginal
+                    | EligibilityObservation::ActionRefreshObserved(_)
+                    | EligibilityObservation::ActionRefreshUnobserved
+            )
+        })
+    }
+
+    /// Only a never-observed Created baseline requires semantic native comparison.
+    pub fn saved_query_sql_needs_semantic_refresh(&self) -> bool {
+        self.saved_query.sql.as_ref().is_some_and(|draft| {
+            draft.eligibility_observation == EligibilityObservation::ActionRefreshUnobserved
+        })
+    }
+
+    /// Capture the authored original for a separate metadata-only Runtime request.
+    pub fn capture_saved_query_sql_refresh_original(&mut self) -> Option<String> {
+        if !self.saved_query_sql_needs_semantic_refresh() {
+            return None;
+        }
+        let original = self.saved_query.sql.as_ref()?.original.as_ref()?;
+        let bytes = original.len();
+        if !self.admit_object_bytes(Some(bytes)) {
+            return None;
+        }
+        // NO_CLONE: The real metadata command crosses the worker boundary while
+        // the mutable authored baseline remains in this editor and its exact
+        // pending snapshot. The command therefore needs independent bounded text.
+        let text = copy_text(self.saved_query.sql.as_ref()?.original.as_ref()?);
+        if text.is_none() {
+            self.error = Some(self.localizer.text("objects-memory-limit"));
+        }
+        text
+    }
+
+    /// Bind semantic baseline observation to the exact fresh saved editor epoch.
+    pub fn begin_saved_query_sql_refresh_inspection(
+        &mut self,
+        target: SavedQueryTarget,
+        request_id: u64,
+    ) -> Option<SavedQuerySqlRequest> {
+        if request_id == 0
+            || !self.saved_sql_target_active(&target)
+            || !self.saved_query_sql_needs_semantic_refresh()
+            || self.saved_query.pending.is_some()
+            || self.saved_query.prompt.is_some()
+        {
+            return None;
+        }
+        self.begin_saved_sql_request(request_id, Phase::ActionRefreshInspection)
+    }
+
+    /// Publish only the real host's semantic observation for this issued refresh.
+    /// No original/proposed text, epoch or Design snapshot is rewritten.
+    pub fn set_saved_query_sql_refresh_inspection(
+        &mut self,
+        request_id: u64,
+        request: &SavedQuerySqlRequest,
+        sql: Option<String>,
+        eligibility: SavedQuerySqlEligibility,
+        baseline_matches: bool,
+    ) -> bool {
+        let Some(draft) = self.saved_query.sql.as_ref() else {
+            return false;
+        };
+        if !self.saved_sql_target_active(&request.target)
+            || draft.eligibility_observation != EligibilityObservation::ActionRefreshUnobserved
+            || !draft.accepts(request_id, request, Phase::ActionRefreshInspection)
+            || sql
+                .as_ref()
+                .is_some_and(|sql| sql.len() > MAX_DESIGN_TEXT_BYTES)
+        {
+            return false;
+        }
+        if !baseline_matches || sql.is_none() {
+            let draft = self.saved_query.sql.as_mut().unwrap();
+            draft.pending = None;
+            draft.eligibility = SavedQuerySqlEligibility::Unavailable;
+            draft.error = Some(SavedQuerySqlError::SourceChanged);
+            return false;
+        }
+        let reuses_original = draft.original == sql;
+        let retained = if reuses_original {
+            0
+        } else {
+            sql.as_ref().map_or(0, String::capacity)
+        };
+        if !self.admit_object_bytes(Some(retained)) {
+            return false;
+        }
+        let draft = self.saved_query.sql.as_mut().unwrap();
+        draft.eligibility_observation = if reuses_original {
+            EligibilityObservation::ActionRefreshOriginal
+        } else {
+            EligibilityObservation::ActionRefreshObserved(sql)
+        };
+        draft.eligibility = eligibility;
+        draft.pending = None;
+        draft.error = None;
+        true
+    }
+
     /// Inspect only ordinary editor eligibility for the exact Created baseline.
     /// Canonical inspection SQL is not replacement authoring text or a new epoch.
     pub fn begin_created_query_eligibility_inspection(
@@ -123,15 +229,18 @@ impl State {
         }
         let draft = self.saved_query.sql.as_ref().unwrap();
         let stored_baseline = match &draft.eligibility_observation {
-            EligibilityObservation::CreatedObserved(sql) => sql,
+            EligibilityObservation::CreatedObserved(sql)
+            | EligibilityObservation::ActionRefreshObserved(sql) => sql,
             _ => &draft.original,
         };
-        let created_observation = matches!(
+        let retained_observation = matches!(
             draft.eligibility_observation,
             EligibilityObservation::CreatedObservedOriginal
                 | EligibilityObservation::CreatedObserved(_)
+                | EligibilityObservation::ActionRefreshOriginal
+                | EligibilityObservation::ActionRefreshObserved(_)
         );
-        if (draft.dirty() || created_observation) && &sql != stored_baseline {
+        if (draft.dirty() || retained_observation) && &sql != stored_baseline {
             let draft = self.saved_query.sql.as_mut().unwrap();
             draft.pending = None;
             draft.eligibility = SavedQuerySqlEligibility::Unavailable;
@@ -142,7 +251,7 @@ impl State {
             let draft = self.saved_query.sql.as_mut().unwrap();
             draft.pending = None;
             draft.eligibility = eligibility;
-            if !created_observation {
+            if !retained_observation {
                 draft.eligibility_observation = EligibilityObservation::Observed;
             }
             draft.error = None;

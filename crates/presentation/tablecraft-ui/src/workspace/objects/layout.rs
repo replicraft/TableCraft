@@ -14,7 +14,7 @@ mod table_drop_reopen;
 
 use super::{MAX_OBJECTS, ObjectKind, ObjectTarget, Session};
 use crate::workspace::query_design::Preferences as QueryDesignPreferences;
-use crate::workspace::saved_query::InputPreferences;
+use crate::workspace::saved_query::{InputPreferences, SavedQueryState, sql::restoration::Inputs};
 use crate::workspace::totals::TotalsPreferences;
 use crate::workspace::{DocumentView, State};
 
@@ -33,6 +33,7 @@ struct Preference {
     parameters: Option<InputPreferences>,
     totals: Option<TotalsPreferences>,
     query_design: Option<QueryDesignPreferences>,
+    saved_sql: Option<Inputs>,
 }
 
 impl State {
@@ -87,6 +88,7 @@ impl State {
                 Preference {
                     id: entry.tab.id,
                     query_design,
+                    saved_sql: None,
                     totals,
                     // NO_CLONE: Capture a distinct restoration/edit-input snapshot while the
                     // original live declarations, draft, tab or totals preferences
@@ -110,6 +112,74 @@ impl State {
             // live declarations, draft, tab or totals preferences remain in use;
             // parameter edit text and declaration identity are separate owners.
             scratch_sql: self.sql.clone(),
+        }
+    }
+
+    /// Capture input only for the host-correlated same-document row-action ACK.
+    /// No SQL eligibility, pending request or native authority is retained.
+    /// Allocation refusal leaves the live editor and completed actor untouched.
+    pub fn capture_workspace_layout_for_query_action(&mut self) -> Option<WorkspaceLayout> {
+        self.synchronize_objects();
+        let bytes = self
+            .objects
+            .entries
+            .iter()
+            .try_fold(0_usize, |bytes, entry| {
+                let additional = self
+                    .saved_sql_layout_state(entry.tab.id)
+                    .map_or(Some(0), Inputs::capture_bytes)?;
+                bytes.checked_add(additional)
+            });
+        if !self.admit_object_bytes(bytes) {
+            self.error = Some(self.localizer.text("objects-memory-limit"));
+            return None;
+        }
+        let mut layout = self.capture_workspace_layout();
+        for preference in &mut layout.entries {
+            if let Some(state) = self.saved_sql_layout_state(preference.id) {
+                match Inputs::capture(state) {
+                    Ok(inputs) => preference.saved_sql = inputs,
+                    Err(_) => {
+                        self.error = Some(self.localizer.text("objects-memory-limit"));
+                        return None;
+                    }
+                }
+            }
+        }
+        let retained = layout
+            .entries
+            .iter()
+            .try_fold(0_usize, |bytes, preference| {
+                bytes.checked_add(
+                    preference
+                        .saved_sql
+                        .as_ref()
+                        .map_or(Some(0), Inputs::retained_bytes)?,
+                )
+            });
+        if !self.admit_object_bytes(retained) {
+            self.error = Some(self.localizer.text("objects-memory-limit"));
+            return None;
+        }
+        Some(layout)
+    }
+
+    fn saved_sql_layout_state(&self, id: u64) -> Option<&SavedQueryState> {
+        let entry = self
+            .objects
+            .entries
+            .iter()
+            .find(|entry| entry.tab.id == id)?;
+        if !matches!(entry.tab.target.kind, ObjectKind::SavedQuery { .. }) {
+            return None;
+        }
+        if self.objects.active == Some(id) {
+            Some(&self.saved_query)
+        } else {
+            match &entry.session {
+                Some(Session::Saved { state, .. }) => Some(state),
+                _ => None,
+            }
         }
     }
 

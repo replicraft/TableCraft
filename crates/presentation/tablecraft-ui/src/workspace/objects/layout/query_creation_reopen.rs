@@ -260,6 +260,7 @@ fn prepare(
             design: false,
             offset: 0,
             parameters: None,
+            saved_sql: None,
             totals: None,
             query_design: extra_design,
         });

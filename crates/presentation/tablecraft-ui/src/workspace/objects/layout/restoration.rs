@@ -76,6 +76,9 @@ fn prepare_with_identity(
                     + 1
             }
         };
+        if preference.saved_sql.is_some() && !retain_ids {
+            return Err(PrepareError::Identity);
+        }
         let target = ObjectTarget {
             document_revision: revision,
             kind: preference.kind,
@@ -105,6 +108,11 @@ fn prepare_with_identity(
                     preference.parameters,
                 );
                 state.design = design;
+                if let Some(inputs) = preference.saved_sql
+                    && !inputs.restore(state)
+                {
+                    return Err(PrepareError::Identity);
+                }
             }
             Session::Sql { design, .. } => {
                 *design = preference

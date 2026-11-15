@@ -7,6 +7,7 @@ pub use close::{SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult};
 mod inspection;
 mod lifecycle;
 mod rebind;
+pub(in crate::workspace) mod restoration;
 
 pub(in crate::workspace) use rebind::{SqlResolution, copy as copy_rebind_text};
 mod state;

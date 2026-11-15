@@ -1,7 +1,7 @@
 //! Explicit saved-query inspection and execution; no SQL reconstruction in UI.
 mod editor;
 mod prompt;
-mod sql;
+pub(in crate::workspace) mod sql;
 mod sql_editor;
 
 pub(super) use sql::Confirmation as SqlCloseConfirmation;

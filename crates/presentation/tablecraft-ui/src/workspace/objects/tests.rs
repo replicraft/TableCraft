@@ -405,3 +405,5 @@ fn borrowed_tab_binding_includes_parked_owners_but_grants_no_activation_permissi
 }
 
 mod save_layout;
+
+mod action_sql_restore;
