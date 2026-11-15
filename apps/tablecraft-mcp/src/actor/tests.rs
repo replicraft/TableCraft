@@ -1,3 +1,5 @@
+mod query_creation;
+
 use super::authorize_paths;
 use serde_json::json;
 use std::fs;

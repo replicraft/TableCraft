@@ -5288,6 +5288,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tablecraft-builders",
+ "tablecraft-core",
  "tablecraft-display",
  "tablecraft-runtime",
  "tablecraft-schema",

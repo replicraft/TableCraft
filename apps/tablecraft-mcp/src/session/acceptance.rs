@@ -6,6 +6,7 @@ mod insertion_retry;
 mod non_tail_field_drop;
 mod other_services;
 mod populated_row_composition;
+mod query_creation;
 mod recovery;
 mod schema;
 mod typed_field_addition;
