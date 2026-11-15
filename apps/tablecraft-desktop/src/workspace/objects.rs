@@ -65,17 +65,24 @@ impl Desktop {
         });
     }
 
-    pub(super) fn open_object(&mut self, target: ObjectTarget) {
+    pub(super) fn prepare_object_open(&mut self, target: ObjectTarget) -> Option<ObjectOpen> {
         if self.editing.has_save() || !self.reserve_filter_parking() {
-            return;
+            return None;
         }
         let filter = self.take_active_filter();
         let Some(open) = self.state.prepare_object_open(target) else {
             self.filter = filter.map(|filter| filter.handle);
-            return;
+            return None;
         };
         self.park_filter(filter);
         self.bind_active_filter();
+        Some(open)
+    }
+
+    pub(super) fn open_object(&mut self, target: ObjectTarget) {
+        let Some(open) = self.prepare_object_open(target) else {
+            return;
+        };
         self.load_object(open);
     }
 

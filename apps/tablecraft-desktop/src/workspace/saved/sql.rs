@@ -10,19 +10,12 @@ use tablecraft_ui::{
 
 impl Desktop {
     pub(in crate::workspace) fn open_saved_query_sql(&mut self, target: ObjectTarget) {
-        if self.editing.has_save()
-            || !self.state.can_open_saved_query_sql(&target)
-            || !self.reserve_filter_parking()
-        {
+        if !self.state.can_open_saved_query_sql(&target) {
             return;
         }
-        let filter = self.take_active_filter();
-        let Some(open) = self.state.prepare_object_open(target) else {
-            self.filter = filter.map(|filter| filter.handle);
+        let Some(open) = self.prepare_object_open(target) else {
             return;
         };
-        self.park_filter(filter);
-        self.bind_active_filter();
         let ObjectKind::SavedQuery { object_id, name } = open.tab.target.kind else {
             return;
         };
