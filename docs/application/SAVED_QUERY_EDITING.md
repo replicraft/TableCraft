@@ -59,26 +59,32 @@ text or Design. A later inspection compares against the actual stored observatio
 a changed source still refuses. Successful TCQE replacement retires that observation
 and reacquires the new stored fact. Stale or failed replies cannot publish it.
 
-**Native scope:** creation admits the separate source-free SELECT ALL signed
-Int32 literal with an explicit output alias and the added one-local-table SELECT
-ALL declaration with direct fields and genuine wildcards. Optional table
-qualifiers/source aliases, output aliases,
-projection order and repeated fields are retained. Wildcards remain dynamic stored
-projections, without an output alias or invented current-field list. Neither route
-admits parameters or other clauses; Local also refuses computed projections,
-joins/derived sources and external selectors.
+**Native scope:** creation retains separate Constant, Local and clause-bearing
+Select plan families. The source-free Constant route accepts a signed Int32
+literal and explicit output alias. Local preserves ordered direct fields and true
+wildcards over one physical table. Select additionally preserves parameters,
+computed projections, predicates, grouping/HAVING, ordering and typed uniqueness
+and TOP/PERCENT modifiers. Source aliases and output aliases remain explicit;
+wildcards stay dynamic native projections. Save and Save As use the actual
+Runtime review/save/reopen service, including declared parameter acquisition when
+the saved query is later run. MCP exposes the same Runtime creation/copy service.
+
 Qualified unencoded ACE 16 sources may retain protected local tables and known
-property storage. When MSysQueries is absent, native construction can initialize
-that exact system role under complete source, allocation and byte-preservation
-checks. Existing system DATA/index topology, append capacity, active/opaque
+property storage. Missing MSysQueries initialization retains its own checked
+native effect. Existing system DATA/index topology, append capacity, active/opaque
 payloads and the other [source restrictions](../access/queries/NATIVE_QUERY_CREATION.md)
-still govern admission. General SELECT persistence, alias/model changes through
-existing-query replacement, QueryDef rename/delete, broader indexed/system storage
-and other Jet/ACE write profiles remain unfinished. Creating a Local query does
-not imply that ordinary TCQE replacement can edit its model; that route still
-requires a separate actual eligibility observation. UI Design/read-query coverage
-does not widen either native writer. MCP still has no QueryDef creation tool or
-consuming creation/reopen surface.
+still govern admission. Source-free general expressions, joins, named/derived or
+external sources, other query bodies, indexed real-template catalogs and older
+write profiles remain unfinished. General existing-definition Save, QueryDef
+rename/delete and broader physical growth are separate remaining work. The
+independent replacement candidate grants no normal publication authority;
+ordinary TCQE replacement retains its actual eligibility observation.
+
+The [15 November Save checkpoint](../../tests/results/queries/querydef-select-save-workflows-2026-11-15.json)
+records complete images, consuming reviews, guarded reopen, SQL/QBE Save and
+actual saved Run, including long Unicode parameter expressions. This is local
+release/headless evidence, with explicit ignores and failed attempts retained;
+it does not establish Windows/Access behavioral parity.
 
 Initialized system storage is an explicit native-plan effect carried by the
 immutable reopen witness. Runtime verifies its actual identity/TDEF and complete

@@ -1,5 +1,28 @@
 # Implementation status
 
+## Clause-bearing SELECT Save and native expression storage — 15 November 2026
+
+One-local-table SELECT creation and stored copies now use a distinct recoverable
+Select plan through Access staging, Runtime's consuming review/save worker and
+headless desktop SQL/Query Design. Guarded reopen verifies the complete AFTER and
+actual query identity before publication; declared parameters survive saved Run.
+Longer stored Expression values use native Single/Chained LVAL rows, with independent
+payload, ownership, map, EOF and protected-byte proof. Existing reserved bytes and
+valid same-column sharing remain preserved.
+
+The [Save checkpoint](../tests/results/queries/querydef-select-save-workflows-2026-11-15.json)
+records 2,283 native, 361 adapter, 182 query and 503 Runtime passes, plus 480 desktop,
+89 MCP and two stdio passes. Seven query integration targets pass 46 cases.
+Existing ignores remain explicit. Strict checks, actual no-create refusal, the
+Access feature matrix and Rustdoc are recorded separately from reused shared UI
+checks. Initial lint, feature-gate and earlier behavioral failures remain pinned.
+
+Indexed real-template system catalogs, broader query source/body shapes, normal
+full-definition replacement Save/recovery, older write profiles and Windows/Access
+qualification remain unfinished. The independent replacement candidate has a
+short-to-chained full-image check but grants no publication authority. These local
+headless results do not establish general real-file write compatibility.
+
 ## Native SELECT original and recovery — 15 November 2026
 
 The wider one-local-table SELECT constructor now has a separate recoverable plan

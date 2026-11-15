@@ -1,7 +1,7 @@
 # Native QueryDef construction
 
 The engine can construct and independently check a new native constant SELECT
-or a direct-field/wildcard SELECT over one qualified local table. The Local
+or a clause-bearing SELECT over one qualified local table. The separate Local
 creation route has [local workflow qualification](../../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json);
 the 13 November records below retain their captured constant-query scope only.
 The Access adapter and Runtime now compose that constructor with a distinct
@@ -73,8 +73,34 @@ full-image and memory-protocol cases. Four journal-only cases actually execute.
 Minimal, creation-only, journal-only and combined builds, strict lint and Rustdoc
 pass. The repaired export-gate failure remains recorded. Memory-protocol evidence
 does not qualify filesystem crash behavior or Windows/Access interaction.
-Normal adapter/runtime/GUI/MCP Save for this broader body remains unfinished;
+Normal adapter/runtime/GUI Save now uses the separate service below;
 the candidate API above still grants no publication authority.
+
+## Normal clause-bearing SELECT Save
+
+`prepare_saved_query_creation` positively selects a distinct
+`SavedQueryCreationPlan::Select` for the wider one-local-table body. Its
+source-bound `StagedSelectQueryCreation` retains the actual recoverable native
+plan and TCQC3 original. Cold recovery dispatches that exact family before
+reconstructing the complete image; a failed family is never retried as another.
+Runtime uses the existing consuming review and save worker, reports Created,
+and checks the entire AFTER plus the native query identity during guarded reopen.
+Desktop SQL and Query Design use those shared services; no write logic moves into
+the host. MCP continues to adapt the same Runtime creation/copy commands.
+
+The [Save checkpoint](../../../tests/results/queries/querydef-select-save-workflows-2026-11-15.json)
+records full native/adapter/query/Runtime checks, actual desktop Save/reopen/Run
+journeys and MCP regression checks, including a declared LONG parameter whose
+255-character Unicode name requires external Expression storage. Source-change,
+Name cancellation, stale owner and independent resource failures retain their
+existing ownership and publication guarantees. Failed compilation and earlier
+behavioral attempts remain in that record.
+
+This is local release/headless evidence for the source certificate below.
+Indexed real-template system catalogs, broader source/body shapes, older write
+profiles and Windows/Access comparison remain unfinished. The independent
+full-definition replacement candidate does not yet supply normal existing-query
+Save or recovery authority.
 
 ## Declaration and source
 
@@ -158,11 +184,23 @@ Names and the stack literal remain borrowed during encoding. Existing row
 framing and text representation owners have real shared consumers; ordinary
 writer flags and typed refusal categories remain unchanged. Short Text retains
 its declared representation, including the leading-marker escape. Memo expression
-bytes use their separate inline uncompressed UTF16 representation.
+bytes use uncompressed UTF16 with their actual Inline, Single or Chained
+representation. Local/Select creation and the independent replacement candidate
+place external values through the declared Expression column's owned/candidate
+LVAL maps. Canonical choices use up to 64 inline bytes, 4,076 single-row bytes,
+or chained rows with a four-byte next reference and up to 4,072 payload bytes.
+Placement reuses qualified candidate rows or represented EOF map cells under
+caller allowances. General map-window/global allocation growth remains unfinished;
+this is a physical implementation boundary, not an Access expression-size limit.
 
 Fresh native capture repeats source qualification, then independently decodes
 every new cell, checks complete offsets, NULL spans, fixed padding, unused mask
-bits, preferred Short Text and exact inline Memo scope. It rereads the new query
+bits, preferred Short Text, exact Memo descriptors and requested UTF16 payloads.
+External-value proof independently traces chunks/links, recaptures source LVAL
+exclusivity, replays allocation/map changes and checks every new page byte and
+the protected old-byte complement. Valid existing reserved bytes and same-column
+sharing remain source data; newly emitted values must satisfy their canonical
+proof. It rereads the new query
 and checks old bytes outside the authorized append/count/map/allocation spans.
 Initialization's added EOF pages are independently checked as well. Independent
 raw builders separately supply complete BEFORE/AFTER images.
@@ -197,17 +235,18 @@ families and versions are never fallback decoders.
 
 The adapter's `prepare_saved_query_creation` accepts the owned SQL model and
 explicit destination/date facts. It positively selects
-`SavedQueryCreationPlan::Constant` or `::Local`, formats through the shared SQL
-owner and reconstructs the complete native model before returning that nominal
-plan. Local lowering accepts SELECT ALL over exactly one local table, with direct
-fields and true wildcards only. Parameters, computed local projections, WHERE,
-GROUP BY/HAVING, sorting/modifiers, joins/derived sources, external selectors and
-other statement bodies remain refused. A failed native plan is not retried as
+`SavedQueryCreationPlan::Constant`, `::Local` or `::Select`, formats through the
+shared SQL owner and reconstructs the complete native model before returning
+that nominal plan. Local lowering accepts SELECT ALL over exactly one local
+table with direct fields and true wildcards. Select lowering additionally retains
+parameters, computed projections, predicates, GROUP BY/HAVING, ordering and typed
+DISTINCT/DISTINCTROW/TOP/PERCENT facts. Joins, named/derived sources, external
+selectors and other bodies remain refused. A failed native plan is not retried as
 another declaration. The generic expression-edit renderer keeps its own wildcard
 refusal; only this creation owner formats and checks a wildcard body. Exclusive offline staging repeats source qualification
 and full-image proof. Successful publication reports `QueryChange::Created`,
-without schema changes or affected-row counts. Constant and Local stages consume
-their own native plan and original. Their selected apply allowance follows actual
+without schema changes or affected-row counts. Each stage consumes
+its own native plan and original. Their selected apply allowance follows actual
 paid encoded length; u32 framing is not a global I/O-budget default. Common Runtime
 review facts contain destination, source/currentness, native ID and captured DATE,
 without fabricated constant alias/value fields for a Local query.
