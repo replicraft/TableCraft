@@ -16,7 +16,7 @@ use super::query::parameters::{
     MAX_PARAMETERS, ParameterInput, ParameterSpec, copy_inputs, copy_text, input_copy_bytes,
     inputs_admitted, inputs_within_limits, retained_inputs,
 };
-use super::{Action, Data, DocumentView, State};
+use super::{Action, Data, DocumentView, State, query_creation::QueryCreationBodyKind};
 use crate::datasheet::Selection;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -67,6 +67,7 @@ impl SavedQueryState {
         target: SavedQueryTarget,
         text: &str,
         revision: u64,
+        body_kind: QueryCreationBodyKind,
     ) -> Option<Self> {
         // NO_CLONE: The live saved owner and its independent SQL draft retain
         // distinct identities across normal inspection and authoring lifetimes.
@@ -77,14 +78,19 @@ impl SavedQueryState {
         };
         Some(Self {
             active: true,
-            sql: Some(sql::Draft::created(draft_target, text, revision)?),
+            sql: Some(sql::Draft::created(
+                draft_target,
+                text,
+                revision,
+                body_kind,
+            )?),
             target: Some(target),
             ..Self::default()
         })
     }
 
     pub(super) fn needs_inspection(&self) -> bool {
-        self.parameters.is_none()
+        self.parameters.is_none() && !self.sql.as_ref().is_some_and(sql::Draft::is_created_update)
     }
 
     pub(super) fn input_preferences(&self) -> Option<InputPreferences> {
@@ -336,6 +342,7 @@ impl State {
         parameters: &[ParameterInput],
     ) -> bool {
         !self.schema_after_awaits_reopen()
+            && !self.saved_query_uses_inert_sql_view(target)
             && !self.query_design_visible()
             && !self.query_design_results_visible()
             && !self.query_design.is_dirty()

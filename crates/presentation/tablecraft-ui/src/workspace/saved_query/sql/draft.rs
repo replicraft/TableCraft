@@ -1,4 +1,5 @@
 use super::super::SavedQueryTarget;
+use crate::workspace::query_creation::QueryCreationBodyKind;
 use crate::workspace::{objects::memory::Counter, query::parameters::copy_text};
 
 /// Host-reported eligibility observation, without an editing capability.
@@ -69,6 +70,7 @@ pub(super) struct Pending {
 
 pub(in crate::workspace) struct Draft {
     pub(super) target: SavedQueryTarget,
+    pub(super) body_kind: Option<QueryCreationBodyKind>,
     pub(super) original: Option<String>,
     pub(super) proposed: String,
     pub(super) revision: u64,
@@ -93,12 +95,14 @@ impl Draft {
         target: SavedQueryTarget,
         sql: &str,
         revision: u64,
+        body_kind: QueryCreationBodyKind,
     ) -> Option<Self> {
         // NO_CLONE: The saved baseline and independently editable authored text
         // have different mutation lifetimes. Their bounded copies retain exact
         // source text; normal fresh inspection supplies actual eligibility.
         Some(Self {
             target,
+            body_kind: Some(body_kind),
             original: Some(copy_text(sql)?),
             proposed: copy_text(sql)?,
             revision,
@@ -112,6 +116,7 @@ impl Draft {
     pub(super) fn new(target: SavedQueryTarget) -> Self {
         Self {
             target,
+            body_kind: None,
             original: None,
             proposed: String::new(),
             revision: 0,
@@ -120,6 +125,10 @@ impl Draft {
             pending: None,
             error: None,
         }
+    }
+
+    pub(in crate::workspace) fn is_created_update(&self) -> bool {
+        self.body_kind == Some(QueryCreationBodyKind::Update)
     }
 
     pub(in crate::workspace) fn text_capacity(&self) -> usize {

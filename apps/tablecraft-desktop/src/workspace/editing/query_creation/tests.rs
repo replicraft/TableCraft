@@ -4,6 +4,7 @@ mod failures;
 mod initialization;
 mod local_select;
 mod unsupported;
+mod update;
 
 use crate::workspace::{
     Desktop,

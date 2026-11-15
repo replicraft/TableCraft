@@ -23,6 +23,32 @@ pub enum SavedQuerySqlView {
 }
 
 impl State {
+    /// Only the actual acknowledged creation fact selects this inert route.
+    /// An unavailable editor observation or authored SQL cannot invent it.
+    pub fn saved_query_uses_inert_sql_view(&self, target: &SavedQueryTarget) -> bool {
+        self.saved_sql_target_active(target)
+            && self
+                .saved_query
+                .sql
+                .as_ref()
+                .is_some_and(|draft| draft.target == *target && draft.is_created_update())
+    }
+
+    /// Select the accepted UPDATE's SQL presentation after exact CloseSave
+    /// completion has first had the opportunity to retire its source owner.
+    /// This keeps authored text, epoch, typed model and all native authority separate.
+    pub fn show_created_query_sql_view(&mut self, target: &SavedQueryTarget) -> bool {
+        if self.busy
+            || !self.object_switch_ready()
+            || !self.saved_query_uses_inert_sql_view(target)
+            || !self.query_design.select_created_sql_view()
+        {
+            return false;
+        }
+        self.select_view(DocumentView::Query);
+        true
+    }
+
     /// Stored SQL inspection never supersedes a visible typed Design model.
     /// Its existing SQL View command must first use the checked Build owner.
     pub fn can_open_saved_query_sql(&self, target: &ObjectTarget) -> bool {

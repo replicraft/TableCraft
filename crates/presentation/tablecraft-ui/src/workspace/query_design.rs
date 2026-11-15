@@ -869,6 +869,18 @@ impl QueryDesign {
                 .is_none_or(|session| session.pending.is_none() && !session.add_tables)
     }
 
+    /// A guarded creation has accepted the model baseline. Selecting SQL
+    /// presentation retains the typed model and its exact freshness revision.
+    pub(in crate::workspace) fn select_created_sql_view(&mut self) -> bool {
+        if !self.can_open_sql_view() || !self.saved_baseline_current() {
+            return false;
+        }
+        if let Some(session) = &mut self.session {
+            session.mode = Mode::Sql;
+        }
+        true
+    }
+
     pub(in crate::workspace) fn stored_sql_view_ready(&self) -> bool {
         self.session
             .as_ref()

@@ -2,8 +2,8 @@
 use super::super::save_outcome;
 use crate::workspace::{Desktop, PendingOperation, request_read};
 use std::sync::Arc;
-use tablecraft_runtime::{Command, QueryCreationStorageChange};
-use tablecraft_ui::{Database, EditSaveOutcome, QueryCreationCatalogChange};
+use tablecraft_runtime::{Command, QueryCreatedBodyKind, QueryCreationStorageChange};
+use tablecraft_ui::{Database, EditSaveOutcome, QueryCreationBodyKind, QueryCreationCatalogChange};
 
 impl Desktop {
     pub(in crate::workspace) fn reopen_query_creation(&mut self) {
@@ -99,6 +99,10 @@ impl Desktop {
         let Some(witness) = host.witness.as_ref() else {
             return;
         };
+        let body_kind = match witness.body_kind() {
+            QueryCreatedBodyKind::Read => QueryCreationBodyKind::Read,
+            QueryCreatedBodyKind::Update => QueryCreationBodyKind::Update,
+        };
         let storage = match witness.storage_change() {
             QueryCreationStorageChange::Existing => QueryCreationCatalogChange::ExistingTables,
             QueryCreationStorageChange::Initialized { .. } => {
@@ -114,7 +118,7 @@ impl Desktop {
         let revision = database.document_revision;
         if !self
             .state
-            .resolve_query_creation_reopen(status, database, created, storage)
+            .resolve_query_creation_reopen(status, database, created, body_kind, storage)
         {
             let Some(host) = self.editing.query_creation.as_mut() else {
                 self.state.error = Some(self.state.localizer.text("objects-open-refused"));
@@ -147,6 +151,18 @@ impl Desktop {
         if let Some(tab) = close_tab {
             self.close_object(tab);
             self.resume_after_query_definition = true;
+        } else if body_kind == QueryCreationBodyKind::Update {
+            let Some(target) = self.state.selected_saved_target() else {
+                return;
+            };
+            // NO_CLONE: The inert inspection command independently owns its
+            // exact target while the created saved editor retains its identity.
+            let target = target.clone();
+            if self.state.show_created_query_sql_view(&target) {
+                self.inspect_saved_query_sql(target);
+            } else {
+                self.state.error = Some(self.state.localizer.text("objects-open-refused"));
+            }
         } else if let Some(open) = self.state.active_object_load() {
             self.load_object(open);
         }

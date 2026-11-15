@@ -3,7 +3,9 @@
 use super::state;
 use crate::workspace::objects::MAX_RETAINED_BYTES;
 use crate::workspace::saved_query::sql::draft::{Draft, EligibilityObservation};
-use crate::{SavedQuerySqlEligibility, SavedQuerySqlError, SavedQueryTarget, State};
+use crate::{
+    QueryCreationBodyKind, SavedQuerySqlEligibility, SavedQuerySqlError, SavedQueryTarget, State,
+};
 
 const AUTHORED: &str = " select  99 AS Answer;\n";
 const STORED: &str = "SELECT 99 AS [Answer];";
@@ -20,7 +22,8 @@ fn created() -> State {
     let (mut state, target) = state();
     // Install only the source-neutral presentation produced by Created. This
     // supplies no capability and deliberately remains Unavailable throughout.
-    state.saved_query.sql = Some(Draft::created(target, AUTHORED, 14).unwrap());
+    state.saved_query.sql =
+        Some(Draft::created(target, AUTHORED, 14, QueryCreationBodyKind::Read).unwrap());
     state
 }
 

@@ -12,8 +12,8 @@ use crate::workspace::{
     saved_query::SavedQueryState,
 };
 use crate::{
-    Database, QueryCreationCatalogChange, QueryCreationRequest, QueryCreationSaveIdentity,
-    SavedQueryTarget,
+    Database, QueryCreationBodyKind, QueryCreationCatalogChange, QueryCreationRequest,
+    QueryCreationSaveIdentity, SavedQueryTarget,
 };
 use std::sync::atomic::Ordering;
 
@@ -103,6 +103,7 @@ impl State {
         identity: QueryCreationSaveIdentity,
         fresh: Database,
         created: SavedQueryTarget,
+        body_kind: QueryCreationBodyKind,
         storage: QueryCreationCatalogChange<'_>,
     ) -> bool {
         let Some(request) = self.query_creation_reopen_request(identity) else {
@@ -126,7 +127,7 @@ impl State {
         {
             return false;
         }
-        let Some(prepared) = prepare(self, &request, &fresh, created) else {
+        let Some(prepared) = prepare(self, &request, &fresh, created, body_kind) else {
             return false;
         };
         publish(self, prepared, fresh)
@@ -231,6 +232,7 @@ fn prepare(
     request: &QueryCreationRequest,
     fresh: &Database,
     created: SavedQueryTarget,
+    body_kind: QueryCreationBodyKind,
 ) -> Option<Prepared> {
     let saved_copy = request.source.is_some();
     let extra_design = saved_copy
@@ -295,8 +297,12 @@ fn prepare(
     else {
         return None;
     };
-    let mut saved =
-        SavedQueryState::created(created, &request.sql, request.text_revision.checked_add(1)?)?;
+    let mut saved = SavedQueryState::created(
+        created,
+        &request.sql,
+        request.text_revision.checked_add(1)?,
+        body_kind,
+    )?;
     saved.design = std::mem::take(&mut restored.design);
     if !saved.design.resolve_saved_text(request.text_revision) {
         if request.design_revision.is_some() {

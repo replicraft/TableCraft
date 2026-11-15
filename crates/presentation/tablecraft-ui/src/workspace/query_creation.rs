@@ -24,6 +24,14 @@ pub enum QueryCreationCatalogChange<'a> {
     InitializedQueries { storage: &'a str },
 }
 
+/// Actual created definition family supplied after guarded native publication.
+/// This selects presentation only; it never grants retrieval or action authority.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QueryCreationBodyKind {
+    Read,
+    Update,
+}
+
 /// The submitted editor snapshot. Native source and SQL qualification remain host-owned.
 #[derive(Debug, PartialEq, Eq)]
 pub struct QueryCreationRequest {

@@ -1,6 +1,7 @@
 //! Source-neutral authored input for a same-document row-action refresh.
 use super::SavedQuerySqlEligibility;
 use super::draft::{Draft, EligibilityObservation};
+use crate::workspace::query_creation::QueryCreationBodyKind;
 use crate::workspace::{
     objects::memory::Counter,
     query::parameters::copy_text,
@@ -9,6 +10,7 @@ use crate::workspace::{
 
 pub(in crate::workspace) struct Inputs {
     target: SavedQueryTarget,
+    body_kind: Option<QueryCreationBodyKind>,
     original: Option<String>,
     proposed: String,
     revision: u64,
@@ -83,6 +85,7 @@ impl Inputs {
                 object_id: draft.target.object_id,
                 name: copy_text(&draft.target.name).ok_or(CaptureError::Allocation)?,
             },
+            body_kind: draft.body_kind,
             original: copy_optional(&draft.original)?,
             proposed: copy_text(&draft.proposed).ok_or(CaptureError::Allocation)?,
             revision: draft.revision,
@@ -113,6 +116,7 @@ impl Inputs {
                 document_revision: target.document_revision,
                 ..self.target
             },
+            body_kind: self.body_kind,
             original: self.original,
             proposed: self.proposed,
             revision: self.revision,

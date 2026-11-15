@@ -30,6 +30,11 @@ impl Desktop {
             return;
         }
 
+        if self.state.saved_query_uses_inert_sql_view(&target) {
+            self.inspect_saved_query_sql(target);
+            return;
+        }
+
         let Some(request_id) = request_read(
             Command::InspectSavedQuery {
                 target: runtime_target(&target),

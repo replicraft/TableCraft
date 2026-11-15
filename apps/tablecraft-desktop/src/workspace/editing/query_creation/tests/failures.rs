@@ -42,7 +42,7 @@ pub(super) fn review(
     }
 }
 
-fn report(harness: &Harness<'_, Desktop>) -> SaveReport {
+pub(super) fn report(harness: &Harness<'_, Desktop>) -> SaveReport {
     let deadline = Instant::now() + Duration::from_secs(10);
     loop {
         assert!(
