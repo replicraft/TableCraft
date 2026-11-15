@@ -1,4 +1,5 @@
 //! The published binary speaks MCP over real stdio and uses the native creation actor.
+#[path = "stdio/query_creation.rs"]
 mod query_creation;
 use serde_json::{Value, json};
 use std::{
