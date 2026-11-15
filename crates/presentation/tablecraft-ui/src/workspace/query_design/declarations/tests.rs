@@ -52,6 +52,7 @@ fn long(harness: &mut Harness<'_, (State, Vec<Action>)>, index: usize) {
     harness.run_steps(2);
     harness.get_by_label("Long Integer").click();
     harness.run_steps(3);
+    assert!(!egui::Popup::is_any_open(&harness.ctx));
 }
 
 fn raw(state: &State) -> &Editor {

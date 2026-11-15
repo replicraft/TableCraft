@@ -8,7 +8,7 @@ use std::borrow::Cow;
 use tablecraft_builders::query::MAX_DESIGN_TEXT_BYTES;
 use tablecraft_sql::ParseLimits;
 
-const DIALOG_WIDTH: f32 = 440.0;
+const DIALOG_WIDTH: f32 = 400.0;
 const NAME_WIDTH: f32 = 240.0;
 const TYPE_WIDTH: f32 = 150.0;
 const ROW_HEIGHT: f32 = 21.0;
@@ -106,30 +106,32 @@ impl State {
 fn table(ui: &mut Ui, editor: &Editor, initial: bool, owns: bool) -> (Vec<Edit>, bool) {
     let mut edits = Vec::new();
     let mut rejected = false;
-    Grid::new("query_parameter_headers")
+    let header = Grid::new("query_parameter_headers")
         .num_columns(2)
+        .spacing([4.0, 0.0])
         .show(ui, |ui| {
             ui.add_sized(
                 [NAME_WIDTH, ROW_HEIGHT],
-                egui::Label::new(tr(ui, "qbe-parameter-name")),
+                egui::Label::new(tr(ui, "qbe-parameter-name")).halign(egui::Align::LEFT),
             );
             ui.add_sized(
                 [TYPE_WIDTH, ROW_HEIGHT],
-                egui::Label::new(tr(ui, "qbe-parameter-data-type")),
+                egui::Label::new(tr(ui, "qbe-parameter-data-type")).halign(egui::Align::LEFT),
             );
             ui.end_row();
         });
+    declaration_grid(ui, header.response.rect, 1);
     let height = (VISIBLE_ROWS as f32 * ROW_HEIGHT)
         .min((ui.ctx().content_rect().height() - 200.0).max(60.0));
     ScrollArea::vertical()
         .max_height(height)
         .min_scrolled_height(height)
         .show(ui, |ui| {
-            Grid::new("query_parameter_cells")
+            let visible = (editor.rows.len() + 1).max(VISIBLE_ROWS);
+            let grid = Grid::new("query_parameter_cells")
                 .num_columns(2)
                 .spacing([4.0, 0.0])
                 .show(ui, |ui| {
-                    let visible = (editor.rows.len() + 1).max(VISIBLE_ROWS);
                     for index in 0..visible {
                         if index <= editor.rows.len() && index < ParseLimits::MAX_PARAMETERS {
                             rejected |= row(ui, editor, index, initial, owns, &mut edits);
@@ -140,8 +142,21 @@ fn table(ui: &mut Ui, editor: &Editor, initial: bool, owns: bool) -> (Vec<Edit>,
                         ui.end_row();
                     }
                 });
+            declaration_grid(ui, grid.response.rect, visible);
         });
     (edits, rejected)
+}
+
+fn declaration_grid(ui: &Ui, rect: egui::Rect, rows: usize) {
+    let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
+    let row_height = rect.height() / rows as f32;
+    for row in 0..=rows {
+        ui.painter()
+            .hline(rect.x_range(), rect.top() + row as f32 * row_height, stroke);
+    }
+    for x in [rect.left(), rect.left() + NAME_WIDTH + 2.0, rect.right()] {
+        ui.painter().vline(x, rect.y_range(), stroke);
+    }
 }
 
 fn row(
@@ -205,6 +220,7 @@ fn row(
                         cell: Cell::DataType,
                         text: String::from(sql),
                     });
+                    ui.close();
                 }
             }
         });

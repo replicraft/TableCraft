@@ -43,12 +43,14 @@ pub(super) fn prepare(harness: &mut Harness<'_, Preview>, mode: &str) {
     let short_text = harness.state().state().localizer.text("qbe-parameter-text");
     harness.get_by_label(&short_text).click_accesskit();
     harness.run_steps(SETTLE_STEPS);
+    assert!(!egui::Popup::is_any_open(&harness.ctx));
 
     if mode == "types" {
         harness
             .get_by_role_and_label(Role::ComboBox, &data_type)
             .click_accesskit();
         harness.run_steps(SETTLE_STEPS);
+        assert!(egui::Popup::is_any_open(&harness.ctx));
     }
     // Remove the pointer so a tooltip cannot obscure the declaration/menu.
     harness.remove_cursor();
