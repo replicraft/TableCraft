@@ -12,9 +12,11 @@ use crate::{
     display::Presentation,
     document::Document,
 };
-use tablecraft_access::{NativeSource, SavedQuerySqlEditError, SavedRead};
+use tablecraft_access::{NativeSource, SavedQueryInspection, SavedQuerySqlEditError};
 #[cfg(feature = "ace16-create")]
-use tablecraft_access::{SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError};
+use tablecraft_access::{
+    SavedRead, SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
+};
 use tablecraft_expressions::functions::dates::clock::Clock;
 use tablecraft_sql::ParseLimits;
 use thiserror::Error;
@@ -108,10 +110,15 @@ impl Document {
         target: &SavedQueryTarget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Response, Error> {
-        let saved = self.read_query_sql_target(target, cancelled)?;
+        let saved = self.inspect_query_sql_target(target, cancelled)?;
         let mut output = Presentation::new(cancelled);
         let sql = display::query(saved.query(), &mut output)?;
-        let eligibility = platform::query_sql::eligibility(self, target, &sql, cancelled)?;
+        let eligibility = match saved {
+            SavedQueryInspection::Read(_) => {
+                platform::query_sql::eligibility(self, target, &sql, cancelled)?
+            }
+            SavedQueryInspection::Update(_) => QuerySqlEligibility::Unavailable,
+        };
         check(cancelled)?;
         Ok(Response::QuerySqlDraft {
             draft: QuerySqlDraft {
@@ -155,6 +162,25 @@ impl Document {
         platform::query_sql::review(self, target, original_sql, proposed_sql, clock, cancelled)
     }
 
+    fn inspect_query_sql_target(
+        &mut self,
+        target: &SavedQueryTarget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<SavedQueryInspection, Error> {
+        check(cancelled)?;
+        if target.document_revision != self.revision {
+            return Err(Error::StaleSavedQuery);
+        }
+        let mut source = NativeSource::new(&mut self.source, SCOPE, budget(), cancelled)?;
+        let saved = source.inspect_saved_query(&target.name, ParseLimits::default())?;
+        let object = saved.definition().object();
+        if object.id().as_u128() != target.object_id || object.name().as_str() != target.name {
+            return Err(Error::StaleSavedQuery);
+        }
+        Ok(saved)
+    }
+
+    #[cfg(feature = "ace16-create")]
     fn read_query_sql_target(
         &mut self,
         target: &SavedQueryTarget,
