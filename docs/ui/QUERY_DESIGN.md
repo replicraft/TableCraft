@@ -11,7 +11,8 @@ model or historical Design datasheet remains. Such cached rows cannot select tha
 old model for saving newer SQL.
 
 Save builds first and retains Design mode. Scratch Save then requests a name;
-ordinary saved Design Save uses the existing qualified expression-edit review.
+ordinary saved SELECT Design Save uses its positively selected qualified
+expression-edit or SELECT-replacement review.
 Save As creates from current authored SQL. Successful scratch creation rebinds
 the same tab to the actual saved identity; saved Save As keeps the original dirty
 source and opens a distinct created tab. Build alone never marks a changed query
@@ -26,14 +27,11 @@ hidden Design; Design Close-Save first builds its current model. Explicit Discar
 drops the exact owner without treating an unbuilt model as saved. Stale choices
 cannot discard newer edits. Cancelled naming, unsupported admission or a failed
 save cannot arm a later unrelated Save to close the tab or resume deferred Open/Exit.
-The added native Local creation route can persist a checked one-table Design
-containing direct fields or the source-card wildcard, preserving a wildcard rather
-than expanding current fields. The [local workflow checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
-records actual Add Tables, field/wildcard selection, Build, Name Cancel, save,
-ACK, full-image reopen and saved Run. Read/designer
-support for computed columns, joins, criteria, Totals and parameters does not make
-those models persistable through this route. Ordinary existing-query Save keeps
-its separate actual TCQE admission.
+Checked SELECT creation and replacement retain their own native source and
+serializer restrictions. The [local workflow checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
+is historical evidence for the direct-field/wildcard route; it does not qualify
+the newer UPDATE authoring slice. UPDATE QueryDef Save and Save As remain
+unsupported: executing a row action does not persist its query definition.
 See [saved-query editing](../application/SAVED_QUERY_EDITING.md) for current native
 source/serializer restrictions and the source-pinned GUI lifecycle record.
 Native saved-SQL review diagnostics are visible in Design and Results as well as
@@ -41,7 +39,7 @@ SQL View, without changing that writer's alias/model eligibility. Created querie
 obtain ordinary edit eligibility from real Runtime inspection. Its canonical stored
 comparison text never replaces authored SQL, advances its epoch or changes Design.
 
-Scratch and saved-query objects have a bounded visual SELECT designer. Each
+Scratch and saved-query objects have a bounded visual SELECT and UPDATE designer. Each
 retains its own authoring SQL, Design draft and revision; changing views or
 building SQL does not itself change a stored definition.
 The headless `tablecraft-builders::query` module owns the design model, expression
@@ -74,7 +72,7 @@ control remain in its context menu; the separate alias control is disabled while
 a raw Field edit owns the input. Explicit source-field joins retain
 their two source identities, join kind and field names.
 
-SQL View explicitly builds the current draft. Run explicitly builds and then
+SQL View explicitly builds the current draft. SELECT Run explicitly builds and
 executes the returned canonical SQL through the existing read-only query service.
 Run displays Datasheet results for the owning scratch or saved Design object. A pending or failed run
 retains previous results with a qualification message; it never treats those
@@ -103,6 +101,36 @@ Switching existing SQL to Design explicitly imports it. Unsupported or
 nonrepresentable clauses refuse with a visible diagnosis while preserving the
 original SQL, prior draft and previous results. Import is not permission to
 execute the query. Inspecting a saved query remains inert and separate.
+
+## UPDATE design and reviewed execution
+
+The Query Type group switches the current editor between Select and Update.
+UPDATE shows Field, Table, Update To, Criteria and OR rows; Sort and Show remain
+dormant SELECT choices. Assignment text also survives a switch back to SELECT.
+An empty Update To cell supplies no assignment; `NULL` is an explicit expression.
+Targets resolve against actual source metadata, and duplicate, ambiguous or
+non-field targets refuse. Assignment expressions, parameters, joins and criteria
+use the existing SQL owners rather than a separate UI grammar.
+
+Conversion to UPDATE is unavailable with Totals, a non-All Return/uniqueness
+predicate, nondefault Total roles or unresolved raw editor input. UPDATE does not
+expose SELECT-only Return, Totals or uniqueness changes. These are current editor
+limits, not a claim of complete Access conversion behavior.
+
+UPDATE Run performs checked Build and retains Design mode. Its exact submitted
+draft, authored SQL epoch and object/document ownership continue through the
+existing parameter prompt, consuming native review and matched/changed No/Yes
+confirmation. Prompt Cancel and No perform no write. Later edits invalidate stale
+inspection/review actions; failed work retains prior results and authored input.
+Yes uses the existing SaveWorker custody and ACK lifecycle. After ACK, Desktop
+performs an ordinary fresh Open and restores the actual scratch or saved Design
+source without replaying the action or marking its definition saved. This is not
+the sealed full-AFTER QueryDef reopen API.
+
+Native profile, program, constraint and resource admission remains authoritative.
+Persisting UPDATE QueryDefs, other action-query designers and Windows interaction
+parity remain gaps. The UPDATE functional and offscreen render qualification is
+pending for the current source; no earlier SELECT checkpoint establishes it.
 
 ## Return and uniqueness properties
 
@@ -313,9 +341,9 @@ to happen automatically during restoration.
 
 ## Current limits and visual evidence
 
-This is a SELECT designer, not a saved-query editor or a schema designer. It does
-not provide action-query authoring, dynamic pivot design or arbitrary SQL round
-trips. Grouping follows the bounded Total-role and clause rules above.
+This bounded editor supports SELECT and reviewed UPDATE row actions. It does
+not persist UPDATE QueryDefs or provide other action-query designers, dynamic
+pivot design, schema design or arbitrary SQL round trips. Grouping follows the bounded Total-role and clause rules above.
 Unsupported shapes remain available in SQL View
 through the existing explicit query profile. Native query admission may reject a
 design that can be represented syntactically.
@@ -354,3 +382,12 @@ source layout, but do not show the Total row or its complete dropdown. Its row
 placement and popup presentation are adaptations pending a corresponding Access
 capture. Datasheet Totals images do not qualify that separate query-design
 surface. No new native-window, dark-mode or Windows comparison is claimed here.
+
+The `query-design-update` scene uses the same normal-host widgets and inert
+builder facts. Its Update To/Criteria row organization follows Microsoft's
+[347×90 UPDATE grid illustration](https://support.microsoft.com/en-us/access/media/acquerywithupdatecriterion.gif),
+locally opened and pinned in the private reference evidence. That crop has no
+Sort/Show rows and supplies no complete modern Ribbon, German, dark-theme or
+confirmation-dialog reference. Those surfaces remain adaptations. Offscreen
+1280×820 at scale 1× on the rendered platform is presentation evidence only;
+it does not establish Windows/Access behavior or native write qualification.

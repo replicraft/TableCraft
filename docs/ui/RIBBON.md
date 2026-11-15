@@ -11,7 +11,7 @@ interaction compatibility are separate claims.
 | --- | --- | --- |
 | Home | Views, Clipboard, Sort & Filter, Records, Find, Text Formatting, Zoom | Retained Home capture guides layout and command order. Working commands use current services; unavailable formatting and group launchers are disabled previews. |
 | Table Design | Views, Tools, Show/Hide, Field/Record/Table Events, Relationships | Retained Table Design capture guides the visible strip. Primary Key selects/toggles one supported field in the unsaved manual draft; Insert Rows opens a pending ordinary declaration before the selected unsaved field, and Delete Rows opens the guarded draft-field confirmation. Existing generated ID remains protected. Persisted schema alteration and macro commands remain disabled. |
-| Query Design | Views, Results, Query Type, Query Setup, Show/Hide | Published command procedures and the actual Query Setup crop guide the groups. No complete modern Ribbon capture is retained. Query types and setup options beyond the existing editor are disabled previews. |
+| Query Design | Views, Results, Query Type, Query Setup, Show/Hide | Published command procedures and the actual Query Setup crop guide the groups. No complete modern Ribbon capture is retained. Select and Update use the actual bounded editor; other query types and setup options beyond it remain disabled previews. |
 | Create | Templates, Tables, Queries, Forms, Reports, Macros & Code | Table opens a Datasheet draft for a host-qualified canonical blank or admitted populated source. Table Design separately opens an empty manual Design draft for a host-qualified blank or populated source, including keyless-only append capacity. Other unavailable commands remain disabled. The published Access 2010 Create crop supplies selected visual evidence; exact release-specific layout remains unqualified. |
 | External Data | Import & Link, Export | Disabled provider, saved-task and export previews. No new provider or export operation is implemented by this strip. |
 | Database Tools | Tools, Relationships, Analyze, Move Data, Add-ins | Disabled previews; exact release-specific density remains provisional. |
@@ -252,3 +252,18 @@ captures for the uncaptured tabs remain unfinished. The unavailable controls are
 for layout review while preserving explicit implementation boundaries. See the
 [visual references](VISUAL_REFERENCES.md) and [presentation review](PRESENTATION_PREVIEW.md)
 for observed captures, render dimensions and actual checks.
+
+## Query Design UPDATE commands — qualification pending
+
+Select and Update in Query Type switch the actual current Design operation.
+UPDATE replaces the lower Sort/Show rows with Update To while preserving dormant
+SELECT choices. Return, Totals and uniqueness controls cannot change an UPDATE;
+unsupported conversion inputs leave Update disabled. Run uses checked Build,
+parameter acquisition and the existing consuming row-action review/No/Yes flow,
+not immediate execution from the Ribbon. Native admission remains final.
+
+UPDATE definition Save/Save As is not implemented. A successful row action does
+not save the QueryDef, replay on reopen or certify broader action-query support.
+The full normal Ribbon remains visible. The Microsoft UPDATE grid crop establishes
+row organization only; complete modern Ribbon, German and dark UPDATE references
+are not retained. Current UPDATE interaction and render qualification is pending.
