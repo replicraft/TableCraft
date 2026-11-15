@@ -2,6 +2,7 @@
 mod design;
 mod failures;
 mod initialization;
+mod local_select;
 mod unsupported;
 
 use crate::workspace::{

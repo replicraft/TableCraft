@@ -13,7 +13,7 @@ use egui_kittest::{
 };
 use tablecraft_ui::ObjectKind;
 
-fn design(harness: &mut Harness<'_, Desktop>) {
+pub(super) fn design(harness: &mut Harness<'_, Desktop>) {
     harness
         .get_by_role_and_label(Role::Button, "View")
         .click_accesskit();
