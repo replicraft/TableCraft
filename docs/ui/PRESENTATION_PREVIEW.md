@@ -1,5 +1,26 @@
 # Presentation preview
 
+## Parameter prompt footer — 15 November 2026
+
+The shared parameter dialog now uses equal-width OK/Cancel buttons, expanding
+both for translated labels. The directly opened Microsoft parameter-dialog image
+shows the corresponding footer composition; its application version, platform
+and scale are unknown. No exact screenshot pixel size or default-key behavior is
+inferred. Explicit NULL, VALUE type selection and validation remain unchanged.
+
+The [source-pinned record](../../tests/results/queries/parameter-footer-surfaces-2026-11-15.json)
+passes strict UI/testkit checks, 21 existing parameter tests and two independent
+raw replacement-fixture tests. Four normal-host English/German light/dark frames
+were rendered and directly reviewed at 1280×820 logical/pixel dimensions, scale 1,
+on macOS 14.7.2 ARM64 with requested Metal. Actual adapter metadata is not exported.
+The initial sandbox adapter failure remains recorded separately from the passing
+windowless local-GPU run. No native application windows opened.
+
+These inert VALUE-parameter previews qualify footer presentation only. Actual
+saved UPDATE Run retains its separate behavioral checkpoint; Access SQL View,
+UPDATE warning/default, ACK and restored-SQL reference captures are unavailable.
+
+
 ## Query Field aliases — 13 November 2026
 
 The existing `query-design-totals` scene now displays the actual retained

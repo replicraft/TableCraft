@@ -1,0 +1,320 @@
+{
+  "date": "2026-11-15",
+  "scope": "Shared parameter prompt equal-width footer; independent same-ID SELECT/UPDATE raw replacement oracles.",
+  "source_commit": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+  "source_tree": "af6666f9f01c8c204e396edfe8feca35b6e31876",
+  "platform": "macOS 14.7.2 ARM64",
+  "checks": [
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-testkit",
+        "--all-targets",
+        "--all-features",
+        "--release",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 26.62,
+      "log": ".cache/parameter-footer-strict-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-strict-20261115.log",
+        "bytes": 3534,
+        "sha256": "9269b414a16cc0145bc0b9928b32fc8627e5670c9cc1d3b13af10ee523f47f0e"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "parameters",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ui",
+        "--lib",
+        "--all-features",
+        "parameters",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "returncode": 0,
+      "seconds": 64.73,
+      "log": ".cache/parameter-footer-parameters-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-parameters-20261115.log",
+        "bytes": 6061,
+        "sha256": "46d8482bb58903b2b7c858edb9491fd191f5011a6bb674f0c27a2efe443f2f2e"
+      },
+      "test_summaries": [
+        "test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 803 filtered out; finished in 0.21s"
+      ]
+    },
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "raw-replacements",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-testkit",
+        "--lib",
+        "--all-features",
+        "fixtures::access::saved_queries::creation::replacement::update::tests",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "returncode": 0,
+      "seconds": 50.44,
+      "log": ".cache/parameter-footer-raw-replacements-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-raw-replacements-20261115.log",
+        "bytes": 2267,
+        "sha256": "861e19e418cd454c6a075c4c816be2e2e7386df21777c43a97904d1a20f595cb"
+      },
+      "test_summaries": [
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "renderer",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "tablecraft-ui",
+        "--example",
+        "render_preview",
+        "--all-features",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "returncode": 0,
+      "seconds": 20.01,
+      "log": ".cache/parameter-footer-renderer-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-renderer-20261115.log",
+        "bytes": 177,
+        "sha256": "03a19fd9f16f0ca37e1852b59473cb1a586db0fc2c9e322ed80eb1e0f15a3cb3"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "render-en-US-light",
+      "command": [
+        "target/release/examples/render_preview"
+      ],
+      "render_settings": {
+        "TABLECRAFT_PREVIEW_DIR": ".cache/parameter-footer-frames-20261115",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_SCENE": "saved-parameters",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1"
+      },
+      "returncode": 101,
+      "seconds": 0.51,
+      "log": ".cache/parameter-footer-render-en-US-light-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-render-en-US-light-20261115.log",
+        "bytes": 306,
+        "sha256": "27a65dfb1aadfc3e294ca1a09a16d6e831d5eaff7fbf49e96ba61391239e0d43"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "render-en-US-light",
+      "command": [
+        "target/release/examples/render_preview"
+      ],
+      "render_settings": {
+        "TABLECRAFT_PREVIEW_DIR": ".cache/parameter-footer-frames-20261115",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_SCENE": "saved-parameters",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1"
+      },
+      "returncode": 0,
+      "seconds": 0.16,
+      "log": ".cache/parameter-footer-render-available-en-US-light-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-render-available-en-US-light-20261115.log",
+        "bytes": 73,
+        "sha256": "83b8b877a9175e85acbd7936c8b0b1e9814343bf35f80767e134bb79219d7aeb"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "render-en-US-dark",
+      "command": [
+        "target/release/examples/render_preview"
+      ],
+      "render_settings": {
+        "TABLECRAFT_PREVIEW_DIR": ".cache/parameter-footer-frames-20261115",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_SCENE": "saved-parameters",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1"
+      },
+      "returncode": 0,
+      "seconds": 0.06,
+      "log": ".cache/parameter-footer-render-available-en-US-dark-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-render-available-en-US-dark-20261115.log",
+        "bytes": 72,
+        "sha256": "6696fcc70972d6355448a0056c664e8b864749ad36f4967d500acedbf6cdd1d9"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "render-de-light",
+      "command": [
+        "target/release/examples/render_preview"
+      ],
+      "render_settings": {
+        "TABLECRAFT_PREVIEW_DIR": ".cache/parameter-footer-frames-20261115",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_SCENE": "saved-parameters",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1"
+      },
+      "returncode": 0,
+      "seconds": 0.11,
+      "log": ".cache/parameter-footer-render-available-de-light-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-render-available-de-light-20261115.log",
+        "bytes": 70,
+        "sha256": "4d6d5e67d7bf049db8601dec76f0ec197cc25f755309acddee3f36fdd1d0c21b"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "7833b4887634eaeb2727fd7ce9145fb9eb3d0366",
+      "job": "render-de-dark",
+      "command": [
+        "target/release/examples/render_preview"
+      ],
+      "render_settings": {
+        "TABLECRAFT_PREVIEW_DIR": ".cache/parameter-footer-frames-20261115",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_SCENE": "saved-parameters",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1"
+      },
+      "returncode": 0,
+      "seconds": 0.06,
+      "log": ".cache/parameter-footer-render-available-de-dark-20261115.log",
+      "artifact": {
+        "path": ".cache/parameter-footer-render-available-de-dark-20261115.log",
+        "bytes": 69,
+        "sha256": "97f342338c0850c44174ca775e122a1d8b1777ead38457a6f7cb9fbbd003659d"
+      },
+      "test_summaries": []
+    }
+  ],
+  "reference": {
+    "url": "https://support.microsoft.com/en-us/access/media/ac-enterparametervaluedialogbox.jpg",
+    "sha256": "cd54cd50aa01ee70a7ab578db15299cb7f0e1b24722326893eeb810f4c18d5d9",
+    "dimensions": [
+      233,
+      123
+    ],
+    "inspection": "Opened directly; application version, platform and scale unknown. Literal label/input and roughly equal OK/Cancel footer observed; no exact pixel-size or keyboard-default inference."
+  },
+  "frames": [
+    {
+      "artifact": {
+        "path": ".cache/parameter-footer-frames-20261115/de-dark-saved-parameters.png",
+        "bytes": 163584,
+        "sha256": "01095276ce179f9de4c43b31a17097afc5926cdf3a5ca74ef19fb83efb3b4381"
+      },
+      "inspection": "Directly viewed: equal-width OK/Cancel, labels contained, footer right aligned, full normal-host Ribbon retained with horizontal scrolling as needed."
+    },
+    {
+      "artifact": {
+        "path": ".cache/parameter-footer-frames-20261115/de-light-saved-parameters.png",
+        "bytes": 146035,
+        "sha256": "9896489ecd2c4d1f74ca89fe79830b23c8605ddb9ecdd68c4cc14d5de47d5b97"
+      },
+      "inspection": "Directly viewed: equal-width OK/Cancel, labels contained, footer right aligned, full normal-host Ribbon retained with horizontal scrolling as needed."
+    },
+    {
+      "artifact": {
+        "path": ".cache/parameter-footer-frames-20261115/en-US-dark-saved-parameters.png",
+        "bytes": 150506,
+        "sha256": "40391ded074429b3b5ad3f4607e18a5d7aa43fefe1491c10f8720c341f28312f"
+      },
+      "inspection": "Directly viewed: equal-width OK/Cancel, labels contained, footer right aligned, full normal-host Ribbon retained with horizontal scrolling as needed."
+    },
+    {
+      "artifact": {
+        "path": ".cache/parameter-footer-frames-20261115/en-US-light-saved-parameters.png",
+        "bytes": 133947,
+        "sha256": "5276b1efc9ab661b1cbd02d42d93a48741ea714074e3b38e85a8710dcff5fc4b"
+      },
+      "inspection": "Directly viewed: equal-width OK/Cancel, labels contained, footer right aligned, full normal-host Ribbon retained with horizontal scrolling as needed."
+    }
+  ],
+  "render_scope": {
+    "host": "normal",
+    "logical_size": [
+      1280,
+      820
+    ],
+    "pixel_size": [
+      1280,
+      820
+    ],
+    "scale": 1,
+    "locales": [
+      "en-US",
+      "de"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "requested_backend": "Metal",
+    "actual_adapter": "not exported",
+    "native_windows_opened": false
+  },
+  "boundaries": [
+    "Initial sandbox render failed with No adapter found. Separate windowless local-GPU run passed; failed result remains recorded.",
+    "Frames are inert preview facts with VALUE carrier selection, not actual UPDATE execution or an Access parameter semantic comparison. Explicit NULL/type/validation controls remain present.",
+    "No Access SQL View, UPDATE warning/default, ACK or restored-SQL capture is available; these surfaces are not visually qualified.",
+    "Raw fixture tests independently check identity/dates/catalog-family/complement and retained external Memo history. They do not qualify a native replacement implementation.",
+    "The earlier full saved UPDATE Run batch has its own source-pinned record; it was not repeated for this small presentation change."
+  ]
+}
