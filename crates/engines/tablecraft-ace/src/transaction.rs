@@ -353,8 +353,9 @@ pub use intent::{
     QualifiedNativeLocalSelectQueryCreationRecovery,
 };
 
-#[cfg(feature = "ace16-create")]
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use intent::RecoverableNativeSelectQueryCreationPlan;
+#[cfg(feature = "journal")]
 pub use intent::{
     NativeSelectQueryCreationIntent, QualifiedNativeSelectQueryCreationRecovery,
     SelectQueryCreationIntentError,
