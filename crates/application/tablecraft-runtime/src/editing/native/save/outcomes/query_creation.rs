@@ -2,7 +2,7 @@
 use super::{SaveFailureKind, inspection_failure, intent_failure, qualification_failure};
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::QueryCreationError;
-use tablecraft_ace::QueryCreationIntentError;
+use tablecraft_ace::{LocalSelectQueryCreationIntentError, QueryCreationIntentError};
 
 #[cfg(feature = "ace16-create")]
 pub(super) fn native(error: &QueryCreationError) -> Option<SaveFailureKind> {
@@ -19,6 +19,17 @@ pub(super) fn intent(error: &QueryCreationIntentError) -> Option<SaveFailureKind
         #[cfg(feature = "ace16-create")]
         QueryCreationIntentError::Native(error) => native(error),
         QueryCreationIntentError::Proof(error) => qualification_failure(error),
+        _ => None,
+    }
+}
+
+pub(super) fn local_intent(error: &LocalSelectQueryCreationIntentError) -> Option<SaveFailureKind> {
+    match error {
+        LocalSelectQueryCreationIntentError::Inspect(error) => inspection_failure(error),
+        LocalSelectQueryCreationIntentError::Binding(error) => intent_failure(error),
+        #[cfg(feature = "ace16-create")]
+        LocalSelectQueryCreationIntentError::Native(error) => native(error),
+        LocalSelectQueryCreationIntentError::Proof(error) => qualification_failure(error),
         _ => None,
     }
 }

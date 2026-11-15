@@ -1,21 +1,21 @@
-//! Owned constant SELECT syntax into a distinct native QueryDef original.
+//! Positive owned syntax selection into distinct native QueryDef originals.
+mod constant;
+mod local;
+mod plan;
 #[cfg(test)]
 mod tests;
 
-use super::{SavedReadError, context::Context, reconstruct_saved_read, render};
-use std::io::Cursor;
+pub use plan::SavedQueryCreationPlan;
+
+use super::{SavedReadError, context::Context, render};
 use tablecraft_ace::{
-    InspectError, NativeImage, QueryAttribute, QueryCreationDefinition, QueryCreationIntentError,
-    RecoverableNativeQueryCreationPlan, read_saved_query_definition,
+    InspectError, LocalSelectQueryCreationIntentError, NativeImage, QueryCreationIntentError,
 };
-use tablecraft_core::{
-    limits::{Resource, ResourceBudget},
-    values::LegacyDateTime,
-};
+use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_sql::{
     ParseLimits,
     query::{Query, ReadBody, Statement},
-    select::{Expression, Projection, SelectPredicate},
+    select::{Select, SelectPredicate},
 };
 use thiserror::Error;
 
@@ -45,8 +45,11 @@ pub enum SavedQueryCreationError {
     /// Native declaration, original binding, source, identity or full-image proof.
     #[error(transparent)]
     Intent(#[from] QueryCreationIntentError),
-    /// The owned syntax is outside this constant-SELECT creation declaration.
-    #[error("query is outside the native constant SELECT creation profile")]
+    /// Native local declaration, source binding or complete-image proof.
+    #[error(transparent)]
+    LocalIntent(#[from] LocalSelectQueryCreationIntentError),
+    /// The owned syntax is outside the selected native creation declarations.
+    #[error("query is outside the native SELECT creation profiles")]
     Unsupported,
     /// The complete freshly reconstructed native model differs from the request.
     #[error("created query does not retain the supplied owned model")]
@@ -65,8 +68,9 @@ impl From<render::Error> for SavedQueryCreationError {
 
 /// Construct a distinct native query original from an already-owned SQL model.
 ///
-/// This first profile accepts one signed i32 integer projection with an explicit
-/// alias and no parameters, sources, clauses, modifiers or external selectors.
+/// Positively select the closed signed-LONG constant declaration or one local
+/// table with direct fields and genuine wildcards. Both refuse parameters,
+/// clauses, modifiers, computed local projections and external selectors.
 /// SQL callers pass their parsed Query; Save As callers can pass a real stored
 /// definition's reconstructed Query from the same captured image. No AST is
 /// cloned, expression evaluated, source expanded or durable namespace created.
@@ -83,60 +87,20 @@ pub fn prepare_saved_query_creation(
     native: &mut ResourceBudget,
     syntax: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
-) -> Result<RecoverableNativeQueryCreationPlan, SavedQueryCreationError> {
+) -> Result<SavedQueryCreationPlan, SavedQueryCreationError> {
     let _span = tracing::debug_span!("access.saved_query.prepare_creation").entered();
-    let mut context = Context::new(syntax, cancelled, options.limits);
-    context.check()?;
-    let (projection, alias, value) = constant(query)?;
-    context
-        .budget
-        .charge(Resource::Steps, alias.len() as u64 + 1)
-        .map_err(SavedReadError::from)?;
-    let body = render::projection(projection, &mut context)?;
-
-    let definition = QueryCreationDefinition::capture(
-        options.destination,
-        alias,
-        value,
-        options.captured_at,
-        native,
-        cancelled,
-    )
-    .map_err(QueryCreationIntentError::from)?;
-    let scope = image.catalog().catalog().scope();
-    let plan = image.plan_recoverable_query_creation(definition, native, cancelled)?;
-    context.check()?;
-    let observed = read_saved_query_definition(
-        &mut Cursor::new(plan.after_bytes()),
-        scope,
-        plan.intent().name(),
-        native,
-        cancelled,
-    )?;
-    let actual = reconstruct_saved_read(observed, options.limits, context.budget, cancelled)?;
-    context.check()?;
-    context
-        .budget
-        .charge(
-            Resource::Steps,
-            (alias.len() + body.len() + actual.definition().rows().len()) as u64 + 1,
-        )
-        .map_err(SavedReadError::from)?;
-    let column = actual
-        .definition()
-        .rows()
-        .iter()
-        .find(|row| row.attribute() == Some(QueryAttribute::Column));
-    if actual.query() != query
-        || column.and_then(|row| row.expression()) != Some(body.as_str())
-        || actual.definition().origin().native_id() != plan.native_query_id()
-    {
-        return Err(SavedQueryCreationError::Roundtrip);
+    Context::new(syntax, cancelled, options.limits).check()?;
+    let select = select(query)?;
+    if select.from.is_empty() {
+        constant::prepare(image, query, options, native, syntax, cancelled)
+            .map(SavedQueryCreationPlan::Constant)
+    } else {
+        local::prepare(image, query, select, options, native, syntax, cancelled)
+            .map(SavedQueryCreationPlan::Local)
     }
-    Ok(plan)
 }
 
-fn constant(query: &Query) -> Result<(&Projection, &str, i32), SavedQueryCreationError> {
+fn select(query: &Query) -> Result<&Select, SavedQueryCreationError> {
     if !query.parameters.is_empty() {
         return Err(SavedQueryCreationError::Unsupported);
     }
@@ -149,7 +113,6 @@ fn constant(query: &Query) -> Result<(&Projection, &str, i32), SavedQueryCreatio
     if !read.order_by.is_empty()
         || read.owner_access
         || select.predicate != SelectPredicate::All
-        || !select.from.is_empty()
         || select.selection.is_some()
         || !select.group_by.is_empty()
         || select.having.is_some()
@@ -161,15 +124,5 @@ fn constant(query: &Query) -> Result<(&Projection, &str, i32), SavedQueryCreatio
     {
         return Err(SavedQueryCreationError::Unsupported);
     }
-    let [
-        projection @ Projection::Expression {
-            expression: Expression::Integer(value),
-            alias: Some(alias),
-        },
-    ] = select.projection.as_slice()
-    else {
-        return Err(SavedQueryCreationError::Unsupported);
-    };
-    let value = i32::try_from(*value).map_err(|_| SavedQueryCreationError::Unsupported)?;
-    Ok((projection, alias.as_str(), value))
+    Ok(select)
 }

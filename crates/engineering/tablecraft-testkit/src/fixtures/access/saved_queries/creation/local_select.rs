@@ -150,6 +150,39 @@ pub fn source(case: Case, request: Request<'_>) -> Source {
         )
     };
 
+    let expected = append_local(storage_before, native_query_id, storage, request);
+
+    Source {
+        before,
+        expected,
+        native_query_id,
+        source_native_id: 7,
+        source_definition_page: 7,
+    }
+}
+
+/// Independently append to the existing storage emitted by this raw owner.
+/// The caller supplies the expected next signed identity explicitly; no native
+/// allocator, parser, creation plan or production codec authors these bytes.
+pub fn after(before: &[u8], native_query_id: i32, request: Request<'_>) -> Vec<u8> {
+    let definition = before.len() / PAGE - 2;
+    append_local(
+        Cow::Borrowed(before),
+        native_query_id,
+        QueryStorage {
+            definition,
+            data: definition + 1,
+        },
+        request,
+    )
+}
+
+fn append_local(
+    before: Cow<'_, [u8]>,
+    native_query_id: i32,
+    storage: QueryStorage,
+    request: Request<'_>,
+) -> Vec<u8> {
     let orders: Vec<_> = (1..=request.projections.len())
         .map(|ordinal| u32::try_from(ordinal).unwrap().to_be_bytes())
         .collect();
@@ -181,20 +214,12 @@ pub fn source(case: Case, request: Request<'_>) -> Source {
 
     fragments.push(group(native_query_id, 255));
 
-    let expected = append_query(
-        storage_before,
+    append_query(
+        before,
         native_query_id,
         request.destination,
         request.captured_at,
         storage,
         &fragments,
-    );
-
-    Source {
-        before,
-        expected,
-        native_query_id,
-        source_native_id: 7,
-        source_definition_page: 7,
-    }
+    )
 }

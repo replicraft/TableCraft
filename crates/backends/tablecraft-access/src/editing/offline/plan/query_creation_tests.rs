@@ -48,7 +48,7 @@ fn tcqc_data_and_version_dispatch_remain_closed_without_native_creation_authorit
         MutationIntent::decode(&raw, &mut budget(), &|| false),
         Ok(MutationIntent::QueryCreation(_))
     ));
-    raw[7] = b'2';
+    raw[7] = b'3';
     assert!(matches!(
         MutationIntent::decode(&raw, &mut budget(), &|| false),
         Err(Cause::QueryCreationIntent(

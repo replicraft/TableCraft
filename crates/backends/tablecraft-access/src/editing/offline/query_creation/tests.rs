@@ -5,7 +5,7 @@ use crate::editing::offline::{
     plan::MutationIntent,
     test_support::{assert_staged_read_state, retained_schema_recovery::cold_case},
 };
-use crate::{SavedQueryCreationOptions, prepare_saved_query_creation};
+use crate::{SavedQueryCreationOptions, SavedQueryCreationPlan, prepare_saved_query_creation};
 use std::{fs, io::Cursor};
 use tablecraft_ace::{
     InspectError, NativeImage, NativeRecoveryQualificationError, QueryCreationIntentError,
@@ -34,7 +34,7 @@ fn plan(source: &raw::Source) -> RecoverableNativeQueryCreationPlan {
     )
     .unwrap();
     let parsed = parse_query("SELECT -7 AS [Total value]", ParseLimits::default()).unwrap();
-    prepare_saved_query_creation(
+    let selected = prepare_saved_query_creation(
         image,
         parsed.query(),
         SavedQueryCreationOptions {
@@ -46,7 +46,11 @@ fn plan(source: &raw::Source) -> RecoverableNativeQueryCreationPlan {
         &mut budget(),
         &|| false,
     )
-    .unwrap()
+    .unwrap();
+    let SavedQueryCreationPlan::Constant(plan) = selected else {
+        panic!("constant syntax must select the original constant native family");
+    };
+    plan
 }
 
 fn open(path: &Path) -> OfflineWriteSession {
@@ -209,7 +213,7 @@ fn exact_family_dispatch_never_retries_other_query_intents_for_an_unknown_versio
         .intent()
         .encode(&mut budget(), &|| false)
         .unwrap();
-    wire[7] = b'2';
+    wire[7] = b'3';
     assert!(matches!(
         MutationIntent::decode(&wire, &mut budget(), &|| false),
         Err(Cause::QueryCreationIntent(

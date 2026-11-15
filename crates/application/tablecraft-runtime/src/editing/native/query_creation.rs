@@ -13,12 +13,10 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 use tablecraft_access::{
-    NativeSavedReadError, SavedQueryCreationOptions, prepare_saved_query_creation,
-    reconstruct_saved_read,
+    NativeSavedReadError, SavedQueryCreationOptions, SavedQueryCreationPlan,
+    prepare_saved_query_creation, reconstruct_saved_read,
 };
-use tablecraft_ace::{
-    InspectError, NativeImage, RecoverableNativeQueryCreationPlan, read_saved_query_definition,
-};
+use tablecraft_ace::{InspectError, NativeImage, read_saved_query_definition};
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
     values::Value,
@@ -30,7 +28,7 @@ use tablecraft_sql::ParseLimits;
 pub(in crate::editing) struct State {
     pub(in crate::editing) id: u64,
     pub(in crate::editing) reopen: Arc<QueryCreatedReopen>,
-    pub(in crate::editing) plan: RecoverableNativeQueryCreationPlan,
+    pub(in crate::editing) plan: SavedQueryCreationPlan,
     pub(in crate::editing) valid: Arc<AtomicBool>,
 }
 
@@ -169,21 +167,18 @@ pub(in crate::editing) fn review_saved(
 
 fn issue(
     document: &Document,
-    plan: RecoverableNativeQueryCreationPlan,
+    plan: SavedQueryCreationPlan,
     native: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
     origin: impl FnOnce() -> Result<QueryCreationOrigin, Error>,
 ) -> Result<Response, Error> {
     let mut output = Presentation::new(cancelled);
     let id = issue_id()?;
-    let intent = plan.intent();
     // NO_CLONE: The bounded response facts and reopen witness outlive the
     // consuming sealed native plan; command-owned input is transferred below.
-    let destination = output.text(intent.name())?;
-    let alias = output.text(intent.alias())?;
-    let native_id = intent.native_query_id();
-    let value = intent.value();
-    let captured_at = intent.captured_at();
+    let destination = output.text(plan.name())?;
+    let native_id = plan.native_query_id();
+    let captured_at = plan.captured_at();
     native.charge_allocation(document.edits.path.as_os_str().len() as u64, 1)?;
     native.charge_allocation(1, size_of::<QueryCreatedReopen>() as u64)?;
     native.charge_allocation(1, size_of::<State>() as u64)?;
@@ -191,7 +186,8 @@ fn issue(
     // existing storage keeps its current native witness path without another scan.
     let storage = Witness::capture(
         document.edits.image_source(),
-        &plan,
+        plan.storage_change(),
+        plan.after_bytes(),
         native,
         &mut output,
         cancelled,
@@ -200,12 +196,15 @@ fn issue(
         // NO_CLONE: The immutable reopen witness outlives this Document borrow
         // while the live source retains its own exact path owner.
         path: document.edits.path.clone(),
-        expected: plan.after_shared_bytes(),
+        expected: match &plan {
+            SavedQueryCreationPlan::Constant(plan) => plan.after_shared_bytes(),
+            SavedQueryCreationPlan::Local(plan) => plan.after_shared_bytes(),
+        },
         document_revision: document.revision,
         // NO_CLONE: The read witness remains usable after SaveWorker consumes
         // the original; its bounded name cannot borrow the plan being moved.
-        name: output.text(intent.name())?,
-        native_id: intent.native_query_id(),
+        name: output.text(plan.name())?,
+        native_id: plan.native_query_id(),
         storage,
     });
     check(cancelled)?;
@@ -217,8 +216,6 @@ fn issue(
             origin,
             destination,
             native_id,
-            alias,
-            value,
             captured_at,
         },
         capability: ReviewedQueryCreation {

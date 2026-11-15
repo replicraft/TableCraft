@@ -1,0 +1,65 @@
+//! The actual selected native plan, without fabricated common scalar facts.
+use tablecraft_ace::{
+    NativeQueryStorageChange, RecoverableNativeLocalSelectQueryCreationPlan,
+    RecoverableNativeQueryCreationPlan,
+};
+use tablecraft_core::values::LegacyDateTime;
+
+/// Source-qualified creation selected positively from an owned query model.
+/// Neither variant is constructed from wire data or arbitrary AFTER bytes.
+pub enum SavedQueryCreationPlan {
+    /// The existing source-free signed-LONG constant declaration.
+    Constant(RecoverableNativeQueryCreationPlan),
+    /// Direct fields and dynamic wildcards over one actual local table.
+    Local(RecoverableNativeLocalSelectQueryCreationPlan),
+}
+
+impl SavedQueryCreationPlan {
+    /// Exact destination from the selected native original.
+    pub fn name(&self) -> &str {
+        match self {
+            Self::Constant(plan) => plan.intent().name(),
+            Self::Local(plan) => plan.intent().name(),
+        }
+    }
+
+    /// Exact caller-captured catalog DATE.
+    pub fn captured_at(&self) -> LegacyDateTime {
+        match self {
+            Self::Constant(plan) => plan.intent().captured_at(),
+            Self::Local(plan) => plan.intent().captured_at(),
+        }
+    }
+
+    /// Real allocated native query identity.
+    pub fn native_query_id(&self) -> i32 {
+        match self {
+            Self::Constant(plan) => plan.native_query_id(),
+            Self::Local(plan) => plan.native_query_id(),
+        }
+    }
+
+    /// Actual technical storage effect selected by native construction.
+    pub fn storage_change(&self) -> NativeQueryStorageChange {
+        match self {
+            Self::Constant(plan) => plan.storage_change(),
+            Self::Local(plan) => plan.storage_change(),
+        }
+    }
+
+    /// Complete immutable source image.
+    pub fn before_bytes(&self) -> &[u8] {
+        match self {
+            Self::Constant(plan) => plan.before_bytes(),
+            Self::Local(plan) => plan.before_bytes(),
+        }
+    }
+
+    /// Complete independently proved replacement image.
+    pub fn after_bytes(&self) -> &[u8] {
+        match self {
+            Self::Constant(plan) => plan.after_bytes(),
+            Self::Local(plan) => plan.after_bytes(),
+        }
+    }
+}

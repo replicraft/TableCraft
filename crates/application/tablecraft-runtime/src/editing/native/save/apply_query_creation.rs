@@ -8,7 +8,7 @@ use crate::{
     editing::{ReviewedQueryCreation, SaveFailureKind, SaveOutcome},
 };
 use std::{path::PathBuf, sync::atomic::Ordering};
-use tablecraft_access::editing::offline::OfflineWriteSession;
+use tablecraft_access::{SavedQueryCreationPlan, editing::offline::OfflineWriteSession};
 
 pub(super) fn apply_query_creation(
     reviewed: ReviewedQueryCreation,
@@ -36,14 +36,30 @@ pub(super) fn apply_query_creation(
             Ok(session) => session,
             Err(error) => return failed_open(&error),
         };
-    let staged = match session.stage_reviewed_query_creation_with_budgets(
-        reviewed.plan,
-        &mut native,
-        &mut proof,
-        &cancel,
-    ) {
-        Ok(staged) => staged,
-        Err(failure) => return retain(failure, retained),
-    };
-    finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
+    match reviewed.plan {
+        SavedQueryCreationPlan::Constant(plan) => {
+            let staged = match session.stage_reviewed_query_creation_with_budgets(
+                plan,
+                &mut native,
+                &mut proof,
+                &cancel,
+            ) {
+                Ok(staged) => staged,
+                Err(failure) => return retain(failure, retained),
+            };
+            finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
+        }
+        SavedQueryCreationPlan::Local(plan) => {
+            let staged = match session.stage_reviewed_local_select_query_creation_with_budgets(
+                plan,
+                &mut native,
+                &mut proof,
+                &cancel,
+            ) {
+                Ok(staged) => staged,
+                Err(failure) => return retain(failure, retained),
+            };
+            finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
+        }
+    }
 }

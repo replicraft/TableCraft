@@ -54,8 +54,7 @@ mod native {
     use std::io::Cursor;
     use tablecraft_ace::{
         CatalogInspection, NativeImage, NativeImageSource, NativeObjectOrigin,
-        NativeQueryStorageChange, NativeTableStorage, RecoverableNativeQueryCreationPlan,
-        inspect_catalog, inspect_table_schema,
+        NativeQueryStorageChange, NativeTableStorage, inspect_catalog, inspect_table_schema,
     };
     use tablecraft_core::limits::{Resource, ResourceBudget};
     use tablecraft_model::{ObjectDescriptor, ObjectKind};
@@ -109,12 +108,13 @@ mod native {
     impl Witness {
         pub(in crate::editing) fn capture(
             source: &NativeImageSource,
-            plan: &RecoverableNativeQueryCreationPlan,
+            change: NativeQueryStorageChange,
+            after_bytes: &[u8],
             work: &mut ResourceBudget,
             output: &mut Presentation<'_>,
             cancelled: &dyn Fn() -> bool,
         ) -> Result<Self, Error> {
-            let (native_table_id, definition_page) = match plan.storage_change() {
+            let (native_table_id, definition_page) = match change {
                 NativeQueryStorageChange::Existing => {
                     return Ok(Self {
                         change: QueryCreationStorageChange::Existing,
@@ -132,8 +132,7 @@ mod native {
             check(cancelled)?;
             let before =
                 inspect_catalog(&mut Cursor::new(source.as_bytes()), SCOPE, work, cancelled)?;
-            let after =
-                inspect_catalog(&mut Cursor::new(plan.after_bytes()), SCOPE, work, cancelled)?;
+            let after = inspect_catalog(&mut Cursor::new(after_bytes), SCOPE, work, cancelled)?;
 
             let mut count = 0_usize;
             for (object, _) in entries(&before) {
@@ -204,7 +203,7 @@ mod native {
             }
             let (object, origin) = selected.ok_or(Error::QueryCreatedSourceChanged)?;
             let schema = inspect_table_schema(
-                &mut Cursor::new(plan.after_bytes()),
+                &mut Cursor::new(after_bytes),
                 SCOPE,
                 QUERY_STORAGE,
                 work,

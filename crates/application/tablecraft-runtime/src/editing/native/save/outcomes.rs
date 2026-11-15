@@ -263,6 +263,7 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
             Cause::TableDropIntent(error) => table_drop::intent(error),
             Cause::QueryExpressionEditsIntent(error) => query_expression_edits::intent(error),
             Cause::QueryCreationIntent(error) => query_creation::intent(error),
+            Cause::LocalSelectQueryCreationIntent(error) => query_creation::local_intent(error),
             Cause::QueryExpressionIntent(error) => query_expression_intent_failure(error),
             Cause::QueryExpressionQualification(error) => query_expression_recovery_failure(error),
             Cause::Prepare(error) | Cause::Recovery(error) => journal_failure(error),
@@ -324,6 +325,11 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
     }
     if let Some(error) = error.downcast_ref::<TableRenameIntentError>() {
         return rename_intent_failure(error);
+    }
+    #[cfg(feature = "ace16-create")]
+    if let Some(error) = error.downcast_ref::<tablecraft_ace::LocalSelectQueryCreationIntentError>()
+    {
+        return query_creation::local_intent(error);
     }
     #[cfg(feature = "ace16-create")]
     if let Some(error) = error.downcast_ref::<tablecraft_ace::QueryCreationIntentError>() {

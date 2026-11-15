@@ -1,5 +1,6 @@
 //! New QueryDef creation uses the actual read worker, save actor and guarded reopen.
 mod lifecycle;
+mod local_select;
 mod storage;
 
 use super::{request, terminal};
@@ -112,7 +113,6 @@ fn authored_and_stored_sources_create_distinct_objects_without_replaying_clock_o
         assert_eq!(review.id, capability.id());
         assert_eq!(review.document_revision, document_revision);
         assert_eq!(review.native_id, expected.native_query_id);
-        assert_eq!(review.value, value);
         assert_eq!(review.captured_at, captured_at());
         match review.origin {
             QueryCreationOrigin::Draft {

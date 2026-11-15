@@ -53,5 +53,6 @@ mod render;
 mod creation;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use creation::{
-    SavedQueryCreationError, SavedQueryCreationOptions, prepare_saved_query_creation,
+    SavedQueryCreationError, SavedQueryCreationOptions, SavedQueryCreationPlan,
+    prepare_saved_query_creation,
 };

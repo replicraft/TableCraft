@@ -43,8 +43,6 @@ pub struct QueryCreationReview {
     pub origin: QueryCreationOrigin,
     pub destination: String,
     pub native_id: i32,
-    pub alias: String,
-    pub value: i32,
     pub captured_at: LegacyDateTime,
 }
 

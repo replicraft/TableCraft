@@ -70,6 +70,9 @@ fn owned_signed_constants_and_aliases_match_complete_independent_creation_images
         assert_eq!(plan.before_bytes(), raw.before);
         assert_eq!(plan.after_bytes(), raw.expected);
         assert_eq!(plan.native_query_id(), raw.native_query_id);
+        let SavedQueryCreationPlan::Constant(plan) = plan else {
+            panic!("constant syntax selected another native family");
+        };
         assert_eq!(plan.intent().value(), value);
         assert_eq!(plan.intent().alias(), alias);
         assert_eq!(plan.intent().captured_at(), at());
@@ -135,6 +138,9 @@ fn save_as_consumes_actual_reconstructed_stored_model_without_fabricating_parsed
     let saved =
         reconstruct_saved_read(saved, ParseLimits::default(), &mut budget(), &|| false).unwrap();
     assert_eq!(saved.query(), original.query());
+    let SavedQueryCreationPlan::Constant(plan) = plan else {
+        panic!("stored constant copy selected another native family");
+    };
     assert_eq!(plan.intent().name(), "Copy");
     assert_ne!(
         plan.native_query_id(),

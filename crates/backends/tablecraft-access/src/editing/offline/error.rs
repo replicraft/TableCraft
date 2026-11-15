@@ -1,7 +1,6 @@
 use super::{KnownOutcome, OfflineWriteSession, Receipt, SessionState};
 use crate::editing::{NativeEditError, journal, sql};
 use std::{error::Error, fmt};
-use tablecraft_ace::QueryCreationIntentError;
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
     AddColumnIntentError, AddTableError, AddTableIntentError, DatabaseOptionsIntentError,
@@ -17,6 +16,7 @@ use tablecraft_ace::{
     QueryExpressionEditsIntentError, QueryExpressionIntentError, QueryExpressionRecoveryError,
     TableDropIntentError, TableRenameIntentError, UnadornedFieldAdditionIntentError,
 };
+use tablecraft_ace::{LocalSelectQueryCreationIntentError, QueryCreationIntentError};
 use tablecraft_io::{
     IoError,
     journal::{
@@ -68,6 +68,9 @@ pub enum Cause {
     /// Original QueryDef creation, source or complete V3 image proof refused.
     #[error(transparent)]
     QueryCreationIntent(QueryCreationIntentError),
+    /// Local SELECT original, source identity or complete V3 proof refused.
+    #[error(transparent)]
+    LocalSelectQueryCreationIntent(LocalSelectQueryCreationIntentError),
     /// Numeric original CREATE, native source or complete image proof refused.
     #[error(transparent)]
     NumericIndexCreationIntent(NumericIndexCreateIntentError),

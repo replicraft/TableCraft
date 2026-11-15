@@ -63,7 +63,7 @@ impl Write for Output<'_, '_> {
     }
 }
 
-fn text(value: &impl Display, context: &mut Context<'_>) -> Result<String, Error> {
+pub(super) fn text(value: &impl Display, context: &mut Context<'_>) -> Result<String, Error> {
     let mut output = Output {
         context,
         text: String::new(),

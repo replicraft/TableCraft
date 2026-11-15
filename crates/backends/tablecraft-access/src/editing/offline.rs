@@ -23,6 +23,8 @@ mod index_creation;
 #[cfg(feature = "ace16-create")]
 mod index_drop;
 mod insert;
+#[cfg(feature = "ace16-create")]
+mod local_select_query_creation;
 mod plan;
 #[cfg(feature = "ace16-create")]
 mod populated_table;
@@ -62,6 +64,8 @@ pub use index_creation::StagedIndexCreation;
 #[cfg(feature = "ace16-create")]
 pub use index_drop::StagedIndexDrop;
 pub use insert::{OfflineTableInserter, StagedInsert};
+#[cfg(feature = "ace16-create")]
+pub use local_select_query_creation::StagedLocalSelectQueryCreation;
 #[cfg(feature = "ace16-create")]
 pub use populated_table::StagedPopulatedAddTable;
 #[cfg(feature = "ace16-create")]
