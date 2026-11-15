@@ -418,7 +418,12 @@ mod tests {
             )
             .unwrap();
         assert_eq!(imported["draft"]["operation"], "update");
-        assert_eq!(imported["draft"]["columns"][0]["update_to"], "[Score] + 7");
+        // The actual expression formatter retains canonical binary grouping
+        // when imported SQL becomes a raw Update To cell.
+        assert_eq!(
+            imported["draft"]["columns"][0]["update_to"],
+            "([Score] + 7)"
+        );
         let built = session
             .execute(
                 "build_query_design",

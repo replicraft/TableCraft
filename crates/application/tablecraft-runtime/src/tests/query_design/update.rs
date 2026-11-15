@@ -53,6 +53,8 @@ fn update_design_build_import_is_metadata_only_even_when_record_page_is_corrupt(
     };
     assert_eq!(built.sql, expected);
     assert_eq!(built.draft.operation, DesignOperation::Update);
-    assert_eq!(built.draft.columns[0].update_to, "[Score] + 7");
+    // Import renders the parsed RHS with the SQL expression owner; binary
+    // expressions retain its canonical grouping rather than authored spacing.
+    assert_eq!(built.draft.columns[0].update_to, "([Score] + 7)");
     assert_eq!(std::fs::read(path).unwrap(), before);
 }

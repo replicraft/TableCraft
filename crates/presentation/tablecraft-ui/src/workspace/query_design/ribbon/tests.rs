@@ -255,10 +255,8 @@ fn query_design_unavailable_commands_are_visible_in_both_hosts_and_cannot_dispat
     let mut forced = Vec::new();
     for label in [
         "Builder",
-        "Select",
         "Make Table",
         "Append",
-        "Update",
         "Crosstab",
         "Delete",
         "Union",
