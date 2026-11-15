@@ -1,5 +1,7 @@
 //! Full SQL review uses distinct TCQE2 capabilities; literal TCQE1 stays separate.
 mod preconditions;
+#[cfg(feature = "ace16-create")]
+mod replacement;
 mod workflow;
 use super::{request, saved::opened};
 use crate::{

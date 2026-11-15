@@ -11,6 +11,9 @@ use crate::{
     document::Document,
 };
 use tablecraft_access::{NativeSource, SavedQuerySqlEditError, SavedRead};
+#[cfg(feature = "ace16-create")]
+use tablecraft_access::{SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError};
+use tablecraft_expressions::functions::dates::clock::Clock;
 use tablecraft_sql::ParseLimits;
 use thiserror::Error;
 
@@ -19,6 +22,9 @@ use thiserror::Error;
 pub enum QuerySqlEligibility {
     /// Fresh native physical qualification admits existing SELECT expression edits.
     QualifiedExpressionSelect,
+    /// Fresh metadata admits the native full-definition one-table SELECT source.
+    /// Future proposed text and placement still require a complete fresh review.
+    QualifiedSelect,
     /// The definition, storage, source or host is outside the current writer.
     Unavailable,
 }
@@ -41,7 +47,7 @@ pub struct QuerySqlReview {
     pub target: SavedQueryTarget,
     /// Signed persistent native query identity, not a table/page number.
     pub native_id: i32,
-    /// Whether actual native expression bodies change; formatting alone does not.
+    /// Whether actual native bytes change, including an explicit TCQR DateUpdate.
     pub changed: bool,
     /// Exact original editor text, whose owned syntax matches the actual definition.
     pub original_sql: String,
@@ -61,6 +67,10 @@ pub enum QuerySqlEditError {
     /// Exact metadata/native/source/proof refusal from the owning Access bridge.
     #[error(transparent)]
     Backend(SavedQuerySqlEditError),
+    #[cfg(feature = "ace16-create")]
+    /// Full SELECT declaration, source or TCQR proof refused.
+    #[error(transparent)]
+    SelectBackend(SavedSelectQueryReplacementError),
 }
 
 impl From<SavedQuerySqlEditError> for QuerySqlEditError {
@@ -69,6 +79,19 @@ impl From<SavedQuerySqlEditError> for QuerySqlEditError {
             SavedQuerySqlEditError::Unsupported => Self::Unsupported,
             SavedQuerySqlEditError::OriginalChanged => Self::OriginalChanged,
             other => Self::Backend(other),
+        }
+    }
+}
+
+#[cfg(feature = "ace16-create")]
+impl From<SavedSelectQueryReplacementError> for QuerySqlEditError {
+    fn from(error: SavedSelectQueryReplacementError) -> Self {
+        match error {
+            SavedSelectQueryReplacementError::OriginalChanged => Self::OriginalChanged,
+            SavedSelectQueryReplacementError::Declaration(
+                SavedSelectQueryDeclarationError::Unsupported,
+            ) => Self::Unsupported,
+            other => Self::SelectBackend(other),
         }
     }
 }
@@ -102,13 +125,14 @@ impl Document {
         target: &SavedQueryTarget,
         original_sql: &str,
         proposed_sql: &str,
+        clock: &dyn Clock,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Response, Error> {
         check(cancelled)?;
         if target.document_revision != self.revision {
             return Err(Error::StaleSavedQuery);
         }
-        platform::query_sql::review(self, target, original_sql, proposed_sql, cancelled)
+        platform::query_sql::review(self, target, original_sql, proposed_sql, clock, cancelled)
     }
 
     fn read_query_sql_target(

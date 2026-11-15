@@ -114,7 +114,7 @@ impl Worker {
 
     /// Use a caller-owned statement clock without inferred conversion profiles.
     /// The provider is read by executed clock expressions and once by an
-    /// explicit new-query creation review for its captured metadata DATE.
+    /// explicit query creation or full-definition replacement review for its metadata DATE.
     /// Open, inspection and parameter discovery do not read it; saving,
     /// recovery and guarded reopen never resample the captured creation time.
     /// It must select its own timezone and report failures without a fallback.
@@ -219,7 +219,13 @@ impl Worker {
             } => document
                 .as_mut()
                 .ok_or(Error::NoDatabase)?
-                .review_query_sql(target, original_sql, proposed_sql, cancelled),
+                .review_query_sql(
+                    target,
+                    original_sql,
+                    proposed_sql,
+                    clock.as_ref(),
+                    cancelled,
+                ),
             #[cfg(feature = "offline-edit")]
             Command::ReviewQueryLiteralExpression {
                 target,

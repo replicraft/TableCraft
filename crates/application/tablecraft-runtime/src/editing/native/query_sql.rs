@@ -1,4 +1,5 @@
 //! Lease-free complete-SQL review over one actual immutable native image.
+pub(in crate::editing) mod plan;
 use super::query_syntax::{parsed, syntax_budget};
 use crate::{
     Error, QuerySqlEditError, QuerySqlEligibility, QuerySqlReview, Response, SavedQueryTarget,
@@ -7,21 +8,37 @@ use crate::{
     document::Document,
     editing::{EditError, QueryExpressionReopen, ReviewedQuerySql, platform::ids::issue_id},
 };
-use std::sync::{Arc, atomic::AtomicBool};
+use plan::Plan;
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 use tablecraft_access::{
-    SavedQuerySqlEditError, SavedReadError, prepare_saved_query_sql_expression_edits,
+    SavedQuerySqlEditError, SavedReadError, is_saved_query_expression_edit,
+    prepare_saved_query_sql_expression_edits,
+};
+#[cfg(feature = "ace16-create")]
+use tablecraft_access::{
+    SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
+    inspect_saved_select_query_replacement_source, prepare_saved_select_query_replacement,
 };
 use tablecraft_ace::{
     InspectError, NativeImage, QueryExpressionEditsError, QueryExpressionEditsIntentError,
-    RecoverableNativeQueryExpressionEditsPlan,
 };
+#[cfg(feature = "ace16-create")]
+use tablecraft_ace::{QueryReplacementError, SelectQueryReplacementIntentError};
 use tablecraft_core::limits::{Resource, ResourceBudget};
+#[cfg(feature = "ace16-create")]
+use tablecraft_core::values::Value;
+use tablecraft_expressions::functions::dates::clock::Clock;
+#[cfg(feature = "ace16-create")]
+use tablecraft_expressions::functions::dates::clock::ClockFunction;
 use tablecraft_model::ObjectKind;
 use tablecraft_sql::ParseLimits;
 
 pub(in crate::editing) struct State {
     pub(in crate::editing) reopen: Arc<QueryExpressionReopen>,
-    pub(in crate::editing) plan: RecoverableNativeQueryExpressionEditsPlan,
+    pub(in crate::editing) plan: Plan,
     pub(in crate::editing) valid: Arc<AtomicBool>,
 }
 
@@ -31,11 +48,10 @@ fn preflight(
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), Error> {
     check(cancelled)?;
-    if target.document_revision != document.revision {
+    if target.document_revision != document.revision
+        || !document.edits.valid.load(Ordering::Acquire)
+    {
         return Err(Error::StaleSavedQuery);
-    }
-    if !document.source.editable_native() {
-        return Err(EditError::ReadOnlySource.into());
     }
     Ok(())
 }
@@ -43,14 +59,36 @@ fn preflight(
 fn capture(
     document: &Document,
     target: &SavedQueryTarget,
+    expression: bool,
     work: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<NativeImage, Error> {
     preflight(document, target, cancelled)?;
-    // NO_CLONE: NativeImage owns the checked source while Document keeps using it; this shares
-    // immutable bytes instead of copying the database image.
-    let image =
-        NativeImage::capture_shared(document.edits.image_source.clone(), SCOPE, work, cancelled)?;
+    let image = if expression {
+        if !document.source.editable_native() {
+            return Err(EditError::ReadOnlySource.into());
+        }
+        // NO_CLONE: The native plan retains the immutable source independently
+        // of Document; sharing its image owner avoids a full database copy.
+        NativeImage::capture_shared(document.edits.image_source.clone(), SCOPE, work, cancelled)?
+    } else {
+        #[cfg(feature = "ace16-create")]
+        {
+            if !document.source.retained_native() {
+                return Err(EditError::ReadOnlySource.into());
+            }
+            // NO_CLONE: TCQR retains the exact original while Document remains
+            // live. This shares the immutable source instead of copying bytes.
+            NativeImage::capture_shared_retained(
+                document.edits.image_source.clone(),
+                SCOPE,
+                work,
+                cancelled,
+            )?
+        }
+        #[cfg(not(feature = "ace16-create"))]
+        return Err(QuerySqlEditError::Unsupported.into());
+    };
     let catalog = image.catalog().catalog();
     work.charge(
         Resource::Steps,
@@ -71,6 +109,7 @@ pub(in crate::editing) fn review(
     target: &SavedQueryTarget,
     original_sql: &str,
     proposed_sql: &str,
+    clock: &dyn Clock,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Response, Error> {
     let _span = tracing::debug_span!("application.review_query_sql").entered();
@@ -79,30 +118,74 @@ pub(in crate::editing) fn review(
     let mut syntax = syntax_budget();
     let original = parsed(original_sql, &mut syntax, cancelled)?;
     let proposed = parsed(proposed_sql, &mut syntax, cancelled)?;
-    let image = capture(document, target, &mut native, cancelled)?;
-    let plan = prepare_saved_query_sql_expression_edits(
-        image,
-        &target.name,
-        &original,
-        &proposed,
-        ParseLimits::default(),
-        &mut native,
-        &mut syntax,
-        cancelled,
-    )
-    .map_err(QuerySqlEditError::from)?;
+    let expression = document.source.editable_native()
+        && is_saved_query_expression_edit(
+            &original,
+            &proposed,
+            ParseLimits::default(),
+            &mut native,
+            &mut syntax,
+            cancelled,
+        )
+        .map_err(QuerySqlEditError::from)?;
+    let image = capture(document, target, expression, &mut native, cancelled)?;
+    let plan = if expression {
+        Plan::Expression(
+            prepare_saved_query_sql_expression_edits(
+                image,
+                &target.name,
+                &original,
+                &proposed,
+                ParseLimits::default(),
+                &mut native,
+                &mut syntax,
+                cancelled,
+            )
+            .map_err(QuerySqlEditError::from)?,
+        )
+    } else {
+        #[cfg(feature = "ace16-create")]
+        {
+            // Eligibility is metadata only. This real review captures exactly
+            // one DATE; persistence/recovery/reopening reuse the accepted value.
+            check(cancelled)?;
+            native.charge(Resource::Steps, 1)?;
+            let Value::DateTime(captured_update) = ClockFunction::Now.apply(Some(clock))? else {
+                return Err(Error::ParameterInput);
+            };
+            Plan::Select(
+                prepare_saved_select_query_replacement(
+                    image,
+                    &target.name,
+                    &original,
+                    &proposed,
+                    captured_update,
+                    ParseLimits::default(),
+                    &mut native,
+                    &mut syntax,
+                    cancelled,
+                )
+                .map_err(QuerySqlEditError::from)?,
+            )
+        }
+        #[cfg(not(feature = "ace16-create"))]
+        {
+            let _ = clock;
+            return Err(QuerySqlEditError::Unsupported.into());
+        }
+    };
 
-    let expected = super::reopen_image::capture(plan.after_bytes(), &mut native, cancelled)?;
+    let expected = plan.expected(&mut native, cancelled)?;
     let mut output = Presentation::new(cancelled);
     let review = QuerySqlReview {
         id: issue_id()?,
         target: SavedQueryTarget {
             document_revision: target.document_revision,
             object_id: target.object_id,
-            name: output.text(plan.query())?,
+            name: output.text(plan.name())?,
         },
         native_id: plan.native_id(),
-        changed: plan.changed(),
+        changed: plan.changed(&mut native, cancelled)?,
         original_sql: output.text(original_sql)?,
         proposed_sql: output.text(proposed_sql)?,
     };
@@ -117,7 +200,7 @@ pub(in crate::editing) fn review(
         target: SavedQueryTarget {
             document_revision: target.document_revision,
             object_id: target.object_id,
-            name: output.text(plan.query())?,
+            name: output.text(plan.name())?,
         },
         native_id: plan.native_id(),
     });
@@ -139,13 +222,47 @@ pub(in crate::editing) fn eligibility(
     cancelled: &dyn Fn() -> bool,
 ) -> Result<QuerySqlEligibility, Error> {
     check(cancelled)?;
-    if !document.source.editable_native() {
-        return Ok(QuerySqlEligibility::Unavailable);
-    }
     let mut native = action_review_budget(document.edits.original.len())?;
     let mut syntax = syntax_budget();
     let original = parsed(sql, &mut syntax, cancelled)?;
-    let image = capture(document, target, &mut native, cancelled)?;
+    let expression = document.source.editable_native()
+        && is_saved_query_expression_edit(
+            &original,
+            &original,
+            ParseLimits::default(),
+            &mut native,
+            &mut syntax,
+            cancelled,
+        )
+        .map_err(QuerySqlEditError::from)?;
+    if expression && !document.source.editable_native() {
+        return Ok(QuerySqlEligibility::Unavailable);
+    }
+    #[cfg(feature = "ace16-create")]
+    if !expression && !document.source.retained_native() {
+        return Ok(QuerySqlEligibility::Unavailable);
+    }
+    #[cfg(not(feature = "ace16-create"))]
+    if !expression {
+        return Ok(QuerySqlEligibility::Unavailable);
+    }
+    let image = capture(document, target, expression, &mut native, cancelled)?;
+    #[cfg(feature = "ace16-create")]
+    if !expression {
+        return match inspect_saved_select_query_replacement_source(
+            &image,
+            &target.name,
+            original.query(),
+            ParseLimits::default(),
+            &mut native,
+            &mut syntax,
+            cancelled,
+        ) {
+            Ok(_) => Ok(QuerySqlEligibility::QualifiedSelect),
+            Err(error) if unsupported_select(&error) => Ok(QuerySqlEligibility::Unavailable),
+            Err(error) => Err(QuerySqlEditError::from(error).into()),
+        };
+    }
     match prepare_saved_query_sql_expression_edits(
         image,
         &target.name,
@@ -177,5 +294,25 @@ fn unsupported(error: &SavedQuerySqlEditError) -> bool {
             | SavedQuerySqlEditError::Intent(QueryExpressionEditsIntentError::Inspect(
                 InspectError::Unsupported
             ))
+    )
+}
+
+#[cfg(feature = "ace16-create")]
+fn unsupported_select(error: &SavedSelectQueryReplacementError) -> bool {
+    matches!(
+        error,
+        SavedSelectQueryReplacementError::Declaration(
+            SavedSelectQueryDeclarationError::Unsupported
+                | SavedSelectQueryDeclarationError::Roundtrip
+        ) | SavedSelectQueryReplacementError::Native(InspectError::Unsupported)
+            | SavedSelectQueryReplacementError::Metadata(SavedReadError::Unsupported)
+            | SavedSelectQueryReplacementError::Intent(
+                SelectQueryReplacementIntentError::UnsupportedSource
+                    | SelectQueryReplacementIntentError::Native(
+                        QueryReplacementError::Source
+                            | QueryReplacementError::Definition
+                            | QueryReplacementError::Inspect(InspectError::Unsupported)
+                    )
+            )
     )
 }

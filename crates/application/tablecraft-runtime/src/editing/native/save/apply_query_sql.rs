@@ -3,6 +3,9 @@ use super::{
     RetainedOwner,
     outcomes::{failed_open, finish, no_session, retain},
 };
+#[cfg(feature = "ace16-create")]
+use crate::controls::action_review_budget;
+use crate::editing::platform::query_sql::plan::Plan;
 use crate::{
     controls::{SCOPE, action_persistence_budget, action_proof_budget, budget},
     editing::{ReviewedQuerySql, SaveFailureKind, SaveOutcome},
@@ -29,21 +32,45 @@ pub(super) fn apply_query_sql(
     let Ok(mut persistence) = action_persistence_budget(before, after) else {
         return SaveOutcome::Failed(no_session(SaveFailureKind::Resource));
     };
-    let mut native = budget();
+    let mut native = match &reviewed.plan {
+        Plan::Expression(_) => budget(),
+        #[cfg(feature = "ace16-create")]
+        Plan::Select(_) => match action_review_budget(before) {
+            Ok(budget) => budget,
+            Err(_) => return SaveOutcome::Failed(no_session(SaveFailureKind::Resource)),
+        },
+    };
     let session =
         match OfflineWriteSession::open(reviewed.reopen.source_path(), SCOPE, &mut native, &cancel)
         {
             Ok(session) => session,
             Err(error) => return failed_open(&error),
         };
-    let staged = match session.stage_reviewed_query_expression_edits_with_budgets(
-        reviewed.plan,
-        &mut native,
-        &mut proof,
-        &cancel,
-    ) {
-        Ok(staged) => staged,
-        Err(failure) => return retain(failure, retained),
-    };
-    finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
+    match reviewed.plan {
+        Plan::Expression(plan) => {
+            let staged = match session.stage_reviewed_query_expression_edits_with_budgets(
+                plan,
+                &mut native,
+                &mut proof,
+                &cancel,
+            ) {
+                Ok(staged) => staged,
+                Err(failure) => return retain(failure, retained),
+            };
+            finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
+        }
+        #[cfg(feature = "ace16-create")]
+        Plan::Select(plan) => {
+            let staged = match session.stage_reviewed_select_query_replacement_with_budgets(
+                plan,
+                &mut native,
+                &mut proof,
+                &cancel,
+            ) {
+                Ok(staged) => staged,
+                Err(failure) => return retain(failure, retained),
+            };
+            finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
+        }
+    }
 }

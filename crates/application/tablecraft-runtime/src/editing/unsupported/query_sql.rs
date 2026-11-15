@@ -6,6 +6,7 @@ use crate::{
     editing::{EditError, QueryExpressionReopen},
 };
 use std::sync::Arc;
+use tablecraft_expressions::functions::dates::clock::Clock;
 
 pub(in crate::editing) struct State {
     pub(in crate::editing) reopen: Arc<QueryExpressionReopen>,
@@ -16,6 +17,7 @@ pub(in crate::editing) fn review(
     _target: &SavedQueryTarget,
     _original: &str,
     _proposed: &str,
+    _clock: &dyn Clock,
     _cancelled: &dyn Fn() -> bool,
 ) -> Result<Response, Error> {
     Err(EditError::UnsupportedPlatform.into())

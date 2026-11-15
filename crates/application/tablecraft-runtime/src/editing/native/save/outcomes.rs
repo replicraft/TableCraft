@@ -13,6 +13,7 @@ mod number_column;
 mod numeric_index_creation;
 mod query_creation;
 mod query_expression_edits;
+mod query_replacement;
 mod table_drop;
 
 use super::RetainedOwner;
@@ -265,6 +266,7 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
             Cause::QueryCreationIntent(error) => query_creation::intent(error),
             Cause::LocalSelectQueryCreationIntent(error) => query_creation::local_intent(error),
             Cause::SelectQueryCreationIntent(error) => query_creation::select_intent(error),
+            Cause::SelectQueryReplacementIntent(error) => query_replacement::intent(error),
             Cause::QueryExpressionIntent(error) => query_expression_intent_failure(error),
             Cause::QueryExpressionQualification(error) => query_expression_recovery_failure(error),
             Cause::Prepare(error) | Cause::Recovery(error) => journal_failure(error),
@@ -326,6 +328,13 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
     }
     if let Some(error) = error.downcast_ref::<TableRenameIntentError>() {
         return rename_intent_failure(error);
+    }
+    if let Some(error) = error.downcast_ref::<tablecraft_ace::SelectQueryReplacementIntentError>() {
+        return query_replacement::intent(error);
+    }
+    #[cfg(feature = "ace16-create")]
+    if let Some(error) = error.downcast_ref::<tablecraft_ace::QueryReplacementError>() {
+        return query_replacement::native(error);
     }
     #[cfg(feature = "ace16-create")]
     if let Some(error) = error.downcast_ref::<tablecraft_ace::SelectQueryCreationIntentError>() {
