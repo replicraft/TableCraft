@@ -1,4 +1,5 @@
 //! Native SELECT role recipe over the shared declared-cell encoder.
+use super::super::memo::Memo;
 use super::{Cell, ORDER, boundary, encode};
 use crate::{
     InspectError, NativeSelectQueryDeclaration, NativeSelectQueryProjection, QueryAttribute,
@@ -21,6 +22,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
     schema: &TableSchema,
     native_id: i32,
     definition: &NativeSelectQueryDeclaration,
+    memo: &mut Memo<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<Vec<u8>>, QueryCreationError> {
@@ -71,6 +73,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
             .map_err(|_| QueryCreationError::Definition)?;
         rows.push(encode(
             schema,
+            Some(memo),
             |name| match name {
                 "ObjectId" => Cell::Long(native_id),
                 "Attribute" => Cell::Byte(QueryAttribute::Parameter.code()),
@@ -101,6 +104,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
     }
     rows.push(encode(
         schema,
+        Some(memo),
         |name| match name {
             "ObjectId" => Cell::Long(native_id),
             "Attribute" => Cell::Byte(QueryAttribute::Flags.code()),
@@ -114,6 +118,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
     )?);
     rows.push(encode(
         schema,
+        Some(memo),
         |name| match name {
             "ObjectId" => Cell::Long(native_id),
             "Attribute" => Cell::Byte(QueryAttribute::Table.code()),
@@ -140,6 +145,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
                         expression: &expression,
                         name: field.alias(),
                     },
+                    memo,
                     budget,
                     cancelled,
                 )?);
@@ -154,6 +160,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
                         expression,
                         name: alias.as_deref(),
                     },
+                    memo,
                     budget,
                     cancelled,
                 )?);
@@ -171,6 +178,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
                 expression,
                 name: None,
             },
+            memo,
             budget,
             cancelled,
         )?);
@@ -187,6 +195,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
                 expression,
                 name: None,
             },
+            memo,
             budget,
             cancelled,
         )?);
@@ -202,6 +211,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
                 expression,
                 name: None,
             },
+            memo,
             budget,
             cancelled,
         )?);
@@ -218,6 +228,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
                 expression: sort.expression(),
                 name: sort.descending().then_some("D"),
             },
+            memo,
             budget,
             cancelled,
         )?);
@@ -247,11 +258,13 @@ fn expression_row(
     schema: &TableSchema,
     native_id: i32,
     row: ExpressionRow<'_>,
+    memo: &mut Memo<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, QueryCreationError> {
     encode(
         schema,
+        Some(memo),
         |name| match name {
             "ObjectId" => Cell::Long(native_id),
             "Attribute" => Cell::Byte(row.attribute.code()),

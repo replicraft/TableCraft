@@ -12,7 +12,10 @@ use crate::{
         NATIVE_LONG_TEXT_BYTES, NATIVE_LONG_VALUE_BYTES, require_encoded_length,
     },
 };
-#[cfg(feature = "ace16-write-preview")]
+#[cfg(any(
+    feature = "ace16-write-preview",
+    all(feature = "journal", feature = "ace16-create")
+))]
 use std::ops::Range;
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
@@ -21,9 +24,15 @@ use tablecraft_core::{
 
 const INLINE_BYTES: usize = 64;
 pub(in crate::table::mutation) const EXTERNAL_ROW_BYTES: usize = 4076;
-#[cfg(feature = "ace16-write-preview")]
+#[cfg(any(
+    feature = "ace16-write-preview",
+    all(feature = "journal", feature = "ace16-create")
+))]
 const REFERENCE_BYTES: usize = size_of::<u32>();
-#[cfg(feature = "ace16-write-preview")]
+#[cfg(any(
+    feature = "ace16-write-preview",
+    all(feature = "journal", feature = "ace16-create")
+))]
 const CHAIN_PAYLOAD_BYTES: usize = EXTERNAL_ROW_BYTES - REFERENCE_BYTES;
 const DESCRIPTOR_WORDS: usize = 3;
 const DESCRIPTOR_BYTES: usize = DESCRIPTOR_WORDS * size_of::<u32>();
@@ -51,7 +60,10 @@ pub(in crate::table::mutation) enum StorageChoice {
     Chained,
 }
 
-#[cfg(feature = "ace16-write-preview")]
+#[cfg(any(
+    feature = "ace16-write-preview",
+    all(feature = "journal", feature = "ace16-create")
+))]
 pub(in crate::table::mutation) struct Chunk {
     pub payload: Range<usize>,
     pub linked: bool,
@@ -210,7 +222,10 @@ impl Encoded {
         Ok(())
     }
 
-    #[cfg(feature = "ace16-write-preview")]
+    #[cfg(any(
+        feature = "ace16-write-preview",
+        all(feature = "journal", feature = "ace16-create")
+    ))]
     pub fn chunks(
         &self,
         choice: StorageChoice,
@@ -300,7 +315,10 @@ impl Encoded {
         Ok(result)
     }
 
-    #[cfg(feature = "ace16-write-preview")]
+    #[cfg(any(
+        feature = "ace16-write-preview",
+        all(feature = "journal", feature = "ace16-create")
+    ))]
     pub fn body(
         &self,
         chunk: &Chunk,

@@ -1,4 +1,5 @@
 //! Fresh target/source census, decoded role proof and complete literal complement.
+use super::super::memo::proof::MemoProof;
 use super::super::{
     append, local_source, proof::verify_record, select::proof::expected_at, source,
 };
@@ -31,8 +32,8 @@ pub(super) fn verify(
     let original = binding::capture(before, &old, definition.name(), budget, cancelled)?;
     let final_target = binding::capture(after, &new, definition.name(), budget, cancelled)?;
     let declaration = definition.declaration();
-    if before.as_bytes().len() != after.as_bytes().len()
-        || old.parent != new.parent
+    let mut memo = MemoProof::new(before, after, &old.queries);
+    if old.parent != new.parent
         || old.catalog_page != new.catalog_page
         || old.query_page != new.query_page
         || old.catalog.definition_page() != new.catalog.definition_page()
@@ -89,6 +90,7 @@ pub(super) fn verify(
                         &new.queries,
                         &new_page[fresh.start..fresh.end],
                         expected_at(declaration, original.native_id, ordinal, budget, cancelled)?,
+                        Some(&mut memo),
                         budget,
                         cancelled,
                     )?;
@@ -136,6 +138,7 @@ pub(super) fn verify(
         }
     }
 
+    memo.finish(budget, cancelled)?;
     let old_catalog = append::page(before.as_bytes(), old.catalog_page)?;
     let catalog_frame = Page::capture(
         old_catalog,
@@ -179,7 +182,7 @@ pub(super) fn verify(
         } else {
             original
         };
-        if actual != expected {
+        if actual != expected && !memo.allows(offset, budget, cancelled)? {
             return Err(QueryCreationError::Preservation);
         }
     }

@@ -2,7 +2,7 @@
 mod binding;
 mod proof;
 
-use super::{append, initialize, record, source};
+use super::{append, initialize, memo::Memo, record, source};
 use crate::{
     LocalSelectQueryCreationDefinition, NativeImage, NativeImageSource, NativeQueryStorageChange,
     QueryCreationError, header::check, queries::creation::source_identity::QuerySourceIdentity,
@@ -54,10 +54,12 @@ fn build_existing(
         budget,
         cancelled,
     )?;
+    let mut memo = Memo::new(image, &source.storage.queries);
     let fragments = record::local_fragments(
         &source.storage.queries,
         source.native_id,
         definition,
+        &mut memo,
         budget,
         cancelled,
     )?;
@@ -66,9 +68,11 @@ fn build_existing(
         &source.storage,
         &catalog,
         &fragments,
+        Some(&memo),
         budget,
         cancelled,
     )?;
+    drop(memo);
     drop(catalog);
     drop(fragments);
     let owner = NativeImageSource::from_vec(bytes, budget, cancelled)?;

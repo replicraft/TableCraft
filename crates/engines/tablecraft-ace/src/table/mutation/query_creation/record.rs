@@ -1,6 +1,8 @@
 //! Borrowed declared cells below the operation-specific system-row certificate.
 pub(super) mod select;
 
+use super::memo::Memo;
+
 use super::super::{
     record_insertion::{build::assemble_with, fixed},
     record_serialization::{
@@ -75,6 +77,7 @@ pub(super) fn catalog(
 ) -> Result<Vec<u8>, QueryCreationError> {
     encode(
         schema,
+        None,
         |name| match name {
             "Id" => Cell::Long(native_id),
             "ParentId" => Cell::Long(parent),
@@ -102,6 +105,7 @@ pub(super) fn query_storage_catalog(
     let native_id = i32::try_from(definition_page).map_err(|_| QueryCreationError::Source)?;
     encode(
         schema,
+        None,
         |name| match name {
             "Id" => Cell::Long(native_id),
             "ParentId" => Cell::Long(parent),
@@ -135,6 +139,7 @@ pub(super) fn fragments(
     for attribute in ATTRIBUTES {
         records.push(encode(
             schema,
+            None,
             |name| match (name, attribute) {
                 ("ObjectId", _) => Cell::Long(native_id),
                 ("Attribute", _) => Cell::Byte(attribute.code()),
@@ -154,6 +159,7 @@ pub(super) fn fragments(
 
 fn encode<'cell>(
     schema: &TableSchema,
+    mut memo: Option<&mut Memo<'_>>,
     cell: impl Fn(&str) -> Cell<'cell>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
@@ -199,10 +205,13 @@ fn encode<'cell>(
             }
             Cell::Text(text) if column.native_type() == LONG_TEXT => {
                 let encoded = Encoded::Present(utf16::encode(text, budget, cancelled)?);
-                if encoded.preferred() != StorageChoice::Inline {
-                    return Err(QueryCreationError::Definition);
+                if encoded.preferred() == StorageChoice::Inline {
+                    encoded.descriptor(StorageChoice::Inline, None, budget, cancelled)?
+                } else {
+                    memo.as_deref_mut()
+                        .ok_or(QueryCreationError::Definition)?
+                        .store(encoded, budget, cancelled)?
                 }
-                encoded.descriptor(StorageChoice::Inline, None, budget, cancelled)?
             }
             _ => return Err(QueryCreationError::Definition),
         };
@@ -232,6 +241,7 @@ pub(super) fn local_fragments(
     schema: &TableSchema,
     native_id: i32,
     definition: &crate::LocalSelectQueryCreationDefinition,
+    memo: &mut Memo<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<Vec<u8>>, QueryCreationError> {
@@ -254,6 +264,7 @@ pub(super) fn local_fragments(
     }
     rows.push(encode(
         schema,
+        Some(memo),
         |name| match name {
             "ObjectId" => Cell::Long(native_id),
             "Attribute" => Cell::Byte(QueryAttribute::Table.code()),
@@ -275,6 +286,7 @@ pub(super) fn local_fragments(
         let expression = field.reference(budget, cancelled)?;
         rows.push(encode(
             schema,
+            Some(memo),
             |name| match name {
                 "ObjectId" => Cell::Long(native_id),
                 "Attribute" => Cell::Byte(QueryAttribute::Column.code()),
@@ -312,6 +324,7 @@ fn boundary(
     }
     encode(
         schema,
+        None,
         |name| match (name, attribute) {
             ("ObjectId", _) => Cell::Long(native_id),
             ("Attribute", _) => Cell::Byte(attribute.code()),

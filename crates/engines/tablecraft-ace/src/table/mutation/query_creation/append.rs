@@ -1,5 +1,5 @@
 //! One atomic image append below the checked catalog/query ownership certificate.
-use super::source::CheckedStorage;
+use super::{memo::Memo, source::CheckedStorage};
 use crate::{
     InspectError, NativeImage, QueryCreationError, TableSchema,
     format::{data_append::Page, layout::RECORD_COUNT_OFFSET, page::PAGE_BYTES, row::MAX_SLOTS},
@@ -12,11 +12,12 @@ pub(super) fn build(
     storage: &CheckedStorage,
     catalog: &[u8],
     fragments: &[Vec<u8>],
+    memo: Option<&Memo<'_>>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, QueryCreationError> {
     check(budget, cancelled)?;
-    let length = image.as_bytes().len();
+    let length = memo.map_or(image.as_bytes().len(), Memo::length);
     budget.charge_allocation(length as u64, 1)?;
     budget.charge(Resource::Steps, length as u64)?;
     let mut after = Vec::new();
@@ -24,6 +25,10 @@ pub(super) fn build(
         .try_reserve_exact(length)
         .map_err(|_| InspectError::Allocation)?;
     after.extend_from_slice(image.as_bytes());
+    after.resize(length, 0);
+    if let Some(memo) = memo {
+        memo.apply(&mut after, budget, cancelled)?;
+    }
 
     append(
         &mut after,

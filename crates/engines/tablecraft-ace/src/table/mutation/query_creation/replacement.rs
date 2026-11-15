@@ -3,7 +3,7 @@ mod binding;
 mod page;
 mod proof;
 
-use super::{local_source, record, source};
+use super::{local_source, memo::Memo, record, source};
 use crate::{
     NativeImage, NativeImageSource, NativeSelectQueryProjection, QueryCreationError,
     SelectQueryReplacementDefinition, queries::creation::source_identity::QuerySourceIdentity,
@@ -36,16 +36,28 @@ pub(crate) fn build(
         budget,
         cancelled,
     )?;
+    let mut memo = Memo::new(image, &storage.queries);
     let fragments = record::select::fragments(
         &storage.queries,
         target.native_id,
         declaration,
+        &mut memo,
         budget,
         cancelled,
     )?;
     let bytes = page::build(
-        image, &storage, &target, definition, &fragments, budget, cancelled,
+        image,
+        &storage,
+        &target,
+        definition,
+        page::Payloads {
+            fragments: &fragments,
+            memo: &memo,
+        },
+        budget,
+        cancelled,
     )?;
+    drop(memo);
     drop(fragments);
     let owner = NativeImageSource::from_vec(bytes, budget, cancelled)?;
     let after = NativeImage::capture_shared_retained(

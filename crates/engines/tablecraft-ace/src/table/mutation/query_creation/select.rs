@@ -1,7 +1,7 @@
 //! Source-qualified local projection creation through the actual shared row owners.
 pub(super) mod proof;
 
-use super::{append, initialize, local_source, record, source};
+use super::{append, initialize, local_source, memo::Memo, record, source};
 use crate::{
     NativeImage, NativeImageSource, NativeQueryStorageChange, QueryCreationError,
     SelectQueryCreationDefinition, header::check,
@@ -54,10 +54,12 @@ fn build_existing(
         budget,
         cancelled,
     )?;
+    let mut memo = Memo::new(image, &source.storage.queries);
     let fragments = record::select::fragments(
         &source.storage.queries,
         source.native_id,
         definition.declaration(),
+        &mut memo,
         budget,
         cancelled,
     )?;
@@ -66,9 +68,11 @@ fn build_existing(
         &source.storage,
         &catalog,
         &fragments,
+        Some(&memo),
         budget,
         cancelled,
     )?;
+    drop(memo);
     drop(catalog);
     drop(fragments);
     let owner = NativeImageSource::from_vec(bytes, budget, cancelled)?;

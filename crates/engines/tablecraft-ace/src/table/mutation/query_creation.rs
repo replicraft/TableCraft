@@ -3,6 +3,7 @@ mod append;
 mod initialize;
 pub(crate) mod local_select;
 mod local_source;
+mod memo;
 mod proof;
 mod record;
 pub(crate) mod replacement;
@@ -79,6 +80,7 @@ fn build_existing(
         &source.storage,
         &catalog,
         &fragments,
+        None,
         budget,
         cancelled,
     )?;

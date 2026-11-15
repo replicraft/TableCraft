@@ -1,5 +1,5 @@
 //! Deterministic dense fragment replacement; no relocation or index fallback.
-use super::super::{append, source::CheckedStorage};
+use super::super::{append, memo::Memo, source::CheckedStorage};
 use super::{binding, binding::Target};
 use crate::{
     InspectError, NativeImage, QueryCreationError, SelectQueryReplacementDefinition,
@@ -15,15 +15,21 @@ use tablecraft_core::limits::{Resource, ResourceBudget};
 
 const FREE_BYTES_OFFSET: usize = size_of::<u16>();
 
+pub(super) struct Payloads<'a, 'image> {
+    pub fragments: &'a [Vec<u8>],
+    pub memo: &'a Memo<'image>,
+}
+
 pub(super) fn build(
     image: &NativeImage,
     storage: &CheckedStorage,
     target: &Target,
     definition: &SelectQueryReplacementDefinition,
-    fragments: &[Vec<u8>],
+    payloads: Payloads<'_, '_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, QueryCreationError> {
+    let Payloads { fragments, memo } = payloads;
     let old = append::page(image.as_bytes(), storage.query_page)?;
     let frame = Page::capture(old, storage.queries.definition_page(), budget, cancelled)?;
     let count = frame
@@ -67,13 +73,15 @@ pub(super) fn build(
         return Err(QueryCreationError::Source);
     }
 
-    budget.charge_allocation(image.as_bytes().len() as u64, 1)?;
+    budget.charge_allocation(memo.length() as u64, 1)?;
     budget.charge(Resource::Steps, image.as_bytes().len() as u64)?;
     let mut after = Vec::new();
     after
-        .try_reserve_exact(image.as_bytes().len())
+        .try_reserve_exact(memo.length())
         .map_err(|_| InspectError::Allocation)?;
     after.extend_from_slice(image.as_bytes());
+    after.resize(memo.length(), 0);
+    memo.apply(&mut after, budget, cancelled)?;
     let page = append::page_mut(&mut after, storage.query_page)?;
     page[slot_offset(0)..slot_offset(count.max(frame.count))].fill(0);
     page[start.min(frame.start)..].fill(0);

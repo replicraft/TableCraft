@@ -1,6 +1,8 @@
 //! Fresh storage, independent requested-row reconstruction and literal complement.
 pub(super) mod append;
 
+use super::memo::proof::{MemoProof, verify_inline};
+
 use super::source::{self, Source};
 use crate::{
     InspectError, NativeImage, QueryAttribute, QueryCreationDefinition, QueryCreationError,
@@ -38,8 +40,6 @@ const ATTRIBUTES: [QueryAttribute; 5] = [
     QueryAttribute::Column,
     QueryAttribute::End,
 ];
-const INLINE_TAG: u32 = 0x8000_0000;
-const MEMO_DESCRIPTOR_BYTES: usize = 3 * size_of::<u32>();
 const ORDER: [u8; size_of::<u32>()] = [0, 0, 0, 1];
 const SHORT_TEXT_ESCAPE: [u8; 3] = [0xff, 0xfe, 0];
 
@@ -120,6 +120,7 @@ pub(super) fn verify(
             name: definition.name(),
             captured_at: definition.captured_at(),
         },
+        None,
         budget,
         cancelled,
     )?;
@@ -137,6 +138,7 @@ pub(super) fn verify(
                 definition,
                 attribute,
             },
+            None,
             budget,
             cancelled,
         )?;
@@ -517,6 +519,7 @@ pub(super) fn verify_record(
     schema: &TableSchema,
     actual: &[u8],
     expected: Expected<'_>,
+    mut memo: Option<&mut MemoProof<'_>>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
@@ -613,30 +616,10 @@ pub(super) fn verify_record(
                 let Value::Text(text) = value else {
                     return Err(QueryCreationError::Preservation);
                 };
-                budget.charge(Resource::Steps, (text.len() + MEMO_DESCRIPTOR_BYTES) as u64)?;
-                let length = text
-                    .encode_utf16()
-                    .count()
-                    .checked_mul(size_of::<u16>())
-                    .ok_or(InspectError::StructureLimit)?;
-                let native_length =
-                    u32::try_from(length).map_err(|_| InspectError::StructureLimit)?;
-                if payload.len() != MEMO_DESCRIPTOR_BYTES + length
-                    || u32_at(payload, 0)? != (INLINE_TAG | native_length)
-                    || payload[size_of::<u32>()..MEMO_DESCRIPTOR_BYTES]
-                        .iter()
-                        .any(|byte| *byte != 0)
-                {
-                    return Err(QueryCreationError::Preservation);
-                }
-                let (encoded_units, _) =
-                    payload[MEMO_DESCRIPTOR_BYTES..].as_chunks::<{ size_of::<u16>() }>();
-                for (bytes, unit) in encoded_units.iter().zip(text.encode_utf16()) {
-                    check(budget, cancelled)?;
-                    budget.charge(Resource::Steps, size_of::<u16>() as u64)?;
-                    if *bytes != unit.to_le_bytes() {
-                        return Err(QueryCreationError::Preservation);
-                    }
+                if let Some(memo) = memo.as_deref_mut() {
+                    memo.cell(payload, text, budget, cancelled)?;
+                } else {
+                    verify_inline(payload, text, budget, cancelled)?;
                 }
             }
         }
@@ -764,6 +747,7 @@ pub(super) fn verify_storage_record(
             native_id: row.native_id,
             captured_at: row.captured_at,
         },
+        None,
         budget,
         cancelled,
     )

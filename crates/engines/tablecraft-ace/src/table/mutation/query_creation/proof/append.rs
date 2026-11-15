@@ -1,4 +1,5 @@
 //! Shared fresh append geometry and literal protected-byte proof.
+use super::super::memo::proof::MemoProof;
 use super::{self as proof, Expected};
 use crate::{
     NativeImage, QueryCreationError,
@@ -35,10 +36,10 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
     let original = source::capture(before, request.name, budget, cancelled)?;
     let fresh = source::capture_after(after, budget, cancelled)?;
     let old = &original.storage;
+    let mut memo = MemoProof::new(before, after, &old.queries);
     let added = request.added;
     let native_added = u32::try_from(added).map_err(|_| QueryCreationError::Preservation)?;
     if original.native_id != native_id
-        || before.as_bytes().len() != after.as_bytes().len()
         || fresh.parent != old.parent
         || fresh.catalog_page != old.catalog_page
         || fresh.query_page != old.query_page
@@ -105,6 +106,7 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
             name: request.name,
             captured_at: request.captured_at,
         },
+        None,
         budget,
         cancelled,
     )?;
@@ -120,6 +122,7 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
                 &new_queries.records[old_queries.count + ordinal],
             )?,
             expected,
+            Some(&mut memo),
             budget,
             cancelled,
         )?;
@@ -152,6 +155,7 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
         return Err(QueryCreationError::Preservation);
     }
 
+    memo.finish(budget, cancelled)?;
     let catalog_count = old.catalog.definition_page() as usize * PAGE_BYTES + RECORD_COUNT_OFFSET;
     let query_count = old.queries.definition_page() as usize * PAGE_BYTES + RECORD_COUNT_OFFSET;
     for (at, (&left, &right)) in before.as_bytes().iter().zip(after.as_bytes()).enumerate() {
@@ -168,7 +172,7 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
             && proof::append_scope(offset, &old_catalog, &new_catalog)
             || page == old.query_page as usize
                 && proof::append_scope(offset, &old_queries, &new_queries);
-        if !count && !append {
+        if !count && !append && !memo.allows(at, budget, cancelled)? {
             return Err(QueryCreationError::Preservation);
         }
     }
