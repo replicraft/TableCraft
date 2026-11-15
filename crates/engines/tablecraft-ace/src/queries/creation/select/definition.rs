@@ -1,13 +1,14 @@
 //! Immutable SELECT metadata capture, without SQL parsing or row evaluation.
 use crate::{
-    InspectError, LocalSelectField, NativeLocalSelectProjection, NativeSelectQueryParameter,
+    LocalSelectField, NativeLocalSelectProjection, NativeSelectQueryParameter,
     NativeSelectQueryProjection, NativeSelectQuerySort, QueryAttribute, QueryCreationError,
-    SelectQueryParameterType, SelectQueryPredicate, SelectQueryProjection, SelectQuerySpec,
-    format::data_type::MAX_SHORT_TEXT_UNITS,
+    SelectQueryPredicate, SelectQueryProjection, SelectQuerySpec,
     header::check,
-    identifier,
-    queries::creation::text::copy_text,
-    queries::parameter_prompt::{QueryParameterPromptError, requires_brackets},
+    queries::creation::{
+        declaration::{copy_optional, expression_leaf, name, optional_name, vector},
+        parameters,
+        text::copy_text,
+    },
 };
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
@@ -71,45 +72,7 @@ impl SelectQueryCreationDefinition {
         .try_fold(BASE_SELECT_FRAGMENT_COUNT, usize::checked_add)
         .ok_or(QueryCreationError::Definition)?;
         u32::try_from(total).map_err(|_| QueryCreationError::Definition)?;
-        let mut parameters = vector(spec.parameters.len(), budget, cancelled)?;
-        for parameter in spec.parameters {
-            check(budget, cancelled)?;
-            let bracketed =
-                requires_brackets(parameter.name, budget, cancelled).map_err(prompt_error)?;
-            budget.charge(Resource::Steps, parameter.name.len() as u64)?;
-            let physical_units = parameter
-                .name
-                .encode_utf16()
-                .count()
-                .checked_add(if bracketed { "[]".len() } else { 0 })
-                .ok_or(QueryCreationError::Definition)?;
-            // This is the actual qualified MSysQueries Name1 Short Text width.
-            // Preferred encoding and whole-record fit remain record-owner checks.
-            if physical_units > MAX_SHORT_TEXT_UNITS {
-                return Err(QueryCreationError::Definition);
-            }
-            if let SelectQueryParameterType::Text {
-                length: Some(length),
-            } = parameter.data_type
-                && (length == 0 || i32::try_from(length).is_err())
-            {
-                return Err(QueryCreationError::Definition);
-            }
-            for old in &parameters {
-                let old: &NativeSelectQueryParameter = old;
-                budget.charge(
-                    Resource::Steps,
-                    old.name.len().max(parameter.name.len()) as u64,
-                )?;
-                if NameComparison::AsciiInsensitive.equals(&old.name, parameter.name) {
-                    return Err(QueryCreationError::Definition);
-                }
-            }
-            parameters.push(NativeSelectQueryParameter {
-                name: copy_text(parameter.name, budget, cancelled)?,
-                data_type: parameter.data_type,
-            });
-        }
+        let parameters = parameters::capture(spec.parameters, budget, cancelled)?;
         let source = spec.source.alias.unwrap_or(spec.source.table);
         let mut projections = vector(spec.projections.len(), budget, cancelled)?;
         for projection in spec.projections {
@@ -270,44 +233,6 @@ impl SelectQueryCreationDefinition {
     }
 }
 
-fn vector<T>(
-    count: usize,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<Vec<T>, QueryCreationError> {
-    check(budget, cancelled)?;
-    u32::try_from(count).map_err(|_| QueryCreationError::Definition)?;
-    budget.charge_allocation(count as u64, size_of::<T>() as u64)?;
-    let mut result = Vec::new();
-    result
-        .try_reserve_exact(count)
-        .map_err(|_| InspectError::Allocation)?;
-    Ok(result)
-}
-
-fn name(
-    value: &str,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<(), QueryCreationError> {
-    if identifier::valid_name(value, budget, cancelled)? {
-        Ok(())
-    } else {
-        Err(QueryCreationError::Definition)
-    }
-}
-
-fn optional_name(
-    value: Option<&str>,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<(), QueryCreationError> {
-    value
-        .map(|value| name(value, budget, cancelled))
-        .transpose()?;
-    Ok(())
-}
-
 fn qualified(
     qualifier: Option<&str>,
     source: &str,
@@ -323,39 +248,4 @@ fn qualified(
     }
 
     Ok(())
-}
-
-fn expression_leaf(
-    value: &str,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<(), QueryCreationError> {
-    check(budget, cancelled)?;
-    budget.charge(Resource::Steps, value.len() as u64)?;
-    if value.trim().is_empty() || value.contains('\0') || u32::try_from(value.len()).is_err() {
-        return Err(QueryCreationError::Definition);
-    }
-
-    Ok(())
-}
-
-fn copy_optional(
-    value: Option<&str>,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<Option<String>, QueryCreationError> {
-    value
-        .map(|value| copy_text(value, budget, cancelled))
-        .transpose()
-}
-
-pub(crate) fn prompt_error(error: QueryParameterPromptError) -> QueryCreationError {
-    match error {
-        QueryParameterPromptError::Invalid | QueryParameterPromptError::RuntimeReference => {
-            QueryCreationError::Definition
-        }
-        QueryParameterPromptError::Cancelled => InspectError::Cancelled.into(),
-        QueryParameterPromptError::Limit(error) => error.into(),
-        QueryParameterPromptError::Allocation => InspectError::Allocation.into(),
-    }
 }

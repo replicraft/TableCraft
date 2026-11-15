@@ -10,6 +10,7 @@ mod record;
 pub(crate) mod replacement;
 pub(crate) mod select;
 mod source;
+pub(crate) mod update;
 
 use crate::{
     NativeImage, NativeImageSource, NativeQueryStorageChange, QueryCreationDefinition,

@@ -5,6 +5,7 @@ mod fragments;
 pub(super) mod initialization;
 mod schema;
 pub(super) mod template;
+mod update;
 
 use crate::{
     EditError, FileFormat, NativeImage, QueryCreationError, TableSchema, compare_general_text,
@@ -16,6 +17,7 @@ use crate::{
         row::OFFSET_MASK,
     },
     header::check,
+    queries::creation::kind::QueryFamily,
     table::{
         mutation::{lval_ownership, ordinary_content::schema_dependencies, schema_source},
         record_layout,
@@ -47,7 +49,17 @@ pub(super) fn capture(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Source, QueryCreationError> {
-    let storage = capture_storage(image, budget, cancelled)?;
+    capture_for_family(image, destination, QueryFamily::Select, budget, cancelled)
+}
+
+pub(super) fn capture_for_family(
+    image: &NativeImage,
+    destination: &str,
+    family: QueryFamily,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Source, QueryCreationError> {
+    let storage = capture_storage_for_family(image, family, budget, cancelled)?;
     let order = storage
         .catalog
         .columns()
@@ -94,6 +106,24 @@ fn capture_storage(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<CheckedStorage, QueryCreationError> {
+    capture_storage_for_family(image, QueryFamily::Select, budget, cancelled)
+}
+
+pub(super) fn capture_after_for_family(
+    image: &NativeImage,
+    family: QueryFamily,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<CheckedStorage, QueryCreationError> {
+    capture_storage_for_family(image, family, budget, cancelled)
+}
+
+fn capture_storage_for_family(
+    image: &NativeImage,
+    family: QueryFamily,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<CheckedStorage, QueryCreationError> {
     check(budget, cancelled)?;
     image.require_retained_capture()?;
     let header = image.catalog().header();
@@ -110,11 +140,18 @@ fn capture_storage(
         .native_id();
     let catalog = schema::capture(image, "MSysObjects", parent, budget, cancelled)?;
     let queries = schema::capture(image, "MSysQueries", parent, budget, cancelled)?;
-    if catalog::qualify(image, &catalog, budget, cancelled)? != parent {
+    let captured_parent = match family {
+        QueryFamily::Select => catalog::qualify(image, &catalog, budget, cancelled)?,
+        QueryFamily::Update => catalog::qualify_update(image, &catalog, budget, cancelled)?,
+    };
+    if captured_parent != parent {
         return Err(QueryCreationError::Source);
     }
     schema_dependencies::require_empty(image, budget, cancelled).map_err(edit_error)?;
     fragments::qualify(image, &queries, budget, cancelled)?;
+    if family == QueryFamily::Update {
+        update::qualify(image, budget, cancelled)?;
+    }
 
     // This actual shared physical census includes every live and retired TDEF,
     // represented map, DATA/INDEX and LVAL role, not merely selected pages.

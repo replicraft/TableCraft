@@ -4,6 +4,7 @@ pub(super) mod append;
 use super::memo::proof::{MemoProof, verify_inline};
 
 use super::source::{self, Source};
+use crate::queries::creation::kind::QueryFamily;
 use crate::{
     InspectError, NativeImage, QueryAttribute, QueryCreationDefinition, QueryCreationError,
     TableSchema,
@@ -30,6 +31,9 @@ use tablecraft_core::{
     limits::{Resource, ResourceBudget},
     values::{LegacyDateTime, Value},
 };
+
+const UPDATE_TYPE_FLAG: i16 = 4;
+const ORDINARY_UPDATE_FLAGS: i16 = 0;
 
 const INTEGER_TEXT_BYTES: usize = i32::MIN.unsigned_abs().ilog10() as usize + 2;
 const ATTRIBUTES: [QueryAttribute; 5] = [
@@ -114,6 +118,7 @@ pub(super) fn verify(
             &new_catalog.records[old_catalog.count],
         )?,
         Expected::QueryCatalog {
+            family: QueryFamily::Select,
             parent: old.parent,
             native_id: original.native_id,
             name: definition.name(),
@@ -222,6 +227,7 @@ pub(super) fn verify(
 #[derive(Clone, Copy)]
 pub(super) enum Expected<'a> {
     QueryCatalog {
+        family: QueryFamily,
         parent: i32,
         native_id: i32,
         name: &'a str,
@@ -235,6 +241,16 @@ pub(super) enum Expected<'a> {
     SelectBoundary {
         native_id: i32,
         attribute: QueryAttribute,
+    },
+    UpdateBoundary {
+        native_id: i32,
+        attribute: QueryAttribute,
+    },
+    UpdateAssignment {
+        native_id: i32,
+        target: &'a str,
+        expression: &'a str,
+        ordinal: u32,
     },
     SelectFlags {
         native_id: i32,
@@ -277,6 +293,8 @@ impl<'a> Expected<'a> {
             Self::QueryCatalog { native_id, .. }
             | Self::QueryStorage { native_id, .. }
             | Self::SelectBoundary { native_id, .. }
+            | Self::UpdateBoundary { native_id, .. }
+            | Self::UpdateAssignment { native_id, .. }
             | Self::ConstantFragment { native_id, .. }
             | Self::LocalTable { native_id, .. }
             | Self::LocalColumn { native_id, .. }
@@ -289,9 +307,10 @@ impl<'a> Expected<'a> {
     fn attribute(self) -> Option<QueryAttribute> {
         match self {
             Self::QueryCatalog { .. } | Self::QueryStorage { .. } => None,
-            Self::ConstantFragment { attribute, .. } | Self::SelectBoundary { attribute, .. } => {
-                Some(attribute)
-            }
+            Self::ConstantFragment { attribute, .. }
+            | Self::SelectBoundary { attribute, .. }
+            | Self::UpdateBoundary { attribute, .. } => Some(attribute),
+            Self::UpdateAssignment { .. } => Some(QueryAttribute::Column),
             Self::SelectFlags { .. } => Some(QueryAttribute::Flags),
             Self::SelectParameter { .. } => Some(QueryAttribute::Parameter),
             Self::SelectExpression { attribute, .. } => Some(attribute),
@@ -309,7 +328,8 @@ impl<'a> Expected<'a> {
 
     fn order(self) -> [u8; 4] {
         match self {
-            Self::LocalColumn { ordinal, .. }
+            Self::UpdateAssignment { ordinal, .. }
+            | Self::LocalColumn { ordinal, .. }
             | Self::SelectParameter { ordinal, .. }
             | Self::SelectExpression { ordinal, .. } => ordinal.to_be_bytes(),
             _ => ORDER,
@@ -338,6 +358,8 @@ impl<'a> Expected<'a> {
                 },
                 "Expression",
             ) => Some(literal),
+            (Self::UpdateAssignment { target, .. }, "Name2") => Some(target),
+            (Self::UpdateAssignment { expression, .. }, "Expression") => Some(expression),
             (Self::LocalTable { table, .. }, "Name1") => Some(table),
             (Self::LocalTable { alias, .. }, "Name2") => alias,
             (Self::LocalColumn { field, .. }, "Name1") => field.alias(),
@@ -367,6 +389,14 @@ impl<'a> Expected<'a> {
             return true;
         }
         match (self, name) {
+            (Self::UpdateAssignment { .. }, "Flag" | "Name2" | "Expression") => true,
+            (
+                Self::UpdateBoundary {
+                    attribute: QueryAttribute::Start,
+                    ..
+                },
+                "Flag",
+            ) => true,
             (Self::SelectFlags { predicate, .. }, "Name1") => predicate.top.is_some(),
             (Self::SelectParameter { .. }, "Flag" | "Name1") => true,
             (
@@ -410,7 +440,7 @@ impl<'a> Expected<'a> {
                 _ => false,
             },
             ("Flags", Value::Int32(value)) => match self {
-                Self::QueryCatalog { .. } => *value == 0,
+                Self::QueryCatalog { family, .. } => *value == i32::from(family.catalog_flags()),
                 Self::QueryStorage { .. } => *value == 0x8000_0002_u32 as i32,
                 _ => false,
             },
@@ -424,6 +454,14 @@ impl<'a> Expected<'a> {
                 .attribute()
                 .is_some_and(|attribute| *value == attribute.code()),
             ("Flag", Value::Int16(value)) => match self {
+                Self::UpdateBoundary { attribute, .. } => match attribute {
+                    QueryAttribute::Type => *value == UPDATE_TYPE_FLAG,
+                    QueryAttribute::Start | QueryAttribute::Flags => {
+                        *value == ORDINARY_UPDATE_FLAGS
+                    }
+                    _ => false,
+                },
+                Self::UpdateAssignment { .. } => *value == ORDINARY_UPDATE_FLAGS,
                 Self::SelectFlags { predicate, .. } => {
                     let distinct = match predicate.distinct {
                         SelectQueryDistinct::All => 0,

@@ -47,10 +47,13 @@ fn build_existing(
     let source = source::capture(image, definition.name(), budget, cancelled)?;
     let catalog = record::catalog(
         &source.storage.catalog,
-        source.storage.parent,
-        source.native_id,
-        definition.name(),
-        definition.captured_at(),
+        record::CatalogQuery {
+            parent: source.storage.parent,
+            native_id: source.native_id,
+            name: definition.name(),
+            captured_at: definition.captured_at(),
+            family: crate::queries::creation::kind::QueryFamily::Select,
+        },
         budget,
         cancelled,
     )?;

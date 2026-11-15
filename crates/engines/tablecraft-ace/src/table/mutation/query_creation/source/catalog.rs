@@ -3,6 +3,7 @@ use crate::{
     NativeImage, NativeTableStorage, QueryCreationError, TableSchema,
     header::check,
     properties::database as database_properties,
+    queries::creation::kind::QueryFamily,
     read_table,
     table::{catalog_protection, mutation::catalog_property::ledger},
 };
@@ -32,7 +33,14 @@ pub(super) fn qualify(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<i32, QueryCreationError> {
-    qualify_roles(image, schema, QueryStorage::Existing, budget, cancelled)
+    qualify_roles(
+        image,
+        schema,
+        QueryStorage::Existing,
+        QueryFamily::Select,
+        budget,
+        cancelled,
+    )
 }
 
 pub(super) fn qualify_missing(
@@ -41,7 +49,30 @@ pub(super) fn qualify_missing(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<i32, QueryCreationError> {
-    qualify_roles(image, schema, QueryStorage::Missing, budget, cancelled)
+    qualify_roles(
+        image,
+        schema,
+        QueryStorage::Missing,
+        QueryFamily::Select,
+        budget,
+        cancelled,
+    )
+}
+
+pub(super) fn qualify_update(
+    image: &NativeImage,
+    schema: &TableSchema,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<i32, QueryCreationError> {
+    qualify_roles(
+        image,
+        schema,
+        QueryStorage::Existing,
+        QueryFamily::Update,
+        budget,
+        cancelled,
+    )
 }
 
 #[derive(Clone, Copy)]
@@ -54,6 +85,7 @@ fn qualify_roles(
     image: &NativeImage,
     schema: &TableSchema,
     queries: QueryStorage,
+    family: QueryFamily,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<i32, QueryCreationError> {
@@ -138,7 +170,8 @@ fn qualify_roles(
                 && origin.table_storage() == Some(NativeTableStorage::Local);
             if (matches!(queries, QueryStorage::Missing) && !ordinary)
                 || (!ordinary && origin.type_code() != QUERY_TYPE)
-                || origin.flags() != 0
+                || (ordinary && origin.flags() != 0)
+                || (!ordinary && !family.protects(origin.flags()))
                 || origin.parent_id() != tables.native_id()
             {
                 return Err(QueryCreationError::Source);

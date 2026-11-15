@@ -1,5 +1,7 @@
 //! Borrowed declared cells below the operation-specific system-row certificate.
+mod parameters;
 pub(super) mod select;
+pub(super) mod update;
 
 use super::memo::Memo;
 
@@ -11,6 +13,7 @@ use super::super::{
         storage, utf16,
     },
 };
+use crate::queries::creation::kind::QueryFamily;
 use crate::{
     EditError, InspectError, QueryAttribute, QueryCreationDefinition, QueryCreationError,
     TableSchema,
@@ -66,12 +69,17 @@ impl Cell<'_> {
     }
 }
 
+pub(super) struct CatalogQuery<'a> {
+    pub parent: i32,
+    pub native_id: i32,
+    pub name: &'a str,
+    pub captured_at: LegacyDateTime,
+    pub family: QueryFamily,
+}
+
 pub(super) fn catalog(
     schema: &TableSchema,
-    parent: i32,
-    native_id: i32,
-    query_name: &str,
-    captured_at: LegacyDateTime,
+    query: CatalogQuery<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, QueryCreationError> {
@@ -79,12 +87,12 @@ pub(super) fn catalog(
         schema,
         None,
         |name| match name {
-            "Id" => Cell::Long(native_id),
-            "ParentId" => Cell::Long(parent),
+            "Id" => Cell::Long(query.native_id),
+            "ParentId" => Cell::Long(query.parent),
             "Type" => Cell::Short(QUERY_OBJECT_TYPE),
-            "Flags" => Cell::Long(0),
-            "DateCreate" | "DateUpdate" => Cell::Date(captured_at),
-            "Name" => Cell::Text(query_name),
+            "Flags" => Cell::Long(i32::from(query.family.catalog_flags())),
+            "DateCreate" | "DateUpdate" => Cell::Date(query.captured_at),
+            "Name" => Cell::Text(query.name),
             _ => Cell::Null,
         },
         budget,
@@ -336,4 +344,12 @@ fn boundary(
         budget,
         cancelled,
     )
+}
+
+pub(super) fn ordinal(position: usize) -> Result<[u8; size_of::<u32>()], QueryCreationError> {
+    u32::try_from(position)
+        .ok()
+        .and_then(|value| value.checked_add(1))
+        .map(u32::to_be_bytes)
+        .ok_or(QueryCreationError::Definition)
 }

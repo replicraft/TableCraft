@@ -31,7 +31,8 @@ pub(super) fn verify(
     proof::append::verify(
         before,
         after,
-        proof::append::ProjectionAppend {
+        proof::append::QueryAppend {
+            family: crate::queries::creation::kind::QueryFamily::Select,
             native_id,
             name: definition.name(),
             captured_at: definition.captured_at(),

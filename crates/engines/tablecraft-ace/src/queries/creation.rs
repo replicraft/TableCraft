@@ -1,12 +1,16 @@
 //! Native QueryDef creation candidate; no journal or application permission.
+pub(crate) mod declaration;
 mod definition;
 pub(crate) mod effect;
+pub(crate) mod kind;
 pub(crate) mod local_select;
+mod parameters;
 pub(crate) mod select;
 pub(crate) mod source_identity;
 #[cfg(test)]
 mod tests;
 mod text;
+pub(crate) mod update;
 
 use crate::{EditError, FileFormat, InspectError, NativeImage, header::check};
 pub use definition::QueryCreationDefinition;

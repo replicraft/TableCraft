@@ -65,3 +65,13 @@ pub(crate) mod replacement;
 pub use replacement::{
     NativeSelectQueryReplacementCandidate, QueryReplacementError, SelectQueryReplacementDefinition,
 };
+
+#[cfg(feature = "journal")]
+pub(crate) mod update;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use creation::update::{NativeUpdateQueryCreationCandidate, UpdateQueryCreationDefinition};
+#[cfg(feature = "journal")]
+pub use update::{
+    NativeUpdateQueryAssignment, NativeUpdateQueryDeclaration, UpdateQueryAssignment,
+    UpdateQuerySpec,
+};

@@ -143,6 +143,7 @@ pub(super) fn verify(
             &new_catalog_page.records[old_catalog_page.count],
         )?,
         rows::Expected::QueryCatalog {
+            family: crate::queries::creation::kind::QueryFamily::Select,
             parent: old.parent(),
             native_id: original.native_id(),
             name: definition.name(),

@@ -5,7 +5,7 @@ use crate::{
     QueryCreationError, SelectQueryCreationDefinition,
     header::check,
     queries::{
-        creation::{select::definition::prompt_error, source_identity::QuerySourceIdentity},
+        creation::{declaration::prompt_error, source_identity::QuerySourceIdentity},
         parameter_prompt::requires_brackets,
     },
     table::mutation::query_creation::{
@@ -31,7 +31,8 @@ pub(super) fn verify(
     proof::append::verify(
         before,
         after,
-        proof::append::ProjectionAppend {
+        proof::append::QueryAppend {
+            family: crate::queries::creation::kind::QueryFamily::Select,
             native_id,
             name: definition.name(),
             captured_at: definition.captured_at(),

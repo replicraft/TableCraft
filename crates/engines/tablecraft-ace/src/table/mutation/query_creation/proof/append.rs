@@ -1,6 +1,7 @@
 //! Shared fresh append geometry and literal protected-byte proof.
 use super::super::memo::proof::MemoProof;
 use super::{self as proof, Expected};
+use crate::queries::creation::kind::QueryFamily;
 use crate::{
     NativeImage, QueryCreationError,
     format::{layout::RECORD_COUNT_OFFSET, page::PAGE_BYTES},
@@ -12,7 +13,8 @@ use tablecraft_core::{
     values::LegacyDateTime,
 };
 
-pub(in crate::table::mutation::query_creation) struct ProjectionAppend<'a> {
+pub(in crate::table::mutation::query_creation) struct QueryAppend<'a> {
+    pub family: QueryFamily,
     pub native_id: i32,
     pub name: &'a str,
     pub captured_at: LegacyDateTime,
@@ -22,7 +24,7 @@ pub(in crate::table::mutation::query_creation) struct ProjectionAppend<'a> {
 pub(in crate::table::mutation::query_creation) fn verify<'a>(
     before: &NativeImage,
     after: &NativeImage,
-    request: ProjectionAppend<'a>,
+    request: QueryAppend<'a>,
     mut expected: impl FnMut(
         usize,
         &mut ResourceBudget,
@@ -33,8 +35,9 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
 ) -> Result<(), QueryCreationError> {
     check(budget, cancelled)?;
     let native_id = request.native_id;
-    let original = source::capture(before, request.name, budget, cancelled)?;
-    let fresh = source::capture_after(after, budget, cancelled)?;
+    let original =
+        source::capture_for_family(before, request.name, request.family, budget, cancelled)?;
+    let fresh = source::capture_after_for_family(after, request.family, budget, cancelled)?;
     let old = &original.storage;
     let mut memo = MemoProof::new(before, after, &old.queries);
     let added = request.added;
@@ -101,6 +104,7 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
             &new_catalog.records[old_catalog.count],
         )?,
         Expected::QueryCatalog {
+            family: request.family,
             parent: old.parent,
             native_id,
             name: request.name,
@@ -146,7 +150,7 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
     if actual.object().name().as_str() != request.name
         || actual.origin().native_id() != native_id
         || actual.origin().type_code() != 5
-        || actual.origin().flags() != 0
+        || actual.origin().flags() != u32::from(request.family.catalog_flags())
         || actual.origin().parent_id() != old.parent
         || actual.origin().page() != fresh.catalog_page
         || usize::from(actual.origin().slot()) != old_catalog.count
