@@ -6,6 +6,7 @@ use crate::{
     QueryActionEffect, QueryActionKind, QueryActionReview, SavedQuery, SavedQuerySqlEligibility,
     SavedQueryTarget,
 };
+use std::sync::Arc;
 use tablecraft_builders::table::FieldAdditionDeclaration;
 
 fn failed() -> (State, FieldAdditionRequest, FieldAdditionSaveIdentity) {
@@ -179,7 +180,8 @@ fn saved_sql_and_action_mutations_refuse_stale_source_while_read_intents_remain_
         202,
         &inspection,
         Some("SELECT 42 AS [Answer];".into()),
-        SavedQuerySqlEligibility::QualifiedExpressionSelect
+        SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None
     ));
     let warning = state.field_addition.warning.take();
     assert!(state.can_edit_saved_query_sql());
@@ -195,7 +197,7 @@ fn saved_sql_and_action_mutations_refuse_stale_source_while_read_intents_remain_
         .unwrap();
     let sql = "UPDATE [Table1] SET [ID] = 2;";
     assert!(state.replace_query_sql(sql.into()));
-    assert!(state.begin_query_parameter_inspection(300, sql.into()));
+    assert!(state.begin_query_parameter_inspection(300, Arc::new(sql.into())));
     assert!(
         state
             .set_query_parameter_details(300, sql, Vec::new())

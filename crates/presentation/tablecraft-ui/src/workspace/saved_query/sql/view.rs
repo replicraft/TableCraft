@@ -4,6 +4,7 @@ use crate::workspace::{
     State, query::parameters::copy_text, saved_query::SavedQueryTarget,
 };
 
+use crate::workspace::objects::memory::SHARED_TEXT_CONTROL_BYTES;
 use std::sync::Arc;
 use tablecraft_builders::query::QueryDesignDraft;
 
@@ -23,7 +24,7 @@ pub enum SavedQuerySqlView {
 }
 
 impl State {
-    /// Only the actual acknowledged creation fact selects this inert route.
+    /// Only an actual guarded creation or native inspection fact selects this route.
     /// An unavailable editor observation or authored SQL cannot invent it.
     pub fn saved_query_uses_inert_sql_view(&self, target: &SavedQueryTarget) -> bool {
         self.saved_sql_target_active(target)
@@ -31,7 +32,81 @@ impl State {
                 .saved_query
                 .sql
                 .as_ref()
-                .is_some_and(|draft| draft.target == *target && draft.is_created_update())
+                .is_some_and(|draft| draft.target == *target && draft.is_update())
+    }
+
+    /// Source-bound SQL epoch for an explicitly selected saved UPDATE action.
+    /// Merely being an unavailable SQL editor cannot select this route.
+    pub fn saved_query_sql_action_origin(&self) -> Option<(&SavedQueryTarget, u64)> {
+        let draft = self.saved_query.sql.as_ref()?;
+        if !self.saved_query_uses_inert_sql_view(&draft.target)
+            || self.query_design_visible()
+            || self.query_design_results_visible()
+            || self.query_design.has_unresolved_field_inputs()
+            || draft.dirty()
+            || draft.error.is_some()
+            || draft.original.is_none()
+            || self.saved_query_sql_needs_created_eligibility_inspection()
+            || self.saved_query_sql_needs_semantic_refresh()
+        {
+            return None;
+        }
+        Some((&draft.target, draft.revision))
+    }
+
+    pub(in crate::workspace) fn saved_query_sql_action_ready(&self) -> bool {
+        self.saved_query_sql_action_origin().is_some()
+            && !self.busy
+            && !self.native_mutation_blocked()
+            && !self.backstage_visible()
+            && self.object_switch_ready()
+            && !self.saved_query_sql_pending()
+            && !self.parameter_prompt_open()
+            && !self.query_action_dialog_open()
+    }
+
+    /// Capture only the exact actual saved selector for a genuine Runtime command.
+    /// The SQL buffers and both selector copies share one peak admission check.
+    #[allow(clippy::ptr_arg)] // Actual SQL capacity is part of retained-memory admission.
+    pub fn capture_saved_query_sql_action_owner(
+        &mut self,
+        sql: &String,
+    ) -> Option<(SavedQueryTarget, u64)> {
+        let (target, revision) = self.saved_query_sql_action_origin()?;
+        if self
+            .saved_query_sql()
+            .is_none_or(|(_, current, _, _)| current != sql)
+        {
+            return None;
+        }
+        let extra = sql
+            .capacity()
+            .checked_add(SHARED_TEXT_CONTROL_BYTES)?
+            .checked_add(target.name.len().checked_mul(2)?)?;
+        if !self.admit_object_bytes(Some(extra)) {
+            return None;
+        }
+        let (target, _) = self.saved_query_sql_action_origin()?;
+        let document_revision = target.document_revision;
+        let object_id = target.object_id;
+        // NO_CLONE: Runtime consumes this selector while the saved editor and
+        // issued acquisition retain independent immutable target identities.
+        let name = copy_text(&target.name)?;
+        let extra = sql
+            .capacity()
+            .checked_add(SHARED_TEXT_CONTROL_BYTES)?
+            .checked_add(name.capacity().checked_mul(2)?)?;
+        if !self.admit_object_bytes(Some(extra)) {
+            return None;
+        }
+        Some((
+            SavedQueryTarget {
+                document_revision,
+                object_id,
+                name,
+            },
+            revision,
+        ))
     }
 
     /// Select the accepted UPDATE's SQL presentation after exact CloseSave

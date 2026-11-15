@@ -1,21 +1,22 @@
 //! Scratch parameter acquisition retains UI provenance, never runtime authority.
+use super::origin::Origin;
 use super::prompt::{Outcome, PromptBody};
 use super::{
     MAX_PARAMETERS, ParameterInput, ParameterSpec, copy_inputs, copy_text, input_copy_bytes,
     inputs_admitted, retained_inputs,
 };
-use crate::QueryDesignRequest;
 use crate::workspace::objects::MAX_RETAINED_BYTES;
 use crate::workspace::objects::memory::Counter;
+use crate::workspace::objects::memory::SHARED_TEXT_CONTROL_BYTES;
 use crate::workspace::{Action, DocumentView, ObjectKind, ObjectTab, State};
+use std::sync::Arc;
 
 pub(in crate::workspace) struct Session {
     inspection_id: u64,
-    sql: String,
-    sql_revision: u64,
+    sql: Arc<String>,
     object: ObjectTab,
     publication: u64,
-    design_origin: Option<QueryDesignRequest>,
+    origin: Origin,
     phase: Phase,
 }
 
@@ -30,28 +31,16 @@ impl Session {
         state.focus_publication == self.publication
             && state.active_object().as_ref() == Some(&self.object)
             && state.view == DocumentView::Query
-            && (!state.saved_query.active || self.design_origin.is_some())
             && !state.backstage_visible()
-            && match &self.design_origin {
-                Some(origin) => state.query_design_parameter_origin_current(origin),
-                None => !state.query_design_visible() && !state.query_design_results_visible(),
-            }
-            && match &self.design_origin {
-                Some(_) => state.query_design_sql() == Some(self.sql.as_str()),
-                None => state.query_sql_witness_current(self.sql_revision, &self.sql),
-            }
+            && self.origin.current(state, &self.sql)
     }
 
     pub(in crate::workspace) fn retained_bytes(&self) -> Option<usize> {
-        let mut count = Counter::new(self.sql.capacity());
+        let mut count = Counter::new(self.sql.capacity().checked_add(SHARED_TEXT_CONTROL_BYTES)?);
         if let ObjectKind::SavedQuery { name, .. } = &self.object.target.kind {
             count.string(name);
         }
-        if let Some(origin) = &self.design_origin
-            && let ObjectKind::SavedQuery { name, .. } = &origin.tab.target.kind
-        {
-            count.string(name);
-        }
+        count.add(self.origin.extra_name_bytes());
         match &self.phase {
             Phase::Inspecting => {}
             Phase::Prompt(body) | Phase::Ready(body) => count.add(body.retained_bytes()?),
@@ -93,11 +82,10 @@ impl State {
         };
         Some(crate::workspace::query::actions::review::Origin {
             sql: session.sql,
-            sql_revision: session.sql_revision,
             object: session.object,
             publication: session.publication,
             parameters: body.draft,
-            design_origin: session.design_origin,
+            owner: session.origin,
         })
     }
 
@@ -111,20 +99,33 @@ impl State {
             .is_some_and(|session| session.inspection_id == id && session.current(self))
     }
 
+    /// Actual issued saved owner and epoch, not an inference from SQL text.
+    pub fn query_parameter_saved_sql_origin(&self, id: u64) -> Option<(&ObjectTab, u64)> {
+        let session = self.query_parameters.as_ref()?;
+        if session.inspection_id != id || !session.current(self) {
+            return None;
+        }
+        Some((&session.object, session.origin.saved_revision()?))
+    }
+
     pub fn query_parameter_inspection_current(&self, id: u64, sql: &str) -> bool {
         self.query_parameters.as_ref().is_some_and(|session| {
-            session.inspection_id == id && session.sql == sql && session.current(self)
+            session.inspection_id == id && session.sql.as_str() == sql && session.current(self)
         })
     }
 
     /// Admit a fresh Run intent before a host captures or clears any state.
     pub fn can_inspect_query_parameters(&self) -> bool {
-        (self.query_ready() || self.query_design_parameter_origin().is_some())
+        (self.query_ready()
+            || self.query_design_parameter_origin().is_some()
+            || self.saved_query_sql_action_ready())
             && !self.query_action_dialog_open()
-            && self.query_sql_revision().is_some()
+            && (self.query_sql_revision().is_some()
+                || self.saved_query_sql_action_origin().is_some())
             && self.active_object().is_some_and(|tab| {
                 (tab.target.kind == ObjectKind::Sql
-                    || self.query_design_parameter_origin().is_some())
+                    || self.query_design_parameter_origin().is_some()
+                    || self.saved_query_sql_action_origin().is_some())
                     && self.database.as_ref().is_some_and(|database| {
                         tab.target.document_revision == database.document_revision
                     })
@@ -148,7 +149,7 @@ impl State {
     pub fn begin_query_parameter_inspection(
         &mut self,
         request_id: u64,
-        captured_sql: String,
+        captured_sql: Arc<String>,
     ) -> bool {
         if request_id == 0
             || !self.can_inspect_query_parameters()
@@ -158,20 +159,21 @@ impl State {
             return false;
         }
         let Some(object) = self.active_object().filter(|tab| {
-            tab.target.kind == ObjectKind::Sql || self.query_design_parameter_origin().is_some()
+            tab.target.kind == ObjectKind::Sql
+                || self.query_design_parameter_origin().is_some()
+                || self.saved_query_sql_action_origin().is_some()
         }) else {
             return false;
         };
-        let Some(sql_revision) = self.query_sql_revision() else {
+        let Some(origin) = Origin::capture(self) else {
             return false;
         };
         let session = Session {
             inspection_id: request_id,
             sql: captured_sql,
-            sql_revision,
             object,
             publication: self.focus_publication,
-            design_origin: self.query_design_parameter_origin(),
+            origin,
             phase: Phase::Inspecting,
         };
         if !self.admit_object_bytes(session.retained_bytes()) {
@@ -202,7 +204,7 @@ impl State {
             self.query_parameters = Some(session);
             return None;
         }
-        if session.sql != captured_sql || !session.current(self) {
+        if session.sql.as_str() != captured_sql || !session.current(self) {
             return None;
         }
         if !matches!(session.phase, Phase::Inspecting) {
@@ -309,7 +311,7 @@ impl State {
         !self.schema_after_awaits_reopen()
             && !self.busy
             && session.inspection_id == inspection_id
-            && session.sql == sql
+            && session.sql.as_str() == sql
             && session.current(self)
             && body.draft == *inputs
             && inputs_admitted(&body.declarations, inputs)
@@ -329,7 +331,12 @@ impl State {
         if !self.can_run_parameterized_query(inspection_id, &captured_sql, &inputs) {
             return false;
         }
-        if new_request_id == 0 {
+        if new_request_id == 0
+            || self
+                .query_parameters
+                .as_ref()
+                .is_some_and(|session| session.origin.saved_revision().is_some())
+        {
             return false;
         }
         let retained = self
@@ -348,7 +355,7 @@ impl State {
         let session = self.query_parameters.take();
         let design = session
             .as_ref()
-            .is_some_and(|session| session.design_origin.is_some());
+            .is_some_and(|session| session.origin.is_design());
         let begun = if design {
             self.begin_query_design_parameter_run(new_request_id, captured_sql)
         } else {

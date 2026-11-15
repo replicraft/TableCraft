@@ -6,11 +6,13 @@ mod schema;
 pub(in crate::workspace) use schema::QuerySchemaRead;
 pub use schema::{QuerySchemaEffect, QuerySchemaPublication};
 
-use crate::QueryDesignRequest;
 use crate::workspace::objects::MAX_RETAINED_BYTES;
 use crate::workspace::objects::memory::Counter;
+use crate::workspace::objects::memory::SHARED_TEXT_CONTROL_BYTES;
+use crate::workspace::query::parameters::origin::Origin as AcquisitionOrigin;
 use crate::workspace::query::parameters::{ParameterInput, retained_inputs};
 use crate::workspace::{DocumentView, EditSaveOutcome, ObjectKind, ObjectTab, State};
+use std::sync::Arc;
 use tablecraft_builders::query::DesignOperation;
 
 const MAX_REPORT_BYTES: usize = 4096;
@@ -82,12 +84,11 @@ pub struct QueryActionReview {
 }
 
 pub(in crate::workspace) struct Origin {
-    pub(in crate::workspace) sql: String,
-    pub(in crate::workspace) sql_revision: u64,
+    pub(in crate::workspace) sql: Arc<String>,
     pub(in crate::workspace) object: ObjectTab,
     pub(in crate::workspace) publication: u64,
     pub(in crate::workspace) parameters: Vec<ParameterInput>,
-    pub(in crate::workspace) design_origin: Option<QueryDesignRequest>,
+    pub(in crate::workspace) owner: AcquisitionOrigin,
 }
 
 impl Origin {
@@ -96,18 +97,7 @@ impl Origin {
             && state.active_object().as_ref() == Some(&self.object)
             && state.view == DocumentView::Query
             && !state.backstage_visible()
-            && match &self.design_origin {
-                Some(origin) => {
-                    state.query_design_parameter_origin_current(origin)
-                        && state.query_design_sql() == Some(self.sql.as_str())
-                }
-                None => {
-                    !state.saved_query.active
-                        && !state.query_design_visible()
-                        && !state.query_design_results_visible()
-                        && state.query_sql_witness_current(self.sql_revision, &self.sql)
-                }
-            }
+            && self.owner.current(state, &self.sql)
     }
 }
 
@@ -167,16 +157,17 @@ fn outcome_message(outcome: &EditSaveOutcome) -> &String {
 
 impl Session {
     pub(in crate::workspace) fn retained_bytes(&self) -> Option<usize> {
-        let mut count = Counter::new(self.origin.sql.capacity());
+        let mut count = Counter::new(
+            self.origin
+                .sql
+                .capacity()
+                .checked_add(SHARED_TEXT_CONTROL_BYTES)?,
+        );
         count.add(retained_inputs(&self.origin.parameters)?);
         if let ObjectKind::SavedQuery { name, .. } = &self.origin.object.target.kind {
             count.string(name);
         }
-        if let Some(origin) = &self.origin.design_origin
-            && let ObjectKind::SavedQuery { name, .. } = &origin.tab.target.kind
-        {
-            count.string(name);
-        }
+        count.add(self.origin.owner.extra_name_bytes());
         match &self.phase {
             Phase::Reviewing { error, .. } => {
                 if let Some(error) = error {
@@ -253,7 +244,7 @@ impl State {
 
     pub fn query_action_review_current(&self, request_id: u64, sql: &str) -> bool {
         self.query_action.as_ref().is_some_and(|session| {
-            session.origin.sql == sql && session.origin.current(self)
+            session.origin.sql.as_str() == sql && session.origin.current(self)
                 && matches!(&session.phase, Phase::Reviewing { request_id: expected, .. } | Phase::Review { request_id: expected, .. } if *expected == request_id)
         })
     }
@@ -338,7 +329,7 @@ impl State {
                 && self
                     .query_action
                     .as_ref()
-                    .is_none_or(|session| session.origin.design_origin.is_none()))
+                    .is_none_or(|session| !session.origin.owner.owns_saved_input()))
         {
             return false;
         }

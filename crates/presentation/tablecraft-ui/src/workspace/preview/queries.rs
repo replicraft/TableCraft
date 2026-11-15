@@ -20,7 +20,7 @@ impl Preview {
 
         let sql = self
             .state
-            .capture_query_draft()
+            .capture_query_parameter_draft()
             .expect("bounded synthetic SQL");
         let request = self.request();
         assert!(self.state.begin_query_parameter_inspection(request, sql));

@@ -44,7 +44,8 @@ fn open_sql(
         2,
         &inspection,
         Some(original.into()),
-        SavedQuerySqlEligibility::QualifiedExpressionSelect
+        SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None
     ));
     if let Some(proposed) = proposed {
         assert!(state.set_saved_query_sql_text(proposed));

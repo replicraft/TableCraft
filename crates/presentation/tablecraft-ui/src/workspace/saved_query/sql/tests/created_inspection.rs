@@ -4,7 +4,7 @@ use super::state;
 use crate::workspace::objects::MAX_RETAINED_BYTES;
 use crate::workspace::saved_query::sql::draft::{Draft, EligibilityObservation};
 use crate::{
-    QueryCreationBodyKind, SavedQuerySqlEligibility, SavedQuerySqlError, SavedQueryTarget, State,
+    SavedQueryBodyKind, SavedQuerySqlEligibility, SavedQuerySqlError, SavedQueryTarget, State,
 };
 
 const AUTHORED: &str = " select  99 AS Answer;\n";
@@ -23,7 +23,7 @@ fn created() -> State {
     // Install only the source-neutral presentation produced by Created. This
     // supplies no capability and deliberately remains Unavailable throughout.
     state.saved_query.sql =
-        Some(Draft::created(target, AUTHORED, 14, QueryCreationBodyKind::Read).unwrap());
+        Some(Draft::created(target, AUTHORED, 14, SavedQueryBodyKind::Read).unwrap());
     state
 }
 
@@ -36,6 +36,7 @@ fn observe_unavailable(state: &mut State) {
         &request,
         Some(STORED.into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
 }
 
@@ -68,6 +69,7 @@ fn created_observation_moves_canonical_storage_without_rewriting_authored_buffer
         &request,
         Some(stored),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
 
     let draft = state.saved_query.sql.as_ref().unwrap();
@@ -132,6 +134,7 @@ fn ordinary_rebind_compares_observed_storage_and_detects_real_changes() {
         &request,
         Some(STORED.into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert!(rebound.saved_query_sql_error().is_none());
     assert_eq!(rebound.saved_query_sql().unwrap().0, AUTHORED);
@@ -146,6 +149,7 @@ fn ordinary_rebind_compares_observed_storage_and_detects_real_changes() {
         &request,
         Some("SELECT 100 AS [Answer];".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(
         rebound.saved_query_sql_error(),
@@ -166,6 +170,7 @@ fn stale_and_failed_created_inspections_never_grant_or_replace_an_observation() 
         &request,
         Some(STORED.into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert!(state.saved_query_sql_pending());
     assert!(state.fail_saved_query_sql(20, &request, "actual inspection refused".into()));
@@ -188,6 +193,7 @@ fn stale_and_failed_created_inspections_never_grant_or_replace_an_observation() 
         &pending,
         Some(STORED.into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(state.saved_query_sql().unwrap().1, "SELECT 101 AS Answer");
     assert_eq!(state.saved_query_sql().unwrap().2, 15);
@@ -205,6 +211,7 @@ fn ordinary_dirty_drafts_do_not_acquire_created_baseline_exemption() {
         &request,
         Some("SELECT 42 AS Answer".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert!(
         state
@@ -227,6 +234,7 @@ fn ordinary_dirty_drafts_do_not_acquire_created_baseline_exemption() {
         &request,
         Some("SELECT 99 AS Answer".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(
         state.saved_query_sql_error(),
@@ -255,6 +263,7 @@ fn successful_saved_baseline_resolution_requires_a_new_native_observation() {
         &request,
         Some("SELECT 101 AS [Answer];".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(state.saved_query_sql().unwrap().0, "SELECT 101 AS Answer");
     assert_eq!(state.saved_query_sql().unwrap().2, 14);
@@ -266,6 +275,7 @@ fn successful_saved_baseline_resolution_requires_a_new_native_observation() {
         &request,
         Some("SELECT 101 AS [Answer];".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert!(state.saved_query_sql_error().is_none());
 }
@@ -282,6 +292,7 @@ fn identical_storage_observation_reuses_the_existing_original_owner() {
         &request,
         Some(AUTHORED.into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     let draft = state.saved_query.sql.as_ref().unwrap();
     assert_eq!(draft.retained_bytes(), before);
@@ -297,6 +308,7 @@ fn identical_storage_observation_reuses_the_existing_original_owner() {
         &request,
         Some(STORED.into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(
         state.saved_query_sql_error(),
@@ -319,6 +331,7 @@ fn refused_canonical_retention_leaves_the_exact_pending_draft_unchanged() {
         &request,
         Some(oversized),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(
         state.saved_query.sql.as_ref().unwrap().retained_bytes(),
@@ -334,5 +347,6 @@ fn refused_canonical_retention_leaves_the_exact_pending_draft_unchanged() {
         &request,
         Some(STORED.into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
 }

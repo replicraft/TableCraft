@@ -34,7 +34,7 @@ fn reviewing_sql(kind: QueryActionKind, sql: &str) -> State {
     let mut state = state();
     assert!(state.replace_query_sql(sql.into()));
     assert!(state.set_query_data(Some("SELECT 1".into()), result("old result")));
-    let captured = state.capture_query_draft().unwrap();
+    let captured = state.capture_query_parameter_draft().unwrap();
     let original_allocation = captured.as_ptr();
     assert!(state.begin_query_parameter_inspection(INSPECTION, captured));
     assert!(matches!(

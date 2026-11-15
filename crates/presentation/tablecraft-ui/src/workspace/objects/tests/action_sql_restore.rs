@@ -19,6 +19,7 @@ fn authored() -> State {
         &request,
         Some("SELECT 42 AS Answer".into()),
         SavedQuerySqlEligibility::QualifiedSelect,
+        None,
     ));
     assert!(state.set_saved_query_sql_text("UPDATE Items SET Score=Score+7".into()));
     state
@@ -66,6 +67,7 @@ fn scratch_row_action_refresh_keeps_parked_saved_sql_without_restoring_eligibili
         &request,
         Some("SELECT 42 AS Answer".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(
         fresh.saved_query_sql().unwrap().1,

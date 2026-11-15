@@ -1,6 +1,8 @@
 //! Inert host inspection cannot replace a dirty or stale draft.
 use super::draft::{EligibilityObservation, Phase};
-use super::{Draft, SavedQuerySqlEligibility, SavedQuerySqlError, SavedQuerySqlRequest};
+use super::{
+    Draft, SavedQueryBodyKind, SavedQuerySqlEligibility, SavedQuerySqlError, SavedQuerySqlRequest,
+};
 use crate::workspace::{State, query::parameters::copy_text, saved_query::SavedQueryTarget};
 use tablecraft_builders::query::MAX_DESIGN_TEXT_BYTES;
 
@@ -108,6 +110,7 @@ impl State {
         sql: Option<String>,
         eligibility: SavedQuerySqlEligibility,
         baseline_matches: bool,
+        body_kind: Option<SavedQueryBodyKind>,
     ) -> bool {
         let Some(draft) = self.saved_query.sql.as_ref() else {
             return false;
@@ -119,6 +122,19 @@ impl State {
                 .as_ref()
                 .is_some_and(|sql| sql.len() > MAX_DESIGN_TEXT_BYTES)
         {
+            return false;
+        }
+        if draft
+            .body_kind
+            .zip(body_kind)
+            .is_some_and(|(old, fresh)| old != fresh)
+        {
+            let Some(draft) = self.saved_query.sql.as_mut() else {
+                return false;
+            };
+            draft.pending = None;
+            draft.eligibility = SavedQuerySqlEligibility::Unavailable;
+            draft.error = Some(SavedQuerySqlError::SourceChanged);
             return false;
         }
         if !baseline_matches || sql.is_none() {
@@ -143,6 +159,7 @@ impl State {
         } else {
             EligibilityObservation::ActionRefreshObserved(sql)
         };
+        draft.body_kind = body_kind.or(draft.body_kind);
         draft.eligibility = eligibility;
         draft.pending = None;
         draft.error = None;
@@ -178,6 +195,7 @@ impl State {
         request: &SavedQuerySqlRequest,
         sql: Option<String>,
         eligibility: SavedQuerySqlEligibility,
+        body_kind: Option<SavedQueryBodyKind>,
     ) -> bool {
         let Some(draft) = self.saved_query.sql.as_ref() else {
             return false;
@@ -199,6 +217,19 @@ impl State {
         {
             return false;
         }
+        if draft
+            .body_kind
+            .zip(body_kind)
+            .is_some_and(|(old, fresh)| old != fresh)
+        {
+            let Some(draft) = self.saved_query.sql.as_mut() else {
+                return false;
+            };
+            draft.pending = None;
+            draft.eligibility = SavedQuerySqlEligibility::Unavailable;
+            draft.error = Some(SavedQuerySqlError::SourceChanged);
+            return false;
+        }
         if phase == Phase::CreatedEligibilityInspection {
             let reuses_original = self.saved_query.sql.as_ref().unwrap().original == sql;
             let retained = if reuses_original {
@@ -215,6 +246,7 @@ impl State {
             {
                 return false;
             }
+            draft.body_kind = body_kind.or(draft.body_kind);
             draft.eligibility = eligibility;
             // Move the actual stored observation; authored text has its own
             // lifetime and remains byte-for-byte unchanged.
@@ -250,6 +282,7 @@ impl State {
         if &sql == stored_baseline {
             let draft = self.saved_query.sql.as_mut().unwrap();
             draft.pending = None;
+            draft.body_kind = body_kind.or(draft.body_kind);
             draft.eligibility = eligibility;
             if !retained_observation {
                 draft.eligibility_observation = EligibilityObservation::Observed;
@@ -280,6 +313,7 @@ impl State {
         draft.original = sql;
         draft.proposed = proposed;
         draft.revision = next_revision;
+        draft.body_kind = body_kind.or(draft.body_kind);
         draft.eligibility = eligibility;
         draft.eligibility_observation = EligibilityObservation::Observed;
         draft.pending = None;

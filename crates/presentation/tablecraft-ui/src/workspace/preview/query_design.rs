@@ -355,7 +355,8 @@ impl Preview {
             id,
             &inspection,
             Some(sql.into()),
-            SavedQuerySqlEligibility::Unavailable
+            SavedQuerySqlEligibility::Unavailable,
+            None
         ));
         let built = tablecraft_builders::query::import(sql, &[]).expect("constant saved design");
         let request = self

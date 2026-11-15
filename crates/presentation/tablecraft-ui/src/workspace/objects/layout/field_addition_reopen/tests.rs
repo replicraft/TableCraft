@@ -50,6 +50,7 @@ fn open_saved(state: &mut State, proposed: Option<String>) -> ObjectTab {
         &inspection,
         Some(" select 42 AS [Answer];\n".into()),
         SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None,
     ));
     if let Some(text) = proposed {
         assert!(state.set_saved_query_sql_text(text));

@@ -1,5 +1,7 @@
 //! Submitted text and result provenance are presentation-owned, never executable authority.
+use crate::workspace::objects::memory::SHARED_TEXT_CONTROL_BYTES;
 use crate::workspace::{Data, ObjectKind, ObjectTab, State};
+use std::sync::Arc;
 
 #[derive(Default)]
 pub(in crate::workspace) enum ResultOrigin {
@@ -77,9 +79,11 @@ impl State {
     }
 
     fn reserve_query_sql(&mut self, bytes: usize, copies: usize) -> Option<String> {
-        let owner =
-            self.source_bound_sql_object().is_some() || self.query_design_request().is_some();
-        if !owner || self.query_sql_revision().is_none() {
+        let saved_action = self.saved_query_sql_action_origin().is_some();
+        let owner = self.source_bound_sql_object().is_some()
+            || self.query_design_request().is_some()
+            || saved_action;
+        if !owner || (self.query_sql_revision().is_none() && !saved_action) {
             self.error = Some(self.localizer.text("objects-open-refused"));
             return None;
         }
@@ -108,6 +112,29 @@ impl State {
         let mut captured = self.reserve_query_sql(length, 2)?;
         captured.push_str(self.query_design_sql().unwrap_or(&self.sql));
         Some(captured)
+    }
+
+    /// The issued acquisition and worker share one immutable saved SQL payload.
+    /// Legacy generic inspection still owns its separate String request.
+    pub fn capture_query_parameter_draft(&mut self) -> Option<Arc<String>> {
+        let copies = if self.saved_query_sql_action_origin().is_some() {
+            1
+        } else {
+            2
+        };
+        let length = self.query_design_sql().map_or(self.sql.len(), str::len);
+        let mut captured = self.reserve_query_sql(length, copies)?;
+        // NO_CLONE: The mutable editor can change after dispatch; acquisition
+        // and Runtime share this immutable submitted snapshot across threads.
+        captured.push_str(self.query_design_sql().unwrap_or(&self.sql));
+        let bytes = captured
+            .capacity()
+            .checked_mul(copies)?
+            .checked_add(SHARED_TEXT_CONTROL_BYTES)?;
+        if !self.admit_object_bytes(Some(bytes)) {
+            return None;
+        }
+        Some(Arc::new(captured))
     }
 
     /// Associate submitted text with this exact source-bound SQL object.

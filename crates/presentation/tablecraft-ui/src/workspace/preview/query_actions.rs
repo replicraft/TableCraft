@@ -5,6 +5,7 @@ use crate::{
     Action, EditSaveOutcome, QueryActionEffect, QueryActionKind, QueryActionReview,
     QuerySchemaEffect,
 };
+use std::sync::Arc;
 
 const UPDATE_SQL: &str =
     "UPDATE [Customers] SET [Balance] = [Balance] + 25 WHERE [City] = 'Madrid'";
@@ -124,7 +125,7 @@ impl Preview {
         if !self.state.can_inspect_query_parameters() {
             return None;
         }
-        let sql = self.state.capture_query_draft()?;
+        let sql = self.state.capture_query_parameter_draft()?;
         let kind = match sql.as_str() {
             UPDATE_SQL => QueryActionKind::Update,
             DELETE_SQL => QueryActionKind::Delete,
@@ -136,12 +137,11 @@ impl Preview {
             _ => return None,
         };
         let inspection = self.request();
-        // NO_CLONE: Parameter acquisition keeps exact SQL snapshot while subsequent details and
-        // action-review admission compare original spelling; separate owned pending snapshot is
-        // intentional.
+        // NO_CLONE: Acquisition retains a shared immutable SQL handle while
+        // subsequent synthetic review compares its spelling; no payload is copied.
         if !self
             .state
-            .begin_query_parameter_inspection(inspection, sql.clone())
+            .begin_query_parameter_inspection(inspection, Arc::clone(&sql))
         {
             return None;
         }

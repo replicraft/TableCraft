@@ -201,6 +201,7 @@ fn dirty_stored_query_blocks_confirmation_without_losing_typed_text() {
         &inspection,
         Some("SELECT 42 AS Answer;".into()),
         crate::SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None,
     ));
     assert!(state.set_saved_query_sql_text(" SELECT 43 AS Answer; -- keep me".into()));
     let pointer = state.saved_query_sql().unwrap().1.as_ptr();

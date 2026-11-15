@@ -2,6 +2,10 @@
 use super::{MAX_RETAINED_BYTES, session::Session};
 use crate::workspace::State;
 use crate::{Data, FieldPropertyValue, Schema};
+use std::sync::atomic::AtomicUsize;
+
+pub(in crate::workspace) const SHARED_TEXT_CONTROL_BYTES: usize =
+    size_of::<String>() + size_of::<(AtomicUsize, AtomicUsize)>() + align_of::<String>();
 
 pub(in crate::workspace) struct Counter(Option<usize>);
 

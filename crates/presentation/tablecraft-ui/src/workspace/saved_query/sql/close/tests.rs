@@ -32,7 +32,8 @@ fn dirty() -> (State, ObjectTab) {
         2,
         &request,
         Some("SELECT 42 AS Answer".into()),
-        SavedQuerySqlEligibility::QualifiedExpressionSelect
+        SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None
     ));
     assert!(state.set_saved_query_sql_text(" select 43 as [Answer];\n".into()));
     let tab = state.active_object().unwrap();

@@ -1,6 +1,13 @@
 use super::super::SavedQueryTarget;
-use crate::workspace::query_creation::QueryCreationBodyKind;
 use crate::workspace::{objects::memory::Counter, query::parameters::copy_text};
+
+/// Actual stored definition class observed under the exact native target.
+/// This inert metadata selects a service route, never execution authority.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SavedQueryBodyKind {
+    Read,
+    Update,
+}
 
 /// Host-reported eligibility observation, without an editing capability.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -70,7 +77,7 @@ pub(super) struct Pending {
 
 pub(in crate::workspace) struct Draft {
     pub(super) target: SavedQueryTarget,
-    pub(super) body_kind: Option<QueryCreationBodyKind>,
+    pub(super) body_kind: Option<SavedQueryBodyKind>,
     pub(super) original: Option<String>,
     pub(super) proposed: String,
     pub(super) revision: u64,
@@ -95,7 +102,7 @@ impl Draft {
         target: SavedQueryTarget,
         sql: &str,
         revision: u64,
-        body_kind: QueryCreationBodyKind,
+        body_kind: SavedQueryBodyKind,
     ) -> Option<Self> {
         // NO_CLONE: The saved baseline and independently editable authored text
         // have different mutation lifetimes. Their bounded copies retain exact
@@ -127,8 +134,8 @@ impl Draft {
         }
     }
 
-    pub(in crate::workspace) fn is_created_update(&self) -> bool {
-        self.body_kind == Some(QueryCreationBodyKind::Update)
+    pub(in crate::workspace) fn is_update(&self) -> bool {
+        self.body_kind == Some(SavedQueryBodyKind::Update)
     }
 
     pub(in crate::workspace) fn text_capacity(&self) -> usize {

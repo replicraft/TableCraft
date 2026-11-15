@@ -6,8 +6,8 @@ mod sql_editor;
 
 pub(super) use sql::Confirmation as SqlCloseConfirmation;
 pub use sql::{
-    SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult, SavedQuerySqlEligibility,
-    SavedQuerySqlError, SavedQuerySqlRequest, SavedQuerySqlView,
+    SavedQueryBodyKind, SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult,
+    SavedQuerySqlEligibility, SavedQuerySqlError, SavedQuerySqlRequest, SavedQuerySqlView,
 };
 pub(in crate::workspace) use sql::{SqlResolution, copy_rebind_text};
 
@@ -16,7 +16,7 @@ use super::query::parameters::{
     MAX_PARAMETERS, ParameterInput, ParameterSpec, copy_inputs, copy_text, input_copy_bytes,
     inputs_admitted, inputs_within_limits, retained_inputs,
 };
-use super::{Action, Data, DocumentView, State, query_creation::QueryCreationBodyKind};
+use super::{Action, Data, DocumentView, State};
 use crate::datasheet::Selection;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -67,7 +67,7 @@ impl SavedQueryState {
         target: SavedQueryTarget,
         text: &str,
         revision: u64,
-        body_kind: QueryCreationBodyKind,
+        body_kind: SavedQueryBodyKind,
     ) -> Option<Self> {
         // NO_CLONE: The live saved owner and its independent SQL draft retain
         // distinct identities across normal inspection and authoring lifetimes.
@@ -90,7 +90,7 @@ impl SavedQueryState {
     }
 
     pub(super) fn needs_inspection(&self) -> bool {
-        self.parameters.is_none() && !self.sql.as_ref().is_some_and(sql::Draft::is_created_update)
+        self.parameters.is_none() && !self.sql.as_ref().is_some_and(sql::Draft::is_update)
     }
 
     pub(super) fn input_preferences(&self) -> Option<InputPreferences> {

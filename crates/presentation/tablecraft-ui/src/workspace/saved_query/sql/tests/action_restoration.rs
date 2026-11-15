@@ -30,6 +30,7 @@ fn action_input_restore_preserves_dirty_sql_epoch_and_rechecks_fresh_stored_base
         &stale,
         Some("SELECT 42 AS Answer".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     let request = fresh.begin_saved_query_sql_inspection(target, 72).unwrap();
     assert!(!fresh.set_saved_query_sql_inspection(
@@ -37,6 +38,7 @@ fn action_input_restore_preserves_dirty_sql_epoch_and_rechecks_fresh_stored_base
         &request,
         Some("SELECT 99 AS Answer".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(
         fresh.saved_query_sql_error(),
@@ -74,6 +76,7 @@ fn action_inputs_keep_created_canonical_observation_and_refuse_another_saved_ide
         &request,
         Some("SELECT 42 AS [Answer];".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(fresh.saved_query_sql().unwrap().0, "SELECT 42 AS Answer");
     assert_eq!(
@@ -98,6 +101,7 @@ fn even_clean_action_inputs_cannot_silently_adopt_an_unrelated_stored_definition
         &request,
         Some("SELECT 99 AS Answer".into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert_eq!(fresh.saved_query_sql().unwrap().0, "SELECT 42 AS Answer");
     assert_eq!(fresh.saved_query_sql().unwrap().1, "SELECT 42 AS Answer");
@@ -149,12 +153,14 @@ fn semantic_refresh_fact_preserves_authored_text_and_retains_actual_canonical_ba
             Some("SELECT 42 AS [Answer];".into()),
             SavedQuerySqlEligibility::Unavailable,
             matches,
+            None,
         ));
         assert!(!fresh.set_saved_query_sql_inspection(
             76,
             &request,
             Some("SELECT 42 AS [Answer];".into()),
             SavedQuerySqlEligibility::Unavailable,
+            None,
         ));
         // This inert comparison test supplies no eligibility or native capability.
         assert_eq!(
@@ -164,6 +170,7 @@ fn semantic_refresh_fact_preserves_authored_text_and_retains_actual_canonical_ba
                 Some("SELECT 42 AS [Answer];".into()),
                 SavedQuerySqlEligibility::Unavailable,
                 matches,
+                None,
             ),
             matches
         );
@@ -181,6 +188,7 @@ fn semantic_refresh_fact_preserves_authored_text_and_retains_actual_canonical_ba
                 &request,
                 Some("SELECT 42 AS [Answer];".into()),
                 SavedQuerySqlEligibility::Unavailable,
+                None,
             ));
         } else {
             assert_eq!(

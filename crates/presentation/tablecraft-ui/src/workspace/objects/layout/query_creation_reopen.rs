@@ -12,8 +12,8 @@ use crate::workspace::{
     saved_query::SavedQueryState,
 };
 use crate::{
-    Database, QueryCreationBodyKind, QueryCreationCatalogChange, QueryCreationRequest,
-    QueryCreationSaveIdentity, SavedQueryTarget,
+    Database, QueryCreationCatalogChange, QueryCreationRequest, QueryCreationSaveIdentity,
+    SavedQueryBodyKind, SavedQueryTarget,
 };
 use std::sync::atomic::Ordering;
 
@@ -103,7 +103,7 @@ impl State {
         identity: QueryCreationSaveIdentity,
         fresh: Database,
         created: SavedQueryTarget,
-        body_kind: QueryCreationBodyKind,
+        body_kind: SavedQueryBodyKind,
         storage: QueryCreationCatalogChange<'_>,
     ) -> bool {
         let Some(request) = self.query_creation_reopen_request(identity) else {
@@ -232,7 +232,7 @@ fn prepare(
     request: &QueryCreationRequest,
     fresh: &Database,
     created: SavedQueryTarget,
-    body_kind: QueryCreationBodyKind,
+    body_kind: SavedQueryBodyKind,
 ) -> Option<Prepared> {
     let saved_copy = request.source.is_some();
     let extra_design = saved_copy

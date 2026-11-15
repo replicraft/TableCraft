@@ -8,11 +8,9 @@ mod tests;
 pub use save::{QueryCreationSaveCommand, QueryCreationSaveIdentity, QueryCreationSaveOperation};
 
 use super::{ObjectTab, SavedQueryTarget};
-use crate::workspace::objects::memory::Counter;
+use crate::workspace::objects::memory::{Counter, SHARED_TEXT_CONTROL_BYTES};
 use std::sync::{Arc, atomic::AtomicUsize};
 
-pub(super) const SHARED_TEXT_CONTROL_BYTES: usize =
-    size_of::<String>() + size_of::<(AtomicUsize, AtomicUsize)>() + align_of::<String>();
 pub(super) const SHARED_REQUEST_CONTROL_BYTES: usize =
     size_of::<(AtomicUsize, AtomicUsize)>() + align_of::<QueryCreationRequest>();
 
@@ -22,14 +20,6 @@ pub(super) const SHARED_REQUEST_CONTROL_BYTES: usize =
 pub enum QueryCreationCatalogChange<'a> {
     ExistingTables,
     InitializedQueries { storage: &'a str },
-}
-
-/// Actual created definition family supplied after guarded native publication.
-/// This selects presentation only; it never grants retrieval or action authority.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum QueryCreationBodyKind {
-    Read,
-    Update,
 }
 
 /// The submitted editor snapshot. Native source and SQL qualification remain host-owned.

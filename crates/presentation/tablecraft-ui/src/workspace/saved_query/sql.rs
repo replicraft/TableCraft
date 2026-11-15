@@ -15,7 +15,9 @@ mod view;
 pub use view::SavedQuerySqlView;
 
 pub(in crate::workspace) use draft::Draft;
-pub use draft::{SavedQuerySqlEligibility, SavedQuerySqlError, SavedQuerySqlRequest};
+pub use draft::{
+    SavedQueryBodyKind, SavedQuerySqlEligibility, SavedQuerySqlError, SavedQuerySqlRequest,
+};
 
 #[cfg(test)]
 mod tests;

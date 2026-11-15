@@ -35,6 +35,7 @@ pub(in crate::workspace) fn inspected_state(edit_available: bool) -> (State, Sav
         &request,
         Some("SELECT 42 AS [Answer];".into()),
         SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None,
     ));
     (state, target)
 }

@@ -33,8 +33,8 @@ fn ready(sql: &str) -> State {
 }
 
 fn inspect(state: &mut State, sql: &str) {
-    let captured = state.capture_query_draft().unwrap();
-    assert_eq!(captured, sql);
+    let captured = state.capture_query_parameter_draft().unwrap();
+    assert_eq!(captured.as_str(), sql);
     assert!(state.begin_query_parameter_inspection(INSPECTION, captured));
     assert!(state.query_results_previous());
 }

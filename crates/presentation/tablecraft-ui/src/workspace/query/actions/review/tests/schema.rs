@@ -1,6 +1,7 @@
 //! Source-neutral SQL-origin guards; native AFTER verification remains host-owned.
 use super::*;
 use crate::{Database, SavedQuery, Table};
+use std::sync::Arc;
 
 fn reviewed_schema() -> State {
     let mut state = reviewing_kind(QueryActionKind::Schema);
@@ -72,7 +73,7 @@ fn guarded_schema_catalog_publication_preserves_sql_tab_and_refuses_wrong_delta_
     let publication = state.take_query_schema_publication(71).unwrap();
     assert!(state.native_source_stale());
     assert!(!state.can_inspect_query_parameters());
-    assert!(!state.begin_query_parameter_inspection(81, state.sql.clone()));
+    assert!(!state.begin_query_parameter_inspection(81, Arc::new(state.sql.clone())));
     let mut wrong = fresh();
     wrong.tables.push(Table {
         name: "Unexpected".into(),

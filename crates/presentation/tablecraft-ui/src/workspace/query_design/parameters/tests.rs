@@ -44,10 +44,10 @@ fn ready() -> State {
 }
 
 fn inspect(state: &mut State) -> String {
-    let sql = state.capture_query_draft().unwrap();
+    let sql = state.capture_query_parameter_draft().unwrap();
     // NO_CLONE: Acquisition consumes its SQL witness; the simulated reply retains
     // independent submitted text for exact stale-response verification.
-    assert!(state.begin_query_parameter_inspection(51, sql.clone()));
+    assert!(state.begin_query_parameter_inspection(51, Arc::clone(&sql)));
     sql
 }
 
@@ -172,7 +172,7 @@ fn retained_parameter_name_allocation_can_refuse_acquisition_without_losing_the_
     // cancellation and result publication to detect any lost user choices.
     let draft = state.query_design_draft().unwrap().clone();
     assert!(state.object_bytes().unwrap() > maximum);
-    assert!(state.capture_query_draft().is_none());
+    assert!(state.capture_query_parameter_draft().is_none());
     assert!(state.query_parameters.is_none());
     assert_eq!(state.query_design_draft(), Some(&draft));
     assert_eq!(

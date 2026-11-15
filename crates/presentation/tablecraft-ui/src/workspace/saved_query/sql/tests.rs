@@ -3,6 +3,7 @@ use crate::workspace::{ObjectKind, ObjectTarget, SavedQueryTarget, State};
 use crate::{Database, SavedQuery};
 
 mod action_restoration;
+mod body_kind;
 mod created_inspection;
 mod memory_failure;
 mod mutation_guards;
@@ -44,7 +45,8 @@ fn inspected() -> (State, SavedQueryTarget) {
         10,
         &request,
         Some("SELECT 42 AS Answer".into()),
-        SavedQuerySqlEligibility::QualifiedExpressionSelect
+        SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None
     ));
     (state, target)
 }
@@ -74,14 +76,16 @@ fn host_inspection_is_readonly_fact_and_exact_object_identity_is_required() {
             10,
             &stale,
             Some("SQL".into()),
-            SavedQuerySqlEligibility::QualifiedExpressionSelect
+            SavedQuerySqlEligibility::QualifiedExpressionSelect,
+            None
         ));
     }
     assert!(state.set_saved_query_sql_inspection(
         10,
         &request,
         None,
-        SavedQuerySqlEligibility::Unavailable
+        SavedQuerySqlEligibility::Unavailable,
+        None
     ));
     assert!(!state.set_saved_query_sql_text("invented".into()));
     assert!(!state.saved_query_sql_dirty());
@@ -100,7 +104,8 @@ fn exact_user_text_is_dirty_and_edit_invalidates_inspection_reply() {
         11,
         &pending,
         Some("SELECT 42 AS Answer".into()),
-        SavedQuerySqlEligibility::QualifiedExpressionSelect
+        SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None
     ));
     let (original, proposed, revision, _) = state.saved_query_sql().unwrap();
     assert_eq!(original, "SELECT 42 AS Answer");
@@ -117,7 +122,8 @@ fn changed_original_on_reinspection_keeps_dirty_text_and_disables_eligibility() 
         11,
         &pending,
         Some("SELECT 99 AS Answer".into()),
-        SavedQuerySqlEligibility::QualifiedExpressionSelect
+        SavedQuerySqlEligibility::QualifiedExpressionSelect,
+        None
     ));
     assert_eq!(
         state.saved_query_sql_error(),

@@ -32,10 +32,10 @@ fn update() -> State {
 }
 
 fn review(state: &mut State) {
-    let sql = state.capture_query_draft().unwrap();
+    let sql = state.capture_query_parameter_draft().unwrap();
     // NO_CLONE: An independent simulated worker reply retains the exact SQL
     // witness while acquisition owns its original allocation.
-    assert!(state.begin_query_parameter_inspection(72, sql.clone()));
+    assert!(state.begin_query_parameter_inspection(72, Arc::clone(&sql)));
     assert!(matches!(
         state.set_query_parameter_details(72, &sql, Vec::new()),
         Some(Action::RunParameterizedQuery {

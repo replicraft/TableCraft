@@ -98,8 +98,8 @@ pub use query::contents::{QueryCollectionBinding, QueryContentsBindings, QueryCo
 pub use query::options::{QueryPoolLimits, QueryRunLimits};
 pub use query::parameters::{ParameterInput, ParameterSpec};
 pub use query_creation::{
-    QueryCreationBodyKind, QueryCreationCatalogChange, QueryCreationRequest,
-    QueryCreationSaveCommand, QueryCreationSaveIdentity, QueryCreationSaveOperation,
+    QueryCreationCatalogChange, QueryCreationRequest, QueryCreationSaveCommand,
+    QueryCreationSaveIdentity, QueryCreationSaveOperation,
 };
 pub use query_design::{QueryDesignCompletion, QueryDesignRequest, QueryDesignTarget};
 pub use query_design_close::{
@@ -110,8 +110,9 @@ pub use recovery::RecoveryOutcome;
 pub use row_identity::{RowOrdinalError, RowOrdinals};
 pub use save_display::SaveCleanupNotice;
 pub use saved_query::{
-    SavedQuery, SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult, SavedQuerySqlEligibility,
-    SavedQuerySqlError, SavedQuerySqlRequest, SavedQuerySqlView, SavedQueryTarget,
+    SavedQuery, SavedQueryBodyKind, SavedQuerySqlCloseDecision, SavedQuerySqlCloseResult,
+    SavedQuerySqlEligibility, SavedQuerySqlError, SavedQuerySqlRequest, SavedQuerySqlView,
+    SavedQueryTarget,
 };
 pub use saved_query_save::{
     SavedQuerySqlSaveCommand, SavedQuerySqlSaveIdentity, SavedQuerySqlSaveOperation,

@@ -1,5 +1,6 @@
 //! Shared literal parameter presentation; SQL evaluation remains in runtime.
 pub(in crate::workspace) mod editor;
+pub(in crate::workspace) mod origin;
 pub(in crate::workspace) mod prompt;
 pub(in crate::workspace) mod scratch;
 

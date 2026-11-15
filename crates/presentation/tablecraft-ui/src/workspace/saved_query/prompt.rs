@@ -41,6 +41,9 @@ impl State {
     }
 
     pub(in crate::workspace) fn saved_query_command_ready(&self) -> bool {
+        if self.saved_query_sql_action_ready() {
+            return true;
+        }
         self.saved_query_visible()
             && !self.saved_query_sql_dirty()
             && self.saved_query.prompt.is_none()
@@ -58,6 +61,9 @@ impl State {
     }
 
     pub(in crate::workspace) fn request_saved_query_run(&mut self) -> Option<Action> {
+        if self.saved_query_sql_action_ready() {
+            return Some(Action::Query);
+        }
         if !self.saved_query_command_ready() {
             return None;
         }

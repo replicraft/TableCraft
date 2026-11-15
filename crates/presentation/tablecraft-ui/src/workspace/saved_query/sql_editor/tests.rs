@@ -13,6 +13,7 @@ fn readable_sql_remains_visible_when_native_writing_is_unavailable() {
         &pending,
         Some(sql.into()),
         SavedQuerySqlEligibility::Unavailable,
+        None,
     ));
     assert!(!state.set_saved_query_sql_text("SELECT 43 AS [Answer];".into()));
     let mut harness = harness(state);
@@ -132,7 +133,8 @@ fn unqualified_sources_have_no_editor_and_no_save_dispatch() {
         3,
         &request,
         None,
-        SavedQuerySqlEligibility::Unavailable
+        SavedQuerySqlEligibility::Unavailable,
+        None
     ));
     let mut harness = harness(state);
     harness.run_steps(2);
@@ -182,7 +184,8 @@ fn readonly_source_sql_allows_complete_selection_copy_and_rejects_text_mutations
         22,
         &pending,
         Some(sql.into()),
-        SavedQuerySqlEligibility::Unavailable
+        SavedQuerySqlEligibility::Unavailable,
+        None
     ));
     let revision = state.saved_query_sql().unwrap().2;
     let mut harness = harness(state);
@@ -241,7 +244,8 @@ fn long_readonly_source_sql_wraps_in_the_bounded_vertical_view_and_copies_its_su
         23,
         &pending,
         Some(sql.clone()),
-        SavedQuerySqlEligibility::Unavailable
+        SavedQuerySqlEligibility::Unavailable,
+        None
     ));
     let mut harness = harness(state);
     harness.run_steps(2);

@@ -1,7 +1,6 @@
 //! Capture the exact active authoring owner after widgets, never stored-copy SQL.
-use super::{
-    Pending, QueryCreationRequest, SHARED_REQUEST_CONTROL_BYTES, SHARED_TEXT_CONTROL_BYTES,
-};
+use super::{Pending, QueryCreationRequest, SHARED_REQUEST_CONTROL_BYTES};
+use crate::workspace::objects::memory::SHARED_TEXT_CONTROL_BYTES;
 use crate::workspace::{Action, ObjectKind, ObjectTab, State, query::parameters::copy_text};
 use std::sync::Arc;
 
