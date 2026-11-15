@@ -93,7 +93,7 @@ fn projection(
         expression => Projection::Expression { expression, alias },
     })
 }
-fn predicate(p: &mut Parser<'_>) -> Result<SelectPredicate, ParseError> {
+pub(super) fn predicate(p: &mut Parser<'_>) -> Result<SelectPredicate, ParseError> {
     let distinct = if p.parse_keyword(W::DISTINCT) {
         1
     } else if p.parse_keyword(W::DISTINCTROW) {

@@ -410,20 +410,8 @@ impl Select {
         style: ExpressionStyle,
     ) -> fmt::Result {
         f.write_str("SELECT ")?;
-        match self.predicate {
-            SelectPredicate::All => {}
-            SelectPredicate::Distinct => f.write_str("DISTINCT ")?,
-            SelectPredicate::DistinctRow => f.write_str("DISTINCTROW ")?,
-            SelectPredicate::Top { count, percent }
-            | SelectPredicate::DistinctTop { count, percent }
-            | SelectPredicate::DistinctRowTop { count, percent } => {
-                match self.predicate {
-                    SelectPredicate::DistinctTop { .. } => f.write_str("DISTINCT ")?,
-                    SelectPredicate::DistinctRowTop { .. } => f.write_str("DISTINCTROW ")?,
-                    _ => {}
-                }
-                write!(f, "TOP {count} {}", if percent { "PERCENT " } else { "" })?;
-            }
+        if self.predicate != SelectPredicate::All {
+            write!(f, "{} ", self.predicate)?;
         }
         for (i, item) in self.projection.iter().enumerate() {
             if i > 0 {
@@ -485,5 +473,29 @@ impl Display for Select {
             f.write_str(" WITH OWNERACCESS OPTION")?;
         }
         f.write_str(";")
+    }
+}
+
+impl Display for SelectPredicate {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        match *self {
+            Self::All => Ok(()),
+            Self::Distinct => f.write_str("DISTINCT"),
+            Self::DistinctRow => f.write_str("DISTINCTROW"),
+            Self::Top { count, percent }
+            | Self::DistinctTop { count, percent }
+            | Self::DistinctRowTop { count, percent } => {
+                match self {
+                    Self::DistinctTop { .. } => f.write_str("DISTINCT ")?,
+                    Self::DistinctRowTop { .. } => f.write_str("DISTINCTROW ")?,
+                    _ => {}
+                }
+                write!(f, "TOP {count}")?;
+                if percent {
+                    f.write_str(" PERCENT")?;
+                }
+                Ok(())
+            }
+        }
     }
 }
