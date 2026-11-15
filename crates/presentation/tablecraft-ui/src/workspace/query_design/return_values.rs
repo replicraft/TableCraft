@@ -118,7 +118,10 @@ fn return_accessibility(
 
 impl State {
     pub(super) fn query_design_return_control(&mut self, ui: &mut Ui) {
-        let enabled = self.query_design_ready() && self.query_design_visible();
+        let enabled = self.query_design_ready()
+            && self.query_design_visible()
+            && ui.is_enabled()
+            && ui.memory(|memory| memory.is_above_modal_layer(ui.layer_id()));
         let Some(mut session) = self.query_design.session.take() else {
             // SQL View can own a query before any Design draft exists. Keep the
             // complete Ribbon surface visible without creating a hidden model.
@@ -195,14 +198,14 @@ impl State {
                     &response,
                     response.has_focus(),
                 );
-                if session.return_input.reveal {
+                if enabled && session.return_input.reveal {
                     response.request_focus();
                     session.return_input.reveal = false;
                 }
                 // NO_CLONE: TextBuffer detaches only on a real edit. The retained
                 // raw-input owner takes that edited String; the unchanged display
                 // remains borrowed and allocates no replacement snapshot.
-                let changed = (response.changed() && text.as_ref() != initial.as_ref())
+                let changed = (enabled && response.changed() && text.as_ref() != initial.as_ref())
                     .then(|| text.into_owned());
                 drop(initial);
                 if let Some(text) = changed {
@@ -245,7 +248,8 @@ impl State {
                 }
                 let owns_focus = response.has_focus()
                     || ui.memory(|memory| memory.had_focus_last_frame(response.id));
-                if owns_focus
+                if enabled
+                    && owns_focus
                     && !egui::Popup::is_any_open(ui.ctx())
                     && ui.input_mut(|input| {
                         input.consume_key(egui::Modifiers::NONE, egui::Key::Escape)

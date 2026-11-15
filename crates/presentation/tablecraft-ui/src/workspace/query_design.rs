@@ -204,6 +204,8 @@ impl State {
             && self.query_design_request().is_some()
             && !self.busy
             && !self.backstage_visible()
+            && !self.query_creation_name_open()
+            && !self.query_creation_save_open()
             && self.edit.is_none()
             && !self.insertion_dialog_open()
             && !self.deletion_dialog_open()
