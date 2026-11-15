@@ -328,6 +328,17 @@ impl Desktop {
         })
     }
 
+    pub(super) fn capture_workspace_restore_for_query_action(
+        &mut self,
+    ) -> Option<WorkspaceRestore> {
+        let definitions = self.capture_filter_restore_definitions()?;
+        let layout = self.state.capture_workspace_layout_for_query_action()?;
+        Some(WorkspaceRestore {
+            layout,
+            definitions,
+        })
+    }
+
     pub(super) fn retain_workspace_restore(&mut self, restore: WorkspaceRestore) {
         self.objects.restore = Some(restore);
     }

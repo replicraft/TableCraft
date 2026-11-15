@@ -129,7 +129,8 @@ impl Desktop {
         ) && (self.state.saved_query_sql().is_none()
             || self
                 .state
-                .saved_query_sql_needs_created_eligibility_inspection())
+                .saved_query_sql_needs_created_eligibility_inspection()
+            || self.state.saved_query_sql_needs_action_refresh_inspection())
         {
             // Created text is already source-bound by its full witness, but
             // ordinary edit eligibility is a separate native observation. Its

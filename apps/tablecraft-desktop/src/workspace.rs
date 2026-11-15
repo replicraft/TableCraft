@@ -601,6 +601,12 @@ impl Desktop {
                 continue;
             }
             match result {
+                Ok(Response::RestoredQuerySqlDraft {
+                    draft,
+                    baseline_matches,
+                }) => {
+                    self.publish_restored_query_sql(generation, draft, baseline_matches);
+                }
                 Ok(Response::QuerySqlDraft { draft }) => {
                     self.publish_saved_query_sql(generation, draft);
                 }

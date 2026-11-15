@@ -35,17 +35,28 @@ impl Desktop {
             return;
         }
 
-        let Some(request_id) = request_read(
+        let semantic_refresh = self.state.saved_query_sql_needs_semantic_refresh();
+        let command = if semantic_refresh {
+            let Some(original_sql) = self.state.capture_saved_query_sql_refresh_original() else {
+                return;
+            };
+            Command::InspectRestoredQuerySqlDraft {
+                target: runtime_target(&target),
+                original_sql,
+            }
+        } else {
             Command::InspectQuerySqlDraft {
                 target: runtime_target(&target),
-            },
-            &self.worker,
-            &mut self.state,
-        ) else {
+            }
+        };
+        let Some(request_id) = request_read(command, &self.worker, &mut self.state) else {
             self.read_request_rejected();
             return;
         };
-        let request = if self
+        let request = if semantic_refresh {
+            self.state
+                .begin_saved_query_sql_refresh_inspection(target, request_id)
+        } else if self
             .state
             .saved_query_sql_needs_created_eligibility_inspection()
         {
@@ -66,6 +77,38 @@ impl Desktop {
             request,
         };
         self.state.busy = true;
+    }
+
+    pub(in crate::workspace) fn publish_restored_query_sql(
+        &mut self,
+        request_id: u64,
+        draft: QuerySqlDraft,
+        baseline_matches: bool,
+    ) {
+        let PendingOperation::SavedSqlInspection {
+            request_id: expected,
+            request,
+        } = &self.pending
+        else {
+            return;
+        };
+        if *expected != request_id || draft.target != runtime_target(&request.target) {
+            return;
+        }
+        let eligibility = match draft.eligibility {
+            QuerySqlEligibility::QualifiedExpressionSelect => {
+                SavedQuerySqlEligibility::QualifiedExpressionSelect
+            }
+            QuerySqlEligibility::QualifiedSelect => SavedQuerySqlEligibility::QualifiedSelect,
+            QuerySqlEligibility::Unavailable => SavedQuerySqlEligibility::Unavailable,
+        };
+        self.state.set_saved_query_sql_refresh_inspection(
+            request_id,
+            request,
+            draft.sql,
+            eligibility,
+            baseline_matches,
+        );
     }
 
     pub(in crate::workspace) fn publish_saved_query_sql(

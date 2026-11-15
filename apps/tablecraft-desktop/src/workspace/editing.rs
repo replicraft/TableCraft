@@ -701,7 +701,14 @@ impl Desktop {
             ),
         };
         let workspace_restore = if refresh_after_ack {
-            let Some(restore) = self.capture_workspace_restore() else {
+            let restore = if matches!(save.owner, SaveOwner::QueryAction)
+                && self.editing.query_schema.is_none()
+            {
+                self.capture_workspace_restore_for_query_action()
+            } else {
+                self.capture_workspace_restore()
+            };
+            let Some(restore) = restore else {
                 return;
             };
             Some(restore)
