@@ -8,12 +8,12 @@ use tablecraft_core::limits::ResourceBudget;
 
 /// A completely proved immutable local SELECT image pair; not a save permission.
 pub struct NativeSelectQueryCreationCandidate {
-    before: NativeImage,
-    after: NativeImage,
-    definition: SelectQueryCreationDefinition,
-    native_id: i32,
-    storage_change: NativeQueryStorageChange,
-    source: QuerySourceIdentity,
+    pub(super) before: NativeImage,
+    pub(super) after: NativeImage,
+    pub(super) definition: SelectQueryCreationDefinition,
+    pub(super) native_id: i32,
+    pub(super) storage_change: NativeQueryStorageChange,
+    pub(super) source: QuerySourceIdentity,
 }
 
 impl NativeImage {

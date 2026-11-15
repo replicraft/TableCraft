@@ -1,4 +1,8 @@
 //! Inert one-source SELECT declaration leaves; no SQL parser or executable AST.
+mod declaration;
+pub(crate) mod validation;
+pub use declaration::NativeSelectQueryDeclaration;
+
 use crate::{LocalSelectField, NativeLocalSelectProjection};
 
 /// One written local source, distinct from an external or named-query source.

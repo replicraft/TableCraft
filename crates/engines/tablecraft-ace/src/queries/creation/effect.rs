@@ -2,6 +2,7 @@
 use super::local_select::{
     LocalSelectQueryCreationDefinition, NativeLocalSelectQueryCreationCandidate,
 };
+use super::select::{NativeSelectQueryCreationCandidate, SelectQueryCreationDefinition};
 use super::source_identity::QuerySourceIdentity;
 use super::{NativeQueryCreationCandidate, NativeQueryStorageChange, QueryCreationDefinition};
 use crate::NativeImage;
@@ -14,6 +15,7 @@ pub(crate) struct NativeQueryCreationParts {
 enum Family {
     Constant,
     LocalSelect,
+    Select,
 }
 
 /// Only the qualified QueryDef constructor can produce this immutable effect.
@@ -32,6 +34,10 @@ impl NativeQueryCreationEffect {
 
     pub(crate) const fn is_local_select(&self) -> bool {
         matches!(self.family, Family::LocalSelect)
+    }
+
+    pub(crate) const fn is_select(&self) -> bool {
+        matches!(self.family, Family::Select)
     }
 
     pub(crate) const fn storage_change(&self) -> NativeQueryStorageChange {
@@ -97,6 +103,41 @@ impl NativeLocalSelectQueryCreationCandidate {
             source: self.source,
             effect: NativeQueryCreationEffect {
                 family: Family::LocalSelect,
+                before: self.before,
+                after: self.after,
+                native_id: self.native_id,
+                storage_change: self.storage_change,
+            },
+        }
+    }
+}
+
+/// Only the native SELECT candidate can assemble these move-only parts.
+pub(crate) struct NativeSelectQueryCreationParts {
+    definition: SelectQueryCreationDefinition,
+    effect: NativeQueryCreationEffect,
+    source: QuerySourceIdentity,
+}
+
+impl NativeSelectQueryCreationParts {
+    pub(crate) fn into_parts(
+        self,
+    ) -> (
+        SelectQueryCreationDefinition,
+        NativeQueryCreationEffect,
+        QuerySourceIdentity,
+    ) {
+        (self.definition, self.effect, self.source)
+    }
+}
+
+impl NativeSelectQueryCreationCandidate {
+    pub(crate) fn into_creation_parts(self) -> NativeSelectQueryCreationParts {
+        NativeSelectQueryCreationParts {
+            definition: self.definition,
+            source: self.source,
+            effect: NativeQueryCreationEffect {
+                family: Family::Select,
                 before: self.before,
                 after: self.after,
                 native_id: self.native_id,

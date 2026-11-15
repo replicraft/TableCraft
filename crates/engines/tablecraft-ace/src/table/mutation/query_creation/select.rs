@@ -57,7 +57,7 @@ fn build_existing(
     let fragments = record::select::fragments(
         &source.storage.queries,
         source.native_id,
-        definition,
+        definition.declaration(),
         budget,
         cancelled,
     )?;

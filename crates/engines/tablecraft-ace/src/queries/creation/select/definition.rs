@@ -28,17 +28,7 @@ const BASE_SELECT_FRAGMENT_COUNT: usize = [
 /// Owned one-source SELECT metadata with an explicit captured catalog DATE.
 /// Native source/geometry admission occurs only in the consuming image factory.
 pub struct SelectQueryCreationDefinition {
-    name: String,
-    table: String,
-    source_alias: Option<String>,
-    predicate: SelectQueryPredicate,
-    parameters: Vec<NativeSelectQueryParameter>,
-    projections: Vec<NativeSelectQueryProjection>,
-    selection: Option<String>,
-    group_by: Vec<String>,
-    having: Option<String>,
-    order_by: Vec<NativeSelectQuerySort>,
-    captured_at: LegacyDateTime,
+    declaration: crate::NativeSelectQueryDeclaration,
 }
 
 impl SelectQueryCreationDefinition {
@@ -174,7 +164,7 @@ impl SelectQueryCreationDefinition {
         for expression in [spec.selection, spec.having].into_iter().flatten() {
             expression_leaf(expression, budget, cancelled)?;
         }
-        let result = Self {
+        let declaration = crate::NativeSelectQueryDeclaration {
             name: copy_text(destination, budget, cancelled)?,
             table: copy_text(spec.source.table, budget, cancelled)?,
             source_alias: copy_optional(spec.source.alias, budget, cancelled)?,
@@ -187,79 +177,96 @@ impl SelectQueryCreationDefinition {
             order_by,
             captured_at,
         };
+        let result = Self { declaration };
         result.fragment_count()?;
         Ok(result)
     }
 
+    pub(crate) fn into_declaration(self) -> crate::NativeSelectQueryDeclaration {
+        self.declaration
+    }
+
+    pub(crate) fn from_declaration(
+        declaration: crate::NativeSelectQueryDeclaration,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        crate::queries::select::validation::validate(&declaration, budget, cancelled).map_err(
+            |error| match error {
+                crate::queries::select::validation::Error::Inspect(error) => {
+                    QueryCreationError::Inspect(error)
+                }
+                crate::queries::select::validation::Error::Invalid => {
+                    QueryCreationError::Definition
+                }
+            },
+        )?;
+        Ok(Self { declaration })
+    }
+
     /// Destination query name.
     pub fn name(&self) -> &str {
-        &self.name
+        &self.declaration.name
     }
 
     /// Written local table name.
     pub fn table(&self) -> &str {
-        &self.table
+        &self.declaration.table
     }
 
     /// Optional source alias.
     pub fn source_alias(&self) -> Option<&str> {
-        self.source_alias.as_deref()
+        self.declaration.source_alias.as_deref()
     }
 
     /// Closed SELECT modifier declaration.
     pub const fn predicate(&self) -> SelectQueryPredicate {
-        self.predicate
+        self.declaration.predicate
     }
 
     /// Ordered logical prompt declarations.
     pub fn parameters(&self) -> &[NativeSelectQueryParameter] {
-        &self.parameters
+        &self.declaration.parameters
     }
 
     /// Ordered projections, with wildcards unexpanded.
     pub fn projections(&self) -> &[NativeSelectQueryProjection] {
-        &self.projections
+        &self.declaration.projections
     }
 
     /// Optional WHERE metadata.
     pub fn selection(&self) -> Option<&str> {
-        self.selection.as_deref()
+        self.declaration.selection.as_deref()
     }
 
     /// Ordered grouping metadata.
     pub fn group_by(&self) -> &[String] {
-        &self.group_by
+        &self.declaration.group_by
     }
 
     /// Optional HAVING metadata.
     pub fn having(&self) -> Option<&str> {
-        self.having.as_deref()
+        self.declaration.having.as_deref()
     }
 
     /// Ordered sort metadata.
     pub fn order_by(&self) -> &[NativeSelectQuerySort] {
-        &self.order_by
+        &self.declaration.order_by
     }
 
     /// Exact captured creation/update DATE, without a clock dependency.
     pub const fn captured_at(&self) -> LegacyDateTime {
-        self.captured_at
+        self.declaration.captured_at
+    }
+
+    pub(crate) fn declaration(&self) -> &crate::NativeSelectQueryDeclaration {
+        &self.declaration
     }
 
     pub(crate) fn fragment_count(&self) -> Result<usize, QueryCreationError> {
-        let count = [
-            self.parameters.len(),
-            self.projections.len(),
-            self.group_by.len(),
-            self.order_by.len(),
-            usize::from(self.selection.is_some()),
-            usize::from(self.having.is_some()),
-        ]
-        .into_iter()
-        .try_fold(BASE_SELECT_FRAGMENT_COUNT, usize::checked_add)
-        .ok_or(QueryCreationError::Definition)?;
-        u32::try_from(count).map_err(|_| QueryCreationError::Definition)?;
-        Ok(count)
+        self.declaration
+            .fragment_count()
+            .ok_or(QueryCreationError::Definition)
     }
 }
 
@@ -314,6 +321,7 @@ fn qualified(
             return Err(QueryCreationError::Definition);
         }
     }
+
     Ok(())
 }
 
@@ -327,6 +335,7 @@ fn expression_leaf(
     if value.trim().is_empty() || value.contains('\0') || u32::try_from(value.len()).is_err() {
         return Err(QueryCreationError::Definition);
     }
+
     Ok(())
 }
 

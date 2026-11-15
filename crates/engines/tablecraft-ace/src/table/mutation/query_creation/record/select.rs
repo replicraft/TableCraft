@@ -1,8 +1,8 @@
 //! Native SELECT role recipe over the shared declared-cell encoder.
 use super::{Cell, ORDER, boundary, encode};
 use crate::{
-    InspectError, NativeSelectQueryProjection, QueryAttribute, QueryCreationError,
-    SelectQueryCreationDefinition, SelectQueryDistinct, SelectQueryParameterType, TableSchema,
+    InspectError, NativeSelectQueryDeclaration, NativeSelectQueryProjection, QueryAttribute,
+    QueryCreationError, SelectQueryDistinct, SelectQueryParameterType, TableSchema,
     encode_query_parameter_prompt,
     format::data_type,
     header::check,
@@ -20,11 +20,13 @@ const TOP_TEXT_BYTES: usize = u32::MAX.ilog10() as usize + 1;
 pub(in crate::table::mutation::query_creation) fn fragments(
     schema: &TableSchema,
     native_id: i32,
-    definition: &SelectQueryCreationDefinition,
+    definition: &NativeSelectQueryDeclaration,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<Vec<u8>>, QueryCreationError> {
-    let count = definition.fragment_count()?;
+    let count = definition
+        .fragment_count()
+        .ok_or(QueryCreationError::Definition)?;
     budget.charge_allocation(count as u64, size_of::<Vec<u8>>() as u64)?;
     let mut rows = Vec::new();
     rows.try_reserve_exact(count)
@@ -82,6 +84,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
             cancelled,
         )?);
     }
+
     let predicate = definition.predicate();
     let mut flags = match predicate.distinct {
         SelectQueryDistinct::All => 0,
@@ -157,6 +160,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
             }
         }
     }
+
     if let Some(expression) = definition.selection() {
         rows.push(expression_row(
             schema,
@@ -171,6 +175,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
             cancelled,
         )?);
     }
+
     for (position, expression) in definition.group_by().iter().enumerate() {
         let order = ordinal(position)?;
         rows.push(expression_row(
@@ -186,6 +191,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
             cancelled,
         )?);
     }
+
     if let Some(expression) = definition.having() {
         rows.push(expression_row(
             schema,
@@ -200,6 +206,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
             cancelled,
         )?);
     }
+
     for (position, sort) in definition.order_by().iter().enumerate() {
         let order = ordinal(position)?;
         rows.push(expression_row(
@@ -225,6 +232,7 @@ pub(in crate::table::mutation::query_creation) fn fragments(
     if rows.len() != count {
         return Err(QueryCreationError::Preservation);
     }
+
     Ok(rows)
 }
 

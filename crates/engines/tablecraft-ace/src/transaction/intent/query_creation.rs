@@ -239,3 +239,11 @@ pub use local_select::{
     LocalSelectQueryCreationIntentError, NativeLocalSelectQueryCreationIntent,
     QualifiedNativeLocalSelectQueryCreationRecovery,
 };
+
+mod select;
+#[cfg(feature = "ace16-create")]
+pub use select::RecoverableNativeSelectQueryCreationPlan;
+pub use select::{
+    NativeSelectQueryCreationIntent, QualifiedNativeSelectQueryCreationRecovery,
+    SelectQueryCreationIntentError,
+};

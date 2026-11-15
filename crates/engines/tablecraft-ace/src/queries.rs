@@ -44,16 +44,17 @@ pub use local_select::{
     NativeLocalSelectProjectionKind,
 };
 
-#[cfg(all(feature = "journal", feature = "ace16-create"))]
-mod select;
+#[cfg(feature = "journal")]
+pub(crate) mod select;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use creation::select::{NativeSelectQueryCreationCandidate, SelectQueryCreationDefinition};
-#[cfg(all(feature = "journal", feature = "ace16-create"))]
+#[cfg(feature = "journal")]
 pub use select::{
-    NativeSelectQueryParameter, NativeSelectQueryProjection, NativeSelectQuerySort,
-    SelectQueryDistinct, SelectQueryParameter, SelectQueryParameterType, SelectQueryPredicate,
-    SelectQueryProjection, SelectQuerySort, SelectQuerySource, SelectQuerySpec, SelectQueryTop,
+    NativeSelectQueryDeclaration, NativeSelectQueryParameter, NativeSelectQueryProjection,
+    NativeSelectQuerySort, SelectQueryDistinct, SelectQueryParameter, SelectQueryParameterType,
+    SelectQueryPredicate, SelectQueryProjection, SelectQuerySort, SelectQuerySource,
+    SelectQuerySpec, SelectQueryTop,
 };
 
-#[cfg(all(feature = "journal", feature = "ace16-create"))]
+#[cfg(feature = "journal")]
 pub(crate) mod select_flags;

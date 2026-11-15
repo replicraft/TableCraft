@@ -540,9 +540,19 @@ pub use queries::encode_query_parameter_prompt;
 pub use queries::{QueryParameterPromptError, decode_query_parameter_prompt};
 
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::{NativeSelectQueryCreationCandidate, SelectQueryCreationDefinition};
+#[cfg(feature = "journal")]
 pub use queries::{
-    NativeSelectQueryCreationCandidate, NativeSelectQueryParameter, NativeSelectQueryProjection,
-    NativeSelectQuerySort, SelectQueryCreationDefinition, SelectQueryDistinct,
-    SelectQueryParameter, SelectQueryParameterType, SelectQueryPredicate, SelectQueryProjection,
-    SelectQuerySort, SelectQuerySource, SelectQuerySpec, SelectQueryTop,
+    NativeSelectQueryDeclaration, NativeSelectQueryParameter, NativeSelectQueryProjection,
+    NativeSelectQuerySort, SelectQueryDistinct, SelectQueryParameter, SelectQueryParameterType,
+    SelectQueryPredicate, SelectQueryProjection, SelectQuerySort, SelectQuerySource,
+    SelectQuerySpec, SelectQueryTop,
+};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::RecoverableNativeSelectQueryCreationPlan;
+#[cfg(feature = "journal")]
+pub use transaction::{
+    NativeSelectQueryCreationIntent, QualifiedNativeSelectQueryCreationRecovery,
+    SelectQueryCreationIntentError,
 };

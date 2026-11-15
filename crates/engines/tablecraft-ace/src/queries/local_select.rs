@@ -100,7 +100,6 @@ impl NativeLocalSelectProjection {
         }
     }
 
-    #[cfg(feature = "ace16-create")]
     pub(crate) fn as_input(&self) -> LocalSelectProjection<'_> {
         match &self.body {
             Body::Field { name, alias } => LocalSelectProjection::Field(LocalSelectField {

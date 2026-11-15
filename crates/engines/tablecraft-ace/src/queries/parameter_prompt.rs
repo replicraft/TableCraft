@@ -43,6 +43,7 @@ pub fn decode_query_parameter_prompt<'a>(
     if bracketed.is_none() && control_shape(logical, budget, cancelled)? {
         return Err(QueryParameterPromptError::RuntimeReference);
     }
+
     Ok(logical)
 }
 
@@ -62,6 +63,7 @@ pub fn encode_query_parameter_prompt<'a>(
     if !requires_brackets(logical, budget, cancelled)? {
         return Ok(Cow::Borrowed(logical));
     }
+
     let length = logical
         .len()
         .checked_add("[]".len())
@@ -80,7 +82,7 @@ pub fn encode_query_parameter_prompt<'a>(
     Ok(Cow::Owned(stored))
 }
 
-#[cfg(all(feature = "journal", feature = "ace16-create"))]
+#[cfg(feature = "journal")]
 pub(crate) fn requires_brackets(
     logical: &str,
     budget: &mut ResourceBudget,
@@ -101,12 +103,14 @@ fn validate(
     if logical.is_empty() {
         return Err(QueryParameterPromptError::Invalid);
     }
+
     for character in logical.chars() {
         check(cancelled)?;
         if character.is_control() || "[]".contains(character) {
             return Err(QueryParameterPromptError::Invalid);
         }
     }
+
     Ok(())
 }
 
@@ -127,6 +131,7 @@ fn control_shape(
             return Ok(false);
         }
     }
+
     Ok(true)
 }
 
