@@ -322,11 +322,12 @@ fn page_fit_unknown_target_and_cancelled_or_unpaid_requests_publish_no_candidate
         ),
         Err(QueryReplacementError::Inspect(_))
     ));
-    let oversized = "[Score] + ".repeat(1000);
+    // These individually valid short rows exceed the actual single DATA-page
+    // record/directory space. Long Memo payloads use their own external storage.
     let projections = [Projection::Expression {
-        expression: &oversized,
+        expression: "[Score] + 1",
         alias: None,
-    }];
+    }; 100];
     let definition = Definition::capture(
         "Target",
         spec(&projections),
@@ -396,4 +397,29 @@ fn direct_fields_keep_real_numbers_spelling_aliases_and_dynamic_wildcard_positio
     assert_eq!(candidate.native_query_id(), source.native_query_id);
     assert_eq!(candidate.candidate_bytes(), source.expected);
     assert_eq!(candidate.projected_native_numbers(), &[Some(0), None, None]);
+}
+
+#[test]
+fn replacement_grows_real_chained_expression_storage_without_changing_query_identity() {
+    let previous = [raw::Projection {
+        expression: "[Id]",
+        alias: None,
+    }];
+    let expression = format!("'{}'", "R".repeat(2100));
+    let raw_projection = [raw::Projection {
+        expression: &expression,
+        alias: Some("Long"),
+    }];
+    let source = oracle::source(
+        Case::Ordinary,
+        request(&previous),
+        request(&raw_projection),
+        date(45000.5),
+    );
+    assert!(source.expected.len() > source.before.len());
+    let projections = [Projection::Expression {
+        expression: &expression,
+        alias: Some("Long"),
+    }];
+    check(source, spec(&projections), date(45000.5));
 }
