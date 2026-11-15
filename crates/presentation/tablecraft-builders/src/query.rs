@@ -1,4 +1,4 @@
-//! Bounded Access SELECT design, preserving unsupported SQL by explicit refusal.
+//! Bounded Access SELECT/UPDATE design, preserving unsupported SQL by explicit refusal.
 mod build;
 mod criteria;
 mod field_cell;
@@ -7,13 +7,15 @@ mod model;
 mod parameters;
 mod predicate;
 mod totals;
+mod update;
 
 pub use build::{build, build_ast, draft_text_bytes, expression_text, validate_metadata};
 pub use field_cell::{edit_field_operand, field_cell_complete, field_cell_text, parse_field_cell};
 pub use import::{import, import_unbound};
 pub use model::{
     BuiltQueryDesign, DesignColumn, DesignExpression, DesignField, DesignFieldMetadata, DesignJoin,
-    DesignJoinKind, DesignSort, DesignSource, DesignTableMetadata, DesignTotal, QueryDesignDraft,
+    DesignJoinKind, DesignOperation, DesignSort, DesignSource, DesignTableMetadata, DesignTotal,
+    QueryDesignDraft,
 };
 
 pub use parameters::{
@@ -45,6 +47,8 @@ pub enum QueryDesignError {
     InvalidReference,
     #[error("query design must show at least one output field")]
     NoProjection,
+    #[error("query design must supply at least one Update To expression")]
+    NoAssignments,
     #[error("the join graph cannot be represented by the current design profile")]
     InvalidJoins,
     #[error(transparent)]

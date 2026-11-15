@@ -33,7 +33,10 @@ fn reference(
     })
 }
 
-fn relation(source: &TableSource, draft: &mut QueryDesignDraft) -> Result<(), QueryDesignError> {
+pub(super) fn relation(
+    source: &TableSource,
+    draft: &mut QueryDesignDraft,
+) -> Result<(), QueryDesignError> {
     match source {
         TableSource::Table(table) if table.database.is_none() => {
             draft.sources.push(DesignSource {
@@ -138,6 +141,7 @@ fn column_for(
         return Err(QueryDesignError::Limit);
     }
     draft.columns.push(DesignColumn {
+        update_to: String::new(),
         total: role,
         expression: DesignExpression::Expression(operand.to_string()),
         alias: None,
@@ -148,7 +152,7 @@ fn column_for(
     Ok(draft.columns.len() - 1)
 }
 
-fn grid_criteria(
+pub(super) fn grid_criteria(
     draft: &mut QueryDesignDraft,
     selection: Expression,
     role: DesignTotal,
@@ -235,6 +239,7 @@ fn imported(
                     })
                     .transpose()?;
                 draft.columns.push(DesignColumn {
+                    update_to: String::new(),
                     total: DesignTotal::GroupBy,
                     expression: DesignExpression::AllFields(id),
                     alias: None,
@@ -246,6 +251,7 @@ fn imported(
             }
         };
         draft.columns.push(DesignColumn {
+            update_to: String::new(),
             total,
             expression: value,
             alias: alias.as_ref().map(|alias| alias.as_str().to_owned()),
@@ -315,12 +321,15 @@ fn into_select(query: Query) -> Result<(Select, Vec<Parameter>), QueryDesignErro
 
 pub fn import_unbound(sql: &str) -> Result<QueryDesignDraft, QueryDesignError> {
     let parsed = parse_query(sql, ParseLimits::default())?.into_query();
+    if matches!(parsed.statement, Statement::Update(_)) {
+        return super::update::imported(parsed);
+    }
     let (mut select, parameters) = into_select(parsed)?;
     roles::normalize(&mut select)?;
     imported(select, parameters)
 }
 
-fn strip_groups(source: TableSource) -> TableSource {
+pub(super) fn strip_groups(source: TableSource) -> TableSource {
     match source {
         TableSource::Group {
             source,
@@ -346,6 +355,9 @@ pub fn import(
     metadata: &[DesignTableMetadata],
 ) -> Result<BuiltQueryDesign, QueryDesignError> {
     let mut original = parse_query(sql, ParseLimits::default())?.into_query();
+    if matches!(original.statement, Statement::Update(_)) {
+        return super::update::import(original, metadata);
+    }
     let Statement::Read(read) = &mut original.statement else {
         return Err(QueryDesignError::Unsupported);
     };

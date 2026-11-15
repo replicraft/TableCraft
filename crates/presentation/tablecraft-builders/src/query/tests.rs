@@ -1,6 +1,7 @@
 mod parameters;
 mod predicate;
 mod totals;
+mod update;
 
 use super::*;
 use tablecraft_schema::ScalarType;
@@ -31,6 +32,7 @@ fn metadata() -> Vec<DesignTableMetadata> {
 
 fn draft() -> QueryDesignDraft {
     QueryDesignDraft {
+        operation: Default::default(),
         predicate: tablecraft_sql::select::SelectPredicate::All,
         totals: false,
         parameters: Vec::new(),

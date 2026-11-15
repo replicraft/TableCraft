@@ -1,7 +1,7 @@
 use super::{
-    BuiltQueryDesign, DesignColumn, DesignExpression, DesignField, DesignJoinKind, DesignSort,
-    DesignTableMetadata, MAX_DESIGN_COLUMNS, MAX_DESIGN_CRITERIA_ROWS, MAX_DESIGN_JOINS,
-    MAX_DESIGN_METADATA_BYTES, MAX_DESIGN_METADATA_FIELDS, MAX_DESIGN_SOURCES,
+    BuiltQueryDesign, DesignColumn, DesignExpression, DesignField, DesignJoinKind, DesignOperation,
+    DesignSort, DesignTableMetadata, MAX_DESIGN_COLUMNS, MAX_DESIGN_CRITERIA_ROWS,
+    MAX_DESIGN_JOINS, MAX_DESIGN_METADATA_BYTES, MAX_DESIGN_METADATA_FIELDS, MAX_DESIGN_SOURCES,
     MAX_DESIGN_TEXT_BYTES, QueryDesignDraft, QueryDesignError,
 };
 use tablecraft_sql::{
@@ -90,6 +90,7 @@ pub fn draft_text_bytes(draft: &QueryDesignDraft) -> Result<usize, QueryDesignEr
         charge(&join.right.column)?;
     }
     for column in &draft.columns {
+        charge(&column.update_to)?;
         match &column.expression {
             DesignExpression::Field(field) => charge(&field.column)?,
             DesignExpression::Expression(expression) => charge(expression)?,
@@ -156,11 +157,11 @@ pub fn expression_text(
     }
 }
 
-fn resolve_optional_field<'a>(
+pub(super) fn resolve_optional_field<'a>(
     draft: &'a QueryDesignDraft,
     metadata: &'a [DesignTableMetadata],
     field: &FieldReference,
-) -> Result<Option<&'a super::DesignFieldMetadata>, QueryDesignError> {
+) -> Result<Option<(&'a super::DesignSource, &'a super::DesignFieldMetadata)>, QueryDesignError> {
     let mut found = None;
     for source in &draft.sources {
         if field
@@ -182,7 +183,7 @@ fn resolve_optional_field<'a>(
             if found.is_some() {
                 return Err(QueryDesignError::InvalidReference);
             }
-            found = Some(candidate);
+            found = Some((source, candidate));
         }
     }
     Ok(found)
@@ -193,7 +194,9 @@ pub(super) fn resolve_field<'a>(
     metadata: &'a [DesignTableMetadata],
     field: &FieldReference,
 ) -> Result<&'a super::DesignFieldMetadata, QueryDesignError> {
-    resolve_optional_field(draft, metadata, field)?.ok_or(QueryDesignError::InvalidReference)
+    resolve_optional_field(draft, metadata, field)?
+        .map(|(_, field)| field)
+        .ok_or(QueryDesignError::InvalidReference)
 }
 
 pub(super) fn resolve_symbol<'a>(
@@ -201,7 +204,7 @@ pub(super) fn resolve_symbol<'a>(
     metadata: &'a [DesignTableMetadata],
     field: &FieldReference,
 ) -> Result<Option<&'a super::DesignFieldMetadata>, QueryDesignError> {
-    if let Some(native) = resolve_optional_field(draft, metadata, field)? {
+    if let Some((_, native)) = resolve_optional_field(draft, metadata, field)? {
         return Ok(Some(native));
     }
     if field.qualifier.is_none()
@@ -471,6 +474,9 @@ pub fn build_ast(
         {
             return Err(QueryDesignError::InvalidReference);
         }
+    }
+    if draft.operation == DesignOperation::Update {
+        return super::update::build_ast(draft, metadata);
     }
     if draft.totals {
         return super::totals::build_ast(draft, metadata);

@@ -1,8 +1,19 @@
 use tablecraft_schema::ScalarType;
 use tablecraft_sql::{query::Parameter, select::SelectPredicate};
 
+/// Actual query operation; UPDATE has separate assignment semantics.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DesignOperation {
+    /// Project rows without changing native records.
+    #[default]
+    Select,
+    /// Apply explicit SET assignments through the reviewed action service.
+    Update,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QueryDesignDraft {
+    pub operation: DesignOperation,
     /// Exact SQL selection facts; custom Return and uniqueness share this owner.
     pub predicate: SelectPredicate,
     pub totals: bool,
@@ -70,6 +81,8 @@ pub enum DesignTotal {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DesignColumn {
+    /// Raw SQL assignment expression. Empty means no SET target, never NULL.
+    pub update_to: String,
     pub total: DesignTotal,
     pub expression: DesignExpression,
     pub alias: Option<String>,
@@ -82,6 +95,7 @@ pub struct DesignColumn {
 impl DesignColumn {
     pub fn field(source_id: u64, column: String) -> Self {
         Self {
+            update_to: String::new(),
             total: DesignTotal::GroupBy,
             expression: DesignExpression::Field(DesignField { source_id, column }),
             alias: None,
@@ -112,6 +126,7 @@ pub struct BuiltQueryDesign {
 impl Default for QueryDesignDraft {
     fn default() -> Self {
         Self {
+            operation: DesignOperation::Select,
             predicate: SelectPredicate::All,
             totals: false,
             parameters: Vec::new(),
