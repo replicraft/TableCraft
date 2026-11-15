@@ -2,10 +2,12 @@
 mod constant;
 mod local;
 mod plan;
+mod select;
 #[cfg(test)]
 mod tests;
 
 pub use plan::SavedQueryCreationPlan;
+pub use select::{SavedSelectQueryCandidateError, prepare_saved_select_query_creation_candidate};
 
 use super::{SavedReadError, context::Context, render};
 use tablecraft_ace::{

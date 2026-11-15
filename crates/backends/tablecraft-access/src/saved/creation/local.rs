@@ -135,16 +135,19 @@ pub(super) fn prepare(
     Ok(plan)
 }
 
-fn projection_body(value: &Projection, context: &mut Context<'_>) -> Result<String, Error> {
+pub(super) fn projection_body(
+    value: &Projection,
+    context: &mut Context<'_>,
+) -> Result<String, render::Error> {
     match value {
         Projection::Wildcard(qualifier) => {
             let text = render::text(&Wildcard(qualifier.as_ref()), context)?;
             if context.projection(&text)? != *value {
-                return Err(Error::Roundtrip);
+                return Err(render::Error::Roundtrip);
             }
             Ok(text)
         }
-        _ => render::projection(value, context).map_err(Error::from),
+        _ => render::projection(value, context),
     }
 }
 
