@@ -16,6 +16,7 @@ use std::{
     fs,
     time::{Duration, Instant},
 };
+use tablecraft_builders::query::DesignExpression;
 use tablecraft_core::values::LegacyDateTime;
 use tablecraft_runtime::{SaveFailureKind, SaveOutcome, journal_path};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
@@ -190,7 +191,7 @@ fn real_qbe_computed_criteria_return_and_parameters_save_then_late_run_error_kee
             alias: Some("Raised"),
         },
         native::Projection {
-            expression: "[Items].[Score]",
+            expression: "[Score]",
             alias: None,
         },
     ];
@@ -202,7 +203,7 @@ fn real_qbe_computed_criteria_return_and_parameters_save_then_late_run_error_kee
         native_type: 4,
         length: None,
     }];
-    expected.selection = Some("([Items].[Score] >= [Minimum])");
+    expected.selection = Some("([Score] >= [Minimum])");
     expected.order_by = &[native::Sort {
         expression: "([Items].[Id] + 10)",
         direction: None,
@@ -215,6 +216,12 @@ fn real_qbe_computed_criteria_return_and_parameters_save_then_late_run_error_kee
         "PARAMETERS Minimum LONG; SELECT Id,Score FROM Items ORDER BY Id",
     );
     design(&mut harness);
+    // Import retains the authored unqualified operand as an owned expression.
+    // Editing another Field cell must not qualify this untouched Score operand.
+    assert!(matches!(
+        &harness.state().state.query_design_draft().unwrap().columns[1].expression,
+        DesignExpression::Expression(operand) if operand == "[Score]"
+    ));
     field(
         &mut harness,
         0,
@@ -442,7 +449,26 @@ fn stale_actual_name_request_cannot_review_or_save_over_newer_authored_sql() {
     else {
         panic!("actual issued Name request");
     };
+    assert!(
+        harness
+            .state()
+            .state
+            .query_creation_request_current(&request)
+    );
+    // Public submission removes Name synchronously; render that removal before
+    // directing focus to the newly enabled underlying SQL editor.
+    harness.run_steps(2);
     sql(&mut harness, "SELECT Score+2 AS Raised FROM Items");
+    assert_eq!(
+        harness.state().state.sql,
+        "SELECT Score+2 AS Raised FROM Items"
+    );
+    assert!(
+        !harness
+            .state()
+            .state
+            .query_creation_request_current(&request)
+    );
     let generation = harness.state().generation;
     harness.state_mut().save_query_creation(request);
     harness.run_steps(2);
