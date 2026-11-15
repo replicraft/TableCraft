@@ -1,5 +1,29 @@
 # Implementation status
 
+## Clause-bearing SELECT construction — 15 November 2026
+
+The native engine and SQL adapter now construct and independently read back a
+one-local-table SELECT definition with computed/direct/wildcard projections,
+parameters, DISTINCT/DISTINCTROW/TOP/PERCENT, WHERE, GROUP BY, HAVING and sorting.
+The shared parameter owner retains declaration families independently of their
+runtime carriers; the shared native prompt owner preserves literal/control
+framing and pays its work. Exact statement structure and ordered parameter
+semantics survive readback without cloning the AST or evaluating expressions.
+
+The [construction checkpoint](../tests/results/queries/querydef-select-construction-2026-11-15.json)
+records 2,261 native, 355 adapter and 178 query-library passes at `2481b8cf8`, with
+263 native and one adapter qualification/fixture ignores. Unchanged-owner checks
+at `3284c3ef9` retain 21 parameter integration and 499 Runtime passes, one Runtime
+ignore, strict checks, feature builds and Rustdoc. Initial visibility and reserved
+alias test failures remain recorded.
+
+This is a non-journalable construction candidate. The new declaration still
+needs its original/recovery and normal Runtime/GUI/MCP save integration. Existing
+constant and direct-field/wildcard saves keep their own routes. Source/storage
+admission, unsupported parameter mappings, broader bodies and older profiles
+remain explicit; no Windows/Access comparison is inferred. See the
+[native construction scope](access/queries/NATIVE_QUERY_CREATION.md#clause-bearing-select-candidate).
+
 ## MCP QueryDef creation and copies — 14 November 2026
 
 The local MCP host now adapts the existing Runtime creation service through

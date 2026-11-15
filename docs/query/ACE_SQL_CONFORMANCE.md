@@ -100,6 +100,14 @@ widen existing-query replacement, accept broader clauses/bodies or qualify other
 native profiles; see the
 [current persistence contract](../application/SAVED_QUERY_EDITING.md).
 
+The [clause-bearing construction checkpoint](../../tests/results/queries/querydef-select-construction-2026-11-15.json)
+now covers native one-table SELECT image construction and complete SQL-model
+readback for computed columns, clauses, modifiers and qualified parameters.
+It returns a non-journalable candidate; original/recovery and normal host Save
+integration remain required. The existing GUI/MCP services above still use their
+separate Constant/Local recoverable profiles. Neither this constructor nor syntax
+acceptance completes QueryDef persistence or older-profile compatibility.
+
 ## Evidence required for a completed row
 
 1. Establish the Microsoft contract or recorded native behavior, including engine

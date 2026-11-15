@@ -12,6 +12,43 @@ to that service. The source-pinned
 records local qualification and explicit reuse of earlier unchanged-owner checks.
 Existing TCQE expression replacement keeps its own admission.
 
+## Clause-bearing SELECT candidate
+
+`SelectQueryCreationDefinition::capture` and
+`NativeImage::prepare_select_query_creation` construct one immutable local-table
+SELECT image pair with ordered parameters, direct/wildcard/computed projections,
+WHERE, GROUP BY, HAVING, sorting and typed DISTINCT/DISTINCTROW/TOP/PERCENT facts.
+The independent proof recaptures actual source and field identities, verifies each
+role's framing/cells and the complete protected complement, and composes with the
+existing separately proved missing-storage initializer. Expression strings are
+inert role-scoped metadata; the engine does not parse SQL or evaluate them.
+
+The adapter's `prepare_saved_select_query_creation_candidate` borrows the real
+Query, formats and parses leaves through the paid SQL owner, then reads back the
+complete native definition. Statement structure stays exact; ordered parameter
+names, qualified families and constraints are compared semantically so valid type
+synonyms need not share spelling. Actual source fields take precedence over
+unqualified parameters. A parameter-only projection retains no invented native
+field number. Binary and LongBinary declarations keep their distinct families.
+
+This constructor returns a separate non-journalable candidate and supplies no
+normal save, recovery or publication authority. The existing Constant/Local plan
+routes remain their own closed languages. Only qualified native parameter tags
+are emitted; Int64, Decimal, extended-Date and unresolved declaration contexts do
+not acquire mappings from runtime carrier support. Native TOP0 metadata remains
+representable for inspection, while this SQL-facing factory and execution retain
+their explicit refusal. Source/property/program/system-layout/append geometry
+admission remains the same certificate described below. Joins, derived/named or
+external sources, other bodies and broader physical layouts remain unfinished.
+
+The [15 November checkpoint](../../../tests/results/queries/querydef-select-construction-2026-11-15.json)
+records independent full images, all thirteen supported native parameter tags,
+prompt geometry/leading markers, mixed wildcards and inert expression bodies,
+source collisions, corruption, cancellation and resource checks. It keeps current
+native/adapter/query checks separate from unchanged-owner parameter/Runtime and
+feature scopes, with failed attempts and explicit ignores. These are local
+construction/readback checks, not a normal Save or Windows/Access qualification.
+
 ## Declaration and source
 
 With `journal` and `ace16-create`, `QueryCreationDefinition::capture` accepts a
