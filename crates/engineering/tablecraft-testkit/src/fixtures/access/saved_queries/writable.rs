@@ -94,8 +94,17 @@ fn fragments() -> Vec<Fragment<'static>> {
 }
 
 fn database(values: &[(i32, i32)]) -> Vec<u8> {
-    let mut bytes = native17::source(canonical::source(canonical::Case::One).bytes);
+    let bytes = native17::source(canonical::source(canonical::Case::One).bytes);
     assert_eq!(bytes.len(), QUERY_DEFINITION * PAGE);
+    let bytes = replace_rows(bytes, values);
+
+    append_to(bytes).0
+}
+
+/// Replace the literal fixture's Items DATA values in a cumulative image.
+/// This independent raw owner preserves appended QueryDefs, Memo history, maps,
+/// catalog chronology and all other bytes. It is not a native mutation service.
+pub fn replace_rows(mut bytes: Vec<u8>, values: &[(i32, i32)]) -> Vec<u8> {
     let records = values
         .iter()
         .map(|(id, score)| {
@@ -110,7 +119,7 @@ fn database(values: &[(i32, i32)]) -> Vec<u8> {
         .copy_from_slice(&native17::packed(USER_DEFINITION as u32, records));
     put32(&mut bytes, USER_DEFINITION * PAGE + 16, values.len() as u32);
 
-    append_to(bytes).0
+    bytes
 }
 
 /// Independent saved-query storage appended to an authored native17 source.
