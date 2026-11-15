@@ -1,5 +1,11 @@
 # Access visual references
 
+## Query Parameters declaration dialog — 15 November 2026
+
+The [Microsoft declaration-dialog image](https://support.microsoft.com/en-us/access/media/o15-ac-queryparameters-dialog.png) linked from [parameter query criteria](https://support.microsoft.com/en-us/access/query-criteria-part-3-prompting-for-input-by-using-a-parameter) was downloaded and opened locally. The article identifies Access 2013; the image is 325 × 224 pixels, SHA-256 `dc5ba93fbe34ed48de720a1408998bdb2dcbadabe904af83519f5c202edee14d`. It shows the Query Parameters declaration grid, distinct from Enter Parameter Value: Parameter/Data Type columns, empty trailing rows, a type menu and OK/Cancel. The type menu is transcribed in [Query Design](QUERY_DESIGN.md#grouped-design-and-declarations).
+
+The shared widget uses this composition with current-platform font, scale and modal geometry. Delete-to-clear type selection is an explicit keyboard adaptation. No new Windows interaction, dark-theme match or offscreen rendering is claimed by this reference inspection; Root-owned rendering and headless acceptance remain pending.
+
 ## Local field and wildcard Query Design — 14 November 2026
 
 The [visual record](../../tests/results/queries/query-local-select-surfaces-2026-11-14.json)

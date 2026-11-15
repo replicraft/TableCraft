@@ -173,10 +173,30 @@ Access toggle-off restoration has not been qualified.
 
 Imported PARAMETERS declarations remain owned typed syntax in the draft, in their
 written order. Fields resolve against actual source metadata before an unqualified
-declared parameter; a qualified field cannot become a parameter. SQL View remains
-the place to edit the declaration header. The existing explicit Run acquisition
-collects values for declared inputs, with cancellation and revision checks. A
-parameter declaration grants no execution or native editing capability.
+declared parameter; a qualified field cannot become a parameter. Design's
+Parameters command opens a separate Query Parameters declaration dialog. Its
+Parameter/Data Type rows retain literal prompt names, existing type aliases and
+size arguments. New rows require an explicit datatype choice. OK validates the
+complete declaration list through the SQL and builder owners and changes only
+the parameters; Cancel retains the prior typed draft. SQL View also remains
+available for editing the declaration header.
+
+The type menu follows the Microsoft Access 2013 declaration-dialog capture:
+Yes/No, Byte, Integer, Long Integer, Currency, Single, Double, Date With Time,
+Binary, Short Text, OLE Object, Long Text, Replication ID, Decimal and Value.
+These are declaration choices, not inferred native Save eligibility. Imported
+type spellings and arguments remain exact until the user explicitly changes
+the type. The shared dialog adapts the captured two-column composition to the
+current platform; Windows geometry and interactions have not been qualified.
+
+Incomplete rows survive blur, tab parking and source-restoration preferences.
+Raw edits advance freshness without changing checked parameter semantics;
+Build/Run/Show SQL, close and update restart cannot consume the older model
+while this transaction remains open. A source transfer revokes its commit
+binding while retaining the raw text and explicit Cancel. Both the editable
+text pool and retained allocations are bounded. The existing explicit Run
+acquisition collects declared values with cancellation and revision checks.
+A declaration grants no execution or native editing capability.
 
 The builder exports `render_parameters` and `parse_parameters` for consumers such
 as MCP. They use the SQL owner's Name/Type representation and strict parsing;

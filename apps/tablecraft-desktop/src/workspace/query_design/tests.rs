@@ -427,3 +427,5 @@ mod cancellation;
 mod aliases;
 
 mod predicate;
+
+mod declarations;
