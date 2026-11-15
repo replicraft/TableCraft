@@ -1,7 +1,7 @@
 //! Provisional close workflow; no retained Access SQL-close capture exists.
 mod modal;
 
-use super::{Draft, SavedQuerySqlEligibility, SavedQuerySqlRequest};
+use super::{Draft, SavedQuerySqlRequest};
 use crate::workspace::{ObjectTab, State, objects::memory::Counter, query::parameters::copy_text};
 
 /// User decision only; native capabilities and host transitions stay outside UI.
@@ -39,7 +39,7 @@ impl Confirmation {
 impl Draft {
     pub(in crate::workspace) fn close_save_eligible(&self) -> bool {
         self.dirty()
-            && self.eligibility == SavedQuerySqlEligibility::QualifiedExpressionSelect
+            && self.eligibility.is_qualified()
             && self.original.is_some()
             && self.pending.is_none()
     }

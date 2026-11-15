@@ -1,6 +1,6 @@
 use super::*;
 use crate::workspace::{ObjectKind, ObjectTarget, SavedQueryTarget};
-use crate::{Database, SavedQuery};
+use crate::{Database, SavedQuery, SavedQuerySqlEligibility};
 
 fn dirty() -> (State, ObjectTab) {
     let target = SavedQueryTarget {

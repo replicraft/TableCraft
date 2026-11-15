@@ -5,8 +5,20 @@ use crate::workspace::{objects::memory::Counter, query::parameters::copy_text};
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SavedQuerySqlEligibility {
     QualifiedExpressionSelect,
+    QualifiedSelect,
     #[default]
     Unavailable,
+}
+
+impl SavedQuerySqlEligibility {
+    /// A host source observation permits authoring and review, never a native
+    /// write by itself. The consuming Runtime review remains authoritative.
+    pub(super) fn is_qualified(self) -> bool {
+        matches!(
+            self,
+            Self::QualifiedExpressionSelect | Self::QualifiedSelect
+        )
+    }
 }
 
 /// Exact submitted presentation snapshot. A host must acquire native authority.

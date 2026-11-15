@@ -105,8 +105,7 @@ impl State {
             }
             let draft = self.saved_query.sql.as_mut().unwrap();
             if draft.eligibility_observation != EligibilityObservation::CreatedUnobserved
-                || (sql.is_none()
-                    && eligibility == SavedQuerySqlEligibility::QualifiedExpressionSelect)
+                || (sql.is_none() && eligibility.is_qualified())
             {
                 return false;
             }
