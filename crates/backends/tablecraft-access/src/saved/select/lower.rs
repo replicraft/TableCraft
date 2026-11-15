@@ -1,8 +1,9 @@
-use super::{
-    SavedSelectQueryDeclarationError as Error, comparison_text, parameters,
-    source::ProjectionSource, vector,
+use super::{SavedSelectQueryDeclarationError as Error, source::ProjectionSource, vector};
+use crate::saved::{
+    context::Context,
+    declaration::{self, comparison_text},
+    render,
 };
-use crate::saved::{context::Context, render};
 use tablecraft_ace::{
     LocalSelectField, NativeImage, SelectQueryDistinct, SelectQueryPredicate,
     SelectQueryProjection, SelectQuerySort, SelectQuerySource, SelectQuerySpec, SelectQueryTop,
@@ -32,7 +33,7 @@ pub(in crate::saved) fn with_spec<T>(
         comparison_text(alias.as_str(), context)?;
     }
 
-    let parameters = parameters::lower(&query.parameters, context)?;
+    let parameters = declaration::parameters(&query.parameters, context)?;
     let mut bodies = vector(select.projection.len(), context)?;
     for projection in &select.projection {
         let body = super::projection::projection_body(projection, context)?;

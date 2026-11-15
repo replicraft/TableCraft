@@ -77,3 +77,12 @@ pub use select_replacement::{
 mod select;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use select::{SavedSelectQueryDeclarationError, saved_select_original_matches};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+mod declaration;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+mod update_creation;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use update_creation::{
+    SavedUpdateQueryCandidateError, prepare_saved_update_query_creation_candidate,
+};

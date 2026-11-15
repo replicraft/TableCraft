@@ -1,6 +1,6 @@
 //! Metadata-only semantic comparison using the same full-model readback owner.
-use super::{SavedSelectQueryDeclarationError, readback};
-use crate::saved::{SavedRead, SavedReadError, context::Context};
+use super::SavedSelectQueryDeclarationError;
+use crate::saved::{SavedRead, SavedReadError, context::Context, declaration};
 use std::fmt::{self, Write};
 use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_sql::{ParseLimits, ParsedQuery, query::Query};
@@ -68,7 +68,8 @@ pub fn saved_select_original_matches(
     // pays their complete node/text comparison work; no rendered copy is retained.
     pay(original.query(), &mut context)?;
     pay(actual.query(), &mut context)?;
-    readback::matches(original.query(), actual.query(), &mut context)
+    declaration::matches(original.query(), actual.query(), &mut context)
+        .map_err(SavedSelectQueryDeclarationError::from)
 }
 
 #[cfg(test)]

@@ -36,6 +36,9 @@ pub use saved::{
     prepare_saved_query_sql_expression_edits,
 };
 
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use saved::{SavedUpdateQueryCandidateError, prepare_saved_update_query_creation_candidate};
+
 mod template;
 pub use template::TemplateSource;
 

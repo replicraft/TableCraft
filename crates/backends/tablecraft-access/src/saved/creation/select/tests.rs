@@ -1,6 +1,7 @@
 //! Actual SQL models against literal native rows and complete independent images.
 mod planning;
 use super::*;
+use crate::saved::declaration;
 use std::io::Cursor;
 use tablecraft_core::values::LegacyDateTime;
 use tablecraft_model::CatalogScope;
@@ -231,13 +232,13 @@ fn readback_normalizes_only_qualified_parameter_families_and_keeps_statement_exa
         Default::default(),
     )
     .unwrap();
-    assert!(readback::matches(original.query(), canonical.query(), &mut context).unwrap());
+    assert!(declaration::matches(original.query(), canonical.query(), &mut context).unwrap());
     let changed = parse_query(
         "PARAMETERS P LONG; SELECT Id FROM Items ORDER BY Score",
         Default::default(),
     )
     .unwrap();
-    assert!(!readback::matches(original.query(), changed.query(), &mut context).unwrap());
+    assert!(!declaration::matches(original.query(), changed.query(), &mut context).unwrap());
 
     for (left, right) in [
         ("BINARY", "IMAGE"),
@@ -254,7 +255,7 @@ fn readback_normalizes_only_qualified_parameter_families_and_keeps_statement_exa
             Default::default(),
         )
         .unwrap();
-        assert!(!readback::matches(left.query(), right.query(), &mut context).unwrap());
+        assert!(!declaration::matches(left.query(), right.query(), &mut context).unwrap());
     }
 }
 

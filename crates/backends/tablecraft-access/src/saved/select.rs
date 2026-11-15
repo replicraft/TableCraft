@@ -1,7 +1,6 @@
 //! Paid SELECT declarations and exact readback shared by creation and replacement.
 pub(super) mod lower;
 mod observation;
-pub(super) mod parameters;
 pub(super) mod projection;
 pub(super) mod readback;
 mod source;
@@ -9,7 +8,6 @@ pub use observation::saved_select_original_matches;
 
 use super::{SavedReadError, context::Context, render};
 use tablecraft_ace::InspectError;
-use tablecraft_core::limits::Resource;
 use thiserror::Error;
 
 /// Shared SELECT syntax, metadata and complete-model declaration failure.
@@ -56,14 +54,11 @@ fn vector<T>(
     Ok(result)
 }
 
-fn comparison_text(
-    text: &str,
-    context: &mut Context<'_>,
-) -> Result<(), SavedSelectQueryDeclarationError> {
-    context.check()?;
-    context
-        .budget
-        .charge(Resource::Steps, text.len() as u64)
-        .map_err(SavedReadError::from)?;
-    Ok(())
+impl From<super::declaration::Error> for SavedSelectQueryDeclarationError {
+    fn from(error: super::declaration::Error) -> Self {
+        match error {
+            super::declaration::Error::Metadata(error) => Self::Metadata(error),
+            super::declaration::Error::Unsupported => Self::Unsupported,
+        }
+    }
 }

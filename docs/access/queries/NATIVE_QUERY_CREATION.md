@@ -345,3 +345,22 @@ Windows/Access behavior, timestamps/events parity or the other requested profile
 The retained implementation reference is
 [Jackcess DatabaseImpl](https://github.com/jahlborn/jackcess/blob/be0a2139b087a227d14cafd4ea231306a5a3a862/src/main/java/com/healthmarketscience/jackcess/impl/DatabaseImpl.java),
 specifically `getNextFreeSyntheticId` and its indexed/full-scan maximum selection.
+
+## Inert UPDATE adapter candidate
+
+`prepare_saved_update_query_creation_candidate` consumes a retained native image
+and borrows an actual owned SQL UPDATE model. Its separate candidate profile
+preserves every ordered assignment, explicit parameter and optional WHERE over
+one declared local table/alias. Targets use Name2 and remain inert field-reference
+syntax, including unresolved qualifiers; no row-action binding, prompting or
+execution is inferred. Joins, derived/external sources and subquery leaves retain
+explicit first-profile refusals. Native source/program/storage qualification
+remains separate and authoritative.
+
+The adapter uses the shared paid SQL renderer and declaration owner, then reads
+back the complete native UPDATE and compares the whole statement plus ordered
+semantic parameter declarations. Type spelling aliases use the Query resolver's
+actual family/descriptor rules; Binary and LongBinary remain distinct. DATE facts
+are caller-supplied and no clock is sampled. This non-journalable candidate does
+not introduce a normal Stage/Save/recovery route or change SELECT originals,
+retrieval execution, broader native profiles or Windows/Access qualification.

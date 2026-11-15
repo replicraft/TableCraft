@@ -2,8 +2,8 @@
 use super::{
     SavedReadError,
     context::Context,
-    reconstruct_saved_read,
-    select::{SavedSelectQueryDeclarationError, lower, parameters, readback},
+    declaration, reconstruct_saved_read,
+    select::{SavedSelectQueryDeclarationError, lower, readback},
 };
 use tablecraft_ace::{
     InspectError, NativeImage, RecoverableNativeSelectQueryReplacementPlan,
@@ -76,7 +76,9 @@ pub fn prepare_saved_select_query_replacement(
             original.source().len() as u64 + proposed.source().len() as u64,
         )
         .map_err(SavedReadError::from)?;
-    if !readback::matches(original.query(), actual.query(), &mut context)? {
+    if !declaration::matches(original.query(), actual.query(), &mut context)
+        .map_err(SavedSelectQueryDeclarationError::from)?
+    {
         return Err(SavedSelectQueryReplacementError::OriginalChanged);
     }
 
@@ -132,7 +134,10 @@ pub fn inspect_saved_select_query_replacement_source(
     let mut context = Context::new(syntax, cancelled, limits);
     context.check()?;
     lower::shape(query)?;
-    drop(parameters::lower(&query.parameters, &mut context)?);
+    drop(
+        declaration::parameters(&query.parameters, &mut context)
+            .map_err(SavedSelectQueryDeclarationError::from)?,
+    );
     image
         .inspect_select_query_replacement_source(name, native, cancelled)
         .map_err(SelectQueryReplacementIntentError::from)
