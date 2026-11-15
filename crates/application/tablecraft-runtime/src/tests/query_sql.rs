@@ -8,6 +8,10 @@ use crate::{
     Command, Error, QuerySqlDraft, QuerySqlEditError, QuerySqlEligibility, Response,
     SavedQueryTarget, Worker,
 };
+#[cfg(feature = "ace16-create")]
+use tablecraft_access::SavedSelectQueryReplacementError;
+#[cfg(feature = "ace16-create")]
+use tablecraft_ace::{QueryReplacementError, SelectQueryReplacementIntentError};
 use tablecraft_testkit::fixtures::access::saved_queries::{
     Fragment, QUERY_ID, database_with_query_flags, fitting_select::storage_pair,
 };
@@ -93,7 +97,6 @@ fn changed_alias_sources_clauses_and_parameters_cannot_gain_authority() {
     let (directory, path, worker, target) = opened(&before);
     for proposed in [
         "SELECT 43 AS Other;",
-        "SELECT 43 AS Answer FROM NeverOpenMe;",
         "SELECT 43 AS Answer FROM Items IN 'NeverOpenMe.accdb';",
         "SELECT TOP 1 43 AS Answer;",
         "SELECT DISTINCT 43 AS Answer;",
@@ -118,6 +121,34 @@ fn changed_alias_sources_clauses_and_parameters_cannot_gain_authority() {
             "unexpected qualification for {proposed}"
         );
     }
+    // The written local-table shape now selects TCQR positively. This old
+    // source-free target still cannot acquire its distinct replacement source
+    // authority; preserve the actual typed native refusal rather than relabeling
+    // it as the older adapter's topology refusal.
+    let result = request(
+        &worker,
+        Command::ReviewQuerySql {
+            // NO_CLONE: The command owns its target independently of the
+            // unchanged source/query witness retained by this observer.
+            target: target.clone(),
+            original_sql: "SELECT 42 AS Answer;".into(),
+            proposed_sql: "SELECT 43 AS Answer FROM NeverOpenMe;".into(),
+        },
+    );
+    #[cfg(feature = "ace16-create")]
+    assert!(matches!(
+        result,
+        Err(Error::QuerySqlEdit(QuerySqlEditError::SelectBackend(
+            SavedSelectQueryReplacementError::Intent(SelectQueryReplacementIntentError::Native(
+                QueryReplacementError::Source
+            ))
+        )))
+    ));
+    #[cfg(not(feature = "ace16-create"))]
+    assert!(matches!(
+        result,
+        Err(Error::QuerySqlEdit(QuerySqlEditError::Unsupported))
+    ));
     assert_eq!(std::fs::read(&path).unwrap(), before);
     assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1);
 }

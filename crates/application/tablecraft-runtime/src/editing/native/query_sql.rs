@@ -53,6 +53,15 @@ fn preflight(
     {
         return Err(Error::StaleSavedQuery);
     }
+    // Reject a known read-only source before parsing untrusted editor text.
+    // Retained-native capability is independent of the old standard envelope.
+    #[cfg(feature = "ace16-create")]
+    let writable = document.source.retained_native();
+    #[cfg(not(feature = "ace16-create"))]
+    let writable = document.source.editable_native();
+    if !writable {
+        return Err(EditError::ReadOnlySource.into());
+    }
     Ok(())
 }
 
