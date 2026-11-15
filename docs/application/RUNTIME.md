@@ -2504,7 +2504,19 @@ family before reconstruction; document revision and scoped object ID/name must
 match. The common paid SQL formatter renders declarations and ordered assignments.
 UPDATE returns `Unavailable` edit eligibility and skips native write qualification;
 inspection never samples the clock or acquires a row-action/save capability.
-Saved Run and the SELECT semantic restoration observation remain retrieval-only.
+The ordinary `RunSavedQuery` retrieval command and SELECT-only restoration remain
+retrieval-only. Explicit SQL View Run for an actual saved UPDATE uses
+`InspectSavedQuerySqlAction` instead. It checks current document and saved native
+identity, then compares the complete authored model and ordered semantic parameter
+types with the stored definition before issuing inert parameter inspection.
+The command and inspection share the same immutable SQL allocation. The returned
+origin retains the actual saved selector and draft epoch; it grants no write
+capability. Desktop verifies that origin against the current tab/request before
+showing parameters. Confirmation then uses the existing consuming UPDATE review,
+SaveWorker, ACK and full-image reopen, preserving the authored SQL and parked
+editors without saving or replaying the QueryDef. Inert native body metadata is
+independent of edit eligibility; SQL text and unavailable eligibility cannot
+invent an action route.
 
 
 

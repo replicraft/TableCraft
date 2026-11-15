@@ -1,5 +1,21 @@
 # Implementation status
 
+## Saved UPDATE explicit Run — 15 November 2026
+
+SQL View Run for an actual saved UPDATE now uses a source-bound Runtime inspection
+and the existing parameter/confirmed row-action service. This works after normal
+Save/Save As and after opening an independently stored UPDATE from a fresh file.
+Native body metadata, saved identity, exact SQL and draft epoch select the route;
+ordinary saved retrieval remains unchanged. Saving the definition never runs it.
+
+The [source-pinned checkpoint](../tests/results/queries/saved-update-run-workflows-2026-11-15.json)
+passes all 16 release-mode jobs, including strict checks, 4,387 library tests,
+497 Desktop tests with two existing ignores, 93 MCP session tests and three stdio
+tests. The three actual Desktop journeys verify Cancel/No/Yes, guarded reopen,
+full independent file images and parked dirty-editor retention. Failed compiler
+attempts and their corrective commits remain recorded. This is local headless
+behavioral evidence; native Windows/Access and visual parity remain separate.
+
 ## UPDATE QueryDef Save — 15 November 2026
 
 New UPDATE definitions now use normal shared creation review, consuming SaveWorker,
@@ -14,7 +30,7 @@ records 4,384 passing library checks with explicit ignores, the separate correct
 38-case Desktop creation run, and 93 MCP session plus three stdio tests. Failed
 message-assertion and module-registration attempts remain recorded. These are
 local release/headless checks; Windows/Access and visual parity remain separate.
-The later saved UPDATE action-inspection changes are pending their own batch.
+The separate explicit Run checkpoint above qualifies its saved-action workflow.
 
 ## Query Save, UPDATE design and protected native sources — 15 November 2026
 

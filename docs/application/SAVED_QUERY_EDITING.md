@@ -104,7 +104,9 @@ The [15 November UPDATE Save checkpoint](../../tests/results/queries/update-quer
 records actual SQL/QBE Save, Name Cancel, source-race cleanup, foreign-AFTER
 refusal and guarded retry. MCP uses the same shared services with independent
 read-only/application-write permission checks. Saving leaves user table values
-unchanged. Later explicit saved UPDATE Run has separate acceptance requirements.
+unchanged. The separate [saved UPDATE Run checkpoint](../../tests/results/queries/saved-update-run-workflows-2026-11-15.json)
+records actual parameter Cancel, confirmation No/Yes and full-image reopen for
+created and freshly opened saved UPDATEs, including parked dirty-editor retention.
 
 ## Verification status
 

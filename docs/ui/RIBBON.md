@@ -253,7 +253,7 @@ for layout review while preserving explicit implementation boundaries. See the
 [visual references](VISUAL_REFERENCES.md) and [presentation review](PRESENTATION_PREVIEW.md)
 for observed captures, render dimensions and actual checks.
 
-## Query Design UPDATE commands — qualification pending
+## Query Design UPDATE commands
 
 Select and Update in Query Type switch the actual current Design operation.
 UPDATE replaces the lower Sort/Show rows with Update To while preserving dormant
@@ -262,8 +262,13 @@ unsupported conversion inputs leave Update disabled. Run uses checked Build,
 parameter acquisition and the existing consuming row-action review/No/Yes flow,
 not immediate execution from the Ribbon. Native admission remains final.
 
-UPDATE definition Save/Save As is not implemented. A successful row action does
-not save the QueryDef, replay on reopen or certify broader action-query support.
+UPDATE definition Save/Save As uses the separate shared creation service for
+[admitted native sources](../access/queries/NATIVE_QUERY_CREATION.md#update-candidates-and-recoverable-creation).
+Saving the definition does not execute it. Ordinary replacement Save for an
+existing UPDATE remains unfinished. A successful row action does not save the
+QueryDef, replay on reopen or certify broader action-query support.
 The full normal Ribbon remains visible. The Microsoft UPDATE grid crop establishes
 row organization only; complete modern Ribbon, German and dark UPDATE references
-are not retained. Current UPDATE interaction and render qualification is pending.
+are not retained. The [UPDATE authoring checkpoint](../../tests/results/queries/query-save-update-protected-native-2026-11-15.json)
+records local interaction. The separate [offscreen surfaces](../../tests/results/queries/query-update-surfaces-2026-11-15.json)
+record visual inspection; neither establishes native Windows/Access parity.
