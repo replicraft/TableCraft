@@ -339,7 +339,17 @@ impl Desktop {
     }
 
     pub(super) fn restore_workspace_after_query_action(&mut self) -> bool {
-        self.restore_workspace_after_save_preferring(ObjectKind::Sql)
+        let Some(restore) = self.objects.restore.take() else {
+            return false;
+        };
+        if !self
+            .state
+            .restore_workspace_layout_after_query_action(restore.layout)
+        {
+            return false;
+        }
+        self.objects.definitions = restore.definitions;
+        true
     }
 
     fn restore_workspace_after_save_preferring(&mut self, preferred: ObjectKind) -> bool {

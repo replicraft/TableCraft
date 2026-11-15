@@ -31,6 +31,7 @@ fn draft() -> QueryDesignDraft {
     prefilter.criteria.push("> 1".into());
 
     QueryDesignDraft {
+        operation: Default::default(),
         predicate: SelectPredicate::All,
         totals: true,
         parameters,

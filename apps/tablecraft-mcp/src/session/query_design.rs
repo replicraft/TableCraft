@@ -3,10 +3,10 @@ use super::{Session, arguments as arg};
 use serde_json::{Value, json};
 use std::sync::Arc;
 use tablecraft_builders::query::{
-    DesignColumn, DesignExpression, DesignField, DesignJoin, DesignJoinKind, DesignSort,
-    DesignSource, DesignTableMetadata, DesignTotal, MAX_DESIGN_COLUMNS, MAX_DESIGN_CRITERIA_ROWS,
-    MAX_DESIGN_JOINS, MAX_DESIGN_SOURCES, QueryDesignDraft, parse_parameters,
-    parse_select_predicate, render_parameters, render_select_predicate,
+    DesignColumn, DesignExpression, DesignField, DesignJoin, DesignJoinKind, DesignOperation,
+    DesignSort, DesignSource, DesignTableMetadata, DesignTotal, MAX_DESIGN_COLUMNS,
+    MAX_DESIGN_CRITERIA_ROWS, MAX_DESIGN_JOINS, MAX_DESIGN_SOURCES, QueryDesignDraft,
+    parse_parameters, parse_select_predicate, render_parameters, render_select_predicate,
 };
 use tablecraft_runtime::{Command, QueryDesignTarget, Response};
 
@@ -148,6 +148,7 @@ fn draft_json(draft: &QueryDesignDraft) -> Result<Value, String> {
             };
             json!({
                 "expression": expression,
+                "update_to": column.update_to,
                 "total": total_name(column.total),
                 "alias": column.alias,
                 "show": column.show,
@@ -161,6 +162,10 @@ fn draft_json(draft: &QueryDesignDraft) -> Result<Value, String> {
         .collect::<Vec<_>>();
 
     Ok(json!({
+        "operation": match draft.operation {
+            DesignOperation::Select => "select",
+            DesignOperation::Update => "update",
+        },
         "predicate_sql": predicate_sql,
         "totals": draft.totals,
         "parameters_sql": parameters_sql,
@@ -293,6 +298,7 @@ fn parse_draft(args: &Value) -> Result<QueryDesignDraft, String> {
                     .collect::<Result<Vec<_>, String>>()?,
             };
             Ok(DesignColumn {
+                update_to: optional_text(column, "update_to")?.unwrap_or_default(),
                 expression,
                 total: parse_total(column)?,
                 alias: optional_text(column, "alias")?,
@@ -317,6 +323,14 @@ fn parse_draft(args: &Value) -> Result<QueryDesignDraft, String> {
     )
     .map_err(|error| error.to_string())?;
     Ok(QueryDesignDraft {
+        operation: match arg::optional(args, "operation") {
+            None => DesignOperation::Select,
+            Some(_) => match arg::text(args, "operation")? {
+                "select" => DesignOperation::Select,
+                "update" => DesignOperation::Update,
+                _ => return Err("Unsupported design operation".into()),
+            },
+        },
         predicate,
         totals: arg::boolean(args, "totals", false)?,
         parameters,
@@ -387,6 +401,37 @@ mod tests {
             .execute("open_database", json!({"path": path}))
             .unwrap();
         assert!(session.execute("rebuild_query_design", json!({"document_revision": session.revision.unwrap(), "design_id": built["design_id"]})).is_err());
+    }
+
+    #[test]
+    fn update_design_round_trip_preserves_assignment_text_without_issuing_a_save() {
+        let before = mutation_fixture::database();
+        let (_directory, path, mut session) = opened(&before);
+        let revision = session.revision.unwrap();
+        let imported = session
+            .execute(
+                "import_query_design",
+                json!({
+                    "document_revision": revision,
+                    "sql": "UPDATE [Items] SET [Score] = [Score] + 7 WHERE [Id] >= 2;"
+                }),
+            )
+            .unwrap();
+        assert_eq!(imported["draft"]["operation"], "update");
+        assert_eq!(imported["draft"]["columns"][0]["update_to"], "[Score] + 7");
+        let built = session
+            .execute(
+                "build_query_design",
+                json!({
+                    "document_revision": revision,
+                    "draft": imported["draft"]
+                }),
+            )
+            .unwrap();
+        assert_eq!(built["sql"], imported["sql"]);
+        assert_eq!(built["draft"]["operation"], "update");
+        assert!(!session.saves.is_busy());
+        assert_eq!(std::fs::read(path).unwrap(), before);
     }
 
     #[test]
