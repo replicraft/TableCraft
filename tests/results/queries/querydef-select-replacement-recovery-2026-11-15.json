@@ -1,0 +1,391 @@
+{
+  "date": "2026-11-15",
+  "source_commit": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+  "platform": "Darwin arm64",
+  "scope": "Distinct TCQR0001 semantic original, reconstructive identity-preserving SELECT replacement plan and checked V3 memory recovery; shared data-only codec preserves TCQC3 framing.",
+  "qualification_status": "native_plan_and_memory_protocol_qualified_without_normal_host_save",
+  "checks": [
+    {
+      "source_revision": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+      "job": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "--all-targets",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 59.94,
+      "log": ".cache/ace-sql-select-replacement-native-strict-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-select-replacement-native-strict-20261115.log",
+        "bytes": 2089,
+        "sha256": "06f76654ada9fe7b21c10527e009732c1c6c9df90adc2157db8d5289e8bac5e9"
+      },
+      "summaries": [],
+      "replacement_cases": []
+    },
+    {
+      "source_revision": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+      "job": "libraries",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "--lib",
+        "--all-features",
+        "--no-fail-fast",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 172.44,
+      "log": ".cache/ace-sql-select-replacement-native-libraries-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-select-replacement-native-libraries-20261115.log",
+        "bytes": 410394,
+        "sha256": "6fac62d60d5835ff7718b149f6975e4ea387769ed1539a0394ac755fde349598"
+      },
+      "summaries": [
+        "test result: ok. 361 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.89s",
+        "test result: ok. 2290 passed; 0 failed; 263 ignored; 0 measured; 0 filtered out; finished in 10.25s"
+      ],
+      "replacement_cases": [
+        "test transaction::intent::query_replacement::tests::large_ordered_metadata_and_long_literal_prompt_keep_only_representation_limits ... ok",
+        "test transaction::intent::query_replacement::tests::late_sort_corruption_and_header_body_controls_preflight_before_owned_allocation ... ok",
+        "test transaction::intent::query_replacement::tests::literal_all_role_headers_parameters_and_projection_kinds_retain_exact_data ... ok",
+        "test transaction::intent::query_replacement::tests::recovery::stale_targets_cancelled_qualification_and_old_protocols_remain_closed ... ok",
+        "test transaction::intent::query_replacement::tests::recovery::actual_plan_matches_literal_original_and_complete_raw_after_in_every_source_cohort ... ok",
+        "test transaction::intent::query_replacement::tests::recovery::changed_id_binding_date_or_foreign_complete_after_never_gain_recovery_authority ... ok",
+        "test transaction::intent::query_replacement::tests::recovery::pending_mixed_grown_chained_publication_committed_and_settled_use_same_checked_v3 ... ok"
+      ]
+    },
+    {
+      "source_revision": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+      "job": "journal-data",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "transaction::intent::query_replacement::tests",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 66.61,
+      "log": ".cache/ace-sql-select-replacement-native-journal-data-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-select-replacement-native-journal-data-20261115.log",
+        "bytes": 1604,
+        "sha256": "77049622653c202eb8e4ba847740454ce39f64955ec29efe34b318173d4d5e53"
+      },
+      "summaries": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 948 filtered out; finished in 0.00s"
+      ],
+      "replacement_cases": [
+        "test transaction::intent::query_replacement::tests::large_ordered_metadata_and_long_literal_prompt_keep_only_representation_limits ... ok",
+        "test transaction::intent::query_replacement::tests::late_sort_corruption_and_header_body_controls_preflight_before_owned_allocation ... ok",
+        "test transaction::intent::query_replacement::tests::literal_all_role_headers_parameters_and_projection_kinds_retain_exact_data ... ok",
+        "test transaction::intent::query_replacement::tests::journal_only_decodes_replacement_data_but_never_obtains_recovery_effects ... ok"
+      ]
+    },
+    {
+      "source_revision": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+      "job": "minimal",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 3.8,
+      "log": ".cache/ace-sql-select-replacement-native-minimal-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-select-replacement-native-minimal-20261115.log",
+        "bytes": 678,
+        "sha256": "21e7b4800d756536374b56755525483f22b4148af55a1fec31f0fe3fdeae3c86"
+      },
+      "summaries": [],
+      "replacement_cases": []
+    },
+    {
+      "source_revision": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+      "job": "creation-only",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "ace16-create",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 2.58,
+      "log": ".cache/ace-sql-select-replacement-native-creation-only-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-select-replacement-native-creation-only-20261115.log",
+        "bytes": 173,
+        "sha256": "206407ad1d8ba207d9997b237957feb3f891299e59ec24a1584436aedd7019ae"
+      },
+      "summaries": [],
+      "replacement_cases": []
+    },
+    {
+      "source_revision": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+      "job": "journal-only",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 7.26,
+      "log": ".cache/ace-sql-select-replacement-native-journal-only-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-select-replacement-native-journal-only-20261115.log",
+        "bytes": 283,
+        "sha256": "76fde3180edfcc8572070b4199c19300a5bfd353f8555bca16905a1bd4a722c7"
+      },
+      "summaries": [],
+      "replacement_cases": []
+    },
+    {
+      "source_revision": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+      "job": "combined",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal,ace16-create",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 10.75,
+      "log": ".cache/ace-sql-select-replacement-native-combined-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-select-replacement-native-combined-20261115.log",
+        "bytes": 174,
+        "sha256": "eee711101e3bc3933f3fa6712405c919ffa062888a7857631915fdb4bda971bc"
+      },
+      "summaries": [],
+      "replacement_cases": []
+    },
+    {
+      "source_revision": "07438a4b0dbb28c569293fa0a8aa354df1caa357",
+      "job": "docs",
+      "command": [
+        "cargo",
+        "doc",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "--all-features",
+        "--no-deps",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 16.12,
+      "log": ".cache/ace-sql-select-replacement-native-docs-20261115.log",
+      "artifact": {
+        "path": ".cache/ace-sql-select-replacement-native-docs-20261115.log",
+        "bytes": 517,
+        "sha256": "1e3739bae0056dc68a7a308560d672c90dc734e87fd3e7ea138ff9179146f73c"
+      },
+      "summaries": [],
+      "replacement_cases": []
+    }
+  ],
+  "source_artifacts": [
+    {
+      "path": "crates/engineering/tablecraft-testkit/src/fixtures/access/saved_queries/creation/memo.rs",
+      "bytes": 8803,
+      "sha256": "62dea3d5dcadbe0e6fb050554e5d214167957160da3d91226e25ead18e14a2f7"
+    },
+    {
+      "path": "crates/engineering/tablecraft-testkit/src/fixtures/access/saved_queries/creation/replacement.rs",
+      "bytes": 2598,
+      "sha256": "37acf2b0a15294ca19927e301583c1f70ca70cf930a82da9bc5fd4bebf9bbd3d"
+    },
+    {
+      "path": "crates/engineering/tablecraft-testkit/src/fixtures/access/saved_queries/creation/select.rs",
+      "bytes": 5366,
+      "sha256": "a50e74d27a09242ecaf3c9f6e7a3e73b96405aa42afce44c798ac7bb55fd0f4f"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/lib.rs",
+      "bytes": 24403,
+      "sha256": "4be6f639118c5cb7081fdd3b0b55c70764435bed3fdd3de42a89504213fa2ec8"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries/replacement.rs",
+      "bytes": 6510,
+      "sha256": "a6018f5dd6eb466a5b099e545fcf615655d71dd4930e087835be4153dbe92efd"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries/replacement/effect.rs",
+      "bytes": 1941,
+      "sha256": "d5cfc42802d9895186274654aaf3454a2ba70a5c615f3538f9c87bcca511cc77"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction.rs",
+      "bytes": 14382,
+      "sha256": "75da391c0923e43b579436abe721db3469a292c668e3a75cbbab2635b2a44a9c"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent.rs",
+      "bytes": 10454,
+      "sha256": "9207624e6238a5ffa51b6c3af9605a3e79ebf5472ca0cfb60e494d5ae391518f"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select.rs",
+      "bytes": 10279,
+      "sha256": "6386e910b706859f4c7910b3f116c8e9a8d1fcfc213c65546b0e0fb8b66de730"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_replacement.rs",
+      "bytes": 10323,
+      "sha256": "376dca2a0843e4bfe217f5362904868257aca79d29beeaf49dd26271da896c1a"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_replacement/planning.rs",
+      "bytes": 5173,
+      "sha256": "f5193e192ca06e91571bb3e26224ab7066654e69e9e3ff88a20c50f9bb6e1b15"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_replacement/recovery.rs",
+      "bytes": 3987,
+      "sha256": "1169bc62f8ecdff2f6c60c86675b47116ea688867b581b10ada51fc40a7d98d3"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_replacement/tests.rs",
+      "bytes": 16579,
+      "sha256": "aeb649f3bfc6c88ef68eb28ecbdd8decba2463ba41c23e061bd9c7620f7dafbe"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_replacement/tests/recovery.rs",
+      "bytes": 19545,
+      "sha256": "efd3efd5b81cdefb3603f471f91c090165353effff62ef9c815823a2f124387e"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/select_original.rs",
+      "bytes": 3776,
+      "sha256": "f100117c89775f1f097f7122fd6794feea6b27ac3e418b0f5d9687fdd2f51a1f"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/select_original/body.rs",
+      "bytes": 10877,
+      "sha256": "5ea3bdcf28f8cd2b1f6111d233275715f88eaed634691b91205a325cff7ae96f"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/select_original/decode.rs",
+      "bytes": 11892,
+      "sha256": "7682235b64ad7894533711f81ca7eaf5e3003d9a8eabd690bc8a335a84c367f3"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/select_original/encode.rs",
+      "bytes": 8147,
+      "sha256": "e8d5aa7598c10591f4aa31dfafadafd96be98d48dffb6f30dfaa3a3ce5256015"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/select_original/layout.rs",
+      "bytes": 2250,
+      "sha256": "8f592991d0aaeada1c454dfe0ca78407f3c00a7ba7820e86c074280ed41b12ab"
+    }
+  ],
+  "patch_artifacts": [
+    {
+      "path": ".cache/ace-sql-select-query-replacement-original/activation.patch",
+      "bytes": 142091,
+      "sha256": "2298375572bafd6f29ca304c7fc78b77b639e7d2247d2aca3a3b518eb613b25d"
+    },
+    {
+      "path": ".cache/ace-sql-select-query-replacement-original-tests/activation.patch",
+      "bytes": 37423,
+      "sha256": "b2d7ff139761aea0ef842b76a66b023ece133d246d5b0fffe055693f423c501d"
+    }
+  ],
+  "removed_codec_paths": [
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec.rs",
+      "before_source": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec.rs",
+      "before_sha256": "47f961dbe39da39522e3cc466b6ca2b93d258a655532642f184fb0a75ca07c42"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec/body.rs",
+      "before_source": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec/body.rs",
+      "before_sha256": "5ea3bdcf28f8cd2b1f6111d233275715f88eaed634691b91205a325cff7ae96f"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec/decode.rs",
+      "before_source": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec/decode.rs",
+      "before_sha256": "553a4893354eaedcd3a47589afb05216e34a88ca34f9a9b6ee6ab25ff2e3149d"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec/encode.rs",
+      "before_source": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec/encode.rs",
+      "before_sha256": "ae7116a08c9ec2c8466dbcfc99872bf9a41d978023f63d1ee861538369404bca"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec/layout.rs",
+      "before_source": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/select/codec/layout.rs",
+      "before_sha256": "cb4b8f9d4a1b0ad8ec60d87eeb748bae4fc9e29b844a46f105f2aa21a81587f7"
+    }
+  ],
+  "verified_contracts": [
+    "Complete borrowed framing, reserved/presence bits, parameter/prompt/name validation, role counts and EOF precede owned decoding; late invalid fields beat a zero allocation pool.",
+    "Existing signed native query identity is established by native reconstruction, independently of creation allocated-ID rules; full BEFORE digest and actual source definition/field identities are retained.",
+    "Same native replacement factory reconstructs complete expected AFTER; DateCreate/name/queryID/unrelated bytes remain protected and DateUpdate is the explicit captured request fact.",
+    "Independent literal headers/roles and complete raw source images qualify exact old-family refusal, five source cohorts, real pending/mixed grown-EOF rollback, committed/settled confirmation and no-create refusal without effects.",
+    "TCQC3 creation goldens remain unchanged after the shared framing extraction. No creation effect or decoded intent manufactures replacement authority."
+  ],
+  "remaining": [
+    "Access adapter, Runtime, desktop and MCP integration for normal full-definition existing-query Save remains unfinished.",
+    "Native source admission remains the qualified unencoded ACE16 direct/unindexed system-storage profile; indexed templates and older profiles are not qualified.",
+    "The current independent source starts with a short old expression. Existing external-to-external history needs a cumulative full-image oracle before claiming that qualification.",
+    "MemoryStorage protocol evidence does not establish filesystem power-loss behavior or Windows/Microsoft Access behavioral parity."
+  ]
+}

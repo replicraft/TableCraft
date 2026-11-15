@@ -99,8 +99,8 @@ behavioral attempts remain in that record.
 This is local release/headless evidence for the source certificate below.
 Indexed real-template system catalogs, broader source/body shapes, older write
 profiles and Windows/Access comparison remain unfinished. The independent
-full-definition replacement candidate does not yet supply normal existing-query
-Save or recovery authority.
+replacement candidate stays separate from its [native recovery plan](NATIVE_QUERY_REPLACEMENT.md);
+normal existing-query Save integration remains unfinished.
 
 ## Declaration and source
 

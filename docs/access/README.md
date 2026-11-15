@@ -51,7 +51,8 @@ Jet/ACE reading, native queries, storage, indexes, preservation and bounded writ
 
 ## Queries
 
-- [Native QueryDef construction candidate](queries/NATIVE_QUERY_CREATION.md)
+- [Native QueryDef construction and normal creation Save](queries/NATIVE_QUERY_CREATION.md)
+- [Native SELECT definition replacement and recovery](queries/NATIVE_QUERY_REPLACEMENT.md)
 
 - [Explicit larger native scalar query snapshots](queries/LARGER_NATIVE_QUERIES.md)
 - [Explicit native external database sources](queries/NATIVE_EXTERNAL_QUERIES.md)

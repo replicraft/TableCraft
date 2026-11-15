@@ -1,5 +1,21 @@
 # Implementation status
 
+## Native existing-SELECT recovery — 15 November 2026
+
+Full-definition native SELECT replacement now has a separate TCQR original,
+consuming reconstructive plan and checked V3 recovery. Existing query identity,
+DateCreate and unrelated bytes remain protected; DateUpdate is an explicit caller
+fact. The shared data codec preserves the existing TCQC3 creation format.
+
+The [native replacement checkpoint](../tests/results/queries/querydef-select-replacement-recovery-2026-11-15.json)
+records 2,290 native and 361 adapter passes, with existing ignores retained, plus
+four actual journal-only cases, strict checks, feature builds and Rustdoc. Literal
+and complete-image oracles cover pending/mixed grown EOF, committed/settled
+recovery and typed failure without effects. Normal adapter/Runtime/GUI replacement
+Save, cumulative external-expression history, indexed real-template sources,
+older native profiles and Windows/Access qualification remain unfinished. See
+[the native replacement contract](access/queries/NATIVE_QUERY_REPLACEMENT.md).
+
 ## Clause-bearing SELECT Save and native expression storage — 15 November 2026
 
 One-local-table SELECT creation and stored copies now use a distinct recoverable
