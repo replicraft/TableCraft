@@ -202,3 +202,5 @@ fn localized_all_is_presentation_and_does_not_change_the_typed_draft() {
     );
     assert!(harness.state().1.is_empty());
 }
+
+mod pending;

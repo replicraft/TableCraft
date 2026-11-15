@@ -18,6 +18,7 @@ use tablecraft_builders::query::{
 };
 use tablecraft_sql::select::SelectPredicate;
 
+const PROPERTY_SHEET_WIDTH: f32 = 260.0;
 const TEXT_CONTROL_BYTES: usize = size_of::<(AtomicUsize, AtomicUsize)>() + align_of::<String>();
 
 #[derive(Default)]
@@ -328,6 +329,11 @@ impl State {
         let mut open = true;
         egui::Window::new(tr(ui, "qbe-property-sheet"))
             .id(ui.make_persistent_id("qbe_query_properties"))
+            .default_width(PROPERTY_SHEET_WIDTH)
+            .default_pos(egui::pos2(
+                (ui.max_rect().right() - PROPERTY_SHEET_WIDTH).max(ui.max_rect().left()),
+                ui.max_rect().top(),
+            ))
             .open(&mut open)
             .show(ui.ctx(), |ui| {
                 ui.add_enabled_ui(enabled, |ui| {
