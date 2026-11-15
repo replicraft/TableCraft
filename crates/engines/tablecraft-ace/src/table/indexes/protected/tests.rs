@@ -1,6 +1,9 @@
 //! Genuine reference controls; expected keys/ROWs come from independent Jackcess/literal observations.
 use super::resource_attachments;
-use crate::{NativeImage, QueryCreationDefinition, read_saved_query_definition};
+use crate::{
+    InspectError, NativeImage, QueryCreationDefinition, inspect_table_indexes,
+    read_saved_query_definition,
+};
 use std::{env, fs, io::Cursor};
 use tablecraft_core::{
     limits::ResourceBudget,
@@ -196,4 +199,61 @@ fn selective_key_projection_does_not_materialize_unused_binary_but_full_source_s
             .prepare_query_creation(definition, &mut budget(), &|| false)
             .is_err()
     );
+}
+
+#[test]
+#[ignore = "requires retained private template; each physical index needs a qualified logical representative"]
+fn valid_alias_metadata_cannot_hide_an_unrepresented_physical_index() {
+    for (definition, offset, old, replacement, expected) in [
+        (70, 408, 1_u32, 0_u32, &[0_u32, 0][..]),
+        (41, 631, 0_u32, 2_u32, &[2_u32, 1, 2][..]),
+    ] {
+        let mut bytes = original();
+        let clean_image = image(&bytes);
+        let clean = resource_attachments(
+            &clean_image,
+            "MSysResources",
+            "Data",
+            &mut budget(),
+            &|| false,
+        )
+        .unwrap();
+        let at = definition * 4096 + offset;
+        assert_eq!(&bytes[at..at + 4], &old.to_le_bytes());
+        bytes[at..at + 4].copy_from_slice(&replacement.to_le_bytes());
+        let changed = image(&bytes);
+        let table = if definition == 70 {
+            "MSysResources"
+        } else {
+            clean.column().flat_table().name()
+        };
+        // The actual metadata owner accepts the aliases individually. Its
+        // general policy is unchanged; complete source protection is narrower.
+        let metadata = inspect_table_indexes(
+            &mut changed.reader(),
+            changed.catalog().catalog().scope(),
+            table,
+            &mut budget(),
+            &|| false,
+        )
+        .unwrap();
+        assert_eq!(metadata.schema().definition_page() as usize, definition);
+        assert_eq!(
+            metadata.schema().physical_layout().physical_indexes,
+            expected.len()
+        );
+        assert_eq!(
+            metadata
+                .indexes()
+                .iter()
+                .map(|index| index.data_number())
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert!(matches!(
+            resource_attachments(&changed, "MSysResources", "Data", &mut budget(), &|| false),
+            Err(InspectError::Unsupported)
+        ));
+        assert_eq!(changed.as_bytes(), bytes);
+    }
 }

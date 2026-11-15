@@ -85,6 +85,7 @@ pub(in crate::table) fn resource_attachments(
     if !parent_indexes.schema().same_definition(parent) {
         return Err(InspectError::Malformed);
     }
+    physical_coverage(parent, parent_indexes.indexes(), budget, cancelled)?;
     for index in parent_indexes.indexes() {
         check(budget, cancelled)?;
         Coverage::CompleteTable.qualify(index)?;
@@ -123,6 +124,7 @@ pub(in crate::table) fn resource_attachments(
     // no FileData/Memo payload or fabricated filler value is materialized.
     let flat = links.column().flat_table();
     let children = links.children();
+    physical_coverage(flat, links.indexes(), budget, cancelled)?;
     for index in links.indexes() {
         check(budget, cancelled)?;
         Coverage::CompleteTable.qualify(index)?;
@@ -154,6 +156,28 @@ pub(in crate::table) fn resource_attachments(
         }
     }
     Ok(links)
+}
+
+// Index inspection validates each alias target but intentionally permits native
+// physical storage without an alias. This complete protection profile cannot
+// prove that storage's key/constraint language, so it must remain refused.
+fn physical_coverage(
+    schema: &TableSchema,
+    indexes: &[NativeIndex],
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), InspectError> {
+    for physical in 0..schema.layout.physical_indexes {
+        check(budget, cancelled)?;
+        budget.charge(Resource::Steps, indexes.len() as u64)?;
+        if !indexes
+            .iter()
+            .any(|index| index.data_number() as usize == physical)
+        {
+            return Err(InspectError::Unsupported);
+        }
+    }
+    Ok(())
 }
 
 fn membership<P: KeyProfile>(
