@@ -1,4 +1,5 @@
-//! Independent full-image existing SELECT replacement oracle.
+//! Independent full-image saved-query replacement oracles.
+pub mod update;
 use super::{encoded_query_fragments, local_select::Case, memo, select};
 use crate::fixtures::access::{canonical_native17_creation, packed_record::append_record, put32};
 use std::borrow::Cow;
@@ -38,13 +39,34 @@ pub fn after(
     replacement: select::Request<'_>,
     updated: LegacyDateTime,
 ) -> Vec<u8> {
+    replace_with(
+        before,
+        native_query_id,
+        None,
+        updated,
+        |expected, definition| {
+            select::with_fragments(native_query_id, replacement, |fragments| {
+                encoded_query_fragments(expected, definition, fragments)
+            })
+        },
+    )
+}
+
+// Both SELECT-only and family-changing UPDATE fixtures retain the same real
+// query DATA repack and cumulative Memo/map history. Only literal row recipes
+// and the explicit catalog-family choice differ between their consumers.
+fn replace_with(
+    before: &[u8],
+    native_query_id: i32,
+    family: Option<u32>,
+    updated: LegacyDateTime,
+    encode: impl FnOnce(&mut Vec<u8>, usize) -> Vec<(u16, Vec<u8>)>,
+) -> Vec<u8> {
     let storage = memo::query_storage(before);
     // NO_CLONE: BEFORE remains an independent immutable golden while the full
     // expected AFTER owns mutable map cells, appended LVAL pages and query rows.
     let mut expected = before.to_vec();
-    let new_records = select::with_fragments(native_query_id, replacement, |fragments| {
-        encoded_query_fragments(&mut expected, storage.definition, fragments)
-    });
+    let new_records = encode(&mut expected, storage.definition);
     let mut replacement = Some(new_records);
     let page = &before[storage.data * 4096..(storage.data + 1) * 4096];
     let count = usize::from(u16::from_le_bytes(page[12..14].try_into().unwrap()));
@@ -82,7 +104,7 @@ pub fn after(
         storage.definition * 4096 + 16,
         u32::try_from(records.len()).unwrap(),
     );
-    update_date(&mut expected, native_query_id, updated);
+    update_catalog(&mut expected, native_query_id, family, updated);
     expected
 }
 
@@ -95,7 +117,7 @@ pub fn with_following(mut source: Source, following: select::Request<'_>) -> Sou
     source
 }
 
-fn update_date(bytes: &mut [u8], native_id: i32, updated: LegacyDateTime) {
+fn update_catalog(bytes: &mut [u8], native_id: i32, family: Option<u32>, updated: LegacyDateTime) {
     // Literal native17 catalog DATA and fixed DateUpdate geometry. No production
     // schema reader/encoder locates or authors either expected catalog value.
     let page = 4 * 4096;
@@ -113,6 +135,11 @@ fn update_date(bytes: &mut [u8], native_id: i32, updated: LegacyDateTime) {
         if id == native_id {
             assert!(!found);
             bytes[row + 20..row + 28].copy_from_slice(&updated.to_bits().to_le_bytes());
+            if let Some(family) = family {
+                // Native17 catalog Flags has its own literal fixed span. ID,
+                // Name, DateCreate and every unrelated payload remain untouched.
+                bytes[row + 28..row + 32].copy_from_slice(&family.to_le_bytes());
+            }
             found = true;
         }
     }
