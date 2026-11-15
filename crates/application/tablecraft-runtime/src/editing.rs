@@ -91,9 +91,8 @@ pub use number_column::{NumberColumnAvailability, ReviewedNumberColumn};
 pub use platform::save::SaveWorker;
 #[cfg(feature = "ace16-create")]
 pub use query_creation::{
-    QueryCreatedBodyKind, QueryCreatedReopen, QueryCreationOrigin, QueryCreationOutcomeError,
-    QueryCreationReopenFacts, QueryCreationReview, QueryCreationStorageChange, QueryCreationTarget,
-    ReviewedQueryCreation,
+    QueryCreatedReopen, QueryCreationOrigin, QueryCreationOutcomeError, QueryCreationReopenFacts,
+    QueryCreationReview, QueryCreationStorageChange, QueryCreationTarget, ReviewedQueryCreation,
 };
 pub use query_delete::{QueryDeleteReview, ReviewedQueryDelete};
 pub use query_expression::{

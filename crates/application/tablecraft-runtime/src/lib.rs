@@ -94,7 +94,7 @@ pub use query::options::{QueryPoolLimits, QueryRunOptions, QueryRunOptionsError,
 pub use query::parameter_discovery::DiscoveredQuery;
 pub use query::parameters::{MAX_QUERY_PARAMETERS, ParameterInput, ParameterSpec};
 pub use query_design::QueryDesignTarget;
-pub use saved::{SavedQuery, SavedQueryTarget};
+pub use saved::{SavedQuery, SavedQueryBodyKind, SavedQueryTarget};
 pub use scalar_input::InputHint;
 pub use schema::{Field, FieldProperty, FieldPropertyValue};
 pub use totals::{
@@ -113,7 +113,6 @@ mod tests;
 
 #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
 pub use editing::{
-    QueryCreatedBodyKind, QueryCreatedReopen, QueryCreationOrigin, QueryCreationOutcomeError,
-    QueryCreationReopenFacts, QueryCreationReview, QueryCreationStorageChange, QueryCreationTarget,
-    ReviewedQueryCreation,
+    QueryCreatedReopen, QueryCreationOrigin, QueryCreationOutcomeError, QueryCreationReopenFacts,
+    QueryCreationReview, QueryCreationStorageChange, QueryCreationTarget, ReviewedQueryCreation,
 };

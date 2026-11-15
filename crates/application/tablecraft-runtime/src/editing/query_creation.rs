@@ -5,7 +5,7 @@ pub use outcome::{QueryCreationOutcomeError, QueryCreationReopenFacts};
 pub use storage::QueryCreationStorageChange;
 
 use super::platform;
-use crate::{Error, Response, SavedQueryTarget, document::Document};
+use crate::{Error, Response, SavedQueryBodyKind, SavedQueryTarget, document::Document};
 use bytes::Bytes;
 use std::{
     path::{Path, PathBuf},
@@ -36,15 +36,6 @@ pub enum QueryCreationOrigin {
     Saved(SavedQueryTarget),
 }
 
-/// Body reconstructed from the selected native declaration, without execution.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum QueryCreatedBodyKind {
-    /// Retrieval definition under the existing saved-read metadata owner.
-    Read,
-    /// Inert UPDATE definition; this fact grants no row-action authority.
-    Update,
-}
-
 /// Completed source-bound review; no affected user rows are reported.
 pub struct QueryCreationReview {
     pub id: u64,
@@ -53,7 +44,7 @@ pub struct QueryCreationReview {
     pub destination: String,
     pub native_id: i32,
     pub captured_at: LegacyDateTime,
-    pub body_kind: QueryCreatedBodyKind,
+    pub body_kind: SavedQueryBodyKind,
 }
 
 /// Same paid complete AFTER image needed after acknowledged new-query creation.
@@ -65,7 +56,7 @@ pub struct QueryCreatedReopen {
     pub(in crate::editing) name: String,
     pub(in crate::editing) native_id: i32,
     pub(in crate::editing) storage: storage::Witness,
-    pub(in crate::editing) body_kind: QueryCreatedBodyKind,
+    pub(in crate::editing) body_kind: SavedQueryBodyKind,
 }
 
 impl QueryCreatedReopen {
@@ -87,7 +78,7 @@ impl QueryCreatedReopen {
 
     /// Exact sealed body family, revalidated from native metadata by guarded reopen.
     /// It does not permit executing a stored action or inventing save eligibility.
-    pub const fn body_kind(&self) -> QueryCreatedBodyKind {
+    pub const fn body_kind(&self) -> SavedQueryBodyKind {
         self.body_kind
     }
 

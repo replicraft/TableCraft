@@ -675,6 +675,15 @@ impl Worker {
                 sql,
                 cancelled,
             ),
+            #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
+            Command::InspectSavedQuerySqlAction {
+                target,
+                draft_revision,
+                sql,
+            } => document
+                .as_mut()
+                .ok_or(Error::NoDatabase)?
+                .inspect_saved_query_sql_action(target, *draft_revision, sql, cancelled),
             Command::DiscoverQueryParameters { target, options } => {
                 // NO_CLONE: Command and issued discovery independently retain the
                 // immutable syntax witness; share its Arc without copying SQL.
@@ -951,6 +960,10 @@ impl Worker {
                         Command::InspectQueryCollection { .. } => "inspect_query_collection",
                         Command::Query { .. } => "query",
                         Command::InspectQuery { .. } => "inspect_query",
+                        #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
+                        Command::InspectSavedQuerySqlAction { .. } => {
+                            "inspect_saved_query_sql_action"
+                        }
                         #[cfg(feature = "offline-edit")]
                         Command::ReviewQueryUpdate { .. } => "review_query_update",
                         #[cfg(feature = "offline-edit")]

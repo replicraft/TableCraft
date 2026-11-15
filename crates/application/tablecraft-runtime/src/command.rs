@@ -320,6 +320,14 @@ pub enum Command {
         document_revision: u64,
         sql: String,
     },
+    /// Inspect actual saved UPDATE syntax for an explicit reviewed action flow.
+    /// This does not execute the query or grant mutation authority.
+    #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
+    InspectSavedQuerySqlAction {
+        target: SavedQueryTarget,
+        draft_revision: u64,
+        sql: Arc<String>,
+    },
     /// Explicit metadata-only discovery; old InspectQuery stays syntax-only.
     DiscoverQueryParameters {
         options: QueryRunOptions,

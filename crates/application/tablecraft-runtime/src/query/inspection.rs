@@ -3,6 +3,8 @@ use super::{
     RunSettings, SQL_BYTES, execute,
     parameters::{self, ParameterInput},
 };
+#[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
+use crate::SavedQueryTarget;
 use crate::query::context::Environment;
 use crate::{
     Error, QueryRunOptions, Response,
@@ -12,11 +14,12 @@ use crate::{
 };
 use std::{cell::RefCell, sync::Arc};
 use tablecraft_access::NativeSource;
-use tablecraft_sql::{ParseLimits, parse_query, query::Statement};
+use tablecraft_sql::{ParseLimits, ParsedQuery, parse_query, query::Statement};
 
 // Charge strong/weak reference counters in addition to the retained target.
 // This accounting does not model allocator-specific metadata.
 const ARC_COUNTERS: usize = 2;
+const SQL_OWNER_BYTES: usize = size_of::<String>() + ARC_COUNTERS * size_of::<usize>();
 
 /// Syntax-only dispatch class for an inspected query. This grants no binding,
 /// native write, source discovery or execution authority.
@@ -44,23 +47,52 @@ impl QueryOperation {
     }
 }
 
+pub(crate) enum InspectionOrigin {
+    Authored,
+    #[cfg(all(
+        feature = "offline-edit",
+        feature = "ace16-create",
+        any(target_os = "macos", target_os = "linux", windows)
+    ))]
+    SavedSql {
+        target: SavedQueryTarget,
+        draft_revision: u64,
+    },
+}
+
 /// Inert SQL captured by runtime inspection. Fields have no public constructors
 /// or mutation access. This grants no permission to mutate a database or bypass
 /// execution admission. Debug/Serde are omitted to avoid implicit SQL logging.
 pub struct InspectedQuery {
-    sql: String,
+    sql: Arc<String>,
     operation: QueryOperation,
     document_revision: u64,
     source: Arc<()>,
+    #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
+    origin: InspectionOrigin,
 }
 
 impl InspectedQuery {
     pub fn sql(&self) -> &str {
-        &self.sql
+        self.sql.as_str()
     }
 
     pub fn document_revision(&self) -> u64 {
         self.document_revision
+    }
+
+    /// Actual saved editor identity and submitted text epoch, captured only after
+    /// native UPDATE metadata agrees with the complete authored model.
+    #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
+    pub fn saved_sql_origin(&self) -> Option<(&SavedQueryTarget, u64)> {
+        match &self.origin {
+            InspectionOrigin::Authored => None,
+            #[cfg(any(target_os = "macos", target_os = "linux", windows))]
+            InspectionOrigin::SavedSql {
+                target,
+                draft_revision,
+            } => Some((target, *draft_revision)),
+        }
     }
 
     /// The actual parsed statement family, independent of later admission.
@@ -102,16 +134,46 @@ impl Document {
         }
         let parsed = parse_query(sql, ParseLimits::default())?;
         let mut output = Presentation::new(cancelled);
-        let parameters = parameters::specs(parsed.query(), &mut output)?;
+        // NO_CLONE: This borrowed entry has no retained shared owner. The issued
+        // inspection must preserve its own paid text after the caller returns.
+        let sql = output.text(sql)?;
+        output.allocation(sql.capacity() - sql.len(), size_of::<u8>())?;
+        self.issue_query_inspection(
+            Arc::new(sql),
+            &parsed,
+            InspectionOrigin::Authored,
+            &mut output,
+            cancelled,
+        )
+    }
+
+    pub(crate) fn issue_query_inspection(
+        &self,
+        sql: Arc<String>,
+        parsed: &ParsedQuery,
+        origin: InspectionOrigin,
+        output: &mut Presentation<'_>,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Response, Error> {
+        #[cfg(not(all(feature = "offline-edit", feature = "ace16-create")))]
+        let _ = origin;
+        // Callers admit the complete retained payload capacity. The common
+        // owner pays its String object and Arc strong/weak control counters once.
+        output.allocation(1, SQL_OWNER_BYTES)?;
+        let parameters = parameters::specs(parsed.query(), output)?;
         output.allocation(
             1,
             size_of::<InspectedQuery>() + ARC_COUNTERS * size_of::<usize>(),
         )?;
         let target = Arc::new(InspectedQuery {
-            sql: output.text(sql)?,
+            sql,
             operation: QueryOperation::classify(&parsed.query().statement),
-            document_revision,
+            document_revision: self.revision,
+            // NO_CLONE: The issued inspection independently retains the immutable
+            // document identity token after the request returns.
             source: Arc::clone(&self.filter_source),
+            #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
+            origin,
         });
         check(cancelled)?;
         Ok(Response::QueryParameters { target, parameters })
@@ -164,3 +226,11 @@ impl Document {
         )
     }
 }
+
+#[cfg(all(
+    test,
+    feature = "offline-edit",
+    feature = "ace16-create",
+    any(target_os = "macos", target_os = "linux", windows)
+))]
+mod tests;

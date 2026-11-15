@@ -2,8 +2,8 @@
 mod body;
 use crate::editing::query_syntax::{parsed, syntax_budget};
 use crate::{
-    Error, QueryCreatedBodyKind, QueryCreatedReopen, QueryCreationOrigin, QueryCreationReview,
-    QueryCreationTarget, Response, ReviewedQueryCreation, SavedQueryTarget,
+    Error, QueryCreatedReopen, QueryCreationOrigin, QueryCreationReview, QueryCreationTarget,
+    Response, ReviewedQueryCreation, SavedQueryBodyKind, SavedQueryTarget,
     controls::{SCOPE, action_review_budget, check},
     display::Presentation,
     document::Document,
@@ -186,10 +186,10 @@ fn issue(
     let native_id = plan.native_query_id();
     let captured_at = plan.captured_at();
     let body_kind = match &plan {
-        SavedQueryCreationPlan::Update(_) => QueryCreatedBodyKind::Update,
+        SavedQueryCreationPlan::Update(_) => SavedQueryBodyKind::Update,
         SavedQueryCreationPlan::Constant(_)
         | SavedQueryCreationPlan::Local(_)
-        | SavedQueryCreationPlan::Select(_) => QueryCreatedBodyKind::Read,
+        | SavedQueryCreationPlan::Select(_) => SavedQueryBodyKind::Read,
     };
     native.charge_allocation(document.edits.path.as_os_str().len() as u64, 1)?;
     native.charge_allocation(1, size_of::<QueryCreatedReopen>() as u64)?;

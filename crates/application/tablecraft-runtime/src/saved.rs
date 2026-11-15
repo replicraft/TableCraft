@@ -12,8 +12,30 @@ use crate::{
     },
 };
 use std::cell::RefCell;
+#[cfg(feature = "offline-edit")]
+use tablecraft_access::SavedQueryInspection;
 use tablecraft_access::{NativeSource, SavedRead};
 use tablecraft_sql::ParseLimits;
+
+/// Body reconstructed by the actual inert saved-definition owner. This metadata
+/// grants neither execution authority nor native mutation eligibility.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SavedQueryBodyKind {
+    /// Retrieval definition under the existing saved-read metadata owner.
+    Read,
+    /// Inert UPDATE definition; execution requires an explicit consuming review.
+    Update,
+}
+
+impl SavedQueryBodyKind {
+    #[cfg(feature = "offline-edit")]
+    pub(crate) fn from_inspection(actual: &SavedQueryInspection) -> Self {
+        match actual {
+            SavedQueryInspection::Read(_) => Self::Read,
+            SavedQueryInspection::Update(_) => Self::Update,
+        }
+    }
+}
 
 /// Native query identity belongs to one worker's retained document revision.
 #[derive(Clone, Debug, PartialEq, Eq)]

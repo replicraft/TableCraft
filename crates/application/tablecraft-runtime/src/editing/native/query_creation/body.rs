@@ -1,9 +1,7 @@
 //! Guarded publication verifies the actual native body through its inert owner.
 use crate::editing::query_syntax::syntax_budget;
-use crate::{Error, QueryCreatedBodyKind, QueryCreatedReopen};
-use tablecraft_access::{
-    NativeSavedReadError, SavedQueryInspection, reconstruct_saved_query_inspection,
-};
+use crate::{Error, QueryCreatedReopen, SavedQueryBodyKind};
+use tablecraft_access::{NativeSavedReadError, reconstruct_saved_query_inspection};
 use tablecraft_ace::SavedQueryDefinition;
 use tablecraft_sql::ParseLimits;
 
@@ -20,10 +18,7 @@ impl QueryCreatedReopen {
             cancelled,
         )
         .map_err(NativeSavedReadError::from)?;
-        let kind = match actual {
-            SavedQueryInspection::Read(_) => QueryCreatedBodyKind::Read,
-            SavedQueryInspection::Update(_) => QueryCreatedBodyKind::Update,
-        };
+        let kind = SavedQueryBodyKind::from_inspection(&actual);
         if kind != self.body_kind() {
             return Err(Error::QueryCreatedSourceChanged);
         }

@@ -2,9 +2,9 @@
 use super::{CountedClock, captured_at};
 use crate::tests::{open, request, terminal};
 use crate::{
-    Command, Error, QueryCreatedBodyKind, QueryCreatedReopen, QueryCreationOrigin,
-    QueryCreationTarget, QuerySqlEligibility, Response, SaveFailureKind, SaveOutcome,
-    SaveQueryChange, SaveWorker, SavedQueryTarget, Worker,
+    Command, Error, QueryCreatedReopen, QueryCreationOrigin, QueryCreationTarget,
+    QuerySqlEligibility, Response, SaveFailureKind, SaveOutcome, SaveQueryChange, SaveWorker,
+    SavedQueryBodyKind, SavedQueryTarget, Worker,
 };
 use std::{
     io::Cursor,
@@ -79,7 +79,7 @@ fn save(
     expected: &[u8],
 ) -> Arc<QueryCreatedReopen> {
     let witness = capability.reopen_witness();
-    assert_eq!(witness.body_kind(), QueryCreatedBodyKind::Update);
+    assert_eq!(witness.body_kind(), SavedQueryBodyKind::Update);
     let id = saves
         .start_query_creation(capability, bundle.into())
         .unwrap();
@@ -161,7 +161,7 @@ fn authored_update_and_actual_stored_copy_preserve_full_images_without_action_ex
         .unwrap() else {
             panic!("actual UPDATE review");
         };
-        assert_eq!(review.body_kind, QueryCreatedBodyKind::Update);
+        assert_eq!(review.body_kind, SavedQueryBodyKind::Update);
         assert_eq!(review.native_id, source.native_query_id);
         assert_eq!(review.captured_at, captured_at());
         let QueryCreationOrigin::Draft {
@@ -235,7 +235,7 @@ fn authored_update_and_actual_stored_copy_preserve_full_images_without_action_ex
         .unwrap() else {
             panic!("actual stored UPDATE copy");
         };
-        assert_eq!(review.body_kind, QueryCreatedBodyKind::Update);
+        assert_eq!(review.body_kind, SavedQueryBodyKind::Update);
         assert!(matches!(review.origin, QueryCreationOrigin::Saved(_)));
         assert_eq!(review.native_id, source.native_query_id + 1);
         assert_eq!(clock.0.load(Ordering::SeqCst), 2);

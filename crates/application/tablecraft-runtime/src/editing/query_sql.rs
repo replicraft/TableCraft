@@ -1,4 +1,6 @@
 //! Inert native SQL presentation and distinct complete-SQL mutation review.
+#[cfg(feature = "ace16-create")]
+mod action;
 mod capability;
 mod display;
 #[cfg(feature = "ace16-create")]
@@ -7,7 +9,7 @@ pub use capability::ReviewedQuerySql;
 
 use super::platform;
 use crate::{
-    Error, Response, SavedQueryTarget,
+    Error, Response, SavedQueryBodyKind, SavedQueryTarget,
     controls::{SCOPE, budget, check},
     display::Presentation,
     document::Document,
@@ -15,7 +17,8 @@ use crate::{
 use tablecraft_access::{NativeSource, SavedQueryInspection, SavedQuerySqlEditError};
 #[cfg(feature = "ace16-create")]
 use tablecraft_access::{
-    SavedRead, SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
+    SavedQueryObservationError, SavedRead, SavedSelectQueryDeclarationError,
+    SavedSelectQueryReplacementError,
 };
 use tablecraft_expressions::functions::dates::clock::Clock;
 use tablecraft_sql::ParseLimits;
@@ -41,6 +44,8 @@ pub struct QuerySqlDraft {
     pub sql: Option<String>,
     /// Independent native write-profile observation, never a capability.
     pub eligibility: QuerySqlEligibility,
+    /// Actual inert native body family, independent of write eligibility.
+    pub body_kind: SavedQueryBodyKind,
 }
 
 /// Complete submitted SQL and actual document-owned native query review facts.
@@ -76,9 +81,9 @@ pub enum QuerySqlEditError {
     #[error(transparent)]
     SelectBackend(SavedSelectQueryReplacementError),
     #[cfg(feature = "ace16-create")]
-    /// Metadata-only semantic original comparison failed in its real syntax owner.
+    /// Shared paid comparison of an authored model with actual native metadata failed.
     #[error(transparent)]
-    Declaration(SavedSelectQueryDeclarationError),
+    Observation(SavedQueryObservationError),
 }
 
 impl From<SavedQuerySqlEditError> for QuerySqlEditError {
@@ -111,6 +116,7 @@ impl Document {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Response, Error> {
         let saved = self.inspect_query_sql_target(target, cancelled)?;
+        let body_kind = SavedQueryBodyKind::from_inspection(&saved);
         let mut output = Presentation::new(cancelled);
         let sql = display::query(saved.query(), &mut output)?;
         let eligibility = match saved {
@@ -129,6 +135,7 @@ impl Document {
                 },
                 sql: Some(sql),
                 eligibility,
+                body_kind,
             },
         })
     }
@@ -162,7 +169,7 @@ impl Document {
         platform::query_sql::review(self, target, original_sql, proposed_sql, clock, cancelled)
     }
 
-    fn inspect_query_sql_target(
+    pub(in crate::editing) fn inspect_query_sql_target(
         &mut self,
         target: &SavedQueryTarget,
         cancelled: &dyn Fn() -> bool,

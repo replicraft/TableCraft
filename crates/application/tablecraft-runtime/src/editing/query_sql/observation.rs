@@ -1,13 +1,13 @@
 //! Fresh native semantic baseline observation, without a save capability.
 use super::{QuerySqlDraft, QuerySqlEditError, display, platform};
 use crate::{
-    Error, Response, SavedQueryTarget,
+    Error, Response, SavedQueryBodyKind, SavedQueryTarget,
     controls::check,
     display::Presentation,
     document::Document,
     editing::query_syntax::{parsed, syntax_budget},
 };
-use tablecraft_access::saved_select_original_matches;
+use tablecraft_access::{SavedQueryInspection, saved_query_original_matches};
 use tablecraft_sql::ParseLimits;
 
 impl Document {
@@ -19,17 +19,17 @@ impl Document {
     ) -> Result<Response, Error> {
         let _span = tracing::debug_span!("application.inspect_restored_query_sql").entered();
         // Real native reconstruction first validates document and native identity.
-        let actual = self.read_query_sql_target(target, cancelled)?;
+        let actual = SavedQueryInspection::Read(self.read_query_sql_target(target, cancelled)?);
         let mut syntax = syntax_budget();
         let original = parsed(original_sql, &mut syntax, cancelled)?;
-        let baseline_matches = saved_select_original_matches(
+        let baseline_matches = saved_query_original_matches(
             &original,
             &actual,
             ParseLimits::default(),
             &mut syntax,
             cancelled,
         )
-        .map_err(QuerySqlEditError::Declaration)?;
+        .map_err(QuerySqlEditError::Observation)?;
         let mut output = Presentation::new(cancelled);
         let sql = display::query(actual.query(), &mut output)?;
         let eligibility = platform::query_sql::eligibility(self, target, &sql, cancelled)?;
@@ -43,6 +43,7 @@ impl Document {
                 },
                 sql: Some(sql),
                 eligibility,
+                body_kind: SavedQueryBodyKind::Read,
             },
             baseline_matches,
         })

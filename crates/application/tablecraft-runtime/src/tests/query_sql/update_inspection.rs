@@ -90,6 +90,7 @@ fn saved_update_sql_view_is_inert_source_bound_and_unavailable_for_save_or_saved
     };
     assert_eq!(draft.target, target);
     assert_eq!(draft.eligibility, QuerySqlEligibility::Unavailable);
+    assert_eq!(draft.body_kind, crate::SavedQueryBodyKind::Update);
     let sql = draft.sql.unwrap();
     let parsed = parse_query(&sql, ParseLimits::default()).unwrap();
     let expected = parse_query(
