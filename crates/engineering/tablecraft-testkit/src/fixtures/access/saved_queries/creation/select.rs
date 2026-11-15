@@ -1,5 +1,5 @@
 //! Independent literal SELECT fragments over the real retained local sources.
-use super::{Fragment, QueryStorage, append_query, local_select};
+use super::{Fragment, QueryIdentity, QueryStorage, append_query, local_select};
 use std::borrow::Cow;
 use tablecraft_core::values::LegacyDateTime;
 
@@ -105,7 +105,10 @@ fn append(
     with_fragments(native_query_id, request, |fragments| {
         append_query(
             before,
-            native_query_id,
+            QueryIdentity {
+                native_id: native_query_id,
+                flags: 0,
+            },
             request.destination,
             request.captured_at,
             storage,

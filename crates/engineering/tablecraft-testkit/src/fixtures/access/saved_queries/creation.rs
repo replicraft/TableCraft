@@ -6,6 +6,7 @@ pub mod memo;
 pub mod replacement;
 pub mod select;
 pub mod template;
+pub mod update;
 use super::{Fragment, QUERY_ID, fragment_records};
 use crate::fixtures::access::{
     canonical_creation, canonical_native17_creation, packed_record::append_record, put16, put32,
@@ -75,6 +76,12 @@ pub fn after(
 }
 
 #[derive(Clone, Copy)]
+struct QueryIdentity {
+    native_id: i32,
+    flags: u32,
+}
+
+#[derive(Clone, Copy)]
 struct QueryStorage {
     definition: usize,
     data: usize,
@@ -128,7 +135,10 @@ fn after_at(
     ];
     append_query(
         Cow::Borrowed(before),
-        native_query_id,
+        QueryIdentity {
+            native_id: native_query_id,
+            flags: 0,
+        },
         destination,
         captured_at,
         storage,
@@ -140,12 +150,16 @@ fn after_at(
 /// raw oracles. It consumes only raw fixture fragments, never production rows.
 fn append_query(
     before: Cow<'_, [u8]>,
-    native_query_id: i32,
+    identity: QueryIdentity,
     destination: &str,
     captured_at: LegacyDateTime,
     storage: QueryStorage,
     fragments: &[Fragment<'_>],
 ) -> Vec<u8> {
+    let QueryIdentity {
+        native_id: native_query_id,
+        flags: catalog_flags,
+    } = identity;
     let QueryStorage {
         definition: query_definition,
         data: query_data,
@@ -155,9 +169,14 @@ fn append_query(
     // retain BEFORE; an already owned initializer image moves without copying.
     let mut expected = before.into_owned();
 
-    let mut catalog = canonical_native17_creation::catalog_row(
-        &canonical_creation::catalog_record(native_query_id as u32, TABLES_ID, destination, 5, 0),
-    );
+    let mut catalog =
+        canonical_native17_creation::catalog_row(&canonical_creation::catalog_record(
+            native_query_id as u32,
+            TABLES_ID,
+            destination,
+            5,
+            catalog_flags,
+        ));
     if destination.starts_with('\u{feff}') {
         escape_short_text(&mut catalog, 0, 11, 3);
     }

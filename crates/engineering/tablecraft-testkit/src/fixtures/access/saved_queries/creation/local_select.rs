@@ -1,5 +1,5 @@
 //! Independent local-source catalog/fragment images; no SQL or production codec.
-use super::{Fragment, QueryStorage, append_query, initialization};
+use super::{Fragment, QueryIdentity, QueryStorage, append_query, initialization};
 use crate::fixtures::access::{
     canonical_creation::{self as canonical, Field},
     canonical_creation_autonumber as generated, canonical_creation_properties as properties,
@@ -225,7 +225,10 @@ fn append_local(
 
     append_query(
         before,
-        native_query_id,
+        QueryIdentity {
+            native_id: native_query_id,
+            flags: 0,
+        },
         request.destination,
         request.captured_at,
         storage,
