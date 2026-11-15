@@ -1,0 +1,69 @@
+//! Closed existing-query replacement below complete system storage qualification.
+mod binding;
+mod page;
+mod proof;
+
+use super::{local_source, record, source};
+use crate::{
+    NativeImage, NativeImageSource, NativeSelectQueryProjection, QueryCreationError,
+    SelectQueryReplacementDefinition, queries::creation::source_identity::QuerySourceIdentity,
+};
+use tablecraft_core::limits::ResourceBudget;
+
+pub(crate) struct Built {
+    pub after: NativeImage,
+    pub native_id: i32,
+    pub source: QuerySourceIdentity,
+}
+
+pub(crate) fn build(
+    image: &NativeImage,
+    definition: &SelectQueryReplacementDefinition,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Built, QueryCreationError> {
+    let storage = source::capture_after(image, budget, cancelled)?;
+    let target = binding::capture(image, &storage, definition.name(), budget, cancelled)?;
+    let declaration = definition.declaration();
+    let selected = local_source::capture(
+        image,
+        declaration.table(),
+        local_source::ProjectionPolicy::StoredMetadata,
+        declaration
+            .projections()
+            .iter()
+            .map(NativeSelectQueryProjection::source),
+        budget,
+        cancelled,
+    )?;
+    let fragments = record::select::fragments(
+        &storage.queries,
+        target.native_id,
+        declaration,
+        budget,
+        cancelled,
+    )?;
+    let bytes = page::build(
+        image, &storage, &target, definition, &fragments, budget, cancelled,
+    )?;
+    drop(fragments);
+    let owner = NativeImageSource::from_vec(bytes, budget, cancelled)?;
+    let after = NativeImage::capture_shared_retained(
+        owner,
+        image.catalog().catalog().scope(),
+        budget,
+        cancelled,
+    )?;
+    proof::verify(image, &after, definition, &selected, budget, cancelled)?;
+    // Re-read the final target rather than transferring producer placement facts.
+    let fresh = source::capture_after(&after, budget, cancelled)?;
+    let final_target = binding::capture(&after, &fresh, definition.name(), budget, cancelled)?;
+    if final_target.native_id != target.native_id {
+        return Err(QueryCreationError::Preservation);
+    }
+    Ok(Built {
+        after,
+        native_id: target.native_id,
+        source: selected,
+    })
+}

@@ -5,6 +5,7 @@ pub(crate) mod local_select;
 mod local_source;
 mod proof;
 mod record;
+pub(crate) mod replacement;
 pub(crate) mod select;
 mod source;
 

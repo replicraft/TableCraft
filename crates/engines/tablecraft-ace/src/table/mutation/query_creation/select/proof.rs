@@ -1,8 +1,8 @@
 //! Independent declared-role reconstruction and freshly captured source identity.
 use super::capture_source;
 use crate::{
-    NativeImage, NativeSelectQueryProjection, QueryAttribute, QueryCreationError,
-    SelectQueryCreationDefinition,
+    NativeImage, NativeSelectQueryDeclaration, NativeSelectQueryProjection, QueryAttribute,
+    QueryCreationError, SelectQueryCreationDefinition,
     header::check,
     queries::{
         creation::{select::definition::prompt_error, source_identity::QuerySourceIdentity},
@@ -37,14 +37,22 @@ pub(super) fn verify(
             captured_at: definition.captured_at(),
             added: definition.fragment_count()?,
         },
-        |ordinal, budget, cancelled| expected_at(definition, native_id, ordinal, budget, cancelled),
+        |ordinal, budget, cancelled| {
+            expected_at(
+                definition.declaration(),
+                native_id,
+                ordinal,
+                budget,
+                cancelled,
+            )
+        },
         budget,
         cancelled,
     )
 }
 
-fn expected_at<'a>(
-    definition: &'a SelectQueryCreationDefinition,
+pub(in crate::table::mutation::query_creation) fn expected_at<'a>(
+    definition: &'a NativeSelectQueryDeclaration,
     native_id: i32,
     mut position: usize,
     budget: &mut ResourceBudget,

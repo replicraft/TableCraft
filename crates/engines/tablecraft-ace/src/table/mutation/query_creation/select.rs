@@ -1,5 +1,5 @@
 //! Source-qualified local projection creation through the actual shared row owners.
-mod proof;
+pub(super) mod proof;
 
 use super::{append, initialize, local_source, record, source};
 use crate::{

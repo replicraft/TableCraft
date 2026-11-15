@@ -58,3 +58,10 @@ pub use select::{
 
 #[cfg(feature = "journal")]
 pub(crate) mod select_flags;
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub(crate) mod replacement;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use replacement::{
+    NativeSelectQueryReplacementCandidate, QueryReplacementError, SelectQueryReplacementDefinition,
+};
