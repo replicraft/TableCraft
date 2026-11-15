@@ -16,6 +16,18 @@ pub(crate) struct Built {
     pub source: QuerySourceIdentity,
 }
 
+/// Read-only eligibility fact. It retains no source certificate or mutation owner.
+pub(crate) fn inspect_source(
+    image: &NativeImage,
+    name: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<i32, QueryCreationError> {
+    let storage = source::capture_after(image, budget, cancelled)?;
+    let target = binding::capture(image, &storage, name, budget, cancelled)?;
+    Ok(target.native_id)
+}
+
 pub(crate) fn build(
     image: &NativeImage,
     definition: &SelectQueryReplacementDefinition,

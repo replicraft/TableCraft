@@ -16,7 +16,7 @@ mod expression_edit;
 #[cfg(feature = "journal")]
 pub use expression_edit::{
     NativeQueryExpressionEditsPlan, OwnedQueryFragmentExpressionEdit, QueryExpressionEditsError,
-    QueryFragmentExpressionEdit,
+    QueryFragmentExpressionEdit, query_expression_replacement_prefers_inline,
 };
 
 #[cfg(feature = "journal")]

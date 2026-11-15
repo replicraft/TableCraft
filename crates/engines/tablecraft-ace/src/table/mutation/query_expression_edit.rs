@@ -7,12 +7,26 @@ use super::{
     EditError,
     record_placement::{audit, forward::Plan, space::Space},
     record_roots,
+    record_serialization::{
+        long_value::{Encoded, StorageChoice},
+        utf16,
+    },
 };
 use crate::{
     InspectError, NativeImage, NativeObjectOrigin, QueryExpressionEditsError,
     QueryFragmentExpressionEdit, header::check,
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
+
+/// Read-only encoding-language observation, using the actual writer's policy.
+pub(crate) fn replacement_prefers_inline(
+    expression: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<bool, InspectError> {
+    let encoded = Encoded::Present(utf16::encode(expression, budget, cancelled)?);
+    Ok(encoded.preferred() == StorageChoice::Inline)
+}
 
 pub(crate) fn build(
     image: &NativeImage,

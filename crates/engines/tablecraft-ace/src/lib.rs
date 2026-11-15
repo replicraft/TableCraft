@@ -22,7 +22,7 @@ mod queries;
 #[cfg(feature = "journal")]
 pub use queries::{
     NativeQueryExpressionEditsPlan, OwnedQueryFragmentExpressionEdit, QueryExpressionEditsError,
-    QueryFragmentExpressionEdit,
+    QueryFragmentExpressionEdit, query_expression_replacement_prefers_inline,
 };
 #[cfg(feature = "journal")]
 pub use queries::{NativeQueryExpressionPlan, QueryExpressionError};

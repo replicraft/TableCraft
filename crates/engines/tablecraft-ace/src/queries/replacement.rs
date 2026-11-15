@@ -110,6 +110,28 @@ pub struct NativeSelectQueryReplacementCandidate {
 }
 
 impl NativeImage {
+    /// Inspect the existing SELECT target and complete replacement source.
+    /// Returns the actual signed native identity as inert eligibility metadata.
+    /// This checks the same source and target guards as replacement without
+    /// constructing a declaration, observing a clock or capturing an effect.
+    /// Future replacement text and page fit still require a fresh full plan.
+    ///
+    /// # Errors
+    /// Refuses incompatible native storage, ownership, programs or target kind,
+    /// cancellation and caller resource exhaustion. No save authority is issued.
+    pub fn inspect_select_query_replacement_source(
+        &self,
+        name: &str,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<i32, QueryReplacementError> {
+        self.require_retained_capture()?;
+        crate::table::mutation::query_creation::replacement::inspect_source(
+            self, name, budget, cancelled,
+        )
+        .map_err(QueryReplacementError::from)
+    }
+
     /// Replace one existing SELECT definition while retaining its native identity.
     /// The current physical qualification requires direct unindexed system DATA.
     /// DateCreate and every catalog byte except DateUpdate remain literal.

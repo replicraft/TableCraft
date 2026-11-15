@@ -12,6 +12,22 @@ use std::io::Cursor;
 use tablecraft_core::limits::{LimitError, Resource, ResourceBudget};
 use thiserror::Error;
 
+/// Observe the existing expression writer's preferred inline Memo language.
+/// This encodes inert text under the actual owning policy, without choosing a
+/// row, qualifying source bytes, constructing a plan or granting write authority.
+///
+/// # Errors
+/// Propagates cancellation, allocation, overflow and cumulative caller resources.
+pub fn query_expression_replacement_prefers_inline(
+    expression: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<bool, InspectError> {
+    crate::table::mutation::query_expression_edit::replacement_prefers_inline(
+        expression, budget, cancelled,
+    )
+}
+
 /// Refusal from the separate native topology-preserving expression profile.
 #[derive(Debug, Error)]
 pub enum QueryExpressionEditsError {
