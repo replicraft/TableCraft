@@ -13,6 +13,8 @@ mod error;
 mod external;
 mod fragments;
 mod identifier;
+pub(crate) mod inspection;
+pub use inspection::SavedQueryInspection;
 mod ordering;
 mod parameters;
 mod predicate;

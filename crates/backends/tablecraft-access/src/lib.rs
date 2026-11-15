@@ -26,14 +26,14 @@ pub mod editing;
 pub mod engineering;
 pub use editing::{NativeEditError, NativeEditor};
 mod saved;
+pub use saved::{
+    SavedQueryInspection, SavedRead, SavedReadError, SavedSelect, SavedSelectError, SavedUpdate,
+    reconstruct_saved_read, reconstruct_saved_select, reconstruct_saved_update,
+};
 #[cfg(feature = "journal")]
 pub use saved::{
     SavedQuerySqlEditError, is_saved_query_expression_edit,
     prepare_saved_query_sql_expression_edits,
-};
-pub use saved::{
-    SavedRead, SavedReadError, SavedSelect, SavedSelectError, SavedUpdate, reconstruct_saved_read,
-    reconstruct_saved_select, reconstruct_saved_update,
 };
 
 mod template;

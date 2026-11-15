@@ -14,6 +14,8 @@ use tablecraft_sql::{
     select::Expression,
 };
 
+pub(super) const FAMILY: u32 = 0x30;
+
 const UPDATE_CARRIER: &str = "UPDATE [t] SET [c]=0";
 const UPDATE_CARRIER_TOKENS: usize = 6;
 

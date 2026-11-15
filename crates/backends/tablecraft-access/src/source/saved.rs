@@ -1,7 +1,8 @@
-//! Explicit saved SELECT/UNION/crosstab reads sharing the native source's work controls.
+//! Explicit inert inspection and retrieval reads sharing native work controls.
 use super::{NativeSource, query_error};
 use crate::{
-    SavedRead, SavedReadError, SavedSelect, reconstruct_saved_read, reconstruct_saved_select,
+    SavedQueryInspection, SavedRead, SavedReadError, SavedSelect, reconstruct_saved_read,
+    reconstruct_saved_select, saved::inspection,
 };
 use std::cell::OnceCell;
 use tablecraft_ace::{CatalogInspection, InspectError, read_saved_query_definition};
@@ -27,6 +28,38 @@ pub enum NativeSavedReadError {
 pub type NativeSavedSelectError = NativeSavedReadError;
 
 impl<R: tablecraft_ace::NativeReadSource> NativeSource<'_, R> {
+    /// Explicitly inspect saved retrieval or UPDATE syntax for SQL presentation.
+    /// The actual native catalog family selects its reconstruction owner before
+    /// parsing. Metadata and reconstruction share this source's cumulative budget
+    /// and cancellation. This never binds names, runs an action, opens providers
+    /// or grants save eligibility; retrieval APIs retain their narrower contract.
+    pub fn inspect_saved_query(
+        &mut self,
+        name: &str,
+        limits: ParseLimits,
+    ) -> Result<SavedQueryInspection, NativeSavedReadError> {
+        if self.budget.shared() && (self.cancelled)() {
+            return Err(InspectError::Cancelled.into());
+        }
+        let mut budget = self
+            .budget
+            .try_borrow_mut()
+            .map_err(|_| InspectError::Unsupported)?;
+        let definition = read_saved_query_definition(
+            self.source.get_mut(),
+            self.scope,
+            name,
+            &mut budget,
+            self.cancelled,
+        )?;
+        Ok(inspection::reconstruct(
+            definition,
+            limits,
+            &mut budget,
+            self.cancelled,
+        )?)
+    }
+
     /// Explicitly read one named saved SELECT/UNION/crosstab as inert owned syntax.
     /// Metadata, reconstruction and later reads share this source's budget and
     /// cancellation. Sources must stay stable/offline; execution remains separate.

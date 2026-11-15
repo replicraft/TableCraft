@@ -1,4 +1,5 @@
 //! UPDATE role validation is separate from retrieval-family admission.
+use super::FAMILY;
 use crate::saved::{
     SavedReadError as E,
     context::Context,
@@ -9,7 +10,6 @@ use crate::saved::{
 use tablecraft_ace::{QueryAttribute as A, SavedQueryDefinition, SavedQueryRow};
 use tablecraft_core::limits::Resource;
 
-const UPDATE_FAMILY: u32 = 0x30;
 const UPDATE_TYPE: i16 = 4;
 
 pub(super) struct Fragments<'a> {
@@ -24,7 +24,7 @@ pub(super) fn validate<'a>(
     rows: &[&'a SavedQueryRow],
     context: &mut Context<'_>,
 ) -> Result<Fragments<'a>, E> {
-    if definition.origin().flags() & QUERY_FAMILY_MASK != UPDATE_FAMILY {
+    if definition.origin().flags() & QUERY_FAMILY_MASK != FAMILY {
         return Err(E::Unsupported);
     }
     let mut result = Fragments {
