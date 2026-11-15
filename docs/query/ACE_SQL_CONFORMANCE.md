@@ -103,9 +103,11 @@ native profiles; see the
 The [clause-bearing construction checkpoint](../../tests/results/queries/querydef-select-construction-2026-11-15.json)
 now covers native one-table SELECT image construction and complete SQL-model
 readback for computed columns, clauses, modifiers and qualified parameters.
-It returns a non-journalable candidate; original/recovery and normal host Save
-integration remain required. The existing GUI/MCP services above still use their
-separate Constant/Local recoverable profiles. Neither this constructor nor syntax
+The candidate remains non-journalable. Separate native
+[TCQC3 planning and recovery](../../tests/results/queries/querydef-select-original-recovery-2026-11-15.json)
+now reconstruct that body under complete BEFORE/AFTER proofs; normal host Save
+integration remains required. Existing GUI/MCP services still use their separate
+Constant/Local recoverable profiles. Neither this constructor nor syntax
 acceptance completes QueryDef persistence or older-profile compatibility.
 
 ## Evidence required for a completed row

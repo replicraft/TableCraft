@@ -49,6 +49,33 @@ native/adapter/query checks separate from unchanged-owner parameter/Runtime and
 feature scopes, with failed attempts and explicit ignores. These are local
 construction/readback checks, not a normal Save or Windows/Access qualification.
 
+## Clause-bearing SELECT originals and recovery
+
+The separate `NativeImage::plan_recoverable_select_query_creation` now returns a
+`RecoverableNativeSelectQueryCreationPlan` with a `TCQC0003` semantic original.
+The shared owned declaration moves from capture through native planning and
+reconstruction; encoded data cannot construct a plan or arbitrary AFTER image.
+The Constant and Local families retain their separate identities and guards.
+
+TCQC3 preflights complete borrowed framing and every role before owned allocation.
+It retains the full BEFORE binding, actual allocated query/source identities,
+source definition and ordered direct-field numbers. Requalification reconstructs
+through the real native constructor and compares the complete expected image.
+Cold recovery qualifies the same checked V3 owner only after full BEFORE/AFTER
+comparisons; expressions stay inert and the captured DATE never consults a clock.
+The caller must durably pair semantic intent and image journal through the actual
+opaque-intent bundle. Journal-only builds decode data but refuse reconstruction
+without native creation support, before target or journal writes.
+
+The [original/recovery checkpoint](../../../tests/results/queries/querydef-select-original-recovery-2026-11-15.json)
+records 2,269 native passes with 263 existing ignores, including eight new data,
+full-image and memory-protocol cases. Four journal-only cases actually execute.
+Minimal, creation-only, journal-only and combined builds, strict lint and Rustdoc
+pass. The repaired export-gate failure remains recorded. Memory-protocol evidence
+does not qualify filesystem crash behavior or Windows/Access interaction.
+Normal adapter/runtime/GUI/MCP Save for this broader body remains unfinished;
+the candidate API above still grants no publication authority.
+
 ## Declaration and source
 
 With `journal` and `ace16-create`, `QueryCreationDefinition::capture` accepts a

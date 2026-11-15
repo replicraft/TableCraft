@@ -1,5 +1,20 @@
 # Implementation status
 
+## Native SELECT original and recovery — 15 November 2026
+
+The wider one-local-table SELECT constructor now has a separate recoverable plan
+and closed TCQC3 semantic original. A shared owned declaration moves through the
+actual native constructor; recovery verifies complete original/source identities
+and reconstructs the full AFTER before qualifying the same checked V3 owner.
+Decoded metadata cannot manufacture a plan, replacement image or another family.
+
+The [native checkpoint](../tests/results/queries/querydef-select-original-recovery-2026-11-15.json)
+records 2,269 native passes with 263 existing ignores and four actual journal-only
+refusal/data passes. Strict native/adapter checks, the feature matrix and Rustdoc
+passed; the initial missing export gate remains recorded. This is native planning
+and memory-protocol evidence. Normal shared-service/GUI/MCP Save for this broader
+body and Windows/Access qualification remain unfinished.
+
 ## Working Query Design selection controls — 15 November 2026
 
 The shared Ribbon now edits custom Return counts/percentages and query uniqueness
