@@ -23,7 +23,7 @@ const PROJECTION_RESERVED_AT: usize = PROJECTION_ALIAS_AT + size_of::<u16>();
 const SORT_DIRECTION_AT: usize = size_of::<u32>();
 const SORT_RESERVED_AT: usize = SORT_DIRECTION_AT + size_of::<u16>();
 
-pub(super) struct Parameter<'a> {
+pub(in crate::transaction::intent) struct Parameter<'a> {
     pub name: &'a str,
     pub data_type: SelectQueryParameterType,
     pub end: usize,
@@ -85,7 +85,9 @@ pub(super) fn flags(predicate: SelectQueryPredicate) -> u16 {
     value as u16
 }
 
-pub(super) fn parameter_tag(value: SelectQueryParameterType) -> (u16, Option<u32>) {
+pub(in crate::transaction::intent) fn parameter_tag(
+    value: SelectQueryParameterType,
+) -> (u16, Option<u32>) {
     let (tag, length) = match value {
         SelectQueryParameterType::Value => (select_flags::VALUE_PARAMETER as u8, None),
         SelectQueryParameterType::Boolean => (data_type::BOOLEAN, None),
@@ -104,7 +106,7 @@ pub(super) fn parameter_tag(value: SelectQueryParameterType) -> (u16, Option<u32
     (u16::from(tag), length)
 }
 
-pub(super) fn parameter<'a>(
+pub(in crate::transaction::intent) fn parameter<'a>(
     bytes: &'a [u8],
     at: usize,
     budget: &mut ResourceBudget,

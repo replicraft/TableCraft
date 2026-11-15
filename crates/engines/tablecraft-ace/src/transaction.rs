@@ -368,3 +368,11 @@ pub use intent::{
     NativeSelectQueryReplacementIntent, QualifiedNativeSelectQueryReplacementRecovery,
     SelectQueryReplacementIntentError,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use intent::RecoverableNativeUpdateQueryCreationPlan;
+#[cfg(feature = "journal")]
+pub use intent::{
+    NativeUpdateQueryCreationIntent, QualifiedNativeUpdateQueryCreationRecovery,
+    UpdateQueryCreationIntentError,
+};

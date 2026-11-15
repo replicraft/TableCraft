@@ -1,5 +1,5 @@
 //! Shared typed SELECT-original framing; each operation retains nominal authority.
-mod body;
+pub(in crate::transaction::intent) mod body;
 mod decode;
 mod encode;
 mod layout;

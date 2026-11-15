@@ -8,12 +8,12 @@ use tablecraft_core::limits::ResourceBudget;
 
 /// Proved new UPDATE definition bytes, never permission to run or save an action.
 pub struct NativeUpdateQueryCreationCandidate {
-    before: NativeImage,
-    after: NativeImage,
-    definition: UpdateQueryCreationDefinition,
-    native_id: i32,
-    storage_change: NativeQueryStorageChange,
-    source: QuerySourceIdentity,
+    pub(super) before: NativeImage,
+    pub(super) after: NativeImage,
+    pub(super) definition: UpdateQueryCreationDefinition,
+    pub(super) native_id: i32,
+    pub(super) storage_change: NativeQueryStorageChange,
+    pub(super) source: QuerySourceIdentity,
 }
 
 impl NativeImage {

@@ -4,6 +4,7 @@ use super::local_select::{
 };
 use super::select::{NativeSelectQueryCreationCandidate, SelectQueryCreationDefinition};
 use super::source_identity::QuerySourceIdentity;
+use super::update::{NativeUpdateQueryCreationCandidate, UpdateQueryCreationDefinition};
 use super::{NativeQueryCreationCandidate, NativeQueryStorageChange, QueryCreationDefinition};
 use crate::NativeImage;
 
@@ -16,6 +17,7 @@ enum Family {
     Constant,
     LocalSelect,
     Select,
+    Update,
 }
 
 /// Only the qualified QueryDef constructor can produce this immutable effect.
@@ -38,6 +40,10 @@ impl NativeQueryCreationEffect {
 
     pub(crate) const fn is_select(&self) -> bool {
         matches!(self.family, Family::Select)
+    }
+
+    pub(crate) const fn is_update(&self) -> bool {
+        matches!(self.family, Family::Update)
     }
 
     pub(crate) const fn storage_change(&self) -> NativeQueryStorageChange {
@@ -138,6 +144,41 @@ impl NativeSelectQueryCreationCandidate {
             source: self.source,
             effect: NativeQueryCreationEffect {
                 family: Family::Select,
+                before: self.before,
+                after: self.after,
+                native_id: self.native_id,
+                storage_change: self.storage_change,
+            },
+        }
+    }
+}
+
+/// Only the native UPDATE candidate can assemble this nominal move-only owner.
+pub(crate) struct NativeUpdateQueryCreationParts {
+    definition: UpdateQueryCreationDefinition,
+    effect: NativeQueryCreationEffect,
+    source: QuerySourceIdentity,
+}
+
+impl NativeUpdateQueryCreationParts {
+    pub(crate) fn into_parts(
+        self,
+    ) -> (
+        UpdateQueryCreationDefinition,
+        NativeQueryCreationEffect,
+        QuerySourceIdentity,
+    ) {
+        (self.definition, self.effect, self.source)
+    }
+}
+
+impl NativeUpdateQueryCreationCandidate {
+    pub(crate) fn into_creation_parts(self) -> NativeUpdateQueryCreationParts {
+        NativeUpdateQueryCreationParts {
+            definition: self.definition,
+            source: self.source,
+            effect: NativeQueryCreationEffect {
+                family: Family::Update,
                 before: self.before,
                 after: self.after,
                 native_id: self.native_id,

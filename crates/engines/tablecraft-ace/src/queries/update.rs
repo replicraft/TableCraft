@@ -1,4 +1,6 @@
 //! Inert UPDATE declaration facts; SQL syntax and execution belong to consumers.
+pub(crate) mod validation;
+
 use crate::{NativeSelectQueryParameter, SelectQueryParameter};
 use tablecraft_core::values::LegacyDateTime;
 

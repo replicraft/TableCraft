@@ -247,3 +247,11 @@ pub use select::{
     NativeSelectQueryCreationIntent, QualifiedNativeSelectQueryCreationRecovery,
     SelectQueryCreationIntentError,
 };
+
+mod update;
+#[cfg(feature = "ace16-create")]
+pub use update::RecoverableNativeUpdateQueryCreationPlan;
+pub use update::{
+    NativeUpdateQueryCreationIntent, QualifiedNativeUpdateQueryCreationRecovery,
+    UpdateQueryCreationIntentError,
+};

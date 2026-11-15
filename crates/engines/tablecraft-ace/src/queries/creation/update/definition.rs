@@ -1,4 +1,7 @@
 //! Paid capture of the actual UPDATE body; no SQL parser or binding in ACE.
+use crate::queries::{
+    select::validation::Error as ValidationError, update::validation as update_validation,
+};
 use crate::{
     NativeUpdateQueryAssignment, NativeUpdateQueryDeclaration, QueryAttribute, QueryCreationError,
     UpdateQuerySpec,
@@ -88,6 +91,24 @@ impl UpdateQueryCreationDefinition {
                 captured_at,
             },
         })
+    }
+
+    pub(crate) fn into_declaration(self) -> NativeUpdateQueryDeclaration {
+        self.declaration
+    }
+
+    pub(crate) fn from_declaration(
+        declaration: NativeUpdateQueryDeclaration,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        update_validation::validate(&declaration, budget, cancelled).map_err(
+            |error| match error {
+                ValidationError::Inspect(error) => QueryCreationError::Inspect(error),
+                ValidationError::Invalid => QueryCreationError::Definition,
+            },
+        )?;
+        Ok(Self { declaration })
     }
 
     /// Exact destination.

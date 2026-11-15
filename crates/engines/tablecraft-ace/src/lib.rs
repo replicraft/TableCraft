@@ -577,3 +577,11 @@ pub use queries::{
 };
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use queries::{NativeUpdateQueryCreationCandidate, UpdateQueryCreationDefinition};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::RecoverableNativeUpdateQueryCreationPlan;
+#[cfg(feature = "journal")]
+pub use transaction::{
+    NativeUpdateQueryCreationIntent, QualifiedNativeUpdateQueryCreationRecovery,
+    UpdateQueryCreationIntentError,
+};

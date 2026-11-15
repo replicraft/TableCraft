@@ -1,0 +1,25 @@
+//! Exact TCQC4 framing; these offsets are not native record layout.
+pub(super) const MAGIC: &[u8; 8] = b"TCQC0004";
+pub(super) const PROFILE: u16 = 4;
+pub(super) const TOTAL: usize = MAGIC.len();
+pub(super) const PROFILE_AT: usize = TOTAL + size_of::<u32>();
+pub(super) const PRESENCE: usize = PROFILE_AT + size_of::<u16>();
+pub(super) const BEFORE_LENGTH: usize = PRESENCE + size_of::<u16>();
+pub(super) const BINDING: usize = BEFORE_LENGTH + size_of::<u64>();
+pub(super) const QUERY_ID: usize = BINDING + super::super::binding::DIGEST_BYTES;
+pub(super) const SOURCE_ID: usize = QUERY_ID + size_of::<i32>();
+pub(super) const SOURCE_DEFINITION: usize = SOURCE_ID + size_of::<i32>();
+pub(super) const DATE: usize = SOURCE_DEFINITION + size_of::<u32>();
+pub(super) const PARAMETERS: usize = DATE + size_of::<u64>();
+pub(super) const ASSIGNMENTS: usize = PARAMETERS + size_of::<u32>();
+pub(super) const WHERE_LENGTH: usize = ASSIGNMENTS + size_of::<u32>();
+pub(super) const NAME_LENGTH: usize = WHERE_LENGTH + size_of::<u32>();
+pub(super) const TABLE_LENGTH: usize = NAME_LENGTH + size_of::<u16>();
+pub(super) const ALIAS_LENGTH: usize = TABLE_LENGTH + size_of::<u16>();
+pub(super) const RESERVED: usize = ALIAS_LENGTH + size_of::<u16>();
+pub(super) const HEADER: usize = RESERVED + size_of::<u16>();
+pub(super) const PARAMETER_HEADER: usize = 4 * size_of::<u16>() + size_of::<u32>();
+pub(super) const ASSIGNMENT_HEADER: usize = 2 * size_of::<u16>() + size_of::<u32>();
+pub(super) const SOURCE_ALIAS: u16 = 1;
+pub(super) const WHERE: u16 = 2;
+pub(super) const TEXT_LENGTH: u16 = 1;
