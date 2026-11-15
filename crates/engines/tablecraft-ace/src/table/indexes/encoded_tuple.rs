@@ -32,7 +32,10 @@ pub(in crate::table::indexes) struct EncodedTupleKey {
     bytes: Vec<u8>,
     row_nulls: Option<u16>,
 }
-#[cfg(feature = "ace16-write-preview")]
+#[cfg(any(
+    feature = "ace16-write-preview",
+    all(feature = "journal", feature = "ace16-create")
+))]
 impl EncodedTupleKey {
     pub(in crate::table::indexes) fn into_bytes(self) -> Vec<u8> {
         self.bytes

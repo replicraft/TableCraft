@@ -1,7 +1,10 @@
 //! Paid owned row-key encoding shared by native mutation consumers.
 #[cfg(any(feature = "journal", feature = "ace16-write-preview"))]
 use super::super::binary;
-#[cfg(feature = "ace16-write-preview")]
+#[cfg(any(
+    feature = "ace16-write-preview",
+    all(feature = "journal", feature = "ace16-create")
+))]
 use super::super::encoded_tuple;
 use super::super::key::{KeyProfile, KeyRow, KeyWork};
 #[cfg(any(feature = "journal", feature = "ace16-write-preview"))]
@@ -54,7 +57,10 @@ impl RowKeyProfile for text::TextProfile {
     }
 }
 
-#[cfg(feature = "ace16-write-preview")]
+#[cfg(any(
+    feature = "ace16-write-preview",
+    all(feature = "journal", feature = "ace16-create")
+))]
 impl RowKeyProfile for encoded_tuple::EncodedTupleProfile<'_> {
     fn encoded_row(
         &self,
