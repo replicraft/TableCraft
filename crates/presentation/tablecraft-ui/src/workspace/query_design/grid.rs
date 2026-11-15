@@ -59,7 +59,8 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
             session
                 .field_inputs
                 .editable_bytes(&session.draft)
-                .unwrap_or(MAX_DESIGN_TEXT_BYTES),
+                .unwrap_or(MAX_DESIGN_TEXT_BYTES)
+                .saturating_add(session.return_input.bytes()),
         ),
         rejected: false,
     };
@@ -304,12 +305,12 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
     changed
 }
 
-struct InputBudget {
-    remaining: usize,
-    rejected: bool,
+pub(super) struct InputBudget {
+    pub(super) remaining: usize,
+    pub(super) rejected: bool,
 }
 
-fn bounded_input(
+pub(super) fn bounded_input(
     ui: &mut Ui,
     text: &mut dyn TextBuffer,
     label_key: &str,

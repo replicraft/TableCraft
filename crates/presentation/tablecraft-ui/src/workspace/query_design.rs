@@ -9,6 +9,7 @@ mod preferences;
 mod rebind_memory;
 mod render;
 mod retention;
+mod return_values;
 mod ribbon;
 mod sources;
 mod totals;
@@ -56,6 +57,8 @@ struct Session {
     baseline: baseline::Baseline,
     submitted: Option<baseline::Submission>,
     field_inputs: field_inputs::FieldInputs,
+    return_input: return_values::ReturnInput,
+    properties_open: bool,
     result_revision: Option<u64>,
     totals_off_qualification: Option<(u64, bool)>,
     metadata: Vec<DesignTableMetadata>,
@@ -356,7 +359,7 @@ impl State {
             .collect();
         descriptors.push(metadata);
         if candidate.sources.len() > MAX_DESIGN_SOURCES
-            || session.field_inputs.editable_bytes(&candidate).is_err()
+            || session.editable_bytes(&candidate).is_err()
             || tablecraft_builders::query::validate_metadata(&descriptors).is_err()
         {
             session.pending = None;
@@ -537,6 +540,7 @@ impl State {
         session.pending = None;
         session.error = None;
         session.field_inputs.clear_committed();
+        session.return_input = return_values::ReturnInput::default();
         if completion.is_none() {
             session.draft = built.draft;
             session.submitted = None;

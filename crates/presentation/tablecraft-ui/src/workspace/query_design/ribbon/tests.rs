@@ -299,16 +299,21 @@ fn query_design_unavailable_commands_are_visible_in_both_hosts_and_cannot_dispat
 }
 
 #[test]
-fn normal_return_selector_exposes_localized_disabled_semantics_and_rejects_forced_activation() {
+fn busy_return_selector_exposes_localized_disabled_semantics_and_rejects_forced_activation() {
     let mut preview = Preview::new(Scene::QueryDesign);
     let mut state = std::mem::take(preview.state_mut());
     state.mock_preview = false;
+    state.busy = true;
     state.localizer = crate::Localizer::new(crate::Locale::De).unwrap();
     let label = state.localizer.text("ribbon-return");
     let value = state.localizer.text("ribbon-all");
     let description = state.localizer.text("ribbon-unavailable");
     assert_eq!(value, "Alle");
+    // NO_CLONE: These immutable observations must survive independent forced UI
+    // activation attempts to prove that neither authored source is mutated.
     let original_sql = state.sql.clone();
+    // NO_CLONE: The typed witness owns its text independently of the editable
+    // session so exact preservation can be checked after the action attempt.
     let original_draft = state.query_design_draft().unwrap().clone();
     let context = egui::Context::default();
     context.enable_accesskit();
@@ -337,7 +342,15 @@ fn normal_return_selector_exposes_localized_disabled_semantics_and_rejects_force
         .iter()
         .find(|(_, node)| node.role() == Role::ComboBox && node.label() == Some(label.as_str()))
         .expect("actual localized Return selector in the normal Ribbon");
-    assert_eq!(selector.value(), Some(value.as_str()));
+    let input_label = "Rückgabewerte";
+    let input = tree
+        .nodes
+        .iter()
+        .find(|(_, node)| node.role() == Role::TextInput && node.label() == Some(input_label))
+        .unwrap();
+    assert_eq!(input.1.value(), Some(value.as_str()));
+    assert!(input.1.is_disabled());
+    assert!(!input.1.supports_action(Action::Focus));
     assert_eq!(selector.description(), Some(description.as_str()));
     assert!(selector.is_disabled());
     assert!(!selector.supports_action(Action::Click));

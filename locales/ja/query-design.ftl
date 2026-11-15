@@ -64,5 +64,10 @@ qbe-total-where = 抽出条件
 qbe-totals-off-unavailable = 集計をオフにする前に、集計関数と抽出条件をグループ化に変更し、集計式や無効な式を修正してください。現在の設定は保持されます。
 qbe-total-where-requires-hidden = 抽出条件を選ぶ前に、表示をオフにして並べ替えを解除してください。
 
-qbe-finish-field-edit = このクエリを構築、実行、または閉じる前に、不完全なフィールド編集を完了するかキャンセルしてください。
+qbe-finish-field-edit = 続行する前に、現在のデザイン入力を完了するか取り消してください。
 qbe-cancel-field-edit = フィールド編集をキャンセル
+
+qbe-return-input = 戻す値
+qbe-unique-values = 固有の値
+qbe-unique-records = 固有のレコード
+qbe-properties-unavailable = その他のクエリ プロパティはまだ使用できません。

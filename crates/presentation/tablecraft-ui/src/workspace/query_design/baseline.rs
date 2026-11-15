@@ -89,7 +89,7 @@ impl State {
 impl QueryDesign {
     pub(in crate::workspace) fn dirty_revision(&self) -> Option<u64> {
         let session = self.session.as_ref()?;
-        (session.field_inputs.unresolved()
+        (session.unresolved_inputs()
             || (session.mode.owns_design() && !session.baseline.matches(&session.draft)))
         .then_some(session.revision)
     }
@@ -102,7 +102,7 @@ impl QueryDesign {
     /// installed its baseline. Never promotes unbuilt authoring data.
     pub(in crate::workspace) fn saved_baseline_current(&self) -> bool {
         self.session.as_ref().is_none_or(|session| {
-            !session.field_inputs.unresolved() && session.baseline.matches(&session.draft)
+            !session.unresolved_inputs() && session.baseline.matches(&session.draft)
         })
     }
 
@@ -113,7 +113,7 @@ impl QueryDesign {
         let Some(session) = &mut self.session else {
             return true;
         };
-        if !session.field_inputs.unresolved()
+        if !session.unresolved_inputs()
             && session.submitted.as_ref().is_some_and(|submitted| {
                 submitted.text_revision == accepted_revision
                     && submitted.draft.as_ref() == &session.draft

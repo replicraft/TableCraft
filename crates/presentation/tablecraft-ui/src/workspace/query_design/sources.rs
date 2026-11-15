@@ -134,7 +134,7 @@ pub(super) fn source_area(ui: &mut Ui, session: &mut Session, height: f32) -> bo
         candidate.joins.push(join);
         if !duplicate
             && candidate.joins.len() <= MAX_DESIGN_JOINS
-            && session.field_inputs.editable_bytes(&candidate).is_ok()
+            && session.editable_bytes(&candidate).is_ok()
         {
             session.draft = candidate;
             changed = true;
@@ -151,9 +151,7 @@ fn append_column(ui: &Ui, session: &mut Session, column: DesignColumn) -> bool {
     // in-flight request.
     let mut candidate = session.draft.clone();
     candidate.columns.push(column);
-    if candidate.columns.len() <= MAX_DESIGN_COLUMNS
-        && session.field_inputs.editable_bytes(&candidate).is_ok()
-    {
+    if candidate.columns.len() <= MAX_DESIGN_COLUMNS && session.editable_bytes(&candidate).is_ok() {
         session.draft = candidate;
         true
     } else {

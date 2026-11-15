@@ -30,7 +30,7 @@ impl State {
             changed |= design_grid(ui, &mut session);
             if changed {
                 session.revision = session.revision.wrapping_add(1);
-                if !session.field_inputs.unresolved()
+                if !session.unresolved_inputs()
                     && session.error.as_deref() == Some(tr(ui, "qbe-finish-field-edit").as_str())
                 {
                     session.error = None;
@@ -38,6 +38,7 @@ impl State {
             }
         });
         self.query_design.session = Some(session);
+        self.query_design_properties(ui);
     }
 
     pub(in crate::workspace) fn query_design_report(&self, ui: &mut Ui) {

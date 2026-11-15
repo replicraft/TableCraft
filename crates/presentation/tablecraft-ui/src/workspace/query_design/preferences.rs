@@ -12,6 +12,7 @@ pub(in crate::workspace) struct Preferences {
     baseline: Baseline,
     submitted: Option<Submission>,
     field_inputs: super::field_inputs::FieldInputs,
+    return_input: super::return_values::ReturnInput,
 }
 
 impl QueryDesign {
@@ -29,6 +30,7 @@ impl QueryDesign {
             // submission while the live editor/pending worker keep other handles.
             submitted: session.submitted.as_ref().map(Submission::share),
             field_inputs: session.field_inputs.snapshot(),
+            return_input: session.return_input.snapshot(),
         })
     }
 
@@ -47,6 +49,7 @@ impl QueryDesign {
                 baseline: preferences.baseline,
                 submitted: preferences.submitted,
                 field_inputs: preferences.field_inputs,
+                return_input: preferences.return_input,
                 ..Session::default()
             })),
         }

@@ -64,5 +64,10 @@ qbe-total-where = 조건
 qbe-totals-off-unavailable = 요약을 끄기 전에 집계 및 조건 역할을 묶는 방법으로 변경하고 집계 식이나 잘못된 식을 수정하세요. 기존 선택은 유지됩니다.
 qbe-total-where-requires-hidden = 조건을 선택하려면 표시를 해제하고 정렬을 없애야 합니다. 먼저 해당 셀을 변경하세요.
 
-qbe-finish-field-edit = 이 쿼리를 작성, 실행 또는 닫기 전에 완료되지 않은 필드 편집을 마치거나 취소하세요.
+qbe-finish-field-edit = 계속하기 전에 현재 디자인 입력을 완료하거나 취소하세요.
 qbe-cancel-field-edit = 필드 편집 취소
+
+qbe-return-input = 반환 값
+qbe-unique-values = 고유 값
+qbe-unique-records = 고유 레코드
+qbe-properties-unavailable = 다른 쿼리 속성은 아직 사용할 수 없습니다.

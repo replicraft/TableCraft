@@ -64,5 +64,10 @@ qbe-total-where = Dónde
 qbe-totals-off-unavailable = Antes de desactivar Totales, cambie las funciones de agregado y Dónde a Agrupar por y corrija las expresiones de agregado o no válidas. Se conservan las opciones existentes.
 qbe-total-where-requires-hidden = Dónde requiere desmarcar Mostrar y no ordenar. Cambie primero esas celdas.
 
-qbe-finish-field-edit = Complete o cancele la edición incompleta del campo antes de crear, ejecutar o cerrar esta consulta.
+qbe-finish-field-edit = Termine o cancele la entrada actual del diseño antes de continuar.
 qbe-cancel-field-edit = Cancelar edición del campo
+
+qbe-return-input = Valores devueltos
+qbe-unique-values = Valores únicos
+qbe-unique-records = Registros únicos
+qbe-properties-unavailable = Las demás propiedades de consulta aún no están disponibles.

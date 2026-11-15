@@ -203,31 +203,7 @@ impl State {
                                 CommandSize::Small,
                             );
                         }
-                        ui.horizontal(|ui| {
-                            ui.add_enabled_ui(false, |ui| {
-                                ui.add(Icon::QueryReturn.image(ui, 16.0));
-                                let label = tr(ui, "ribbon-return");
-                                let value = tr(ui, "ribbon-all");
-                                let unavailable = tr(ui, "ribbon-unavailable");
-                                let caption = ui.label(&label);
-                                let response = egui::ComboBox::from_id_salt("query_return")
-                                    .width(70.0)
-                                    .selected_text(&value)
-                                    .show_ui(ui, |ui| {
-                                        ui.label(&value);
-                                    })
-                                    .response
-                                    .labelled_by(caption.id)
-                                    .on_disabled_hover_text(&unavailable);
-                                ui.ctx().accesskit_node_builder(response.id, |node| {
-                                    node.set_label(label.as_str());
-                                    node.set_value(value.as_str());
-                                    node.set_description(unavailable.as_str());
-                                    node.remove_action(egui::accesskit::Action::Click);
-                                    node.remove_action(egui::accesskit::Action::Focus);
-                                });
-                            });
-                        });
+                        self.query_design_return_control(ui);
                     });
                 });
             });
@@ -255,18 +231,25 @@ impl State {
                         } else if totals.clicked() {
                             self.toggle_query_design_totals();
                         }
-                        for (icon, key) in [
-                            (Icon::Parameters, "qbe-parameters"),
-                            (Icon::Properties, "qbe-property-sheet"),
-                        ] {
-                            ribbon::unavailable_command(
-                                ui,
-                                &self.localizer,
-                                icon,
-                                key,
-                                CommandSize::Small,
-                            );
+                        if command(
+                            ui,
+                            Icon::Properties,
+                            &tr(ui, "qbe-property-sheet"),
+                            design_ready,
+                            CommandSize::Small,
+                        )
+                        .clicked()
+                            && let Some(session) = self.query_design.session.as_mut()
+                        {
+                            session.properties_open = !session.properties_open;
                         }
+                        ribbon::unavailable_command(
+                            ui,
+                            &self.localizer,
+                            Icon::Parameters,
+                            "qbe-parameters",
+                            CommandSize::Small,
+                        );
                     });
                     ribbon::unavailable_command(
                         ui,

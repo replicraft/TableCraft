@@ -18,6 +18,7 @@ impl QueryDesign {
             count_draft(&mut count, &session.draft);
             count_snapshots(&mut count, session);
             session.field_inputs.count(&mut count);
+            session.return_input.count(&mut count);
             count_metadata(&mut count, &session.metadata);
             count.optional(&session.error);
             count.optional(&session.selected_table);

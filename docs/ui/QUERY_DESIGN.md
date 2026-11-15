@@ -104,6 +104,28 @@ nonrepresentable clauses refuse with a visible diagnosis while preserving the
 original SQL, prior draft and previous results. Import is not permission to
 execute the query. Inspecting a saved query remains inert and separate.
 
+## Return and uniqueness properties
+
+The normal Query Design Ribbon exposes editable Return values, including custom
+positive counts and percentages. All is a localized display choice mapped to the
+SQL owner's typed All predicate. The stored draft retains TOP, DISTINCT and
+DISTINCTROW, including their combined forms, through SQL import and Build.
+Unique Values and Unique Records are mutually exclusive query properties; both
+may be No. Changing either preserves Return, and changing Return preserves the
+membership choice. Their narrow Property Sheet keeps other properties explicitly
+unavailable. This surface is an approximation without a retained native property
+sheet capture; the retained Query Setup crop guides Return's placement.
+
+Partial or invalid Return text remains paid authoring data across blur, parking
+and fresh-source preferences. It participates in exact dirty/close ownership and
+revokes earlier Build/Run/Save requests. Finish it, choose a complete Return value,
+or press Escape in Return to restore its prior Return setting; independent
+uniqueness edits remain. Zero and invalid percentages refuse at this application
+boundary. Typed predicate transport does not grant native Save admission.
+
+Verification of this addition is pending the source-pinned release run; existing
+workflow records below do not qualify these new controls.
+
 ## Grouped design and declarations
 
 The contextual Query Design Totals command changes the draft's grouping mode; it
