@@ -1,4 +1,6 @@
 //! Inert saved UPDATE syntax; no retrieval, source binding or action capability.
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub(super) mod declaration;
 mod fragments;
 #[cfg(test)]
 mod tests;

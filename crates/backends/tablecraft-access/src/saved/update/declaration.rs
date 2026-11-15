@@ -1,6 +1,5 @@
 //! Paid AST-owned leaves; no query binding or native field membership is inferred.
-use super::SavedUpdateQueryCandidateError as Error;
-use crate::saved::{context::Context, declaration, render};
+use crate::saved::{SavedReadError, context::Context, declaration, render};
 use tablecraft_ace::{UpdateQueryAssignment, UpdateQuerySpec};
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_sql::{
@@ -8,7 +7,37 @@ use tablecraft_sql::{
     select::{Expression, Name, TableSource},
 };
 
-pub(super) fn with_spec<T>(
+/// Paid UPDATE syntax lowering, independent of native creation/replacement authority.
+#[derive(Debug, thiserror::Error)]
+pub(in crate::saved) enum Error {
+    #[error(transparent)]
+    Metadata(#[from] SavedReadError),
+    #[error("query is outside the one-table UPDATE declaration profile")]
+    Unsupported,
+    #[error("UPDATE declaration does not retain the supplied owned model")]
+    Roundtrip,
+}
+
+impl From<render::Error> for Error {
+    fn from(error: render::Error) -> Self {
+        match error {
+            render::Error::Metadata(error) => Self::Metadata(error),
+            render::Error::Unsupported => Self::Unsupported,
+            render::Error::Roundtrip => Self::Roundtrip,
+        }
+    }
+}
+
+impl From<declaration::Error> for Error {
+    fn from(error: declaration::Error) -> Self {
+        match error {
+            declaration::Error::Metadata(error) => Self::Metadata(error),
+            declaration::Error::Unsupported => Self::Unsupported,
+        }
+    }
+}
+
+pub(in crate::saved) fn with_spec<T>(
     query: &Query,
     native: &mut ResourceBudget,
     context: &mut Context<'_>,

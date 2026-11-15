@@ -1,11 +1,11 @@
 //! Inert UPDATE candidate lowering and fresh complete-model readback.
-mod lower;
 mod readback;
 #[cfg(test)]
 mod tests;
 
 use super::{
     SavedReadError, context::Context, creation::SavedQueryCreationOptions, declaration, render,
+    update::declaration as update_declaration,
 };
 use tablecraft_ace::{
     InspectError, NativeImage, NativeUpdateQueryCreationCandidate, QueryCreationError,
@@ -100,15 +100,16 @@ fn capture(
     native: &mut ResourceBudget,
     context: &mut Context<'_>,
 ) -> Result<UpdateQueryCreationDefinition, SavedUpdateQueryCandidateError> {
-    let definition = lower::with_spec(query, native, context, |spec, native, cancel| {
-        UpdateQueryCreationDefinition::capture(
-            options.destination,
-            spec,
-            options.captured_at,
-            native,
-            cancel,
-        )
-    })??;
+    let definition =
+        update_declaration::with_spec(query, native, context, |spec, native, cancel| {
+            UpdateQueryCreationDefinition::capture(
+                options.destination,
+                spec,
+                options.captured_at,
+                native,
+                cancel,
+            )
+        })??;
     Ok(definition)
 }
 
@@ -145,6 +146,16 @@ impl From<SavedUpdateQueryCandidateError> for super::creation::SavedQueryCreatio
             SavedUpdateQueryCandidateError::Construction(error) => Self::UpdateIntent(error.into()),
             SavedUpdateQueryCandidateError::Unsupported => Self::Unsupported,
             SavedUpdateQueryCandidateError::Roundtrip => Self::Roundtrip,
+        }
+    }
+}
+
+impl From<update_declaration::Error> for SavedUpdateQueryCandidateError {
+    fn from(error: update_declaration::Error) -> Self {
+        match error {
+            update_declaration::Error::Metadata(error) => Self::Metadata(error),
+            update_declaration::Error::Unsupported => Self::Unsupported,
+            update_declaration::Error::Roundtrip => Self::Roundtrip,
         }
     }
 }
