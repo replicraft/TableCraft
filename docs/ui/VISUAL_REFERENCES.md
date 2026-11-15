@@ -1,5 +1,23 @@
 # Access visual references
 
+## Local field and wildcard Query Design — 14 November 2026
+
+The [visual record](../../tests/results/queries/query-local-select-surfaces-2026-11-14.json)
+contains sixteen directly viewed offscreen frames: ordered fields and a dynamic
+wildcard, each in Design and behind the naming dialog, English/German light/dark.
+They use the normal presentation host at 1280 × 820/1× on macOS 14.7.2 ARM64,
+with Metal requested and Windows input emulation. The complete Query Design Ribbon
+fits in both locales; source cards, alias prefixes, Table identities and the
+naming input/OK/Cancel remain readable. The generic Query-view footer is still
+a follow-up. These are inert preview facts, not database-save executions.
+
+The actual retained city-dob and Show Table images were reopened. They guide the
+source-card, splitter/grid and source-picker composition. No retained native
+capture covers the naming dialog, dark/German presentation or complete modern
+Query Design Ribbon. Those surfaces remain approximations. No native window was
+opened, and adapter identity is unavailable. Actual database workflows have
+[separate source-pinned qualification](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json).
+
 ## Query naming and close decisions — 13 November 2026
 
 The [visual record](../../tests/results/queries/query-save-surfaces-2026-11-13.json)

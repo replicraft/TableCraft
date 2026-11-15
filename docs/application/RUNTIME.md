@@ -28,10 +28,19 @@ onto this one authored service. Shared UI keeps exact editor/close associations;
 Runtime contains no egui or dialog state. Existing TCQE saved-expression reviews
 retain their separate original/journal languages. The
 [native creation contract](../access/queries/NATIVE_QUERY_CREATION.md) limits the
-current serializer to one aliased signed Int32 SELECT constant in qualified
-unencoded ACE 16 sources. Protected local tables may coexist; missing MSysQueries
-may be initialized only by the native source/allocation/proof branch. General query
-bodies, other storage topologies and other native profiles are not implied.
+current serializers to the distinct aliased signed Int32 constant and one local
+table SELECT ALL with direct fields/true wildcards in qualified unencoded ACE 16
+sources. The [local workflow checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
+records actual save/reopen/Run and stored-copy acceptance. The Access factory returns the
+actual selected Constant/Local native plan; Runtime consumes its corresponding
+nominal stage and exact TCQC1/TCQC2 recovery branch. Common review facts carry no
+placeholder scalar value or alias. Wildcards are stored dynamically and expand
+only during an explicit later Run. Parameters, computed local projections,
+clauses/modifiers, joins/derived/external sources and other query bodies refuse.
+Protected local tables may coexist; missing MSysQueries may be initialized only by the native source/allocation/proof branch. General query
+bodies, other storage topologies and other native profiles are not implied. The
+historical constant-query checks do not qualify the added Local route. MCP has no
+QueryDef creation consumer and gains no such capability from these services.
 
 Shared UI compares exact typed models for Design changes independently of request
 freshness, and distinguishes current SQL/results ownership from an older hidden

@@ -79,6 +79,11 @@ infer query collation or edit syntax from display preferences. Filter, sort and
 totals tools use actual runtime handles. Visual query tools import/build/rebuild
 the shared checked model against native metadata; execution remains explicit.
 
+QueryDef creation/Save As has no MCP tool, consuming review registry or Created
+reopen consumer yet. The Runtime Constant/Local creation service and Desktop Name
+workflow do not expose that missing protocol surface. Query-design import/build
+tools below remain syntax/model services, not native QueryDef saves.
+
 ### Query-design draft round trips
 
 `describe_query_design`, `import_query_design`, `build_query_design` and

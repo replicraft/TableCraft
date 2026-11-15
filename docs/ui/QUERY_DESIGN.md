@@ -26,6 +26,14 @@ hidden Design; Design Close-Save first builds its current model. Explicit Discar
 drops the exact owner without treating an unbuilt model as saved. Stale choices
 cannot discard newer edits. Cancelled naming, unsupported admission or a failed
 save cannot arm a later unrelated Save to close the tab or resume deferred Open/Exit.
+The added native Local creation route can persist a checked one-table Design
+containing direct fields or the source-card wildcard, preserving a wildcard rather
+than expanding current fields. The [local workflow checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
+records actual Add Tables, field/wildcard selection, Build, Name Cancel, save,
+ACK, full-image reopen and saved Run. Read/designer
+support for computed columns, joins, criteria, Totals and parameters does not make
+those models persistable through this route. Ordinary existing-query Save keeps
+its separate actual TCQE admission.
 See [saved-query editing](../application/SAVED_QUERY_EDITING.md) for current native
 source/serializer restrictions and the source-pinned GUI lifecycle record.
 Native saved-SQL review diagnostics are visible in Design and Results as well as

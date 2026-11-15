@@ -59,8 +59,14 @@ text or Design. A later inspection compares against the actual stored observatio
 a changed source still refuses. Successful TCQE replacement retires that observation
 and reacquires the new stored fact. Stale or failed replies cannot publish it.
 
-**Native scope:** creation currently admits one source-free SELECT ALL signed
-Int32 literal with an explicit output alias, without parameters or other clauses.
+**Native scope:** creation admits the separate source-free SELECT ALL signed
+Int32 literal with an explicit output alias and the added one-local-table SELECT
+ALL declaration with direct fields and genuine wildcards. Optional table
+qualifiers/source aliases, output aliases,
+projection order and repeated fields are retained. Wildcards remain dynamic stored
+projections, without an output alias or invented current-field list. Neither route
+admits parameters or other clauses; Local also refuses computed projections,
+joins/derived sources and external selectors.
 Qualified unencoded ACE 16 sources may retain protected local tables and known
 property storage. When MSysQueries is absent, native construction can initialize
 that exact system role under complete source, allocation and byte-preservation
@@ -68,9 +74,11 @@ checks. Existing system DATA/index topology, append capacity, active/opaque
 payloads and the other [source restrictions](../access/queries/NATIVE_QUERY_CREATION.md)
 still govern admission. General SELECT persistence, alias/model changes through
 existing-query replacement, QueryDef rename/delete, broader indexed/system storage
-and other Jet/ACE write profiles remain unfinished. The separate local-table field/
-wildcard serializer is not active. UI Design/read-query coverage does not widen
-either native writer.
+and other Jet/ACE write profiles remain unfinished. Creating a Local query does
+not imply that ordinary TCQE replacement can edit its model; that route still
+requires a separate actual eligibility observation. UI Design/read-query coverage
+does not widen either native writer. MCP still has no QueryDef creation tool or
+consuming creation/reopen surface.
 
 Initialized system storage is an explicit native-plan effect carried by the
 immutable reopen witness. Runtime verifies its actual identity/TDEF and complete
@@ -79,6 +87,21 @@ that exact local system-table addition and the actual new query; the receipt
 remains query-only Created, with no user schema or row-count effect.
 
 ## Verification status
+
+The [14 November local SELECT checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
+records actual SQL entry and source-card QBE selection through Name Cancel, save,
+ACK, complete-image guarded reopen and Run. It includes a dynamic wildcard with
+new system storage, NULL rows, ordered aliases and an actual later stored copy.
+At `9ccf3d5b2`, strict UI/Desktop and full suites pass: 797 UI and 471 Desktop
+passes, with two explicit Desktop ignores. Unchanged native, Access and Runtime
+scopes at `7a0c5f64e` pass 2,250, 349 and 499 tests respectively, with their
+263/1/1 explicit ignores. Journal-only native tests pass four cases; the adapter
+feature run executes the real no-create recovery refusal and passes two tests.
+The latter activates offline support through the testkit development dependency.
+Strict eleven-package checks, feature builds, Rustdoc and existing MCP tests pass;
+MCP still has no creation consumer. Failed attempts and exact source/input/log
+pins remain recorded. Windows/Access behavior is unverified. The dated checks
+below remain historical evidence for their stated sources and scopes.
 
 The [GUI lifecycle record](../../tests/results/queries/querydef-gui-lifecycle-2026-11-13.json)
 keeps source/input pins, failed attempts, explicit ignores and reused scopes. At
@@ -96,9 +119,9 @@ The latest UI/Desktop checks qualify their current presentation owners; earlier
 UI results remain superseded evidence.
 
 These are local release/headless persistence and regression checks for the stated
-constant-query profile. The local-table SELECT serializer remains unactivated;
-this record does not qualify it, broader query authoring, other native profiles
-or Windows/Access behavior.
+constant-query profile. The later local-table SELECT serializer is not qualified
+by this record; it does not qualify broader query authoring, other native
+profiles or Windows/Access behavior.
 
 The retained [visual-only record](../../tests/results/queries/query-save-surfaces-2026-11-13.json)
 covers English/German light/dark Name, saved Design and close presentations on

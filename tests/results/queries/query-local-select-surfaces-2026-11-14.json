@@ -1,0 +1,773 @@
+{
+  "status": "directly_viewed_with_recorded_followup",
+  "source_revision_supplied_by_root": "9ccf3d5b283f9defd26f304e735fb0b0d8caee00",
+  "binary": "target/release/examples/render_preview",
+  "binary_sha256": "b78e6d93ee5fb4c34d996ff4acbdf7580aa9e941f1e58c6844cb5a5a73aa12ba",
+  "source_pins": [
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview/query_design/local_select.rs",
+      "sha256": "d6d18047c10a3f520cfcc3b02d2c349b8212aeb0dfb6f29f248b238c3f4611e7"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/examples/render_preview.rs",
+      "sha256": "86e0feb0d74a2dd8d9b8e055c45262eae832e04671790a20ac6b04504160bdf1"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/objects/layout/query_creation_reopen.rs",
+      "sha256": "c6c54237690c4148aadaa046ede6dbfd514473a35e4603ad8b8a5b0daf3a3052"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/objects/query_design_close.rs",
+      "sha256": "6fc71717faad06d3dc8cbec3e45a0fb10a13f6761fe52e3af1788c7a03813411"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview.rs",
+      "sha256": "bf0ebc6d54c2ceda8e67600f8416d15b08d2b572f9e2acbb1291f56346e89acd"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview/query_design.rs",
+      "sha256": "415a4706e4becac2a685d438a950adb460dee663bd84a25e2283849dffc99ba0"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query.rs",
+      "sha256": "d7cf601af7132e2ed3a2849a50561ebbb4f17b4d34e2697864c3f8216e942187"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query/provenance.rs",
+      "sha256": "afd3b6ba289043647b1a0550a9e38c646eb74b63aaa64724205b529fae8372db"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_creation.rs",
+      "sha256": "61b206e2cd0a07dd6b5cac38e4df1868ed110ea7270a20784aceefb34dd03d02"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_creation/dialog.rs",
+      "sha256": "76b99253b84a5d62afec905462175c856c5835a314a5df155ae42720c1b41729"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_creation/request.rs",
+      "sha256": "b2cb90904c4f429423e66804918ae674c71451a55c1f618a956b469b181ed6ef"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_creation/save.rs",
+      "sha256": "c4423bfe4100c7576e57e2fae02426589e2b851fb7a0f4ffedb178ad7fad88d6"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_creation/tests.rs",
+      "sha256": "cfc66f67e3b7305a4ec9d6de48db0b568eb3fd898883d25bf43796b349732540"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design.rs",
+      "sha256": "a91fff2a3495834eb042ec1e01e547d6837cdd5aa9c900a4db9e768b6773b8a9"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/preferences.rs",
+      "sha256": "2142c36fd417b77eeed0d350651c4dbbdc2347e877a75b1e72289fe41afbbef0"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design/render.rs",
+      "sha256": "d2437416e2ebc9298e6aa3c55dc954c12f4f0b5138ad30d245858cf398e2825d"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design_close.rs",
+      "sha256": "daca6929e187bac1663cfed8c3d9eb4df8b603a3182042fb7b5d5cc76c5392a7"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/query_design_close/dialog.rs",
+      "sha256": "6bde9dcfda97e47fbc2066b3f95eec4432debe232f7ae45f8bd52dae05fc7b6e"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/saved_query.rs",
+      "sha256": "ccd66e0d18eb157c8b4df3bfe432ab91c255f34ee3deada49c430dfe6d37ba64"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/saved_query/editor.rs",
+      "sha256": "4abf276145dce4712dbb676d26be2eafd5360c0bcb9357c4ccdebe25b3d115f3"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/saved_query/sql_editor.rs",
+      "sha256": "bfd544c7c6b610f6a40278c7a1666e20f5c0269591b9a74a18ee3f3f4458db0c"
+    },
+    {
+      "path": "locales/de/saved-query.ftl",
+      "sha256": "eb8092afd9490751d5e840542c85ec57d20e00d13851a4f89ea4d05cb93c5819"
+    },
+    {
+      "path": "locales/en-US/saved-query.ftl",
+      "sha256": "4d9aadb1109d91cbab26af0f7cebcae809a91f504599447c60eb43a34829f220"
+    },
+    {
+      "path": "locales/es/saved-query.ftl",
+      "sha256": "b53533a6030df5a17bb518f4f26948b0bb547feb81f41e2c764aa53de38df1c1"
+    },
+    {
+      "path": "locales/ja/saved-query.ftl",
+      "sha256": "7339510d4ac10f77553423031c0117bb789900bd3407fcf84b6b90e87aef1e8b"
+    },
+    {
+      "path": "locales/ko/saved-query.ftl",
+      "sha256": "2a805bc889a1af7ff0e85399287432f190e82cc34306cad93e80eb10b88cf430"
+    },
+    {
+      "path": "locales/pt-BR/saved-query.ftl",
+      "sha256": "4c28647579d5c0d24b83272153c0a34f1fabdbcb1b375e650ffe97f151608644"
+    },
+    {
+      "path": "locales/ru/saved-query.ftl",
+      "sha256": "db4a964009818a36e81b4a2168b8586a959bcb3a4703748858a6e838624aa3a3"
+    },
+    {
+      "path": "locales/zh-CN/saved-query.ftl",
+      "sha256": "8dddb027f096283c6195969a4ba76222f6a331a769af5802e3685b3615050308"
+    }
+  ],
+  "platform": "macOS-14.7.2-arm64-arm-64bit-Mach-O",
+  "logical_size": [
+    1280,
+    820
+  ],
+  "scale": 1,
+  "host": "normal presentation over inert preview facts",
+  "input_emulation": "Windows (renderer harness setting, not Windows execution)",
+  "native_windows": false,
+  "adapter_metadata": {
+    "requested_backend": "metal",
+    "observed_adapter": null,
+    "status": "render_preview does not export adapter/device metadata"
+  },
+  "reference_scope": "Actual retained city-dob.gif was viewed for source-card/splitter/Field-grid composition. No native Save-name or modern complete Query Design Ribbon capture is retained. Name dialog, dark themes and localized presentation are unqualified visual adaptations; no native interaction or Windows execution is claimed.",
+  "frames": [
+    {
+      "scene": "query-design-local-fields",
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-fields",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-light-query-design-local-fields.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-light-query-design-local-fields-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "CustomerID and Name: CustomerName remain ordered separate fields with Customers table identity.",
+        "Design card/grid and top Save As control are unobscured; no result or native-save success is shown.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.518,
+      "artifact_sha256": "000ee4915ff2d42f916300d25ce09ebd0ad1f5d9852b44ed15609a28174b6a65",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "f53ca74d9849aafd6f7bcc0295b6bc029262cfe87b474028be1d763cf13f2fde"
+    },
+    {
+      "scene": "query-design-local-fields",
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-fields",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-dark-query-design-local-fields.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-dark-query-design-local-fields-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "CustomerID and Name: CustomerName remain ordered separate fields with Customers table identity.",
+        "Design card/grid and top Save As control are unobscured; no result or native-save success is shown.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "artifact_sha256": "6b2afe85a2e0ebd0638c8b4537bc12ecff111602c36dcc37e70a5f2f2d57dce9",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "b24f2b207bc1eef93727bdea90ed0d1576c49ff754aba95d03a20b68112371d4"
+    },
+    {
+      "scene": "query-design-local-fields",
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-fields",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-light-query-design-local-fields.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-light-query-design-local-fields-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "CustomerID and Name: CustomerName remain ordered separate fields with Customers table identity.",
+        "Design card/grid and top Save As control are unobscured; no result or native-save success is shown.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.075,
+      "artifact_sha256": "795112a6becfdddebae32db029868eacbde4841b5976bfec687b4c5bf6d2c06e",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "0cc9d138fde4bacff653df66125158c59c5a9006383b64a8ace9262170e47ff5"
+    },
+    {
+      "scene": "query-design-local-fields",
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-fields",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-dark-query-design-local-fields.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-dark-query-design-local-fields-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "CustomerID and Name: CustomerName remain ordered separate fields with Customers table identity.",
+        "Design card/grid and top Save As control are unobscured; no result or native-save success is shown.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "artifact_sha256": "9cabf6d1dc6a0baeb0c033aa8ed429da5465d70e096bc00be290b621de6d286c",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "82a08f81bcd73aa3f4b6815088c072eae79500b15a9ecb6ebe799a6e9d18df12"
+    },
+    {
+      "scene": "query-design-local-wildcard",
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-wildcard",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-light-query-design-local-wildcard.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-light-query-design-local-wildcard-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "One dynamic wildcard cell with Customers table identity remains unexpanded.",
+        "Design card/grid and top Save As control are unobscured; no result or native-save success is shown.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.061,
+      "artifact_sha256": "fcdf1e7f18ac8a2afaf59b24c414efe71516e86e519814b3f3cd034bc676aa13",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "a18a8fbd5ee47672fc0d10e6f70c48fd0a5b8b30d3b0bff30b055c9ec2926170"
+    },
+    {
+      "scene": "query-design-local-wildcard",
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-wildcard",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-dark-query-design-local-wildcard.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-dark-query-design-local-wildcard-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "One dynamic wildcard cell with Customers table identity remains unexpanded.",
+        "Design card/grid and top Save As control are unobscured; no result or native-save success is shown.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "artifact_sha256": "b4a2757cd86bb3f6387e2e2b83e5301f0466a1fb4ac3776a311cb68755e37d48",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "2fab2ad9bf6047f8096dbdf71aa7b04ead6afd18c4377d0df659d208a33f2e27"
+    },
+    {
+      "scene": "query-design-local-wildcard",
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-wildcard",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-light-query-design-local-wildcard.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-light-query-design-local-wildcard-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "One dynamic wildcard cell with Customers table identity remains unexpanded.",
+        "Design card/grid and top Save As control are unobscured; no result or native-save success is shown.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.065,
+      "artifact_sha256": "8cf218a50f03015b0944f4e0d45167ae771bb213703c0cc743ce8152a953d92c",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "15ae60b8f5211a9b8647f0b3a0b5b25b105f3765e86450fedb38ada75869f19e"
+    },
+    {
+      "scene": "query-design-local-wildcard",
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-wildcard",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-dark-query-design-local-wildcard.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-dark-query-design-local-wildcard-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "One dynamic wildcard cell with Customers table identity remains unexpanded.",
+        "Design card/grid and top Save As control are unobscured; no result or native-save success is shown.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.065,
+      "artifact_sha256": "d41de4a282dbcfcc53c3965ff760b0372007ef8707429d3f1166a4987d5a0ba9",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "c5671f03b8c485dc2141fa7435f2f55f1ec36dce68b9ff853cb508339cb66cc5"
+    },
+    {
+      "scene": "query-design-local-fields-name",
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-fields-name",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-light-query-design-local-fields-name.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-light-query-design-local-fields-name-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "CustomerID and Name: CustomerName remain ordered separate fields with Customers table identity.",
+        "Save As name label, Customer details input and both OK/Cancel buttons fit within the centered modal; the source/grid remains behind its disabled backdrop.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.059,
+      "artifact_sha256": "5573a5ea8e6fdd7c7545b9c77b6aecc5734f1a8c8febfc1a60e436c0a0d048ce",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "a418d84a1a6f04336863d77ca2266019827b662d507311250aac477aa99aea82"
+    },
+    {
+      "scene": "query-design-local-fields-name",
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-fields-name",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-dark-query-design-local-fields-name.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-dark-query-design-local-fields-name-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "CustomerID and Name: CustomerName remain ordered separate fields with Customers table identity.",
+        "Save As name label, Customer details input and both OK/Cancel buttons fit within the centered modal; the source/grid remains behind its disabled backdrop.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.058,
+      "artifact_sha256": "3cccc418478d3832020f2cb3b3925f55f6d76c29153a90d5cd2c6e4cedc9a662",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "4ffd6bdd071b43ceb9786964eb98804b30642c4a4570ea5684580fe23c8eb71a"
+    },
+    {
+      "scene": "query-design-local-fields-name",
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-fields-name",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-light-query-design-local-fields-name.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-light-query-design-local-fields-name-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "CustomerID and Name: CustomerName remain ordered separate fields with Customers table identity.",
+        "Save As name label, Customer details input and both OK/Cancel buttons fit within the centered modal; the source/grid remains behind its disabled backdrop.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.062,
+      "artifact_sha256": "d0ba334ea1e39103ef5e21910e0bc17846338c8e09700821b0397106d4aff3b4",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "9f12c327ba25230c6fa3541a5bfb09ebe68c23c12fe88ee2e25c4dab5a1e46ac"
+    },
+    {
+      "scene": "query-design-local-fields-name",
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-fields-name",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-dark-query-design-local-fields-name.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-dark-query-design-local-fields-name-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "CustomerID and Name: CustomerName remain ordered separate fields with Customers table identity.",
+        "Save As name label, Customer details input and both OK/Cancel buttons fit within the centered modal; the source/grid remains behind its disabled backdrop.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.065,
+      "artifact_sha256": "6eb15df2019944b66f4ae625e1e64cea68f27f704aecb14fead011dd10dda81d",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "88f63d740b2470b06fa88a5d38c93771d54b2d6306ffd4307962bb9692e924f1"
+    },
+    {
+      "scene": "query-design-local-wildcard-name",
+      "locale": "en-US",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-wildcard-name",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-light-query-design-local-wildcard-name.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-light-query-design-local-wildcard-name-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "One dynamic wildcard cell with Customers table identity remains unexpanded.",
+        "Save As name label, Customer details input and both OK/Cancel buttons fit within the centered modal; the source/grid remains behind its disabled backdrop.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.058,
+      "artifact_sha256": "9af10b58f06a8a767a6b7d3eabb04ae27fde65f6971bb703b7813b4df958c2f5",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "cfe150423aaf75d5d44cb961dcafdc9839dd9a5b0539dceffc081ccd47a37fcc"
+    },
+    {
+      "scene": "query-design-local-wildcard-name",
+      "locale": "en-US",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-wildcard-name",
+        "TABLECRAFT_PREVIEW_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-dark-query-design-local-wildcard-name.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/en-US-dark-query-design-local-wildcard-name-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "One dynamic wildcard cell with Customers table identity remains unexpanded.",
+        "Save As name label, Customer details input and both OK/Cancel buttons fit within the centered modal; the source/grid remains behind its disabled backdrop.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.057,
+      "artifact_sha256": "cbac6d1c74409f6599fdf1692bb4de284e502ee117d16e59b3e3dd9484b68eb7",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "1402aaab434f137fe233ee7529b707d39315f656540ea68542baf4b1c2b8a715"
+    },
+    {
+      "scene": "query-design-local-wildcard-name",
+      "locale": "de",
+      "theme": "light",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-wildcard-name",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "light",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-light-query-design-local-wildcard-name.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-light-query-design-local-wildcard-name-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "One dynamic wildcard cell with Customers table identity remains unexpanded.",
+        "Save As name label, Customer details input and both OK/Cancel buttons fit within the centered modal; the source/grid remains behind its disabled backdrop.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.059,
+      "artifact_sha256": "0c4cbed9b6978687cfd87fa7e5107279f17662852a0ce44e6b7f23a33f40d85b",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "75c5a6687efc339b4b04755fd4d4f012b8092432f7df5b08f752bc387f75c9cb"
+    },
+    {
+      "scene": "query-design-local-wildcard-name",
+      "locale": "de",
+      "theme": "dark",
+      "command": [
+        "/Users/dielpi/Desktop/replicraft/TableCraft/target/release/examples/render_preview"
+      ],
+      "environment": {
+        "TABLECRAFT_PREVIEW_DIR": "/Users/dielpi/Desktop/replicraft/TableCraft/.cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host",
+        "TABLECRAFT_PREVIEW_SCENE": "query-design-local-wildcard-name",
+        "TABLECRAFT_PREVIEW_LOCALE": "de",
+        "TABLECRAFT_PREVIEW_REGIONAL_LOCALE": "en-US",
+        "TABLECRAFT_PREVIEW_THEME": "dark",
+        "TABLECRAFT_PREVIEW_HOST": "normal",
+        "TABLECRAFT_PREVIEW_WIDTH": "1280",
+        "TABLECRAFT_PREVIEW_HEIGHT": "820",
+        "TABLECRAFT_PREVIEW_SCALE": "1",
+        "WGPU_BACKEND": "metal"
+      },
+      "artifact": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-dark-query-design-local-wildcard-name.png",
+      "log": ".cache/ui-previews/query-design-local/metal-headless-9ccf3d5b2-host/de-dark-query-design-local-wildcard-name-render.log",
+      "directly_viewed": true,
+      "observations": [
+        "Complete normal Query Design ribbon and its Views, Results, Query Type, Query Setup and Show/Hide groups fit within the viewport.",
+        "Source card, scrollbar, splitter and ruled Field/Table/Sort/Show/Criteria/or rows remain readable in the selected locale and theme.",
+        "One dynamic wildcard cell with Customers table identity remains unexpanded.",
+        "Save As name label, Customer details input and both OK/Cancel buttons fit within the centered modal; the source/grid remains behind its disabled backdrop.",
+        "Footer remains the generic Query view/Abfrageansicht label; its active-mode-specific caption is a follow-up."
+      ],
+      "exit_code": 0,
+      "seconds": 0.061,
+      "artifact_sha256": "15e9e2a659633343efd8fbc7ba1b2565dbfde0bd74bd071395b7a42ca2660d36",
+      "pixel_size": [
+        1280,
+        820
+      ],
+      "log_sha256": "841dd3a8d6f5ef74984a1c88127ecda6897373040871929cee8afb8736de5cea"
+    }
+  ],
+  "os_product_version": "14.7.2",
+  "date": "2026-11-14",
+  "reference_images": [
+    {
+      "path": ".cache/access-public-references/city-dob.gif",
+      "bytes": 10238,
+      "sha256": "951ed0bb5e231485cce3c4df43073ae2c50617d3769070c7342b0e6188f24712",
+      "directly_viewed": true,
+      "scope": "Source-card, splitter and Field-grid composition"
+    },
+    {
+      "path": ".cache/access-public-references/access2016-show-table-dialog.png",
+      "bytes": 12070,
+      "sha256": "e640e79673502f1f7a5a20b92a4ffd85153367b2e64cf554c2b96d4db058090f",
+      "directly_viewed": true,
+      "scope": "Show Table dialog composition only"
+    }
+  ],
+  "boundaries": [
+    "All four scenes use authored inert preview facts and actual shared widgets; they do not perform native saves or execute queries.",
+    "Actual SQL/QBE database workflows are qualified separately by the local SELECT lifecycle record.",
+    "No retained native Access naming-dialog, dark-theme, German or complete modern Query Design Ribbon capture exists for this comparison. Those surfaces remain visual approximations.",
+    "No native application window was opened. Requested Metal backend and Windows input emulation do not establish actual device identity or Windows/Access behavior."
+  ]
+}

@@ -1,0 +1,1026 @@
+{
+  "date": "2026-11-14",
+  "source_commit": "9ccf3d5b283f9defd26f304e735fb0b0d8caee00",
+  "scope": "Native ACE16 one-local-table direct-field and dynamic-wildcard QueryDef creation through actual SQL/QBE desktop workflows, full-image publication, stored-copy review and V3 original recovery.",
+  "platform": "Darwin arm64",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "qualification_status": "selected_acceptance_passed_with_explicit_ignored_qualification_cases",
+  "boundaries": [
+    "Native source admission remains unencoded ACE16/subversion0 with qualified catalog/system storage, properties, ownership and append geometry. Other native profiles are unqualified.",
+    "Creation accepts the separate constant profile or one local table with ordered direct fields and dynamic wildcards. Computed projections, parameters, clauses/modifiers, joins, external sources and other bodies remain unfinished.",
+    "Ordinary saved-query expression editing retains its separate TCQE contract. General alias/model replacement, rename/delete/overwrite and broader system layouts remain unfinished.",
+    "MCP has no QueryDef creation/Save As protocol consumer; passing existing MCP tests does not qualify that absent operation.",
+    "Checks are local macOS arm64 release/headless evidence, not Microsoft Access or Windows behavior. Visual evidence is recorded separately.",
+    "Explicit ignored fixture/qualification cases remain unqualified; no ignored case is counted as passed."
+  ],
+  "current_checks": [
+    {
+      "source_revision": "9ccf3d5b283f9defd26f304e735fb0b0d8caee00",
+      "job": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "--all-targets",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 25.09,
+      "log": ".cache/ace-sql-local-select-gui-followup-strict-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-gui-followup-strict-20261114.log",
+        "bytes": 3752,
+        "sha256": "db577febc900568d27c205c75bc94d322e531cb14d58844df187293704900896"
+      },
+      "test_summaries": []
+    },
+    {
+      "source_revision": "9ccf3d5b283f9defd26f304e735fb0b0d8caee00",
+      "job": "ui",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ui",
+        "--lib",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 33.75,
+      "log": ".cache/ace-sql-local-select-gui-followup-ui-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-gui-followup-ui-20261114.log",
+        "bytes": 97832,
+        "sha256": "19badf2a562ad552ddaa578246cced7aa6157c5a92affe1bfe62977b1b815ccc"
+      },
+      "test_summaries": [
+        "test result: ok. 797 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.70s"
+      ]
+    },
+    {
+      "source_revision": "9ccf3d5b283f9defd26f304e735fb0b0d8caee00",
+      "job": "desktop",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-desktop",
+        "--bin",
+        "tablecraft-desktop",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 55.92,
+      "log": ".cache/ace-sql-local-select-gui-followup-desktop-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-gui-followup-desktop-20261114.log",
+        "bytes": 62645,
+        "sha256": "e9a7bd28632e649bfc17ca475920c6fcaf7cd3b7279dde0cba06efd52eff7eee"
+      },
+      "test_summaries": [
+        "test result: ok. 471 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 28.95s"
+      ]
+    },
+    {
+      "source_revision": "9ccf3d5b283f9defd26f304e735fb0b0d8caee00",
+      "job": "renderer",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "tablecraft-ui",
+        "--example",
+        "render_preview",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 16.86,
+      "log": ".cache/ace-sql-local-select-gui-followup-renderer-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-gui-followup-renderer-20261114.log",
+        "bytes": 177,
+        "sha256": "9fb4f2968162a6ef6ee1fa4661482c5eb9d9a373ae5403230271064b57bb1fe6"
+      },
+      "test_summaries": []
+    }
+  ],
+  "current_manifest": {
+    "path": ".cache/ace-sql-local-select-gui-followup-results-20261114.json",
+    "bytes": 1739,
+    "sha256": "c506db4e036fb52ce5d5391bcb93ac03854d9dde7f853d24b7d120b8e1d2a8da"
+  },
+  "reused_passing_checks": [
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-sql",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-testkit",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-cli",
+        "-p",
+        "tablecraft-mcp",
+        "--all-targets",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "returncode": 0,
+      "seconds": 47.36,
+      "log": ".cache/ace-sql-local-select-checkpoint-strict-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-strict-20261114.log",
+        "bytes": 730,
+        "sha256": "a845277250eff00fedadc7f5d66a5adf9f0876fd6237b3006f1fe61e9d609e0a"
+      },
+      "test_summaries": [],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "native",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "--lib",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 212.32,
+      "log": ".cache/ace-sql-local-select-checkpoint-native-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-native-20261114.log",
+        "bytes": 361945,
+        "sha256": "069722cc01b7cb4218cdf7222cba73c4d6c15d27b7942851f1fc2af263ed4426"
+      },
+      "test_summaries": [
+        "test result: ok. 2250 passed; 0 failed; 263 ignored; 0 measured; 0 filtered out; finished in 10.85s"
+      ],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "access",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-access",
+        "--lib",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 89.13,
+      "log": ".cache/ace-sql-local-select-checkpoint-access-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-access-20261114.log",
+        "bytes": 47148,
+        "sha256": "bee4bcb0f8a34f073be900207a802bee9608645ee75fae79ad3cf70b0cabd16e"
+      },
+      "test_summaries": [
+        "test result: ok. 349 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.02s"
+      ],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "runtime",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-runtime",
+        "--lib",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 109.92,
+      "log": ".cache/ace-sql-local-select-checkpoint-runtime-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-runtime-20261114.log",
+        "bytes": 60531,
+        "sha256": "39aa565ce79c126dcc7682d6a4e970bf8ef99c5cd19183d7c63970e505be80c7"
+      },
+      "test_summaries": [
+        "test result: ok. 499 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.37s"
+      ],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "mcp",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 71.09,
+      "log": ".cache/ace-sql-local-select-checkpoint-mcp-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-mcp-20261114.log",
+        "bytes": 12432,
+        "sha256": "677363a40f21ab49cb00a02a699b8740bf4965ee090bc8d946a0f53142996943"
+      },
+      "test_summaries": [
+        "test result: ok. 78 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.53s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s"
+      ],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "runtime-minimal",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 13.68,
+      "log": ".cache/ace-sql-local-select-checkpoint-runtime-minimal-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-runtime-minimal-20261114.log",
+        "bytes": 4047,
+        "sha256": "2499596472750a49b04b4f61786b09120952d937adcccd7d0294126e0372e2b0"
+      },
+      "test_summaries": [],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "runtime-offline",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--features",
+        "offline-edit",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 12.95,
+      "log": ".cache/ace-sql-local-select-checkpoint-runtime-offline-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-runtime-offline-20261114.log",
+        "bytes": 644,
+        "sha256": "d520e3bc36e5a558d080ab9cfd4faee16af366f8cbfe6581b8bc7d9ff4981e95"
+      },
+      "test_summaries": [],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "rustdoc",
+      "command": [
+        "cargo",
+        "doc",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "--all-features",
+        "--no-deps",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 27.23,
+      "log": ".cache/ace-sql-local-select-checkpoint-rustdoc-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-rustdoc-20261114.log",
+        "bytes": 3247,
+        "sha256": "aeb126a25b5a519e90b84dd5d20cd3021a111fbe9df439ddb9c5215a7661e1ff"
+      },
+      "test_summaries": [],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "engine-minimal",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--lib",
+        "--no-default-features",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 5.59,
+      "log": ".cache/ace-sql-local-select-checkpoint-engine-minimal-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-engine-minimal-20261114.log",
+        "bytes": 1473,
+        "sha256": "934f0cea5d5bc3168e0a7049822a467a2201475461cffdecbf07da269ecbd300"
+      },
+      "test_summaries": [],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "engine-create",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "ace16-create",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 3.23,
+      "log": ".cache/ace-sql-local-select-checkpoint-engine-create-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-engine-create-20261114.log",
+        "bytes": 173,
+        "sha256": "be66059a9e1824c1f8efc58322c43bf77336477622d593775dd3a433dc141195"
+      },
+      "test_summaries": [],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "engine-journal",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 9.98,
+      "log": ".cache/ace-sql-local-select-checkpoint-engine-journal-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-engine-journal-20261114.log",
+        "bytes": 283,
+        "sha256": "f82c69953293eed4f6da04d38a4a0db71252c887ad8c5465afd51765fee90215"
+      },
+      "test_summaries": [],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "native-journal-local",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "local_select",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 68.18,
+      "log": ".cache/ace-sql-local-select-checkpoint-native-journal-local-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-native-journal-local-20261114.log",
+        "bytes": 1087,
+        "sha256": "3d1f65918ad8bcba50adfed5f1fe46f82fc2c31e8eeef1b6ca9cc7c0735dccd4"
+      },
+      "test_summaries": [
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 938 filtered out; finished in 0.00s"
+      ],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "access-journal-local",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-access",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "local_select",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 31.72,
+      "log": ".cache/ace-sql-local-select-checkpoint-access-journal-local-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-access-journal-local-20261114.log",
+        "bytes": 898,
+        "sha256": "2b439c28204645388589cb5bb90ca3b0a29cc42db2f7c74ee56f3f1ca0539708"
+      },
+      "test_summaries": [
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 119 filtered out; finished in 0.03s"
+      ],
+      "failures": []
+    },
+    {
+      "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "job": "engine-create-journal",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-ace",
+        "--lib",
+        "--no-default-features",
+        "--features",
+        "ace16-create,journal",
+        "--offline",
+        "--locked",
+        "--release"
+      ],
+      "returncode": 0,
+      "seconds": 11.46,
+      "log": ".cache/ace-sql-local-select-checkpoint-engine-create-journal-20261114.log",
+      "artifact": {
+        "path": ".cache/ace-sql-local-select-checkpoint-engine-create-journal-20261114.log",
+        "bytes": 174,
+        "sha256": "1be3ecdf2256913c3f783134d1229de519e7b08bebcc5f49113258d132b3a375"
+      },
+      "test_summaries": [],
+      "failures": []
+    }
+  ],
+  "reuse_scope": "Native, Access, Runtime and protocol production sources are unchanged after the 7a0c5f64e batch. Current UI/Desktop checks cover the only later source edits: enabled-item test selection and inert shared preview scenes. Earlier UI and renderer results are retained through the whole attempt manifest, not counted again.",
+  "failed_and_superseded_attempts": [
+    {
+      "result_manifest": {
+        "path": ".cache/ace-sql-local-select-integration-results-20261114.json",
+        "bytes": 834,
+        "sha256": "0052eba3f7ea4059ebd4fa13a69d11584142b2aa170440c5133da317e0922f15"
+      },
+      "failed_checks": [
+        {
+          "source_revision": "be1daa66e2765fe0a01be9f6311f81f126e2ce82",
+          "job": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-testkit",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-cli",
+            "-p",
+            "tablecraft-mcp",
+            "--all-targets",
+            "--all-features",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "returncode": 101,
+          "seconds": 48.73,
+          "log": ".cache/ace-sql-local-select-integration-strict-20261114.log",
+          "artifact": {
+            "path": ".cache/ace-sql-local-select-integration-strict-20261114.log",
+            "bytes": 15723,
+            "sha256": "9d0d490496ef47818165d83db649ad13c708281314c172e7340b659eb308556e"
+          },
+          "test_summaries": [],
+          "failures": []
+        }
+      ]
+    },
+    {
+      "result_manifest": {
+        "path": ".cache/ace-sql-local-select-qualified-results-20261114.json",
+        "bytes": 831,
+        "sha256": "5ddb796376298b570eaeb8695c135f69f08316dd379ba3eec44ff79f9b4c8bc8"
+      },
+      "failed_checks": [
+        {
+          "source_revision": "fa7fa9985d799e89c18ce9f5217e4badd2f272f9",
+          "job": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-sql",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-query",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-testkit",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-cli",
+            "-p",
+            "tablecraft-mcp",
+            "--all-targets",
+            "--all-features",
+            "--offline",
+            "--locked",
+            "--release",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "returncode": 101,
+          "seconds": 32.1,
+          "log": ".cache/ace-sql-local-select-qualified-strict-20261114.log",
+          "artifact": {
+            "path": ".cache/ace-sql-local-select-qualified-strict-20261114.log",
+            "bytes": 8319,
+            "sha256": "171881fdb55422133e99479126656fff24b1bc0969fc50bb8f5b32e9bbfc4581"
+          },
+          "test_summaries": [],
+          "failures": [
+            "    = note: struct `crate::template::tests::list::Cursor` exists but is inaccessible",
+            "    = note: expected reference `&Arc<dyn tablecraft_expressions::functions::dates::clock::Clock>`",
+            "    = help: `tests::query_creation::CountedClock` implements `Clock` so you could box the found value and coerce it to the trait object `Box<dyn Clock>`, you will have to change the expected type as well",
+            "    = note: expected reference `&Arc<dyn tablecraft_expressions::functions::dates::clock::Clock>`",
+            "    = help: `tests::query_creation::CountedClock` implements `Clock` so you could box the found value and coerce it to the trait object `Box<dyn Clock>`, you will have to change the expected type as well"
+          ]
+        }
+      ]
+    },
+    {
+      "source_commit": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+      "result_manifest": {
+        "path": ".cache/ace-sql-local-select-checkpoint-results-20261114.json",
+        "bytes": 7818,
+        "sha256": "a8cecaa54e7a53c0c561c3682616b8f3670c6c1d49c6dd296525d34cb3ca0120"
+      },
+      "failed_checks": [
+        {
+          "source_revision": "7a0c5f64efd5e061668f4628bc74484ff74d5b0e",
+          "job": "desktop",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-desktop",
+            "--bin",
+            "tablecraft-desktop",
+            "--all-features",
+            "--offline",
+            "--locked",
+            "--release"
+          ],
+          "returncode": 101,
+          "seconds": 144.26,
+          "log": ".cache/ace-sql-local-select-checkpoint-desktop-20261114.log",
+          "artifact": {
+            "path": ".cache/ace-sql-local-select-checkpoint-desktop-20261114.log",
+            "bytes": 72743,
+            "sha256": "d7339444c4c3da4e2f5a007e7216a14fdd8307393ebda03501837a76f798c2f8"
+          },
+          "test_summaries": [
+            "test result: FAILED. 469 passed; 2 failed; 2 ignored; 0 measured; 0 filtered out; finished in 30.49s"
+          ],
+          "failures": [
+            "    workspace::editing::query_creation::tests::local_select::actual_add_table_and_source_field_selection_build_save_reopen_and_saved_run",
+            "    workspace::editing::query_creation::tests::local_select::actual_source_card_wildcard_stays_dynamic_through_build_save_and_saved_run"
+          ]
+        }
+      ]
+    }
+  ],
+  "new_acceptance": [
+    "Ordered direct fields and result aliases save from the actual SQL editor, ACK/reopen against the whole independent image, then Run actual local rows.",
+    "Unqualified wildcard initializes missing native system storage, preserves all user data and Runs after guarded reopen.",
+    "Qualified wildcard stays dynamic and ordered before a following aliased field, retaining displayed NULLs.",
+    "Actual QBE Add Tables and source-card field selection build, cancel naming, save, ACK/reopen and Run.",
+    "Actual QBE source-card wildcard follows the same save/reopen/Run lifecycle without field expansion.",
+    "Real Runtime stored-copy review persists a second independently checked full image and Runs both definitions; only reviews sample the clock.",
+    "Journal-only original decoding remains data-only; actual native and adapter tests refuse constructive recovery without target writes."
+  ],
+  "source_inputs": [
+    {
+      "path": "apps/tablecraft-desktop/src/workspace/editing/query_creation/tests.rs",
+      "bytes": 10254,
+      "sha256": "89b0bb791612ac77e6cf86174ddec0b118784af39778e037f5eae5c8ec4d59b5"
+    },
+    {
+      "path": "apps/tablecraft-desktop/src/workspace/editing/query_creation/tests/design.rs",
+      "bytes": 4430,
+      "sha256": "cee332b10dd5a6815d668a7815d347a88928b611b3312c6f21b99dae434b5b63"
+    },
+    {
+      "path": "apps/tablecraft-desktop/src/workspace/editing/query_creation/tests/local_select.rs",
+      "bytes": 12187,
+      "sha256": "2fc299905eaf313d27d461a8eed0934062d4d0ff3aba26825febbe5c87363156"
+    },
+    {
+      "path": "apps/tablecraft-desktop/src/workspace/editing/query_creation/tests/unsupported.rs",
+      "bytes": 2844,
+      "sha256": "3251c3063ecee752a60754731429e628a25c65721c6afd166c6bb79dfdca4f1e"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/editing/native/query_creation.rs",
+      "bytes": 9104,
+      "sha256": "2e0b230bf4745ea1c85ed56f4415b9754079b98458a350329857051b31d1f8aa"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/editing/native/save/apply_query_creation.rs",
+      "bytes": 2554,
+      "sha256": "ec0f47b44c58c5c4e2847a9224d254e654da2acd4c8d0c5097846c5197074ca4"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/editing/native/save/outcomes.rs",
+      "bytes": 30635,
+      "sha256": "841cf7ef8b46cefc3870013dae882359f579cb0b33fd91f8e1047d5e76872df0"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/editing/native/save/outcomes/query_creation.rs",
+      "bytes": 1560,
+      "sha256": "713ba6bce420afb9412c10750800adad7bdccb0212a7c34cb74419e28fea1f7d"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/editing/query_creation.rs",
+      "bytes": 4129,
+      "sha256": "77afbba36ece1326a5e21fc049ac65da73b6e0ebc4dadd24d1471924d93acf09"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/editing/query_creation/storage.rs",
+      "bytes": 11296,
+      "sha256": "534e2dc8425de198096679a195be3172486040029f125b8e9a52ce8f44dc792c"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/tests/query_creation.rs",
+      "bytes": 10456,
+      "sha256": "2b2f5470f191b66001e87fd056ff6c423eae99e96dcd2f80723401e26d99ddd1"
+    },
+    {
+      "path": "crates/application/tablecraft-runtime/src/tests/query_creation/local_select.rs",
+      "bytes": 12913,
+      "sha256": "b07f3337cd7dce9433e6e6a7360fa1f80ce7446a08b94a82947efdc0bc0c9898"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline.rs",
+      "bytes": 19528,
+      "sha256": "a9a259b7691d6d232b8a3e7e5b47ab7e7fd3990a1eeba698997f16e6182d59a8"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline/error.rs",
+      "bytes": 17613,
+      "sha256": "f3cd8594174752d51c0087ba01452492d9b99d3570dba06ce3fc167179be2c52"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline/local_select_query_creation.rs",
+      "bytes": 3685,
+      "sha256": "9b29da28b53f4682f52327db4e8e8cdbc5933ebfae64a3e65a95a166cd67b478"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline/local_select_query_creation/tests.rs",
+      "bytes": 7088,
+      "sha256": "4b40b75bff64e620248a3ae0a28c6b78026283525322161a94ee700a39e8eecd"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline/plan.rs",
+      "bytes": 41835,
+      "sha256": "ad2af3b7a06a63a51d10a90b6ab29ffc5b5eaf84abec0d941b628ceaab9a4a03"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline/plan/local_select_query_creation_tests.rs",
+      "bytes": 4252,
+      "sha256": "aa8ab9365091a0225654253a11aa7bc954f65c71eed4c0e74c9ab56141c803c5"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline/plan/query_creation_tests.rs",
+      "bytes": 3564,
+      "sha256": "0f58ca6301a722104e534ca1d47943d6a1c51a11b9267a14b6c5219e5c4551be"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline/query_creation/tests.rs",
+      "bytes": 7913,
+      "sha256": "5b7938c0174dd71bc45956a01aeae85a327497e523dfaf8051e03c8bab2ab5aa"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/editing/offline/recovery.rs",
+      "bytes": 70267,
+      "sha256": "7d431f755b62b9ad97334bb6404cb2b0337cef4b0c7cd84fcc863bbe032f6035"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/lib.rs",
+      "bytes": 1736,
+      "sha256": "5030ec94c53b50700fe8841db5135a94f9dbbf330053a5345a18419f0f1730d0"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/saved.rs",
+      "bytes": 1830,
+      "sha256": "8490b6d5c800bec763b3b4dd012e6097cd13bb3a2ef85da5b8cba7ca9454eacb"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/saved/creation.rs",
+      "bytes": 5160,
+      "sha256": "35e0da8fc2ff4c57aacc7dafc2ca2cff34017b24729c1ae350558e45adad0bee"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/saved/creation/constant.rs",
+      "bytes": 3968,
+      "sha256": "8f0e4d68aa7c89fc22950960a615a2248aa7d360dabc1dd7510b0f337e1ff271"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/saved/creation/local.rs",
+      "bytes": 7062,
+      "sha256": "12690f53bc282f69a47b4cc6dfc776a2849f525b9b93585cb033bbf3eaf765c3"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/saved/creation/local/tests.rs",
+      "bytes": 6466,
+      "sha256": "38906a241cf60a560589b939cfc99a58a6214606a65e7cb3b2b38e14c239bab2"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/saved/creation/plan.rs",
+      "bytes": 2248,
+      "sha256": "85a776118a3c5cdf044f2ec05f068b983e7928e50df940418ef2abac5982ef23"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/saved/creation/tests.rs",
+      "bytes": 7512,
+      "sha256": "83fb782564ea89cc53089caec7b7d275338840ae718d7691e81b38b2249ad7a7"
+    },
+    {
+      "path": "crates/backends/tablecraft-access/src/saved/render.rs",
+      "bytes": 7522,
+      "sha256": "8b42d9c1c9b42ef215acab021a80f8bd4ef1a4f74cded7734b9ba33d3f780cdd"
+    },
+    {
+      "path": "crates/engineering/tablecraft-testkit/src/fixtures/access/saved_queries/creation.rs",
+      "bytes": 9555,
+      "sha256": "43b81896c03f4c731d422071c0b8f9800502807629972d06df5cac503c03acb7"
+    },
+    {
+      "path": "crates/engineering/tablecraft-testkit/src/fixtures/access/saved_queries/creation/initialization.rs",
+      "bytes": 5495,
+      "sha256": "9272cbf93fe5469987b1297021e4e931eb2d10139a313cf3ac9cfdf20decce8f"
+    },
+    {
+      "path": "crates/engineering/tablecraft-testkit/src/fixtures/access/saved_queries/creation/local_select.rs",
+      "bytes": 6906,
+      "sha256": "cea4063d7435de79f09af0f1328dc1f590f2d64440087f7b14d1df8a3e94824c"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/lib.rs",
+      "bytes": 22855,
+      "sha256": "4565d7ea2db9cd5ca0eb8fca02a75f7ca5ff9dc42b2eaed941f65c832d27c24d"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries.rs",
+      "bytes": 1252,
+      "sha256": "55437d34694ace955442f042145b446e86bbf8d87e5fb1210c06d168b1c4a2e5"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries/creation.rs",
+      "bytes": 5451,
+      "sha256": "f4d89212b2d9c155f7a5d691f4c69ffa3f0b6573c638e3714fd5d826216cb130"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries/creation/effect.rs",
+      "bytes": 3170,
+      "sha256": "7e25d5c022b64c5daf0baced742c4131b03b47f5b46231552e1b5a190e4ffaff"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries/creation/local_select.rs",
+      "bytes": 3438,
+      "sha256": "98673a70ff3f71a0e730951e288c47f0ae0c43ad25e6e603e357c882f5d8e25c"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries/creation/local_select/definition.rs",
+      "bytes": 7479,
+      "sha256": "1b3e1939d2f3763239bcf3efbe86d59a4a8dadd55067e50243e484d5361b19c1"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries/creation/local_select/tests.rs",
+      "bytes": 11769,
+      "sha256": "28dad87ce0a3714967569c8ad7bba6425f117fe94c6019d6e90f9f53a1c6c510"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/queries/local_select.rs",
+      "bytes": 4841,
+      "sha256": "6fd7e15e1410e017d6a83167e2bc9bcbd0dd7007ee8c9e66dbc79f153f1281b8"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation.rs",
+      "bytes": 2968,
+      "sha256": "a99a84814212b86563c4faf3a4475ef940060f57d1b1fcd8c494d9887ccab23e"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation/initialize.rs",
+      "bytes": 3778,
+      "sha256": "dc4825484180aba9bdb5892a03d8626dddd2df978851d29e2bdbcc2f946a340b"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation/initialize/proof.rs",
+      "bytes": 10276,
+      "sha256": "9af0f8b3f90582b3bf14bd25f7884b35bb87145dfcc5af847f321ba0528f120e"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation/local_select.rs",
+      "bytes": 3020,
+      "sha256": "1fc6cb8359638ac2201ef96298c41ed17ea62cc15532e397c0d9d6a864041b81"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation/local_select/binding.rs",
+      "bytes": 4657,
+      "sha256": "d25077f593814eb1400cc033076df34762169322f917b81002f9a90a5ee71468"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation/local_select/proof.rs",
+      "bytes": 7528,
+      "sha256": "8a69923b53c9f2195655e5c1f21dbf385ed686eda93ea812af06a6f678263e95"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation/proof.rs",
+      "bytes": 23642,
+      "sha256": "89916d836ad91791b61358f69050034feb7aeaeaf357da7f07586d11d9919754"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation/record.rs",
+      "bytes": 10736,
+      "sha256": "65c60995c876f3908e4030219dab9a54295688edc35432c63132c122b8064a76"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/table/mutation/query_creation/source.rs",
+      "bytes": 7448,
+      "sha256": "031e7cd92ce2e109a3d5fa393145b641acd6e987cdb05a3f24c8fed58fa2352b"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction.rs",
+      "bytes": 13802,
+      "sha256": "663535be6b44535b3576f51d253adcc513f2acec1602be51f28a8d7dee299f67"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent.rs",
+      "bytes": 9899,
+      "sha256": "f5aa41334c6126790ac511609b809f708cf0326580ba1d70b1f6ddac15b5e5f9"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation.rs",
+      "bytes": 8030,
+      "sha256": "8e556439686038762b547a15686e571631c37f7823de978fad84bb7aee9e1538"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/local_select.rs",
+      "bytes": 9470,
+      "sha256": "93137b8de43d835816c9c7ce884314017d14637a3fed63189f28876dd706d26d"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/local_select/codec.rs",
+      "bytes": 15032,
+      "sha256": "8a15610088170a136ec3f2abc130404b508b0ed53233893ef09f4a823356447c"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/local_select/planning.rs",
+      "bytes": 5390,
+      "sha256": "eea4732f1af825766c13f3de93b7f83a0fb3c98693eeea03ede91fe6fd6b1177"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/local_select/recovery.rs",
+      "bytes": 3988,
+      "sha256": "dda6ccaf299b752cea4743beb644ae262f0dcb825c7df4c7c5228fa46b6ecf0e"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/local_select/tests.rs",
+      "bytes": 14240,
+      "sha256": "5b24488ab7691fec49520d4b80eaf31d6758cd5fc3199a991cc406551fe27e3f"
+    },
+    {
+      "path": "crates/engines/tablecraft-ace/src/transaction/intent/query_creation/local_select/tests/recovery.rs",
+      "bytes": 17394,
+      "sha256": "60350e9aa9dadd19f15440033da310b32a597b8f25feb94c4902cb4e014fd81f"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview.rs",
+      "bytes": 32103,
+      "sha256": "bf0ebc6d54c2ceda8e67600f8416d15b08d2b572f9e2acbb1291f56346e89acd"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview/query_design.rs",
+      "bytes": 12869,
+      "sha256": "415a4706e4becac2a685d438a950adb460dee663bd84a25e2283849dffc99ba0"
+    },
+    {
+      "path": "crates/presentation/tablecraft-ui/src/workspace/preview/query_design/local_select.rs",
+      "bytes": 2848,
+      "sha256": "d6d18047c10a3f520cfcc3b02d2c349b8212aeb0dfb6f29f248b238c3f4611e7"
+    }
+  ],
+  "visual_record": {
+    "path": "tests/results/queries/query-local-select-surfaces-2026-11-14.json",
+    "bytes": 40639,
+    "sha256": "5b0547adc761522eb5df61de0384370d25fb7d5104344361ae65eac2c3db5483"
+  },
+  "visual_scope": "Sixteen directly viewed normal-host offscreen English/German light/dark field/wildcard Design and naming frames at 1280x820/1x, actual source/binary/input pins; visual evidence is separate from the functional acceptance and retains the generic footer follow-up."
+}

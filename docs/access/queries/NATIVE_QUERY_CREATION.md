@@ -1,6 +1,9 @@
 # Native QueryDef construction
 
-The engine can construct and independently check a new native constant SELECT.
+The engine can construct and independently check a new native constant SELECT
+or a direct-field/wildcard SELECT over one qualified local table. The Local
+creation route has [local workflow qualification](../../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json);
+the 13 November records below retain their captured constant-query scope only.
 The Access adapter and Runtime now compose that constructor with a distinct
 recoverable original and reviewed save service. The desktop now connects
 [authored Save/Save As and genuine saved Design](../../application/SAVED_QUERY_EDITING.md)
@@ -20,7 +23,23 @@ These inert observations grant no save or publication authority.
 
 Both new catalog date fields contain the supplied exact DATE bits. Construction
 does not read a clock, execute SQL, infer result types or run database content.
-The constant declaration is the first serializer profile, not an Access SQL limit.
+The constant declaration remains its own serializer profile, not an Access SQL limit.
+
+`LocalSelectQueryCreationDefinition::capture` separately accepts the destination,
+actual local table name, optional source alias, ordered typed projections and
+captured DATE. A projection is a direct field with optional qualifier/output alias,
+or a genuine unqualified/qualified wildcard. Wildcards remain stored projections;
+they are not expanded to the current fields and have no captured field identity.
+Direct field number zero remains distinct from that absence. Qualifiers follow the
+written source alias when present, otherwise the table name. Native construction
+rechecks actual source IDs, TDEF and selected scalar column identities from the
+same immutable BEFORE, without reading row values to infer a declaration.
+
+The source must be an actual nonsystem local table. Generated, indexed and Required
+scalar metadata do not become data-edit authority; those records and constraints
+remain protected. Calculated/complex or otherwise unsupported selected metadata
+refuses, including through a wildcard. This declaration carries no SQL AST or
+arbitrary expression strings into the native engine.
 
 The current source requires unencoded ACE 16/subversion-zero storage, a complete
 17-column MSysObjects catalog, known system ancestry, empty permissions/relationships
@@ -47,8 +66,8 @@ capture grants no such permission.
 
 Indexed or unsupported system storage, foreign/active/opaque objects, broader query
 serializers and other Jet/ACE write profiles remain outside this creation route.
-The separate local-table field/wildcard serializer is not active and is not qualified
-by the constant-query checkpoint. Admission uses actual schema, ancestry, ownership
+The local-table field/wildcard serializer retains this source certificate; it is
+not qualified by the historical constant-query checkpoint. Admission uses actual schema, ancestry, ownership
 and available geometry, without matching fixture lengths or page numbers.
 
 The allocator scans all live signed catalog identities across every kind and
@@ -62,8 +81,12 @@ Name field's actual native sort declaration and comparison service.
 ## Construction and proof
 
 Once query storage is qualified, the producer appends one type-5 catalog record
-and five native query fragments:
-Start, Type, Flags, Column and End. It updates actual DATA directory/free-space
+and the selected native query fragments. Constant creation writes five:
+Start, Type, Flags, Column and End. Local creation writes Start, Type, Flags,
+Table, the ordered Columns and End (`N + 5` records). The Table row retains the
+written name/source alias; each Column retains its direct reference or wildcard
+and optional result alias. Projection order is preserved, including repeated
+fields and mixed wildcards; no current-field expansion is persisted. It updates actual DATA directory/free-space
 framing and both live counts without relocating existing records. Unsupported
 capacity refuses; it is not treated as an Access database limit.
 
@@ -93,18 +116,37 @@ select existing versus missing storage and rederive the nominal effect. Older
 implementations refuse missing-role sources. A new nonreconstructible fact would
 require a new version; there is no failed-plan retry or decoder fallback.
 
-This operation selects the checked V3 image protocol. The existing host journal
+Local creation has a distinct `TCQC0002` original and nominal native plan. Its
+88-byte header binds the complete BEFORE, destination, table/source alias,
+captured DATE, allocated query ID and actual source ID/TDEF. Each projection has
+a 12-byte header retaining its kind, optional qualifier/output alias and actual
+field number when present. Decode validates complete borrowed framing before
+owned allocation. Recovery reconstructs the selected Local candidate and checks
+source/field identities plus the complete AFTER. The old Constant original stays
+`TCQC0001`; neither decoder retries the other family.
+
+Both operations select the checked V3 image protocol. The existing host journal
 bundle durably pairs the encoded original with that image journal; a raw V3
 journal does not itself contain the semantic original. Journal-only builds
 recognize its data but refuse unavailable native construction. Other action
 families and versions are never fallback decoders.
 
 The adapter's `prepare_saved_query_creation` accepts the owned SQL model and
-explicit destination/date facts. It admits the constant declaration above,
-formats through the shared SQL owner and reconstructs the complete native model
-before returning a plan. Exclusive offline staging repeats source qualification
+explicit destination/date facts. It positively selects
+`SavedQueryCreationPlan::Constant` or `::Local`, formats through the shared SQL
+owner and reconstructs the complete native model before returning that nominal
+plan. Local lowering accepts SELECT ALL over exactly one local table, with direct
+fields and true wildcards only. Parameters, computed local projections, WHERE,
+GROUP BY/HAVING, sorting/modifiers, joins/derived sources, external selectors and
+other statement bodies remain refused. A failed native plan is not retried as
+another declaration. The generic expression-edit renderer keeps its own wildcard
+refusal; only this creation owner formats and checks a wildcard body. Exclusive offline staging repeats source qualification
 and full-image proof. Successful publication reports `QueryChange::Created`,
-without schema changes or affected-row counts.
+without schema changes or affected-row counts. Constant and Local stages consume
+their own native plan and original. Their selected apply allowance follows actual
+paid encoded length; u32 framing is not a global I/O-budget default. Common Runtime
+review facts contain destination, source/currentness, native ID and captured DATE,
+without fabricated constant alias/value fields for a Local query.
 
 Runtime separates `ReviewQueryCreation`, which saves supplied authored SQL, from
 `ReviewStoredQueryCopy`, which copies the actual stored definition. Authored
@@ -136,7 +178,19 @@ or qualification ignores. Strict lint across eleven packages, separate engine
 feature combinations, minimal Runtime and Rustdoc pass. These checks qualify the
 documented service profile, not GUI persistence or native Windows/Access behavior.
 
-## Local qualification
+## Local SELECT verification status
+
+The [local SELECT checkpoint](../../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
+records independent complete images, typed source binding, original/V3 recovery,
+actual offline saves and Runtime stored-copy lifecycle. Actual Desktop SQL and QBE
+field/wildcard selection both save, ACK, guarded-reopen and Run local rows; naming
+Cancel preserves the exact current owner. Current UI/Desktop checks and unchanged
+earlier native/adapter/Runtime scopes have distinct source pins and explicit
+ignores. Initial compile and selector failures remain in the record. MCP has no
+QueryDef creation consumer; its existing test results do not supply that missing
+surface. Native Windows/Access execution and interaction remain unverified.
+
+## Historical constant-construction qualification
 
 The [construction checkpoint](../../../tests/results/queries/querydef-construction-2026-11-13.json)
 records seven native feature tests, including Standard/Retained captures,

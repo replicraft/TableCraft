@@ -1,5 +1,31 @@
 # Implementation status
 
+## Local SELECT QueryDef creation — 14 November 2026
+
+A distinct native Local declaration and `TCQC0002` original now connect one
+qualified physical table's direct fields and true wildcards to the shared
+creation/Save As path. Source aliases, output aliases and ordered/repeated
+projections are retained. Wildcards stay dynamic native Columns rather than a
+current-field expansion. The original constant declaration/TCQC1 route stays
+separate; positive adapter selection, nominal offline stages, complete fresh
+proof and V3 recovery never retry another family. Runtime holds that actual
+selected plan and reports common creation facts without fabricated scalar fields.
+
+The [local SELECT checkpoint](../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
+records actual SQL/QBE save, guarded reopen and Run workflows, including missing
+system storage and a later stored-definition copy. Current UI/Desktop strict checks
+and full suites pass at `9ccf3d5b2`: 797 UI and 471 Desktop passes, with two explicit
+Desktop ignores. The unchanged native/adapter/Runtime scopes at `7a0c5f64e` pass
+2,250, 349 and 499 tests respectively; fixture and qualification ignores remain
+explicit. Feature builds, data-only recovery refusals and Rustdoc pass. Failed
+compile and selector attempts remain recorded. Windows/Access execution is
+unverified. The dated checks below retain their captured scope. See the
+[current declaration/source contract](access/queries/NATIVE_QUERY_CREATION.md) and
+[verification status](application/SAVED_QUERY_EDITING.md#verification-status).
+Parameters, computed local projections, clauses/modifiers, joins/derived/external
+sources, broader body serialization, model replacement, rename/delete/overwrite,
+other native profiles and an MCP creation consumer remain unfinished.
+
 ## Query Save/Save As and genuine saved Design — 13 November 2026
 
 The desktop now connects authored new-query Save/Save As and checked QBE Build
