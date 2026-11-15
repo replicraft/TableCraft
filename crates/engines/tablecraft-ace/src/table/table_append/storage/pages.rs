@@ -8,9 +8,7 @@ use crate::{
         bytes::{u16_at, u32_at},
         page::{DATA_SIGNATURE, OWNER_OFFSET, PAGE_BYTES},
         reader::{Reader, row_count},
-        row::{
-            DELETED_MASK, OFFSET_MASK, RELOCATED_MASK, reference_page, reference_slot, slot_offset,
-        },
+        row::{DELETED_MASK, OFFSET_MASK, RELOCATED_MASK, slot_offset},
     },
     table::indexes::{
         header::IndexHeader,
@@ -90,7 +88,6 @@ fn physical_range(
 pub(super) fn ordinary(
     number: u32,
     owner: u32,
-    max_columns: usize,
     owned: &[u32],
     reader: &mut Reader<'_, Cursor<&[u8]>>,
 ) -> Result<u32, EditError> {
@@ -106,22 +103,11 @@ pub(super) fn ordinary(
             continue;
         }
         if word & DELETED_MASK != 0 {
-            // DROP tombstones both former direct and forwarded roots without
-            // erasing their body. A capsule may retain its old larger span. Its
-            // pointer prefix cannot be a direct record's stored column count;
-            // genuine historical direct rows remain opaque under retained highwater.
-            let columns = usize::from(u16_at(&page[start..end], 0)?);
-            if word & RELOCATED_MASK != 0 && (columns == 0 || columns > max_columns) {
-                if end - start < size_of::<u32>() {
-                    return Err(refused());
-                }
-                let target = u32_at(&page[start..end], 0)?;
-                reader.work(owned.len())?;
-                if !owned.contains(&reference_page(target)) {
-                    return Err(refused());
-                }
-                reader.row(reference_page(target), reference_slot(target), Some(owner))?;
-            }
+            // A deleted logical root has no reachable payload. Native deletion
+            // marks both deleted and relocated without rewriting its former
+            // record or forwarding bytes; those retained bytes are opaque.
+            // Live roots below still traverse every reachable overflow location,
+            // including deleted-marked physical storage, with ownership checks.
             continue;
         }
         let slot = u8::try_from(slot).map_err(|_| refused())?;

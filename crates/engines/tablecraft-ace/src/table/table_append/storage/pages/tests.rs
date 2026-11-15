@@ -52,7 +52,7 @@ fn physical_census_retains_empty_deleted_relocated_slots_without_live_row_author
     raw[4088..4092].copy_from_slice(&[1, 0, 9, 0]);
     with_reader(&raw, |reader| {
         assert_eq!(framing(&raw, 2, reader).unwrap(), 4);
-        assert_eq!(ordinary(2, 2, 1, &[2], reader).unwrap(), 2);
+        assert_eq!(ordinary(2, 2, &[2], reader).unwrap(), 2);
     });
     // General explicit live/LVAL locations remain closed even though physical
     // preservation can retain these marker words without inventing a payload.
@@ -109,4 +109,57 @@ fn empty_live_incomplete_flags_unknown_bits_and_bad_geometry_remain_refusals() {
             Err(EditError::Unsupported(WriteBlocker::ActiveContent))
         ));
     });
+}
+
+#[test]
+fn deleted_root_payloads_are_opaque_but_live_reachable_overflow_is_checked() {
+    // Literal native directory/body bytes, independent of the record encoder.
+    // The first retired body resembles an out-of-file pointer; the second is
+    // too short for any pointer or record header. Neither is a logical row.
+    let mut retired = page(2, &[0xcffc, 0xcffb]);
+    retired[4092..].copy_from_slice(&[0xff; 4]);
+    retired[4091] = 0xa5;
+    with_reader(&retired, |reader| {
+        assert_eq!(ordinary(2, 2, &[2], reader).unwrap(), 0);
+    });
+
+    // A live overflow root resolves to a deleted-marked physical record. Its
+    // root remains live and the complete chain must still be read and owned.
+    let mut live = page(2, &[0x4ffc, 0x8ff8]);
+    live[4092..].copy_from_slice(&[1, 2, 0, 0]);
+    live[4088..4092].copy_from_slice(&[1, 0, 9, 0]);
+    with_reader(&live, |reader| {
+        assert_eq!(ordinary(2, 2, &[2], reader).unwrap(), 1);
+    });
+    with_reader(&live, |reader| {
+        assert!(matches!(
+            ordinary(2, 2, &[], reader),
+            Err(EditError::Inspect(InspectError::Unsupported))
+        ));
+    });
+
+    // The same retired pointer bytes are followed when a genuine live root
+    // reaches that slot. Deleted flags at depth>0 cannot hide a foreign tail.
+    let mut reachable = page(2, &[0x4ffc, 0xcff8]);
+    reachable[4092..].copy_from_slice(&[1, 2, 0, 0]);
+    reachable[4088..4092].copy_from_slice(&[0xff; 4]);
+    with_reader(&reachable, |reader| {
+        assert!(matches!(
+            ordinary(2, 2, &[2], reader),
+            Err(EditError::Inspect(InspectError::Malformed))
+        ));
+    });
+    for target in [
+        [0, 2, 0, 0], // Live self-cycle.
+        [7, 2, 0, 0], // Missing slot on an owned page.
+        [0, 3, 0, 0], // Outside actual file geometry.
+    ] {
+        live[4092..].copy_from_slice(&target);
+        with_reader(&live, |reader| {
+            assert!(matches!(
+                ordinary(2, 2, &[2], reader),
+                Err(EditError::Inspect(InspectError::Malformed))
+            ));
+        });
+    }
 }
