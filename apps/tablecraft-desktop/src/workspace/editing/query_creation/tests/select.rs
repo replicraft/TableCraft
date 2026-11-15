@@ -541,3 +541,5 @@ fn changed_physical_source_retains_real_select_failure_custody_until_release_and
     assert_eq!(fs::read(&path).unwrap(), foreign);
     assert!(!journal_path(&path).exists());
 }
+
+mod unicode;
