@@ -229,6 +229,16 @@ or counts, scan records or grant execution readiness. Those checks and operation
 budgets stay at their existing boundaries. The binder uses this same resolver;
 application prompts must not maintain another Access type-alias table.
 
+`resolve_parameter_declaration` also retains a backend-neutral declaration family
+alongside that same carrier. Binary and LongBinary stay distinct even though
+both bind Binary values. Exact Text/Decimal constraints remain in the returned
+descriptor. A family does not grant native persistence support: each backend
+must qualify its own encoding. Carrier-only aliases return no qualified family;
+callers must not infer declaration equivalence from matching value carriers.
+The existing resolver and binder use this shared owner without changing accepted
+inputs, coercion or parameter prompting. Column-DDL synonym rules do not imply
+parameter-context applicability.
+
 [DECIMAL(p,s)/NUMERIC(p,s) parameters](DECIMAL_PARAMETERS.md) use checked precision
 1–28 and exact retained scale 0–precision. Bare Decimal keeps its existing
 unconstrained carrier boundary. Other unsupported type arguments fail rather
