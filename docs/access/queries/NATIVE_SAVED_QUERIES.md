@@ -72,6 +72,22 @@ Raw fragment inspection remains available for unsupported definitions. The
 records the actual primary-reference reconstruction and adapter regressions,
 separately from historical SELECT records and Windows/Access execution.
 
+## Explicit SQL View inspection
+
+The adapter's `NativeSource::inspect_saved_query` positively selects retrieval
+(SELECT/UNION/crosstab) or UPDATE reconstruction from the actual catalog family.
+`SavedQueryInspection` retains the distinct `SavedRead` or `SavedUpdate` owner,
+its scoped identity and original fragments. UPDATE uses Type4/catalog family0x30,
+Flags absent/zero, ordered Name2 assignment targets, parameters, source/join
+records and optional WHERE. Unknown modifiers/roles refuse; target/RHS names
+remain unbound even when they mention a table absent from the stored source list.
+
+SQL inspection shares cumulative native budgets and cancellation and never reads
+user records, executes actions or grants native Save eligibility. Existing
+`read_saved_query`, named relation sources, `query saved` and saved Run remain
+retrieval-only. Native UPDATE creation/replacement and broader profiles remain
+separate persistence work.
+
 ## CLI
 
 ```sh

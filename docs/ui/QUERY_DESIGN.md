@@ -35,7 +35,12 @@ unsupported: executing a row action does not persist its query definition.
 See [saved-query editing](../application/SAVED_QUERY_EDITING.md) for current native
 source/serializer restrictions and the source-pinned GUI lifecycle record.
 Native saved-SQL review diagnostics are visible in Design and Results as well as
-SQL View, without changing that writer's alias/model eligibility. Created queries
+SQL View, without changing that writer's alias/model eligibility. The Navigation
+Pane query context menu also opens stored SQL directly, including qualified inert
+UPDATE text, without a preliminary retrieval inspection. UPDATE text is read-only:
+this entry neither runs the action nor grants Save eligibility. Existing SQL drafts
+retain their text/epoch; a ready Design-owned view uses the existing checked
+Build→SQL route from the same menu. Unresolved input still refuses. Created queries
 obtain ordinary edit eligibility from real Runtime inspection. Its canonical stored
 comparison text never replaces authored SQL, advances its epoch or changes Design.
 

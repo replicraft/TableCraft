@@ -202,6 +202,17 @@ observed result from these images.
 
 ## Object navigation and tab behavior references
 
+The saved-query context menu's explicit SQL View addition reuses the existing
+menu styling and translated label. No corresponding retained Access query-context
+capture was identified in the reference catalog or named-context image search;
+its placement below the existing Open command is an adaptation, with no visual
+or Windows interaction qualification. The retained city-dob query-grid image was
+reopened (406 × 271); it does not supply context-menu placement evidence. The
+authored acceptance cases target headless interactions in the normal full-Ribbon
+host at 1000 × 760; execution is pending, separate from offscreen rendering or
+native Access evidence.
+
+
 Microsoft's [Access user-interface guide](https://support.microsoft.com/en-us/access/guide-to-the-access-user-interface)
 distinguishes selecting a Navigation Pane object from opening it by double-click,
 Enter or context-menu Open. The [Navigation Pane

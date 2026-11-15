@@ -2498,6 +2498,16 @@ the final Return frames distinguish Hide details from closing Options.
 
 ## Guarded saved-query SQL edits
 
+`InspectQuerySqlDraft` also presents qualified native saved UPDATE definitions
+through the distinct inert inspection owner. Actual metadata chooses the body
+family before reconstruction; document revision and scoped object ID/name must
+match. The common paid SQL formatter renders declarations and ordered assignments.
+UPDATE returns `Unavailable` edit eligibility and skips native write qualification;
+inspection never samples the clock or acquires a row-action/save capability.
+Saved Run and the SELECT semantic restoration observation remain retrieval-only.
+
+
+
 The [saved-query editing contract](SAVED_QUERY_EDITING.md) defines complete SQL
 review, consuming save/status ownership, semantic no-op witness reads and atomic
 new-revision publication retaining other active/parked drafts. Query facts remain
