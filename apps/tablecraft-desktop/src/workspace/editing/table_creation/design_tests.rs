@@ -144,3 +144,5 @@ fn incompatible_yes_no_input_survives_design_and_schema_save_without_becoming_fa
         Some("maybe")
     );
 }
+
+mod insertion;
