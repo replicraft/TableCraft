@@ -16,7 +16,9 @@ pub use model::{
     DesignJoinKind, DesignSort, DesignSource, DesignTableMetadata, DesignTotal, QueryDesignDraft,
 };
 
-pub use parameters::{parse_parameters, render_parameters};
+pub use parameters::{
+    parameter_from_cells, parameter_text_bytes, parse_parameters, render_parameters,
+};
 pub use predicate::{
     parse_return_values, parse_select_predicate, render_select_predicate, return_values,
     set_unique_records, set_unique_values, unique_records, unique_values, with_return_values,

@@ -22,6 +22,8 @@ impl ParseLimits {
     pub const MAX_TOKENS: usize = 1024;
     /// Hard ceiling on parenthesis/owned-expression nesting.
     pub const MAX_DEPTH: usize = 32;
+    /// Existing hard ceiling on explicit PARAMETERS declarations.
+    pub const MAX_PARAMETERS: usize = 255;
 }
 impl Default for ParseLimits {
     fn default() -> Self {

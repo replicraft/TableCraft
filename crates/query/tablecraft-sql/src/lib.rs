@@ -21,8 +21,9 @@ pub mod select;
 
 pub use parser::{
     ParseError, ParseErrorKind, ParseLimits, ParsedQuery, ParsedSelect, SourceLocation,
-    parse_expression, parse_expression_strict, parse_field_rule, parse_qbe_field_prefix,
-    parse_query, parse_select, parse_select_predicate_strict, qbe_identifier_is_bare,
+    parse_expression, parse_expression_strict, parse_field_rule, parse_parameter_type_strict,
+    parse_qbe_field_prefix, parse_query, parse_select, parse_select_predicate_strict,
+    qbe_identifier_is_bare,
 };
 
 #[cfg(test)]

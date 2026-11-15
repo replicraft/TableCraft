@@ -9,6 +9,7 @@ mod calls;
 mod data_type;
 mod default_word;
 mod definition;
+mod parameter_type;
 pub(crate) use default_word::parse as parse_default_word;
 mod diagnostic;
 mod expression;
@@ -29,6 +30,7 @@ mod tests;
 
 pub use diagnostic::{ParseError, ParseErrorKind, SourceLocation};
 pub use limits::ParseLimits;
+pub use parameter_type::parse_parameter_type_strict;
 pub use predicate::parse_select_predicate_strict;
 pub use qbe::{parse_qbe_field_prefix, qbe_identifier_is_bare};
 pub use scalar::{parse_expression, parse_expression_strict, parse_field_rule};

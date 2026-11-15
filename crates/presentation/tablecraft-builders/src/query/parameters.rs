@@ -2,9 +2,9 @@
 use super::{MAX_DESIGN_TEXT_BYTES, QueryDesignError};
 use std::fmt::Write;
 use tablecraft_sql::{
-    ParseLimits, parse_query,
+    ParseLimits, parse_expression_strict, parse_parameter_type_strict, parse_query,
     query::{Parameter, Query},
-    select::{Expression, Projection, Select},
+    select::{Expression, Name, Projection, Select},
 };
 
 fn statement() -> Query {
@@ -76,4 +76,61 @@ pub fn render_parameters(parameters: &[Parameter]) -> Result<String, QueryDesign
         return Err(QueryDesignError::Unsupported);
     }
     Ok(text)
+}
+
+/// Decode one declaration-editor row using the actual SQL Name and type owners.
+/// Literal prompt contents are quoted by Name; copied bracketed names are parsed
+/// as one exact unqualified identifier. This does not inspect or execute a query.
+///
+/// # Errors
+/// Rejects empty or incomplete names, invalid type syntax and editor limits.
+pub fn parameter_from_cells(name: &str, data_type: &str) -> Result<Parameter, QueryDesignError> {
+    if name
+        .len()
+        .checked_add(data_type.len())
+        .is_none_or(|bytes| bytes > MAX_DESIGN_TEXT_BYTES)
+    {
+        return Err(QueryDesignError::Limit);
+    }
+    let limits = ParseLimits::default();
+    let name = if name.trim_start().starts_with('[') {
+        match parse_expression_strict(name, limits)? {
+            Expression::Field(field) if field.qualifier.is_none() => field.name,
+            _ => return Err(QueryDesignError::InvalidReference),
+        }
+    } else {
+        Name::from_contents(name, limits)?
+    };
+    Ok(Parameter {
+        name,
+        data_type: parse_parameter_type_strict(data_type, limits)?,
+    })
+}
+
+/// Count exact editable parameter payloads without declaration punctuation.
+///
+/// # Errors
+/// Rejects checked arithmetic overflow or the shared design text ceiling.
+pub fn parameter_text_bytes(parameters: &[Parameter]) -> Result<usize, QueryDesignError> {
+    if parameters.len() > ParseLimits::MAX_PARAMETERS {
+        return Err(QueryDesignError::Limit);
+    }
+    let mut bytes = 0_usize;
+    let mut charge = |text: &str| -> Result<(), QueryDesignError> {
+        bytes = bytes
+            .checked_add(text.len())
+            .ok_or(QueryDesignError::Limit)?;
+        if bytes > MAX_DESIGN_TEXT_BYTES {
+            return Err(QueryDesignError::Limit);
+        }
+        Ok(())
+    };
+    for parameter in parameters {
+        charge(parameter.name.as_str())?;
+        charge(&parameter.data_type.name)?;
+        for argument in &parameter.data_type.arguments {
+            charge(&argument.to_string())?;
+        }
+    }
+    Ok(bytes)
 }

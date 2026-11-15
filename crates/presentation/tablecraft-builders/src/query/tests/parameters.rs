@@ -2,7 +2,7 @@
 use super::{draft, metadata};
 use crate::query::{
     DesignExpression, MAX_DESIGN_TEXT_BYTES, QueryDesignError, build, build_ast, draft_text_bytes,
-    import, parse_parameters, render_parameters,
+    import, parameter_from_cells, parse_parameters, render_parameters,
 };
 
 use tablecraft_sql::{ParseErrorKind, ParseLimits, parse_expression_strict};
@@ -84,4 +84,34 @@ fn a_wildcard_does_not_hide_the_operand_of_an_imported_filter_or_sort() {
             .iter()
             .any(|column| !column.show && !column.criteria.is_empty())
     );
+}
+
+#[test]
+fn declaration_cells_preserve_literal_prompt_names_aliases_and_constraints_without_sql_injection() {
+    for input in ["minimum value", "[minimum value]"] {
+        let parameter = parameter_from_cells(input, "INTEGER").unwrap();
+        assert_eq!(parameter.name.as_str(), "minimum value");
+        assert_eq!(parameter.data_type.name, "INTEGER");
+    }
+    let parameter = parameter_from_cells("Changed name", "TEXT(20)").unwrap();
+    assert_eq!(parameter.data_type.arguments, [20]);
+    let text = render_parameters(&[parameter]).unwrap();
+    assert_eq!(text, "PARAMETERS [Changed name] TEXT(20);");
+    let literal = "P]; DELETE FROM Customers; --";
+    let parameter = parameter_from_cells(literal, "LONG").unwrap();
+    let text = render_parameters(&[parameter]).unwrap();
+    assert_eq!(parse_parameters(&text).unwrap()[0].name.as_str(), literal);
+    for (name, data_type) in [
+        ("[unfinished", "LONG"),
+        ("[Customers].[ID]", "LONG"),
+        ("[P] + 1", "LONG"),
+        ("P", "LONG; SELECT 1; --"),
+        ("P", "LONG, Other VALUE"),
+    ] {
+        assert!(parameter_from_cells(name, data_type).is_err());
+    }
+    let unicode = "新".repeat(255);
+    let parameter = parameter_from_cells(&unicode, "LONG").unwrap();
+    assert_eq!(parameter.name.as_str().len(), 765);
+    assert_eq!(parameter.name.as_str(), unicode);
 }

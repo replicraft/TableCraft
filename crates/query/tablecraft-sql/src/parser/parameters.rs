@@ -1,8 +1,7 @@
-use super::{ParseError, expression::expect_token, reference_names};
+use super::{ParseError, ParseLimits, expression::expect_token, reference_names};
 use crate::query::Parameter;
 use sqlparser::{parser::Parser, tokenizer::Token};
 
-const MAX_DECLARED_PARAMETERS: usize = 255;
 pub(super) fn parse(p: &mut Parser<'_>) -> Result<Vec<Parameter>, ParseError> {
     if !super::expression::word(p, "PARAMETERS") {
         return Ok(Vec::new());
@@ -17,7 +16,7 @@ pub(super) fn list(p: &mut Parser<'_>) -> Result<Vec<Parameter>, ParseError> {
         let name = reference_names::read(p)?;
         let data_type = super::data_type::parse(p, false)?;
         parameters.push(Parameter { name, data_type });
-        if parameters.len() > MAX_DECLARED_PARAMETERS {
+        if parameters.len() > ParseLimits::MAX_PARAMETERS {
             return Err(ParseError::at(
                 p,
                 super::ParseErrorKind::Limit,
