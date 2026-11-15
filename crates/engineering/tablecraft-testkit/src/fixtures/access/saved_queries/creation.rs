@@ -2,6 +2,7 @@
 pub mod initialization;
 pub mod local_select;
 pub mod local_tables;
+pub mod replacement;
 pub mod select;
 use super::{Fragment, QUERY_ID, fragment_records};
 use crate::fixtures::access::{
