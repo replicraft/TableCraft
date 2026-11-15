@@ -178,6 +178,14 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
                                                             }
                                                         })
                                                         .response;
+                                                let label =
+                                                    format!("{} {}", tr(ui, "qbe-sort"), index + 1);
+                                                ui.ctx().accesskit_node_builder(
+                                                    response.id,
+                                                    |node| {
+                                                        node.set_label(label);
+                                                    },
+                                                );
                                                 focus::register(
                                                     ui,
                                                     Pane::QueryGrid,

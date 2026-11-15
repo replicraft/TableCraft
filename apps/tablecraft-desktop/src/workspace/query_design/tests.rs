@@ -181,9 +181,7 @@ fn sql_import_loads_source_fields_and_real_qbe_edits_run_through_the_existing_qu
         .click_accesskit();
     harness.run_steps(2);
     harness
-        .get_all_by_role(Role::ComboBox)
-        .find(|node| !node.accesskit_node().is_disabled())
-        .unwrap()
+        .get_by_role_and_label(Role::ComboBox, "Sort: 1")
         .click_accesskit();
     harness.run_steps(2);
     harness.get_by_label("Descending").click_accesskit();
