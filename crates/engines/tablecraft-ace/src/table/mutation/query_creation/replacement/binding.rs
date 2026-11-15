@@ -1,13 +1,17 @@
 //! Actual existing Type-5/local-SELECT target and fixed catalog modification span.
 use super::super::{local_source, source::CheckedStorage};
 use crate::{
-    NativeImage, QueryAttribute, QueryCreationError, TableSchema,
+    NativeImage, QueryAttribute, QueryCreationError, SavedQueryRow, SelectQueryParameterType,
+    TableSchema,
     format::{
-        data_type::DATE_TIME_BYTES,
+        data_type::{DATE_TIME_BYTES, SHORT_TEXT},
         row::{COLUMN_COUNT_BYTES, MASK_BITS},
     },
     header::check,
-    queries::select_flags::{DISTINCT, DISTINCT_ROW, PERCENT, TOP},
+    queries::{
+        creation::kind::QueryFamily,
+        select_flags::{DISTINCT, DISTINCT_ROW, PERCENT, TOP},
+    },
     read_saved_query_definition,
     table::record_layout,
 };
@@ -17,19 +21,48 @@ use tablecraft_core::limits::{Resource, ResourceBudget};
 const FRAGMENT_ROLE_SLOTS: usize = QueryAttribute::OrderBy.code() as usize + 1;
 const QUERY_TYPE: i16 = 5;
 const SELECT_TYPE: i16 = 1;
+const UPDATE_TYPE: i16 = 4;
 const STAR: i16 = 1;
 const SUPPORTED_FLAGS: i16 = STAR | DISTINCT | DISTINCT_ROW | TOP | PERCENT;
+
+#[derive(Clone, Copy)]
+enum Profile {
+    Select,
+    Definition,
+}
 
 pub(super) struct Target {
     pub native_id: i32,
     pub catalog_slot: usize,
     pub fragments: usize,
+    pub family: QueryFamily,
 }
 
 pub(super) fn capture(
     image: &NativeImage,
     storage: &CheckedStorage,
     name: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Target, QueryCreationError> {
+    capture_with_profile(image, storage, name, Profile::Select, budget, cancelled)
+}
+
+pub(super) fn capture_definition(
+    image: &NativeImage,
+    storage: &CheckedStorage,
+    name: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Target, QueryCreationError> {
+    capture_with_profile(image, storage, name, Profile::Definition, budget, cancelled)
+}
+
+fn capture_with_profile(
+    image: &NativeImage,
+    storage: &CheckedStorage,
+    name: &str,
+    profile: Profile,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Target, QueryCreationError> {
@@ -46,13 +79,19 @@ pub(super) fn capture(
         saved.object().name().as_str().len().max(name.len()) as u64,
     )?;
     if origin.type_code() != QUERY_TYPE
-        || origin.flags() != 0
+        || (matches!(profile, Profile::Select) && origin.flags() != 0)
+        || (matches!(profile, Profile::Definition) && !QueryFamily::Update.protects(origin.flags()))
         || origin.is_system()
         || origin.parent_id() != storage.parent
         || origin.page() != storage.catalog_page
     {
         return Err(QueryCreationError::Source);
     }
+    let family = if origin.flags() == u32::from(QueryFamily::Update.catalog_flags()) {
+        QueryFamily::Update
+    } else {
+        QueryFamily::Select
+    };
     let mut kinds = [0_usize; FRAGMENT_ROLE_SLOTS];
     let mut start = 0;
     let mut end = 0;
@@ -61,8 +100,18 @@ pub(super) fn capture(
     for row in saved.rows() {
         check(budget, cancelled)?;
         match row.attribute() {
-            Some(QueryAttribute::Start) => start += 1,
-            Some(QueryAttribute::End) => end += 1,
+            Some(QueryAttribute::Start) => {
+                if family == QueryFamily::Update && (!no_payload(row) || !zero_flag(row)) {
+                    return Err(QueryCreationError::Source);
+                }
+                start += 1;
+            }
+            Some(QueryAttribute::End) => {
+                if family == QueryFamily::Update && (!no_payload(row) || !zero_flag(row)) {
+                    return Err(QueryCreationError::Source);
+                }
+                end += 1;
+            }
             Some(
                 attribute @ (QueryAttribute::Type
                 | QueryAttribute::Parameter
@@ -75,25 +124,76 @@ pub(super) fn capture(
                 | QueryAttribute::OrderBy),
             ) => {
                 kinds[usize::from(attribute.code())] += 1;
+                if family == QueryFamily::Update
+                    && matches!(
+                        attribute,
+                        QueryAttribute::GroupBy | QueryAttribute::Having | QueryAttribute::OrderBy
+                    )
+                {
+                    return Err(QueryCreationError::Source);
+                }
                 match attribute {
-                    QueryAttribute::Type if row.flag() != Some(SELECT_TYPE) => {
+                    QueryAttribute::Type
+                        if row.flag()
+                            != Some(if family == QueryFamily::Select {
+                                SELECT_TYPE
+                            } else {
+                                UPDATE_TYPE
+                            })
+                            || (family == QueryFamily::Update && !no_payload(row)) =>
+                    {
                         return Err(QueryCreationError::Source);
                     }
                     QueryAttribute::Flags
-                        if row.flag().is_none_or(|flags| flags & !SUPPORTED_FLAGS != 0) =>
+                        if (family == QueryFamily::Select
+                            && row.flag().is_none_or(|flags| flags & !SUPPORTED_FLAGS != 0))
+                            || (family == QueryFamily::Update
+                                && (!zero_flag(row) || !no_payload(row))) =>
                     {
                         return Err(QueryCreationError::Source);
                     }
                     QueryAttribute::Table => {
                         if row.expression().is_some()
-                            || row.flag().is_some()
+                            || (family == QueryFamily::Select && row.flag().is_some())
+                            || (family == QueryFamily::Update && !zero_flag(row))
                             || row.extra().is_some()
                         {
                             return Err(QueryCreationError::Source);
                         }
                         table = row.name1();
                     }
-                    QueryAttribute::Column => columns += 1,
+                    QueryAttribute::Column => {
+                        if family == QueryFamily::Update
+                            && (!zero_flag(row)
+                                || row.extra().is_some()
+                                || row.name1().is_some()
+                                || row.name2().is_none_or(str::is_empty)
+                                || row.expression().is_none_or(str::is_empty))
+                        {
+                            return Err(QueryCreationError::Source);
+                        }
+                        columns += 1;
+                    }
+                    QueryAttribute::Where if family == QueryFamily::Update => {
+                        if !zero_flag(row)
+                            || row.extra().is_some()
+                            || row.name1().is_some()
+                            || row.name2().is_some()
+                            || row.expression().is_none_or(str::is_empty)
+                        {
+                            return Err(QueryCreationError::Source);
+                        }
+                    }
+                    QueryAttribute::Parameter if matches!(profile, Profile::Definition) => {
+                        if row.expression().is_some()
+                            || row.name2().is_some()
+                            || row.name1().is_none_or(str::is_empty)
+                            || row.flag().is_none()
+                        {
+                            return Err(QueryCreationError::Source);
+                        }
+                        parameter(row)?;
+                    }
                     _ => {}
                 }
             }
@@ -125,6 +225,7 @@ pub(super) fn capture(
         native_id: origin.native_id(),
         catalog_slot: usize::from(origin.slot()),
         fragments: saved.rows().len(),
+        family,
     })
 }
 
@@ -163,4 +264,53 @@ pub(super) fn update_span(
         return Err(QueryCreationError::Source);
     }
     Ok((start..end, mask, 1 << (field.number() % MASK_BITS)))
+}
+
+fn no_payload(row: &SavedQueryRow) -> bool {
+    row.expression().is_none()
+        && row.name1().is_none()
+        && row.name2().is_none()
+        && row.extra().is_none()
+}
+
+fn zero_flag(row: &SavedQueryRow) -> bool {
+    row.flag().is_none_or(|value| value == 0)
+}
+
+pub(super) fn flags_span(
+    schema: &TableSchema,
+    row: &[u8],
+    budget: &mut ResourceBudget,
+) -> Result<Range<usize>, QueryCreationError> {
+    let frame = record_layout::parse(row, schema, budget)?;
+    let field = schema
+        .columns()
+        .iter()
+        .find(|column| column.name() == "Flags")
+        .ok_or(QueryCreationError::Source)?;
+    let start = COLUMN_COUNT_BYTES + field.field.offset;
+    let end = start
+        .checked_add(size_of::<i32>())
+        .ok_or(QueryCreationError::Source)?;
+    if end > frame.data_end {
+        return Err(QueryCreationError::Source);
+    }
+    Ok(start..end)
+}
+
+fn parameter(row: &SavedQueryRow) -> Result<(), QueryCreationError> {
+    let tag = row.flag().ok_or(QueryCreationError::Source)?;
+    // Native stored TEXT accepts an absent or zero length as unspecified.
+    // Other families have no Extra payload; a positive TEXT length is retained.
+    let length = match (tag, row.extra()) {
+        (tag, None | Some(0)) if tag == i16::from(SHORT_TEXT) => None,
+        (tag, Some(length)) if tag == i16::from(SHORT_TEXT) && length > 0 => {
+            Some(u32::try_from(length).map_err(|_| QueryCreationError::Source)?)
+        }
+        (_, None) => None,
+        _ => return Err(QueryCreationError::Source),
+    };
+    let tag = u16::try_from(tag).map_err(|_| QueryCreationError::Source)?;
+    SelectQueryParameterType::from_native_tag(tag, length).ok_or(QueryCreationError::Source)?;
+    Ok(())
 }

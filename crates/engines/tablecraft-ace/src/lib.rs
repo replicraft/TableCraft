@@ -559,7 +559,9 @@ pub use transaction::{
 
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use queries::{
-    NativeSelectQueryReplacementCandidate, QueryReplacementError, SelectQueryReplacementDefinition,
+    NativeQueryDefinitionReplacementCandidate, NativeSelectQueryReplacementCandidate,
+    QueryDefinitionReplacementBody, QueryDefinitionReplacementDefinition,
+    QueryDefinitionReplacementError, QueryReplacementError, SelectQueryReplacementDefinition,
 };
 
 #[cfg(all(feature = "journal", feature = "ace16-create"))]

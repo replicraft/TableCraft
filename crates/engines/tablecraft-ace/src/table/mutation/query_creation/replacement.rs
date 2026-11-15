@@ -1,5 +1,7 @@
 //! Closed existing-query replacement below complete system storage qualification.
 mod binding;
+mod body;
+pub(crate) mod definition;
 mod page;
 mod proof;
 
@@ -61,7 +63,10 @@ pub(crate) fn build(
         image,
         &storage,
         &target,
-        definition,
+        page::CatalogUpdate {
+            captured_at: definition.captured_update(),
+            family: None,
+        },
         page::Payloads {
             fragments: &fragments,
             memo: &memo,

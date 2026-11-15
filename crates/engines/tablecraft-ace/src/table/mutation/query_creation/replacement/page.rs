@@ -2,7 +2,7 @@
 use super::super::{append, memo::Memo, source::CheckedStorage};
 use super::{binding, binding::Target};
 use crate::{
-    InspectError, NativeImage, QueryCreationError, SelectQueryReplacementDefinition,
+    InspectError, NativeImage, QueryCreationError,
     format::{
         data_append::Page,
         layout::RECORD_COUNT_OFFSET,
@@ -10,10 +10,19 @@ use crate::{
         row::{MAX_SLOTS, ROW_COUNT_OFFSET, SLOT_BYTES, slot_offset},
     },
     header::check,
+    queries::creation::kind::QueryFamily,
 };
-use tablecraft_core::limits::{Resource, ResourceBudget};
+use tablecraft_core::{
+    limits::{Resource, ResourceBudget},
+    values::LegacyDateTime,
+};
 
 const FREE_BYTES_OFFSET: usize = size_of::<u16>();
+
+pub(super) struct CatalogUpdate {
+    pub captured_at: LegacyDateTime,
+    pub family: Option<QueryFamily>,
+}
 
 pub(super) struct Payloads<'a, 'image> {
     pub fragments: &'a [Vec<u8>],
@@ -24,7 +33,7 @@ pub(super) fn build(
     image: &NativeImage,
     storage: &CheckedStorage,
     target: &Target,
-    definition: &SelectQueryReplacementDefinition,
+    update: CatalogUpdate,
     payloads: Payloads<'_, '_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
@@ -129,8 +138,12 @@ pub(super) fn build(
         .ok_or(QueryCreationError::Source)?;
     let row = &mut catalog[range.start..range.end];
     let (date, mask, bit) = binding::update_span(&storage.catalog, row, budget)?;
-    row[date].copy_from_slice(&definition.captured_update().to_bits().to_le_bytes());
+    row[date].copy_from_slice(&update.captured_at.to_bits().to_le_bytes());
     row[mask] |= bit;
+    if let Some(family) = update.family {
+        let flags = binding::flags_span(&storage.catalog, row, budget)?;
+        row[flags].copy_from_slice(&u32::from(family.catalog_flags()).to_le_bytes());
+    }
     check(budget, cancelled)?;
     Ok(after)
 }

@@ -1,11 +1,9 @@
 //! Fresh target/source census, decoded role proof and complete literal complement.
 use super::super::memo::proof::MemoProof;
-use super::super::{
-    append, local_source, proof::verify_record, select::proof::expected_at, source,
-};
-use super::binding;
+use super::super::{append, local_source, proof::verify_record, source};
+use super::{binding, body::Body};
 use crate::{
-    NativeImage, NativeSelectQueryProjection, QueryCreationError, SelectQueryReplacementDefinition,
+    NativeImage, QueryCreationError, SelectQueryReplacementDefinition,
     format::{
         data_append::Page,
         layout::RECORD_COUNT_OFFSET,
@@ -13,6 +11,7 @@ use crate::{
         row::{ROW_COUNT_OFFSET, SLOT_BYTES, slot_offset},
     },
     header::check,
+    queries::creation::kind::QueryFamily,
     queries::creation::source_identity::QuerySourceIdentity,
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
@@ -27,11 +26,87 @@ pub(super) fn verify(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
-    let old = source::capture_after(before, budget, cancelled)?;
-    let new = source::capture_after(after, budget, cancelled)?;
-    let original = binding::capture(before, &old, definition.name(), budget, cancelled)?;
-    let final_target = binding::capture(after, &new, definition.name(), budget, cancelled)?;
-    let declaration = definition.declaration();
+    verify_body(
+        before,
+        after,
+        Body::Select(definition.declaration()),
+        submitted,
+        Profile::Select,
+        budget,
+        cancelled,
+    )
+}
+
+pub(super) fn verify_definition(
+    before: &NativeImage,
+    after: &NativeImage,
+    body: Body<'_>,
+    submitted: &QuerySourceIdentity,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    verify_body(
+        before,
+        after,
+        body,
+        submitted,
+        Profile::Definition,
+        budget,
+        cancelled,
+    )
+}
+
+#[derive(Clone, Copy)]
+enum Profile {
+    Select,
+    Definition,
+}
+
+impl Profile {
+    fn storage(
+        self,
+        image: &NativeImage,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<source::CheckedStorage, QueryCreationError> {
+        match self {
+            Self::Select => source::capture_after(image, budget, cancelled),
+            Self::Definition => {
+                source::capture_after_for_family(image, QueryFamily::Update, budget, cancelled)
+            }
+        }
+    }
+
+    fn target(
+        self,
+        image: &NativeImage,
+        storage: &source::CheckedStorage,
+        name: &str,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<binding::Target, QueryCreationError> {
+        match self {
+            Self::Select => binding::capture(image, storage, name, budget, cancelled),
+            Self::Definition => {
+                binding::capture_definition(image, storage, name, budget, cancelled)
+            }
+        }
+    }
+}
+
+fn verify_body(
+    before: &NativeImage,
+    after: &NativeImage,
+    body: Body<'_>,
+    submitted: &QuerySourceIdentity,
+    profile: Profile,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    let old = profile.storage(before, budget, cancelled)?;
+    let new = profile.storage(after, budget, cancelled)?;
+    let original = profile.target(before, &old, body.name(), budget, cancelled)?;
+    let final_target = profile.target(after, &new, body.name(), budget, cancelled)?;
     let mut memo = MemoProof::new(before, after, &old.queries);
     if old.parent != new.parent
         || old.catalog_page != new.catalog_page
@@ -41,22 +116,13 @@ pub(super) fn verify(
         || old.catalog.declared_rows() != new.catalog.declared_rows()
         || original.native_id != final_target.native_id
         || original.catalog_slot != final_target.catalog_slot
-        || Some(final_target.fragments) != declaration.fragment_count()
+        || final_target.family != body.family()
+        || final_target.fragments != body.fragment_count()?
     {
         return Err(QueryCreationError::Preservation);
     }
     for image in [before, after] {
-        let observed = local_source::capture(
-            image,
-            declaration.table(),
-            local_source::ProjectionPolicy::StoredMetadata,
-            declaration
-                .projections()
-                .iter()
-                .map(NativeSelectQueryProjection::source),
-            budget,
-            cancelled,
-        )?;
+        let observed = body.capture_source(image, budget, cancelled)?;
         local_source::equal(submitted, &observed, budget, cancelled)?;
     }
     let old_page = append::page(before.as_bytes(), old.query_page)?;
@@ -89,7 +155,7 @@ pub(super) fn verify(
                         after,
                         &new.queries,
                         &new_page[fresh.start..fresh.end],
-                        expected_at(declaration, original.native_id, ordinal, budget, cancelled)?,
+                        body.expected_at(original.native_id, ordinal, budget, cancelled)?,
                         Some(&mut memo),
                         budget,
                         cancelled,
@@ -155,6 +221,18 @@ pub(super) fn verify(
         &old_catalog[target_row.start..target_row.end],
         budget,
     )?;
+    let flags = if matches!(profile, Profile::Definition) {
+        let span = binding::flags_span(
+            &old.catalog,
+            &old_catalog[target_row.start..target_row.end],
+            budget,
+        )?;
+        let base = old.catalog_page as usize * PAGE_BYTES + target_row.start;
+        Some(base + span.start..base + span.end)
+    } else {
+        None
+    };
+    let flags_bytes = u32::from(body.family().catalog_flags()).to_le_bytes();
     let date_start = old.catalog_page as usize * PAGE_BYTES + target_row.start + date.start;
     let date_end = old.catalog_page as usize * PAGE_BYTES + target_row.start + date.end;
     let mask = old.catalog_page as usize * PAGE_BYTES + target_row.start + mask;
@@ -162,7 +240,7 @@ pub(super) fn verify(
     let query_end = query_start + PAGE_BYTES;
     let count_start = old.queries.definition_page() as usize * PAGE_BYTES + RECORD_COUNT_OFFSET;
     let count_end = count_start + size_of::<u32>();
-    let date_bytes = definition.captured_update().to_bits().to_le_bytes();
+    let date_bytes = body.captured_update().to_bits().to_le_bytes();
     let count_bytes = u32::try_from(count)
         .map_err(|_| QueryCreationError::Preservation)?
         .to_le_bytes();
@@ -177,6 +255,8 @@ pub(super) fn verify(
             date_bytes[offset - date_start]
         } else if offset == mask {
             original | bit
+        } else if let Some(span) = flags.as_ref().filter(|span| span.contains(&offset)) {
+            flags_bytes[offset - span.start]
         } else if (count_start..count_end).contains(&offset) {
             count_bytes[offset - count_start]
         } else {
@@ -191,3 +271,6 @@ pub(super) fn verify(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod definition_tests;
