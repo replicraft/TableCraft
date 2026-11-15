@@ -1,5 +1,6 @@
 //! Actual candidate construction compared with complete independent native images.
 mod boundaries;
+mod memo;
 mod parameters;
 
 use crate::{
