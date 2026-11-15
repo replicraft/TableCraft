@@ -88,7 +88,7 @@ pub(super) fn select_body(
     if projection.is_empty() {
         return Err(SavedSelectError::InvalidMetadata);
     }
-    let from = relations::read(fragments, context)?;
+    let from = relations::read(&fragments.relations, context)?;
     let external = external::read(fragments.external, !from.is_empty(), context)?;
     let selection = fragments
         .selection

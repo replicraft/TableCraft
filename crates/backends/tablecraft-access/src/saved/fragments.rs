@@ -1,3 +1,4 @@
+use super::relations::{MAX_JOIN_PARTS, MAX_SOURCES, Relations};
 use super::{SavedSelectError, context::Context, crosstab, external, parameters::MAX_DECLARATIONS};
 use tablecraft_ace::{QueryAttribute as A, SavedQueryDefinition, SavedQueryRow};
 use tablecraft_core::limits::Resource;
@@ -5,10 +6,6 @@ use tablecraft_core::limits::Resource;
 pub(super) const QUERY_FAMILY_MASK: u32 = 0xf0;
 pub(super) const SELECT_FAMILY: u32 = 0;
 const SELECT_TYPE: i16 = 1;
-pub(super) type SourceMembers = u32;
-pub(super) const MAX_SOURCES: usize = SourceMembers::BITS as usize;
-// Qualified consumer ceiling; not a universal native engine condition limit.
-pub(super) const MAX_JOIN_PARTS: usize = 16;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Profile {
@@ -23,10 +20,7 @@ pub(super) struct Fragments<'a> {
     pub pivot_group: Option<&'a SavedQueryRow>,
     pub flags: Option<&'a SavedQueryRow>,
     pub external: Option<&'a SavedQueryRow>,
-    pub tables: [Option<&'a SavedQueryRow>; MAX_SOURCES],
-    pub table_count: usize,
-    pub joins: [Option<&'a SavedQueryRow>; MAX_JOIN_PARTS],
-    pub join_count: usize,
+    pub relations: Relations<'a>,
     pub selection: Option<&'a SavedQueryRow>,
     pub having: Option<&'a SavedQueryRow>,
     pub columns: usize,
@@ -70,10 +64,7 @@ pub(super) fn validate_profile<'a>(
         pivot_group: None,
         flags: None,
         external: None,
-        tables: [None; MAX_SOURCES],
-        table_count: 0,
-        joins: [None; MAX_JOIN_PARTS],
-        join_count: 0,
+        relations: Relations::default(),
         selection: None,
         having: None,
         columns: 0,
@@ -128,19 +119,19 @@ pub(super) fn validate_profile<'a>(
                 // With Name1, Expression is an inert per-table database token;
                 // without Name1 it remains a guarded stored derived query.
                 zero_flag(row)?;
-                if result.table_count == MAX_SOURCES {
+                if result.relations.table_count == MAX_SOURCES {
                     return Err(SavedSelectError::Unsupported);
                 }
-                result.tables[result.table_count] = Some(row);
-                result.table_count += 1;
+                result.relations.tables[result.relations.table_count] = Some(row);
+                result.relations.table_count += 1;
             }
             Some(A::Join) => {
                 expression(row)?;
-                if result.join_count == MAX_JOIN_PARTS {
+                if result.relations.join_count == MAX_JOIN_PARTS {
                     return Err(SavedSelectError::SyntaxLimit);
                 }
-                result.joins[result.join_count] = Some(row);
-                result.join_count += 1;
+                result.relations.joins[result.relations.join_count] = Some(row);
+                result.relations.join_count += 1;
             }
             Some(A::Column) => {
                 if row.name2().is_some() {

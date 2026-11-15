@@ -1,6 +1,6 @@
 //! Arena construction retains endpoint orientation and innermost ON placement.
-use super::{Context, E, Source, conditions::Condition, kind};
-use crate::saved::fragments::{Fragments, SourceMembers, expression};
+use super::{Context, E, Relations, Source, SourceMembers, conditions::Condition, kind};
+use crate::saved::fragments::expression;
 use tablecraft_core::limits::Resource;
 use tablecraft_sql::select::JoinKind;
 
@@ -23,7 +23,7 @@ pub(super) struct Forest<'a> {
     pub roots: Vec<usize>,
 }
 impl<'a> Forest<'a> {
-    pub fn build(fragments: &Fragments<'a>, context: &mut Context<'_>) -> Result<Self, E> {
+    pub fn build(fragments: &Relations<'a>, context: &mut Context<'_>) -> Result<Self, E> {
         let count = fragments.table_count;
         let mut forest = Self {
             sources: context.reserve(count)?,

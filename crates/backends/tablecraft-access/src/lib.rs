@@ -32,8 +32,8 @@ pub use saved::{
     prepare_saved_query_sql_expression_edits,
 };
 pub use saved::{
-    SavedRead, SavedReadError, SavedSelect, SavedSelectError, reconstruct_saved_read,
-    reconstruct_saved_select,
+    SavedRead, SavedReadError, SavedSelect, SavedSelectError, SavedUpdate, reconstruct_saved_read,
+    reconstruct_saved_select, reconstruct_saved_update,
 };
 
 mod template;

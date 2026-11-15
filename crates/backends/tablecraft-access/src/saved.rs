@@ -19,6 +19,8 @@ mod predicate;
 mod read;
 mod relations;
 mod union;
+mod update;
+pub use update::{SavedUpdate, reconstruct_saved_update};
 
 pub use compile::reconstruct_saved_select;
 pub use error::SavedReadError;

@@ -3,10 +3,33 @@ mod conditions;
 mod forest;
 mod render;
 mod source;
-use super::{SavedSelectError as E, context::Context, fragments::Fragments};
+use super::{SavedSelectError as E, context::Context};
 use source::Source;
 use tablecraft_ace::SavedQueryRow;
 use tablecraft_sql::select::{JoinKind, TableSource};
+
+pub(super) type SourceMembers = u32;
+pub(super) const MAX_SOURCES: usize = SourceMembers::BITS as usize;
+// Qualified consumer ceiling; not a universal native engine condition limit.
+pub(super) const MAX_JOIN_PARTS: usize = 16;
+
+pub(super) struct Relations<'a> {
+    pub tables: [Option<&'a SavedQueryRow>; MAX_SOURCES],
+    pub table_count: usize,
+    pub joins: [Option<&'a SavedQueryRow>; MAX_JOIN_PARTS],
+    pub join_count: usize,
+}
+
+impl Default for Relations<'_> {
+    fn default() -> Self {
+        Self {
+            tables: [None; MAX_SOURCES],
+            table_count: 0,
+            joins: [None; MAX_JOIN_PARTS],
+            join_count: 0,
+        }
+    }
+}
 
 const INNER: i16 = 1;
 const LEFT: i16 = 2;
@@ -22,7 +45,7 @@ fn kind(row: &SavedQueryRow) -> Result<JoinKind, E> {
     }
 }
 pub(super) fn read(
-    fragments: &Fragments<'_>,
+    fragments: &Relations<'_>,
     context: &mut Context<'_>,
 ) -> Result<Vec<TableSource>, E> {
     context.check()?;
