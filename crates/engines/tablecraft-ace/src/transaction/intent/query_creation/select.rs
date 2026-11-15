@@ -1,10 +1,10 @@
 //! TCQC3 semantic originals retain typed role-scoped declaration metadata and full source.
-mod codec;
 #[cfg(feature = "ace16-create")]
 mod planning;
 mod recovery;
 
 use super::{NativeIntentError, binding};
+use crate::transaction::intent::select_original::{self, Data, Original, View};
 use crate::{
     InspectError, NativeRecoveryQualificationError, NativeSelectQueryDeclaration, header::check,
 };
@@ -127,7 +127,7 @@ impl NativeSelectQueryCreationIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Vec<u8>, SelectQueryCreationIntentError> {
-        codec::encode::encode(self, budget, cancelled)
+        select_original::encode(self, budget, cancelled).map_err(codec_error)
     }
 
     /// Complete borrowed frame validation precedes all owned name/list allocation.
@@ -138,7 +138,7 @@ impl NativeSelectQueryCreationIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, SelectQueryCreationIntentError> {
-        codec::decode::decode(bytes, budget, cancelled)
+        select_original::decode(bytes, budget, cancelled).map_err(codec_error)
     }
 
     /// Verify the complete retained BEFORE before any native reconstruction.
@@ -183,7 +183,7 @@ impl NativeSelectQueryCreationIntent {
             before_length,
             before_binding,
         };
-        codec::validate(&result, budget, cancelled)?;
+        select_original::validate(&result, budget, cancelled).map_err(codec_error)?;
         Ok((effect, result))
     }
 
@@ -239,3 +239,48 @@ impl NativeSelectQueryCreationIntent {
 
 #[cfg(test)]
 mod tests;
+
+impl Original for NativeSelectQueryCreationIntent {
+    const MAGIC: &'static [u8; 8] = b"TCQC0003";
+    const PREFIX: &'static [u8; 4] = b"TCQC";
+    const PROFILE: u16 = 3;
+
+    fn admits_query_id(id: i32) -> bool {
+        (i32::MIN + 1..0).contains(&id)
+    }
+
+    fn view(&self) -> View<'_> {
+        View {
+            declaration: &self.declaration,
+            numbers: &self.numbers,
+            native_id: self.native_id,
+            source_id: self.source_id,
+            source_definition: self.source_definition,
+            before_length: self.before_length,
+            before_binding: &self.before_binding,
+        }
+    }
+
+    fn from_data(data: Data) -> Self {
+        Self {
+            declaration: data.declaration,
+            numbers: data.numbers,
+            native_id: data.native_id,
+            source_id: data.source_id,
+            source_definition: data.source_definition,
+            before_length: data.before_length,
+            before_binding: data.before_binding,
+        }
+    }
+}
+
+fn codec_error(error: select_original::Error) -> SelectQueryCreationIntentError {
+    match error {
+        select_original::Error::Inspect(error) => SelectQueryCreationIntentError::Inspect(error),
+        select_original::Error::Binding(error) => SelectQueryCreationIntentError::Binding(error),
+        select_original::Error::InvalidRecord => SelectQueryCreationIntentError::InvalidRecord,
+        select_original::Error::UnsupportedVersion => {
+            SelectQueryCreationIntentError::UnsupportedVersion
+        }
+    }
+}

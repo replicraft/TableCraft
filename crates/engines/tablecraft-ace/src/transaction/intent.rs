@@ -286,3 +286,13 @@ pub use query_creation::{
     NativeSelectQueryCreationIntent, QualifiedNativeSelectQueryCreationRecovery,
     SelectQueryCreationIntentError,
 };
+
+mod select_original;
+
+mod query_replacement;
+#[cfg(feature = "ace16-create")]
+pub use query_replacement::RecoverableNativeSelectQueryReplacementPlan;
+pub use query_replacement::{
+    NativeSelectQueryReplacementIntent, QualifiedNativeSelectQueryReplacementRecovery,
+    SelectQueryReplacementIntentError,
+};

@@ -561,3 +561,11 @@ pub use transaction::{
 pub use queries::{
     NativeSelectQueryReplacementCandidate, QueryReplacementError, SelectQueryReplacementDefinition,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::RecoverableNativeSelectQueryReplacementPlan;
+#[cfg(feature = "journal")]
+pub use transaction::{
+    NativeSelectQueryReplacementIntent, QualifiedNativeSelectQueryReplacementRecovery,
+    SelectQueryReplacementIntentError,
+};

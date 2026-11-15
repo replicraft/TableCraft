@@ -1,5 +1,5 @@
-//! Exact TCQC3 encoding from validated immutable declaration data.
-use super::{Error, Intent, body, layout::*, validate};
+//! Shared encoding from validated nominal SELECT-original data.
+use super::{Error, Original, body, layout::*, validate};
 use crate::{
     InspectError, NativeLocalSelectProjectionKind, NativeSelectQueryProjection, header::check,
 };
@@ -13,13 +13,14 @@ struct Projection<'a> {
     alias: Option<&'a str>,
 }
 
-pub(in crate::transaction::intent::query_creation::select) fn encode(
-    intent: &Intent,
+pub(in crate::transaction::intent) fn encode<T: Original>(
+    original: &T,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, Error> {
-    validate(intent, budget, cancelled)?;
-    let declaration = &intent.declaration;
+    validate(original, budget, cancelled)?;
+    let intent = original.view();
+    let declaration = intent.declaration;
     let mut length = HEADER;
     for text in [
         Some(declaration.name()),
@@ -34,7 +35,7 @@ pub(in crate::transaction::intent::query_creation::select) fn encode(
         length = add(add(length, PARAMETER_HEADER)?, parameter.name().len())?;
     }
 
-    for (projection, number) in declaration.projections().iter().zip(&intent.numbers) {
+    for (projection, number) in declaration.projections().iter().zip(intent.numbers) {
         check(budget, cancelled)?;
         let projection = parts(projection, *number)?;
         length = add(length, PROJECTION_HEADER)?;
@@ -83,12 +84,12 @@ pub(in crate::transaction::intent::query_creation::select) fn encode(
         presence |= HAVING;
     }
 
-    bytes.extend_from_slice(MAGIC);
+    bytes.extend_from_slice(T::MAGIC);
     bytes.extend_from_slice(&total.to_le_bytes());
-    bytes.extend_from_slice(&PROFILE.to_le_bytes());
+    bytes.extend_from_slice(&T::PROFILE.to_le_bytes());
     bytes.extend_from_slice(&presence.to_le_bytes());
     bytes.extend_from_slice(&intent.before_length.to_le_bytes());
-    bytes.extend_from_slice(&intent.before_binding);
+    bytes.extend_from_slice(intent.before_binding);
     bytes.extend_from_slice(&intent.native_id.to_le_bytes());
     bytes.extend_from_slice(&intent.source_id.to_le_bytes());
     bytes.extend_from_slice(&intent.source_definition.to_le_bytes());
@@ -146,7 +147,7 @@ pub(in crate::transaction::intent::query_creation::select) fn encode(
         bytes.extend_from_slice(parameter.name().as_bytes());
     }
 
-    for (projection, number) in declaration.projections().iter().zip(&intent.numbers) {
+    for (projection, number) in declaration.projections().iter().zip(intent.numbers) {
         check(budget, cancelled)?;
         let projection = parts(projection, *number)?;
         let mut flags = 0_u8;

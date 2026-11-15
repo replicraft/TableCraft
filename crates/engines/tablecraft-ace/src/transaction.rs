@@ -360,3 +360,11 @@ pub use intent::{
     NativeSelectQueryCreationIntent, QualifiedNativeSelectQueryCreationRecovery,
     SelectQueryCreationIntentError,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use intent::RecoverableNativeSelectQueryReplacementPlan;
+#[cfg(feature = "journal")]
+pub use intent::{
+    NativeSelectQueryReplacementIntent, QualifiedNativeSelectQueryReplacementRecovery,
+    SelectQueryReplacementIntentError,
+};

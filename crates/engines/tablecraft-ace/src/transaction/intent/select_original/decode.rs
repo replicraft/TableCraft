@@ -1,5 +1,5 @@
 //! Validate every borrowed role and trailing byte before allocating owned data.
-use super::{Error, Intent, binding, body, declaration_error, identity, layout::*, read};
+use super::{Data, Error, Original, binding, body, declaration_error, identity, layout::*, read};
 use crate::{
     InspectError, LocalSelectField, NativeLocalSelectProjection, NativeSelectQueryDeclaration,
     NativeSelectQueryParameter, NativeSelectQueryProjection, NativeSelectQuerySort,
@@ -34,12 +34,12 @@ struct Frame<'a> {
     source_definition: u32,
 }
 
-pub(in crate::transaction::intent::query_creation::select) fn decode(
+pub(in crate::transaction::intent) fn decode<T: Original>(
     bytes: &[u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
-) -> Result<Intent, Error> {
-    let frame = preflight(bytes, budget, cancelled)?;
+) -> Result<T, Error> {
+    let frame = preflight::<T>(bytes, budget, cancelled)?;
     let mut parameters = vector(frame.parameters, budget, cancelled)?;
     let mut cursor = frame.parameters_at;
     for _ in 0..frame.parameters {
@@ -114,7 +114,7 @@ pub(in crate::transaction::intent::query_creation::select) fn decode(
         captured_at: frame.captured_at,
     };
     check(budget, cancelled)?;
-    Ok(Intent {
+    Ok(T::from_data(Data {
         declaration,
         numbers,
         native_id: frame.query_id,
@@ -122,10 +122,10 @@ pub(in crate::transaction::intent::query_creation::select) fn decode(
         source_definition: frame.source_definition,
         before_length: frame.before_length,
         before_binding: frame.before_binding,
-    })
+    }))
 }
 
-fn preflight<'a>(
+fn preflight<'a, T: Original>(
     bytes: &'a [u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
@@ -133,18 +133,18 @@ fn preflight<'a>(
     check(budget, cancelled)?;
     if bytes.len() < HEADER
         || u32::try_from(bytes.len()).is_err()
-        || bytes.get(..PREFIX.len()) != Some(PREFIX)
+        || bytes.get(..T::PREFIX.len()) != Some(T::PREFIX)
     {
         return Err(Error::InvalidRecord);
     }
 
-    if bytes.get(..MAGIC.len()) != Some(MAGIC) {
+    if bytes.get(..T::MAGIC.len()) != Some(T::MAGIC) {
         return Err(Error::UnsupportedVersion);
     }
     budget.charge(Resource::Steps, bytes.len() as u64)?;
     let presence = u16::from_le_bytes(read(bytes, PRESENCE)?);
     if u32::from_le_bytes(read(bytes, TOTAL)?) as usize != bytes.len()
-        || u16::from_le_bytes(read(bytes, PROFILE_AT)?) != PROFILE
+        || u16::from_le_bytes(read(bytes, PROFILE_AT)?) != T::PROFILE
         || presence & !(SOURCE_ALIAS | WHERE | HAVING) != 0
         || u16::from_le_bytes(read(bytes, RESERVED)?) != 0
         || u16::from_le_bytes(read(bytes, TAIL_RESERVED)?) != 0
@@ -156,7 +156,7 @@ fn preflight<'a>(
     let query_id = i32::from_le_bytes(read(bytes, QUERY_ID)?);
     let source_id = i32::from_le_bytes(read(bytes, SOURCE_ID)?);
     let source_definition = u32::from_le_bytes(read(bytes, SOURCE_DEFINITION)?);
-    identity(before_length, query_id, source_id, source_definition)?;
+    identity::<T>(before_length, query_id, source_id, source_definition)?;
     let captured_at = LegacyDateTime::from_bits(u64::from_le_bytes(read(bytes, DATE)?))
         .map_err(|_| Error::InvalidRecord)?;
     let predicate = body::predicate(

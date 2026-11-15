@@ -1,8 +1,10 @@
 //! Identity-preserving native SELECT replacement; no creation or save authority.
+pub(crate) mod effect;
 use crate::{
     InspectError, NativeImage, NativeSelectQueryDeclaration, QueryCreationError,
-    SelectQueryCreationDefinition, SelectQuerySpec, header::check,
-    queries::creation::source_identity::QuerySourceIdentity,
+    SelectQueryCreationDefinition, SelectQuerySpec,
+    header::check,
+    queries::{creation::source_identity::QuerySourceIdentity, select::validation},
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use thiserror::Error;
@@ -63,6 +65,22 @@ impl SelectQueryReplacementDefinition {
             cancelled,
         )?
         .into_declaration();
+        Ok(Self { declaration })
+    }
+
+    pub(crate) fn into_declaration(self) -> NativeSelectQueryDeclaration {
+        self.declaration
+    }
+
+    pub(crate) fn from_declaration(
+        declaration: NativeSelectQueryDeclaration,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryReplacementError> {
+        validation::validate(&declaration, budget, cancelled).map_err(|error| match error {
+            validation::Error::Inspect(error) => QueryReplacementError::Inspect(error),
+            validation::Error::Invalid => QueryReplacementError::Definition,
+        })?;
         Ok(Self { declaration })
     }
 
