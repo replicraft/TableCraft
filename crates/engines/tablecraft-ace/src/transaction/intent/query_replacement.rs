@@ -280,3 +280,6 @@ fn codec_error(error: select_original::Error) -> SelectQueryReplacementIntentErr
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
