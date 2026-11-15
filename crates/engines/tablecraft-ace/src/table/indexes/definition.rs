@@ -1,4 +1,4 @@
-mod counters;
+pub(in crate::table) mod counters;
 pub use counters::IndexHistoricalCounter;
 pub(super) use counters::read_counter;
 

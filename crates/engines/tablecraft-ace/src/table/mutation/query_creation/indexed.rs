@@ -231,7 +231,7 @@ fn apply_indexes(
             }
             target.copy_from_slice(&patch.after);
         }
-        let counter = definition::read_counter(&mut reader, storage.schema(), physical)?;
+        let counter = definition::counters::read_counter(&mut reader, storage.schema(), physical)?;
         let added = u32::try_from(distinct_added).map_err(|_| QueryCreationError::Source)?;
         let value = counter
             .value()

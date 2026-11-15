@@ -89,8 +89,11 @@ pub(super) fn verify(
                 .checked_sub(usize::from(fresh_header.free.get()))
                 .filter(|end| *end >= ENTRY_START)
                 .ok_or(QueryCreationError::Preservation)?;
-            let counter =
-                definition::read_counter(&mut reader, old.schema(), original.data_number())?;
+            let counter = definition::counters::read_counter(
+                &mut reader,
+                old.schema(),
+                original.data_number(),
+            )?;
             let range = counter.byte_range();
             let value = counter
                 .value()

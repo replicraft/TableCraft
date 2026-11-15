@@ -37,7 +37,7 @@ impl Row {
 }
 
 impl Editor {
-    pub fn rows(parameters: &[Parameter]) -> Result<Vec<Row>, QueryDesignError> {
+    pub(super) fn rows(parameters: &[Parameter]) -> Result<Vec<Row>, QueryDesignError> {
         let mut rows = Vec::new();
         rows.try_reserve_exact(parameters.len())
             .map_err(|_| QueryDesignError::Limit)?;
