@@ -2,7 +2,7 @@
 use super::save::{Phase, QueryCreationSaveCommand as Command};
 use crate::localization::tr;
 use crate::workspace::{Action, State, diagnostics, query::parameters::copy_text, save_display};
-use egui::{Context, Id, Modal, TextEdit, Ui};
+use egui::{Context, Id, Key, Modal, Modifiers, Popup, TextEdit, Ui};
 use tablecraft_builders::query::MAX_DESIGN_TEXT_BYTES;
 
 impl State {
@@ -31,6 +31,23 @@ impl State {
     }
 
     fn query_creation_name_dialog(&mut self, context: &Context, actions: &mut Vec<Action>) {
+        let initial_focus = self
+            .query_creation
+            .name
+            .as_ref()
+            .is_some_and(|name| !name.focus_requested);
+        // egui establishes a new modal's focus layer on the following frame.
+        // This actual unshown Name owner can still cancel immediately, provided
+        // an existing modal or popup does not already own Escape.
+        if initial_focus
+            && context.memory(|memory| memory.top_modal_layer().is_none())
+            && !Popup::is_any_open(context)
+            && context.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Escape))
+        {
+            self.cancel_query_creation_name();
+            return;
+        }
+
         let Some(length) = self
             .query_creation
             .name
@@ -52,11 +69,6 @@ impl State {
         else {
             return;
         };
-        let initial_focus = self
-            .query_creation
-            .name
-            .as_ref()
-            .is_some_and(|name| !name.focus_requested);
         let mut submit = false;
         let mut cancel = false;
         let response = Modal::new(Id::new("query_creation_name")).show(context, |ui| {
@@ -76,9 +88,7 @@ impl State {
                 input.request_focus();
             }
             submit = had_focus
-                && ui.input(|input| {
-                    input.key_pressed(egui::Key::Enter) && input.modifiers.is_none()
-                });
+                && ui.input(|input| input.key_pressed(Key::Enter) && input.modifiers.is_none());
             ui.horizontal(|ui| {
                 submit |= ui
                     .add_enabled(
