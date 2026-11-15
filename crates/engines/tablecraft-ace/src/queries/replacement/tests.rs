@@ -1,4 +1,5 @@
 //! Complete independent BEFORE/AFTER images for retained existing-query identity.
+mod history;
 use crate::{
     LocalSelectField, NativeImage, QueryAttribute, QueryReplacementError,
     SelectQueryDistinct as Distinct, SelectQueryParameter as Parameter,
