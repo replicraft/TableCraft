@@ -60,6 +60,7 @@ pub(super) fn prepare(harness: &mut Harness<'_, Preview>, mode: &str) {
             &request,
             Some(ORIGINAL.into()),
             SavedQuerySqlEligibility::QualifiedExpressionSelect,
+            None,
         ));
         if mode != "editor" && mode != "read-only" {
             assert!(state.set_saved_query_sql_text(PROPOSED.into()));

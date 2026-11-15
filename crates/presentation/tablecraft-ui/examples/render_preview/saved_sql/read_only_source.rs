@@ -44,6 +44,7 @@ pub(super) fn prepare(harness: &mut Harness<'_, Preview>) {
             &request,
             Some(SQL.into()),
             SavedQuerySqlEligibility::Unavailable,
+            None,
         ));
         assert!(!state.can_edit_saved_query_sql());
         assert!(!state.can_save_active_object());

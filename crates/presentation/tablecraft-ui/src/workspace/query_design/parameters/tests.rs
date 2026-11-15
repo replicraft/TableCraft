@@ -48,7 +48,9 @@ fn inspect(state: &mut State) -> String {
     // NO_CLONE: Acquisition consumes its SQL witness; the simulated reply retains
     // independent submitted text for exact stale-response verification.
     assert!(state.begin_query_parameter_inspection(51, Arc::clone(&sql)));
-    sql
+    // NO_CLONE: This simulated run uses the legacy independently owning result
+    // API while acquisition retains its immutable issued SQL witness.
+    sql.as_ref().clone()
 }
 
 #[test]
