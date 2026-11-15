@@ -71,33 +71,47 @@ fn another_equal_image_and_explicit_work_controls_cannot_reuse_inventory_authori
 }
 
 #[test]
-fn retired_forwarding_and_index_references_must_remain_inside_real_owned_storage() {
+fn live_forwarding_and_retired_index_references_remain_inside_real_owned_storage() {
     let source = raw::source(Case::TextPresent, Target::ShortText, true, History::Initial);
     let after = raw::after(&source);
-    let image = capture(&after);
-    Inventory::capture(&image, &mut budget(), &|| false).unwrap();
-    let mut bad_forward = after.clone();
-    let at = 8 * 4096 + 14;
-    let offset =
-        usize::from(u16::from_le_bytes(bad_forward[at..at + 2].try_into().unwrap()) & 0x1fff);
-    let end = 4096;
-    assert_eq!(
-        u16::from_le_bytes(source.bytes[at..at + 2].try_into().unwrap()) & 0xc000,
-        0x4000
-    );
-    assert_eq!(end - offset, 11);
-    bad_forward[8 * 4096 + offset..8 * 4096 + offset + 4]
-        .copy_from_slice(&((11_u32 << 8) | 1).to_le_bytes());
-    assert_eq!(
-        &bad_forward[8 * 4096 + offset + 4..8 * 4096 + end],
-        &after[8 * 4096 + offset + 4..8 * 4096 + end]
-    );
+    for bytes in [&source.bytes, &after] {
+        let image = capture(bytes);
+        Inventory::capture(&image, &mut budget(), &|| false).unwrap();
+    }
+    let directory = 8 * 4096 + 14;
+    let original_word =
+        u16::from_le_bytes(source.bytes[directory..directory + 2].try_into().unwrap());
+    let retired_word = u16::from_le_bytes(after[directory..directory + 2].try_into().unwrap());
+    assert_eq!(original_word & 0xc000, 0x4000);
+    assert_eq!(retired_word & 0xc000, 0xc000);
+    assert_eq!(original_word & 0x1fff, retired_word & 0x1fff);
+    let offset = usize::from(original_word & 0x1fff);
+    assert_eq!(4096 - offset, 11);
+    let pointer_at = 8 * 4096 + offset;
+    let foreign_pointer = ((11_u32 << 8) | 1).to_le_bytes();
+
+    // The identical foreign pointer is reachable before DROP and must refuse.
+    let mut live_forward = source.bytes;
+    live_forward[pointer_at..pointer_at + 4].copy_from_slice(&foreign_pointer);
+    let image = capture(&live_forward);
+    assert!(Inventory::capture(&image, &mut budget(), &|| false).is_err());
+
+    // NO_CLONE: This independently mutated retired image is compared with the
+    // complete raw DROP oracle, which also supplies the separate index control.
+    let mut retired_forward = after.clone();
+    retired_forward[pointer_at..pointer_at + 4].copy_from_slice(&foreign_pointer);
+    assert_eq!(&retired_forward[..pointer_at], &after[..pointer_at]);
+    assert_eq!(&retired_forward[pointer_at + 4..], &after[pointer_at + 4..]);
+    let image = capture(&retired_forward);
+    let inventory = Inventory::capture(&image, &mut budget(), &|| false).unwrap();
+    inventory.require_source(&image).unwrap();
+    assert_eq!(image.as_bytes(), retired_forward);
+
+    // Retired INDEX storage still has real page-reference obligations.
     let mut bad_index = after;
     bad_index[9 * 4096 + 16..9 * 4096 + 20].copy_from_slice(&11_u32.to_le_bytes());
-    for bytes in [bad_forward, bad_index] {
-        let image = capture(&bytes);
-        assert!(Inventory::capture(&image, &mut budget(), &|| false).is_err());
-    }
+    let image = capture(&bad_index);
+    assert!(Inventory::capture(&image, &mut budget(), &|| false).is_err());
 }
 
 #[test]
