@@ -4,6 +4,7 @@ use crate::localization::tr;
 use crate::workspace::ribbon::{self, CommandSize, Icon, command, command_menu, group};
 use crate::workspace::{Action, State};
 use egui::{Popup, Ui, accesskit::HasPopup};
+use tablecraft_builders::query::DesignOperation;
 
 impl State {
     pub(in crate::workspace) fn query_design_context(&self) -> bool {
@@ -150,13 +151,36 @@ impl State {
                     ] {
                         ui.vertical(|ui| {
                             for (icon, key) in column {
-                                ribbon::unavailable_command(
-                                    ui,
-                                    &self.localizer,
-                                    *icon,
-                                    key,
-                                    CommandSize::Small,
-                                );
+                                let operation = match *key {
+                                    "ribbon-query-select" => Some(DesignOperation::Select),
+                                    "ribbon-query-update" => Some(DesignOperation::Update),
+                                    _ => None,
+                                };
+                                if let Some(operation) = operation {
+                                    let selected = self
+                                        .query_design_draft()
+                                        .is_some_and(|draft| draft.operation == operation);
+                                    if ribbon::command_toggle(
+                                        ui,
+                                        *icon,
+                                        &tr(ui, key),
+                                        self.can_set_query_design_operation(operation),
+                                        selected,
+                                        CommandSize::Small,
+                                    )
+                                    .clicked()
+                                    {
+                                        self.set_query_design_operation(operation);
+                                    }
+                                } else {
+                                    ribbon::unavailable_command(
+                                        ui,
+                                        &self.localizer,
+                                        *icon,
+                                        key,
+                                        CommandSize::Small,
+                                    );
+                                }
                             }
                         });
                     }
@@ -210,7 +234,11 @@ impl State {
             group(ui, &tr(ui, "qbe-show-hide-group"), |ui| {
                 ui.horizontal_top(|ui| {
                     ui.vertical(|ui| {
-                        let design_ready = ready && self.query_design_visible();
+                        let design_ready = ready
+                            && self.query_design_visible()
+                            && self
+                                .query_design_draft()
+                                .is_some_and(|draft| draft.operation == DesignOperation::Select);
                         let available =
                             !design_ready || self.query_design_totals_toggle_available();
                         let totals = ribbon::command_toggle(

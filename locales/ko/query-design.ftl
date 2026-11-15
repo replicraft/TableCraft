@@ -96,3 +96,5 @@ qbe-parameter-long-text = 긴 텍스트
 qbe-parameter-guid = 복제 ID
 qbe-parameter-decimal = 10진수
 qbe-parameter-value = 값
+
+qbe-update-to = 업데이트

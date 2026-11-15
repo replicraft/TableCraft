@@ -63,6 +63,7 @@ pub(super) fn count_draft(count: &mut Counter, draft: &QueryDesignDraft) {
             DesignExpression::AllFields(_) => {}
         }
         count.optional(&column.alias);
+        count.string(&column.update_to);
         count.vector(&column.criteria);
         for criterion in &column.criteria {
             count.string(criterion);

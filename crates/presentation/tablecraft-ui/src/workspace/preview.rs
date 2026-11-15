@@ -49,6 +49,7 @@ pub enum Scene {
     TotalsError,
     QueryDesign,
     QueryDesignTotals,
+    QueryDesignUpdate,
     QueryDesignLocalFields,
     QueryDesignLocalWildcard,
     QueryDesignLocalFieldsName,
@@ -160,7 +161,7 @@ pub enum Scene {
 }
 
 impl Scene {
-    pub const ALL: [Self; 126] = [
+    pub const ALL: [Self; 127] = [
         Self::Datasheet,
         Self::RibbonCollapsed,
         Self::RibbonTemporary,
@@ -179,6 +180,7 @@ impl Scene {
         Self::TotalsError,
         Self::QueryDesign,
         Self::QueryDesignTotals,
+        Self::QueryDesignUpdate,
         Self::QueryDesignLocalFields,
         Self::QueryDesignLocalWildcard,
         Self::QueryDesignLocalFieldsName,
@@ -338,6 +340,7 @@ impl Scene {
             Self::TotalsError => "totals-error",
             Self::QueryDesign => "query-design",
             Self::QueryDesignTotals => "query-design-totals",
+            Self::QueryDesignUpdate => "query-design-update",
             Self::QueryDesignLocalFields => "query-design-local-fields",
             Self::QueryDesignLocalWildcard => "query-design-local-wildcard",
             Self::QueryDesignLocalFieldsName => "query-design-local-fields-name",
@@ -556,6 +559,7 @@ impl Preview {
             Scene::TotalsError => self.prepare_totals_scene(true),
             Scene::QueryDesign => self.prepare_query_design(false, false),
             Scene::QueryDesignTotals => self.prepare_query_design_totals(),
+            Scene::QueryDesignUpdate => self.prepare_query_design_update(),
             Scene::QueryDesignLocalFields => self.prepare_local_select_design(false, false),
             Scene::QueryDesignLocalWildcard => self.prepare_local_select_design(true, false),
             Scene::QueryDesignLocalFieldsName => self.prepare_local_select_design(false, true),

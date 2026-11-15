@@ -96,3 +96,5 @@ qbe-parameter-long-text = Long Text
 qbe-parameter-guid = Replication ID
 qbe-parameter-decimal = Decimal
 qbe-parameter-value = Value
+
+qbe-update-to = Update To

@@ -1,4 +1,4 @@
-//! Reviewed SQL action decisions bound to the original scratch acquisition.
+//! Reviewed SQL action decisions bound to the original SQL or Design acquisition.
 //! No retained Access warning capture exists; dialog layout is an adaptation.
 mod add_column;
 mod dialog;
@@ -6,10 +6,12 @@ mod schema;
 pub(in crate::workspace) use schema::QuerySchemaRead;
 pub use schema::{QuerySchemaEffect, QuerySchemaPublication};
 
+use crate::QueryDesignRequest;
 use crate::workspace::objects::MAX_RETAINED_BYTES;
 use crate::workspace::objects::memory::Counter;
 use crate::workspace::query::parameters::{ParameterInput, retained_inputs};
-use crate::workspace::{DocumentView, EditSaveOutcome, ObjectTab, State};
+use crate::workspace::{DocumentView, EditSaveOutcome, ObjectKind, ObjectTab, State};
+use tablecraft_builders::query::DesignOperation;
 
 const MAX_REPORT_BYTES: usize = 4096;
 
@@ -85,6 +87,7 @@ pub(in crate::workspace) struct Origin {
     pub(in crate::workspace) object: ObjectTab,
     pub(in crate::workspace) publication: u64,
     pub(in crate::workspace) parameters: Vec<ParameterInput>,
+    pub(in crate::workspace) design_origin: Option<QueryDesignRequest>,
 }
 
 impl Origin {
@@ -92,11 +95,19 @@ impl Origin {
         state.focus_publication == self.publication
             && state.active_object().as_ref() == Some(&self.object)
             && state.view == DocumentView::Query
-            && !state.saved_query.active
             && !state.backstage_visible()
-            && !state.query_design_visible()
-            && !state.query_design_results_visible()
-            && state.query_sql_witness_current(self.sql_revision, &self.sql)
+            && match &self.design_origin {
+                Some(origin) => {
+                    state.query_design_parameter_origin_current(origin)
+                        && state.query_design_sql() == Some(self.sql.as_str())
+                }
+                None => {
+                    !state.saved_query.active
+                        && !state.query_design_visible()
+                        && !state.query_design_results_visible()
+                        && state.query_sql_witness_current(self.sql_revision, &self.sql)
+                }
+            }
     }
 }
 
@@ -158,6 +169,14 @@ impl Session {
     pub(in crate::workspace) fn retained_bytes(&self) -> Option<usize> {
         let mut count = Counter::new(self.origin.sql.capacity());
         count.add(retained_inputs(&self.origin.parameters)?);
+        if let ObjectKind::SavedQuery { name, .. } = &self.origin.object.target.kind {
+            count.string(name);
+        }
+        if let Some(origin) = &self.origin.design_origin
+            && let ObjectKind::SavedQuery { name, .. } = &origin.tab.target.kind
+        {
+            count.string(name);
+        }
         match &self.phase {
             Phase::Reviewing { error, .. } => {
                 if let Some(error) = error {
@@ -208,6 +227,14 @@ impl State {
         kind: QueryActionKind,
     ) -> bool {
         if self.native_mutation_blocked() || request_id == 0 || self.query_action.is_some() {
+            return false;
+        }
+        if (self.query_design_visible() || self.query_design_owned_results_visible())
+            && (kind != QueryActionKind::Update
+                || self
+                    .query_design_draft()
+                    .is_none_or(|draft| draft.operation != DesignOperation::Update))
+        {
             return false;
         }
         let Some(origin) = self.take_query_action_origin(inspection_id, sql, &parameters) else {
@@ -306,7 +333,13 @@ impl State {
     }
 
     pub fn can_apply_query_action(&self, review_id: u64) -> bool {
-        if self.native_mutation_blocked() || self.has_modified_saved_query_sql() {
+        if self.native_mutation_blocked()
+            || (self.has_modified_saved_query_sql()
+                && self
+                    .query_action
+                    .as_ref()
+                    .is_none_or(|session| session.origin.design_origin.is_none()))
+        {
             return false;
         }
 

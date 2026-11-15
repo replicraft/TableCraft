@@ -186,6 +186,7 @@ fn cancel_reservation_cannot_be_spent_by_shortening_the_visible_operand() {
     let mut draft = QueryDesignDraft::default();
     let original = "x".repeat(MAX_DESIGN_TEXT_BYTES / 2);
     draft.columns.push(DesignColumn {
+        update_to: String::new(),
         expression: DesignExpression::Expression(original),
         ..DesignColumn::field(1, String::new())
     });

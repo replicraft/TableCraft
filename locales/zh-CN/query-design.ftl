@@ -96,3 +96,5 @@ qbe-parameter-long-text = 长文本
 qbe-parameter-guid = 复制 ID
 qbe-parameter-decimal = 小数
 qbe-parameter-value = 值
+
+qbe-update-to = 更新到

@@ -3,7 +3,7 @@ use crate::localization::tr;
 use crate::workspace::State;
 use crate::workspace::focus::{self, Pane};
 use egui::Ui;
-use tablecraft_builders::query::{DesignColumn, DesignTotal, validate_totals_off};
+use tablecraft_builders::query::{DesignColumn, DesignOperation, DesignTotal, validate_totals_off};
 
 impl State {
     pub(super) fn query_design_totals_toggle_available(&mut self) -> bool {
@@ -27,7 +27,12 @@ impl State {
     }
 
     pub(super) fn toggle_query_design_totals(&mut self) -> bool {
-        if !self.query_design_ready() || !self.query_design_visible() {
+        if !self.query_design_ready()
+            || !self.query_design_visible()
+            || self
+                .query_design_draft()
+                .is_none_or(|draft| draft.operation != DesignOperation::Select)
+        {
             return false;
         }
         let Some(session) = self.query_design.session.as_mut() else {

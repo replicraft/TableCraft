@@ -1,12 +1,16 @@
 //! Column-oriented QBE cells preserve local drafts and bounded literal input.
 mod field;
 
+use std::borrow::Cow;
+
 use super::{MAX_DESIGN_COLUMNS, MAX_DESIGN_TEXT_BYTES, Session, totals};
 use crate::localization::tr;
 use crate::workspace::focus::{self, Pane};
 use egui::{Align, Layout, ScrollArea, TextBuffer, TextEdit, Ui};
 use egui_extras::{Column, TableBuilder};
-use tablecraft_builders::query::{DesignColumn, DesignExpression, DesignSort, DesignTotal};
+use tablecraft_builders::query::{
+    DesignColumn, DesignExpression, DesignOperation, DesignSort, DesignTotal,
+};
 
 const GRID_COLUMN_WIDTH: f32 = 175.0;
 const GRID_LABEL_WIDTH: f32 = 85.0;
@@ -18,13 +22,22 @@ enum GridRow {
     Field,
     Table,
     Total,
+    UpdateTo,
     Sort,
     Show,
     Criterion(usize),
 }
 
 impl GridRow {
-    fn at(index: usize, totals: bool) -> Self {
+    fn at(index: usize, totals: bool, update: bool) -> Self {
+        if update {
+            return match index {
+                0 => Self::Field,
+                1 => Self::Table,
+                2 => Self::UpdateTo,
+                index => Self::Criterion(index - 3),
+            };
+        }
         match index {
             0 => Self::Field,
             1 => Self::Table,
@@ -42,6 +55,7 @@ impl GridRow {
             Self::Field => "qbe-field",
             Self::Table => "qbe-table",
             Self::Total => "qbe-total",
+            Self::UpdateTo => "qbe-update-to",
             Self::Sort => "qbe-sort",
             Self::Show => "qbe-show",
             Self::Criterion(0) => "qbe-criteria",
@@ -53,7 +67,8 @@ impl GridRow {
 pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
     let mut changed = false;
     let mut remove = None;
-    let totals_enabled = session.draft.totals;
+    let update = session.draft.operation == DesignOperation::Update;
+    let totals_enabled = !update && session.draft.totals;
     let mut budget = InputBudget {
         remaining: MAX_DESIGN_TEXT_BYTES.saturating_sub(
             session
@@ -92,9 +107,13 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
             table.body(|body| {
                 body.rows(
                     GRID_ROW_HEIGHT,
-                    4 + usize::from(totals_enabled) + criteria_rows,
+                    if update {
+                        3 + criteria_rows
+                    } else {
+                        4 + usize::from(totals_enabled) + criteria_rows
+                    },
                     |mut grid_row| {
-                        let row = GridRow::at(grid_row.index(), totals_enabled);
+                        let row = GridRow::at(grid_row.index(), totals_enabled, update);
                         grid_row.col(|ui| {
                             grid_cell(ui, true, |ui| {
                                 ui.label(tr(ui, row.label()));
@@ -136,6 +155,36 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
                                             ui.label(table.map_or("", |source| {
                                                 source.alias.as_deref().unwrap_or(&source.table)
                                             }));
+                                        }
+                                        GridRow::UpdateTo => {
+                                            let previous_bytes = column.update_to.len();
+                                            let mut text = Cow::Borrowed(column.update_to.as_str());
+                                            let response = bounded_input(
+                                                ui,
+                                                &mut text,
+                                                "qbe-update-to",
+                                                previous_bytes,
+                                                &mut budget,
+                                                None,
+                                            );
+                                            let label = format!(
+                                                "{} {}",
+                                                tr(ui, "qbe-update-to"),
+                                                index + 1
+                                            );
+                                            ui.ctx().accesskit_node_builder(response.id, |node| {
+                                                node.set_label(label);
+                                            });
+                                            focus::register(
+                                                ui,
+                                                Pane::QueryGrid,
+                                                &response,
+                                                response.has_focus(),
+                                            );
+                                            if response.changed() {
+                                                column.update_to = text.into_owned();
+                                                changed = true;
+                                            }
                                         }
                                         GridRow::Total => {
                                             changed |= totals::column(ui, column, index);
@@ -280,6 +329,7 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
             );
             if add_expression.clicked() {
                 session.draft.columns.push(DesignColumn {
+                    update_to: String::new(),
                     expression: DesignExpression::Expression(String::new()),
                     total: DesignTotal::GroupBy,
                     alias: None,

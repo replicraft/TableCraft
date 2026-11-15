@@ -5,6 +5,7 @@ mod declarations;
 mod dialog;
 mod field_inputs;
 mod grid;
+mod operation;
 mod parameters;
 mod preferences;
 mod rebind_memory;
@@ -21,8 +22,8 @@ use super::query::provenance::ResultOrigin;
 use super::{Action, DocumentView, ObjectKind, ObjectTab, State, click};
 use std::sync::Arc;
 use tablecraft_builders::query::{
-    BuiltQueryDesign, DesignSource, DesignTableMetadata, MAX_DESIGN_COLUMNS, MAX_DESIGN_SOURCES,
-    MAX_DESIGN_TEXT_BYTES, QueryDesignDraft,
+    BuiltQueryDesign, DesignOperation, DesignSource, DesignTableMetadata, MAX_DESIGN_COLUMNS,
+    MAX_DESIGN_SOURCES, MAX_DESIGN_TEXT_BYTES, QueryDesignDraft,
 };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -63,6 +64,7 @@ struct Session {
     declarations: Option<declarations::Editor>,
     result_revision: Option<u64>,
     totals_off_qualification: Option<(u64, bool)>,
+    update_qualification: Option<(u64, bool)>,
     metadata: Vec<DesignTableMetadata>,
     pending: Option<Pending>,
     error: Option<String>,
@@ -212,6 +214,7 @@ impl State {
             && !self.backstage_visible()
             && !self.query_creation_name_open()
             && !self.query_creation_save_open()
+            && !self.query_action_dialog_open()
             && self.edit.is_none()
             && !self.insertion_dialog_open()
             && !self.deletion_dialog_open()
@@ -566,7 +569,12 @@ impl State {
         session.mode = match completion {
             None => Mode::Design,
             Some(QueryDesignCompletion::ShowSql) => Mode::Sql,
-            Some(QueryDesignCompletion::Run) => Mode::Results(ResultsOwner::Design),
+            Some(QueryDesignCompletion::Run)
+                if session.draft.operation == DesignOperation::Select =>
+            {
+                Mode::Results(ResultsOwner::Design)
+            }
+            Some(QueryDesignCompletion::Run) => Mode::Design,
             Some(QueryDesignCompletion::Save | QueryDesignCompletion::SaveExisting) => Mode::Design,
         };
         if session.mode == Mode::Design {

@@ -376,3 +376,33 @@ fn escape_cancels_retained_field_text_before_focus_navigation() {
             .is_focused()
     );
 }
+
+#[test]
+fn update_grid_keeps_raw_assignment_and_hides_dormant_select_cells() {
+    let mut session = session();
+    session.draft.operation = DesignOperation::Update;
+    session.draft.columns[0].sort = Some(DesignSort::Descending);
+    session.draft.columns[0].show = false;
+    let mut harness = harness(session);
+    assert!(harness.query_by_label("Sort").is_none());
+    assert!(harness.query_by_label("Show").is_none());
+    harness
+        .get_by_role_and_label(Role::TextInput, "Update To 1")
+        .focus();
+    harness.run_steps(1);
+    harness.event(Event::Paste("IIf(".into()));
+    harness.run_steps(3);
+    assert_eq!(harness.state().0.draft.columns[0].update_to, "IIf(");
+    assert!(build(&harness.state().0.draft, &harness.state().0.metadata).is_err());
+    assert!(!harness.state().0.draft.columns[0].show);
+    assert_eq!(
+        harness.state().0.draft.columns[0].sort,
+        Some(DesignSort::Descending)
+    );
+    harness.key_press_modifiers(Modifiers::COMMAND, Key::A);
+    harness.event(Event::Paste("NULL".into()));
+    harness.run_steps(3);
+    let built = build(&harness.state().0.draft, &harness.state().0.metadata).unwrap();
+    assert!(built.sql.contains(" = NULL"));
+    assert!(!built.sql.contains("ORDER BY"));
+}

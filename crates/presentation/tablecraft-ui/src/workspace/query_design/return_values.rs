@@ -13,9 +13,9 @@ use std::{
     sync::{Arc, atomic::AtomicUsize},
 };
 use tablecraft_builders::query::{
-    MAX_DESIGN_TEXT_BYTES, QueryDesignDraft, QueryDesignError, parameter_text_bytes,
-    parse_return_values, return_values, set_unique_records, set_unique_values, unique_records,
-    unique_values, with_return_values,
+    DesignOperation, MAX_DESIGN_TEXT_BYTES, QueryDesignDraft, QueryDesignError,
+    parameter_text_bytes, parse_return_values, return_values, set_unique_records,
+    set_unique_values, unique_records, unique_values, with_return_values,
 };
 use tablecraft_sql::select::SelectPredicate;
 
@@ -130,7 +130,10 @@ fn return_accessibility(
 
 impl State {
     pub(super) fn query_design_return_control(&mut self, ui: &mut Ui) {
-        let enabled = self.query_design_ready()
+        let enabled = self
+            .query_design_draft()
+            .is_some_and(|draft| draft.operation == DesignOperation::Select)
+            && self.query_design_ready()
             && self.query_design_visible()
             && ui.is_enabled()
             && ui.memory(|memory| memory.is_above_modal_layer(ui.layer_id()));
@@ -330,7 +333,10 @@ impl State {
     }
 
     pub(super) fn query_design_properties(&mut self, ui: &mut Ui) {
-        let enabled = self.query_design_ready();
+        let enabled = self
+            .query_design_draft()
+            .is_some_and(|draft| draft.operation == DesignOperation::Select)
+            && self.query_design_ready();
         let Some(session) = self.query_design.session.as_mut() else {
             return;
         };

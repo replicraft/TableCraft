@@ -112,6 +112,7 @@ pub(super) fn source_area(ui: &mut Ui, session: &mut Session, height: f32) -> bo
                 ui,
                 session,
                 DesignColumn {
+                    update_to: String::new(),
                     expression,
                     total: Default::default(),
                     alias: None,
@@ -216,6 +217,7 @@ fn source_fields(ui: &mut Ui, session: &Session, source: &DesignSource, events: 
         && click::activate(ui, &all_fields, &mut events.pair)
     {
         events.column = Some(DesignColumn {
+            update_to: String::new(),
             expression: DesignExpression::AllFields(Some(source.id)),
             total: Default::default(),
             alias: None,

@@ -135,6 +135,16 @@ impl State {
         self.restore_workspace_layout_with_identity(layout, preferred, true)
     }
 
+    /// Restore the actual action authoring tab after the host has completed its
+    /// native ACK and fresh open. No action is executed while restoring input.
+    pub fn restore_workspace_layout_after_query_action(
+        &mut self,
+        mut layout: WorkspaceLayout,
+    ) -> bool {
+        let preferred = layout.active.take().unwrap_or(ObjectKind::Sql);
+        self.restore_workspace_layout_with_identity(layout, preferred, true)
+    }
+
     fn restore_workspace_layout_with_identity(
         &mut self,
         layout: WorkspaceLayout,

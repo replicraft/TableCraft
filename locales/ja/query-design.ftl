@@ -96,3 +96,5 @@ qbe-parameter-long-text = 長いテキスト
 qbe-parameter-guid = レプリケーション ID
 qbe-parameter-decimal = 十進型
 qbe-parameter-value = 値
+
+qbe-update-to = レコードの更新

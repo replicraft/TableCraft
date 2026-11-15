@@ -7,12 +7,51 @@ use crate::{
 use std::sync::Arc;
 use tablecraft_builders::query::{
     BuiltQueryDesign, DesignColumn, DesignField, DesignFieldMetadata, DesignJoin, DesignJoinKind,
-    DesignSort, DesignSource, DesignTableMetadata, DesignTotal, QueryDesignDraft, build,
+    DesignOperation, DesignSort, DesignSource, DesignTableMetadata, DesignTotal, QueryDesignDraft,
+    build,
 };
 
 use tablecraft_sql::select::SelectPredicate;
 
 impl Preview {
+    pub(super) fn prepare_query_design_update(&mut self) {
+        self.prepare_query_design(false, false);
+        let mut key = DesignColumn::field(1, "CustomerID".into());
+        key.criteria.push(">=2".into());
+        let mut name = DesignColumn::field(1, "CustomerName".into());
+        name.update_to = "'Updated name'".into();
+        let draft = QueryDesignDraft {
+            operation: DesignOperation::Update,
+            sources: vec![DesignSource {
+                id: 1,
+                table: "Customers".into(),
+                alias: None,
+            }],
+            columns: vec![key, name],
+            ..QueryDesignDraft::default()
+        };
+        let metadata = vec![table_metadata("Customers")];
+        let built = build(&draft, &metadata).expect("authored UPDATE presentation model");
+        // NO_CLONE: Import's pending input retains its exact SQL independently
+        // until the separately owned builder reply is accepted by State.
+        assert!(self.state.replace_query_sql(built.sql.clone()));
+        let request = self
+            .state
+            .query_design_request()
+            .expect("synthetic query tab");
+        let sql = self
+            .state
+            .capture_query_draft()
+            .expect("bounded authored SQL");
+        let id = self.request();
+        assert!(self.state.begin_query_design_import(request, sql, id));
+        assert!(
+            self.state
+                .set_query_design_built(id, built, metadata)
+                .is_some()
+        );
+    }
+
     pub(super) fn prepare_query_design_totals(&mut self) {
         self.prepare_query_design(false, false);
         let mut key = DesignColumn::field(1, "CustomerName".into());
@@ -25,6 +64,7 @@ impl Preview {
         filtered.show = false;
         filtered.criteria.push(">0".into());
         let draft = QueryDesignDraft {
+            operation: Default::default(),
             predicate: SelectPredicate::All,
             totals: true,
             parameters: Vec::new(),
@@ -84,6 +124,7 @@ impl Preview {
             columns.push(column);
         }
         let draft = QueryDesignDraft {
+            operation: Default::default(),
             predicate: SelectPredicate::All,
             totals: false,
             parameters: Vec::new(),
@@ -197,6 +238,7 @@ impl Preview {
         let mut name = DesignColumn::field(1, "CustomerName".into());
         name.criteria = vec!["Like \"A*\"".into()];
         let draft = QueryDesignDraft {
+            operation: Default::default(),
             predicate: SelectPredicate::All,
             totals: false,
             parameters: Vec::new(),

@@ -43,10 +43,20 @@ impl Session {
     }
 
     pub(in crate::workspace) fn retained_bytes(&self) -> Option<usize> {
-        self.sql.capacity().checked_add(match &self.phase {
-            Phase::Inspecting => 0,
-            Phase::Prompt(body) | Phase::Ready(body) => body.retained_bytes()?,
-        })
+        let mut count = Counter::new(self.sql.capacity());
+        if let ObjectKind::SavedQuery { name, .. } = &self.object.target.kind {
+            count.string(name);
+        }
+        if let Some(origin) = &self.design_origin
+            && let ObjectKind::SavedQuery { name, .. } = &origin.tab.target.kind
+        {
+            count.string(name);
+        }
+        match &self.phase {
+            Phase::Inspecting => {}
+            Phase::Prompt(body) | Phase::Ready(body) => count.add(body.retained_bytes()?),
+        }
+        count.finish()
     }
 }
 
@@ -74,9 +84,7 @@ impl State {
         sql: &str,
         inputs: &Vec<ParameterInput>,
     ) -> Option<crate::workspace::query::actions::review::Origin> {
-        if !self.can_run_parameterized_query(inspection_id, sql, inputs)
-            || self.query_parameters.as_ref()?.design_origin.is_some()
-        {
+        if !self.can_run_parameterized_query(inspection_id, sql, inputs) {
             return None;
         }
         let session = self.query_parameters.take()?;
@@ -89,6 +97,7 @@ impl State {
             object: session.object,
             publication: session.publication,
             parameters: body.draft,
+            design_origin: session.design_origin,
         })
     }
 
@@ -156,7 +165,7 @@ impl State {
         let Some(sql_revision) = self.query_sql_revision() else {
             return false;
         };
-        self.query_parameters = Some(Session {
+        let session = Session {
             inspection_id: request_id,
             sql: captured_sql,
             sql_revision,
@@ -164,7 +173,11 @@ impl State {
             publication: self.focus_publication,
             design_origin: self.query_design_parameter_origin(),
             phase: Phase::Inspecting,
-        });
+        };
+        if !self.admit_object_bytes(session.retained_bytes()) {
+            return false;
+        }
+        self.query_parameters = Some(session);
         true
     }
 

@@ -96,3 +96,5 @@ qbe-parameter-long-text = Длинный текст
 qbe-parameter-guid = Код репликации
 qbe-parameter-decimal = Десятичный
 qbe-parameter-value = Значение
+
+qbe-update-to = Обновление
