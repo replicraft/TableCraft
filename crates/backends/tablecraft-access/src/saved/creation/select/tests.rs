@@ -137,7 +137,7 @@ fn combined_clauses_and_parameter_synonyms_keep_full_native_images() {
 #[test]
 fn mixed_wildcards_and_inert_failure_expression_do_not_scan_or_expand_source_rows() {
     let parsed = parse_query(
-        "SELECT TOP 1 *, p.Id AS First, p.Score / 0 AS Later, p.* FROM Items AS p",
+        "SELECT TOP 1 *, p.Id AS [First], p.Score / 0 AS Later, p.* FROM Items AS p",
         ParseLimits::default(),
     )
     .unwrap();
