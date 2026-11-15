@@ -97,10 +97,22 @@ fn declaration_cells_preserve_literal_prompt_names_aliases_and_constraints_witho
     assert_eq!(parameter.data_type.arguments, [20]);
     let text = render_parameters(&[parameter]).unwrap();
     assert_eq!(text, "PARAMETERS [Changed name] TEXT(20);");
-    let literal = "P]; DELETE FROM Customers; --";
-    let parameter = parameter_from_cells(literal, "LONG").unwrap();
-    let text = render_parameters(&[parameter]).unwrap();
-    assert_eq!(parse_parameters(&text).unwrap()[0].name.as_str(), literal);
+    // Prompt punctuation is literal data, but the SQL Name owner deliberately
+    // refuses bracket delimiters rather than inventing an escaping grammar.
+    let literal = "P; DELETE FROM Customers; --";
+    let bracketed = format!("[{literal}]");
+    for input in [literal, bracketed.as_str()] {
+        let parameter = parameter_from_cells(input, "LONG").unwrap();
+        let text = render_parameters(&[parameter]).unwrap();
+        assert_eq!(text, "PARAMETERS [P; DELETE FROM Customers; --] LONG;");
+        let parsed = parse_parameters(&text).unwrap();
+        assert_eq!(parsed.len(), 1);
+        assert_eq!(parsed[0].name.as_str(), literal);
+    }
+    assert!(matches!(
+        parameter_from_cells("P]; DELETE FROM Customers; --", "LONG"),
+        Err(QueryDesignError::Parse(error)) if error.kind == ParseErrorKind::Syntax
+    ));
     for (name, data_type) in [
         ("[unfinished", "LONG"),
         ("[Customers].[ID]", "LONG"),
