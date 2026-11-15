@@ -44,11 +44,11 @@ impl Document {
         work.charge(Resource::Steps, witness.query_name().len() as u64)?;
         if created.origin().native_id() != witness.native_query_id()
             || created.origin().type_code() != 5
-            || created.origin().flags() != 0
             || created.object().name().as_str() != witness.query_name()
         {
             return Err(Error::QueryCreatedSourceChanged);
         }
+        witness.verify_body(created, cancelled)?;
         witness.verify_storage(&image, &mut work, cancelled)?;
         check(cancelled)?;
         Ok((document, response))

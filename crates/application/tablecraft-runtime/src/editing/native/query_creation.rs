@@ -1,8 +1,9 @@
 //! Lease-free review of one actual source and one captured creation DATE.
+mod body;
 use crate::editing::query_syntax::{parsed, syntax_budget};
 use crate::{
-    Error, QueryCreatedReopen, QueryCreationOrigin, QueryCreationReview, QueryCreationTarget,
-    Response, ReviewedQueryCreation, SavedQueryTarget,
+    Error, QueryCreatedBodyKind, QueryCreatedReopen, QueryCreationOrigin, QueryCreationReview,
+    QueryCreationTarget, Response, ReviewedQueryCreation, SavedQueryTarget,
     controls::{SCOPE, action_review_budget, check},
     display::Presentation,
     document::Document,
@@ -14,7 +15,7 @@ use std::sync::{
 };
 use tablecraft_access::{
     NativeSavedReadError, SavedQueryCreationOptions, SavedQueryCreationPlan,
-    prepare_saved_query_creation, reconstruct_saved_read,
+    prepare_saved_query_creation, reconstruct_saved_query_inspection,
 };
 use tablecraft_ace::{InspectError, NativeImage, read_saved_query_definition};
 use tablecraft_core::{
@@ -136,8 +137,13 @@ pub(in crate::editing) fn review_saved(
         &mut native,
         cancelled,
     )?;
-    let actual = reconstruct_saved_read(definition, ParseLimits::default(), &mut syntax, cancelled)
-        .map_err(NativeSavedReadError::from)?;
+    let actual = reconstruct_saved_query_inspection(
+        definition,
+        ParseLimits::default(),
+        &mut syntax,
+        cancelled,
+    )
+    .map_err(NativeSavedReadError::from)?;
     check(cancelled)?;
     native.charge(Resource::Steps, 1)?;
     let Value::DateTime(captured_at) = ClockFunction::Now.apply(Some(clock))? else {
@@ -179,6 +185,12 @@ fn issue(
     let destination = output.text(plan.name())?;
     let native_id = plan.native_query_id();
     let captured_at = plan.captured_at();
+    let body_kind = match &plan {
+        SavedQueryCreationPlan::Update(_) => QueryCreatedBodyKind::Update,
+        SavedQueryCreationPlan::Constant(_)
+        | SavedQueryCreationPlan::Local(_)
+        | SavedQueryCreationPlan::Select(_) => QueryCreatedBodyKind::Read,
+    };
     native.charge_allocation(document.edits.path.as_os_str().len() as u64, 1)?;
     native.charge_allocation(1, size_of::<QueryCreatedReopen>() as u64)?;
     native.charge_allocation(1, size_of::<State>() as u64)?;
@@ -200,6 +212,7 @@ fn issue(
             SavedQueryCreationPlan::Constant(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Local(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Select(plan) => plan.after_shared_bytes(),
+            SavedQueryCreationPlan::Update(plan) => plan.after_shared_bytes(),
         },
         document_revision: document.revision,
         // NO_CLONE: The read witness remains usable after SaveWorker consumes
@@ -207,6 +220,7 @@ fn issue(
         name: output.text(plan.name())?,
         native_id: plan.native_query_id(),
         storage,
+        body_kind,
     });
     check(cancelled)?;
     let origin = origin()?;
@@ -218,6 +232,7 @@ fn issue(
             destination,
             native_id,
             captured_at,
+            body_kind,
         },
         capability: ReviewedQueryCreation {
             state: Box::new(State {

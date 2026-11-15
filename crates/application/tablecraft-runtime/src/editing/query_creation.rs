@@ -36,6 +36,15 @@ pub enum QueryCreationOrigin {
     Saved(SavedQueryTarget),
 }
 
+/// Body reconstructed from the selected native declaration, without execution.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QueryCreatedBodyKind {
+    /// Retrieval definition under the existing saved-read metadata owner.
+    Read,
+    /// Inert UPDATE definition; this fact grants no row-action authority.
+    Update,
+}
+
 /// Completed source-bound review; no affected user rows are reported.
 pub struct QueryCreationReview {
     pub id: u64,
@@ -44,6 +53,7 @@ pub struct QueryCreationReview {
     pub destination: String,
     pub native_id: i32,
     pub captured_at: LegacyDateTime,
+    pub body_kind: QueryCreatedBodyKind,
 }
 
 /// Same paid complete AFTER image needed after acknowledged new-query creation.
@@ -55,6 +65,7 @@ pub struct QueryCreatedReopen {
     pub(in crate::editing) name: String,
     pub(in crate::editing) native_id: i32,
     pub(in crate::editing) storage: storage::Witness,
+    pub(in crate::editing) body_kind: QueryCreatedBodyKind,
 }
 
 impl QueryCreatedReopen {
@@ -72,6 +83,12 @@ impl QueryCreatedReopen {
 
     pub fn native_query_id(&self) -> i32 {
         self.native_id
+    }
+
+    /// Exact sealed body family, revalidated from native metadata by guarded reopen.
+    /// It does not permit executing a stored action or inventing save eligibility.
+    pub const fn body_kind(&self) -> QueryCreatedBodyKind {
+        self.body_kind
     }
 
     /// Native-reviewed technical catalog effect; this fact grants no save authority.

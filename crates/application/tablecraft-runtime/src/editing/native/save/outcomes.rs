@@ -266,6 +266,7 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
             Cause::QueryCreationIntent(error) => query_creation::intent(error),
             Cause::LocalSelectQueryCreationIntent(error) => query_creation::local_intent(error),
             Cause::SelectQueryCreationIntent(error) => query_creation::select_intent(error),
+            Cause::UpdateQueryCreationIntent(error) => query_creation::update_intent(error),
             Cause::SelectQueryReplacementIntent(error) => query_replacement::intent(error),
             Cause::QueryExpressionIntent(error) => query_expression_intent_failure(error),
             Cause::QueryExpressionQualification(error) => query_expression_recovery_failure(error),
@@ -335,6 +336,10 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
     #[cfg(feature = "ace16-create")]
     if let Some(error) = error.downcast_ref::<tablecraft_ace::QueryReplacementError>() {
         return query_replacement::native(error);
+    }
+    #[cfg(feature = "ace16-create")]
+    if let Some(error) = error.downcast_ref::<tablecraft_ace::UpdateQueryCreationIntentError>() {
+        return query_creation::update_intent(error);
     }
     #[cfg(feature = "ace16-create")]
     if let Some(error) = error.downcast_ref::<tablecraft_ace::SelectQueryCreationIntentError>() {

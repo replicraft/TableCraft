@@ -113,6 +113,7 @@ mod tests;
 
 #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
 pub use editing::{
-    QueryCreatedReopen, QueryCreationOrigin, QueryCreationOutcomeError, QueryCreationReopenFacts,
-    QueryCreationReview, QueryCreationStorageChange, QueryCreationTarget, ReviewedQueryCreation,
+    QueryCreatedBodyKind, QueryCreatedReopen, QueryCreationOrigin, QueryCreationOutcomeError,
+    QueryCreationReopenFacts, QueryCreationReview, QueryCreationStorageChange, QueryCreationTarget,
+    ReviewedQueryCreation,
 };

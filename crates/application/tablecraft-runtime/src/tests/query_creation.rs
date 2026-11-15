@@ -3,6 +3,7 @@ mod lifecycle;
 mod local_select;
 mod select;
 mod storage;
+mod update;
 
 use super::{request, terminal};
 use crate::{
@@ -111,6 +112,7 @@ fn authored_and_stored_sources_create_distinct_objects_without_replaying_clock_o
         else {
             panic!("expected nominal new-query review");
         };
+        assert_eq!(review.body_kind, crate::QueryCreatedBodyKind::Read);
         assert_eq!(review.id, capability.id());
         assert_eq!(review.document_revision, document_revision);
         assert_eq!(review.native_id, expected.native_query_id);
