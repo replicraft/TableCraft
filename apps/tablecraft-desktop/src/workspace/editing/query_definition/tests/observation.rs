@@ -147,7 +147,10 @@ fn ordinary_select_replacement_inspection_and_second_save_keep_exact_authored_ep
         (original, proposed, epoch),
         (FIRST, FIRST, submitted_epoch + 1)
     );
-    assert_eq!(eligibility, SavedQuerySqlEligibility::QualifiedSelect);
+    assert_eq!(
+        eligibility,
+        SavedQuerySqlEligibility::QualifiedExpressionSelect
+    );
     assert!(
         !harness
             .state()
