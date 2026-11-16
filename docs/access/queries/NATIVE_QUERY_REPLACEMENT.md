@@ -87,3 +87,28 @@ This checkpoint starts from short existing expressions, including a genuine
 chained replacement. Its captured scope does not establish cumulative external
 history, the later host Save workflow, filesystem power-loss behavior or
 Windows/Access interaction. Those remain separate qualification obligations.
+
+## Complete SELECT/UPDATE candidates
+
+`QueryDefinitionReplacementDefinition` captures either a complete SELECT or UPDATE
+body with explicit DateUpdate. The separate native candidate factory binds the
+existing target and preserves its signed native ID, name, DateCreate, properties
+and unrelated bytes. Only the exact body/family and modification-date scope may
+change. Its target parameter guard shares native tag interpretation with original
+decoding; unknown selected metadata refuses without tightening unrelated stored
+UPDATE preservation. The existing SELECT-only operation remains separate.
+
+The adapter's `prepare_saved_query_definition_replacement_candidate` compares the
+authored original with actual native metadata, uses shared paid declaration lowering,
+then reconstructs the complete AFTER model and verifies identity and semantic
+parameters. Unknown functions and unresolved assignment targets remain inert
+syntax. No query input is bound or executed. The source observer is metadata only
+and captures neither DateUpdate nor a plan.
+
+The [candidate checkpoint](../../../tests/results/queries/query-definition-replacement-candidate-2026-11-15.json)
+retains full raw-image comparisons for all three family transitions, cumulative
+Memo history and independent proof controls. It records the failed baseline,
+focused assertion corrections, passing replacement regressions and full UI checks,
+and separate actual SELECT Save refresh tests. Candidates are non-journalable;
+TCQR2 recovery and normal existing-UPDATE Save remain unfinished. Indexed sources,
+older native profiles and Windows/Access interaction parity remain separate work.

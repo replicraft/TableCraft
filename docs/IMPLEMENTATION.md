@@ -1,5 +1,21 @@
 # Implementation status
 
+## Existing-definition replacement candidates — 15 November 2026
+
+Native SELECT↔UPDATE and UPDATE→UPDATE candidates now preserve existing query
+identity and creation metadata, with complete independent byte/model readback.
+They remain non-journalable; normal existing-UPDATE Save still needs recovery,
+staging and runtime/UI publication. The existing SELECT Save path now reacquires
+native eligibility after every accepted replacement while retaining authored
+spelling and epoch through Inspect and retry.
+
+The [checkpoint](../tests/results/queries/query-definition-replacement-candidate-2026-11-15.json)
+keeps the failed baseline and focused corrective runs distinct. Replacement
+regressions, the full 824-case UI suite, and the separate two-case actual-worker
+Save refresh correction pass. Baseline/corrective host results retain their exact
+source pins and failed expectations. These checks do not qualify older/indexed
+write profiles or native Windows/Access behavior.
+
 ## Saved UPDATE explicit Run — 15 November 2026
 
 SQL View Run for an actual saved UPDATE now uses a source-bound Runtime inspection

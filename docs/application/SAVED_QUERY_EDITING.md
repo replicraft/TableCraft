@@ -98,6 +98,22 @@ prior table membership against the same full AFTER. UI publication permits only
 that exact local system-table addition and the actual new query; the receipt
 remains query-only Created, with no user schema or row-count effect.
 
+## Observation after ordinary Save
+
+Every accepted existing-definition Save invalidates the prior native SQL/eligibility
+observation, including an ordinary opened SELECT. The editor retains its exact
+submitted baseline and accepted text epoch while the existing fresh-observation
+service reacquires native facts. Explicit later Inspect compares that separate
+canonical observation rather than rewriting authored spelling as an external edit.
+Cancelled refresh leaves editing unavailable until a real retry; late replies
+cannot publish into the cancelled request. This metadata work never samples the
+Save clock or repeats the write.
+
+The [replacement checkpoint](../../tests/results/queries/query-definition-replacement-candidate-2026-11-15.json)
+records actual worker Save/reopen/Inspect/second-Save and cancellation/retry cases,
+including their separate corrected eligibility expectation. It does not qualify
+normal UPDATE definition replacement Save.
+
 ## UPDATE creation verification
 
 The [15 November UPDATE Save checkpoint](../../tests/results/queries/update-query-save-workflows-2026-11-15.json)
