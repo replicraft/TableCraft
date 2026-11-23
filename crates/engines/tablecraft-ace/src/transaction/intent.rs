@@ -288,6 +288,8 @@ pub use query_creation::{
 };
 
 mod select_original;
+#[cfg(feature = "journal")]
+mod update_original;
 
 mod query_replacement;
 #[cfg(feature = "ace16-create")]
@@ -302,4 +304,12 @@ pub use query_creation::RecoverableNativeUpdateQueryCreationPlan;
 pub use query_creation::{
     NativeUpdateQueryCreationIntent, QualifiedNativeUpdateQueryCreationRecovery,
     UpdateQueryCreationIntentError,
+};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use query_replacement::RecoverableNativeQueryDefinitionReplacementPlan;
+#[cfg(feature = "journal")]
+pub use query_replacement::{
+    NativeQueryDefinitionReplacementIntent, QualifiedNativeQueryDefinitionReplacementRecovery,
+    QueryDefinitionReplacementIntentError,
 };

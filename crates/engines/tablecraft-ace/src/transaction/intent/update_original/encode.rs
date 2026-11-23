@@ -1,24 +1,23 @@
 //! Encode validated UPDATE facts without native byte or execution inputs.
 use super::{
-    Error, Intent,
+    Error, Original, View,
     layout::{
-        ASSIGNMENT_HEADER, HEADER, MAGIC, PARAMETER_HEADER, PROFILE, SOURCE_ALIAS, TEXT_LENGTH,
-        WHERE,
+        ASSIGNMENT_HEADER, Format, PARAMETER_HEADER, SOURCE_ALIAS, TEXT_LENGTH, UPDATE_KIND, WHERE,
     },
     validate,
 };
 use crate::{InspectError, header::check, transaction::intent::select_original::body};
 use tablecraft_core::limits::{Resource, ResourceBudget};
 
-pub(in crate::transaction::intent::query_creation::update) fn encode(
-    value: &Intent,
+pub(in crate::transaction::intent) fn encode<T: Original>(
+    value: View<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, Error> {
-    validate(value, budget, cancelled)?;
+    validate::<T>(&value, budget, cancelled)?;
 
-    let declaration = &value.declaration;
-    let mut length = HEADER;
+    let declaration = value.declaration;
+    let mut length = T::FORMAT.layout().header;
     for text in [
         Some(declaration.name()),
         Some(declaration.table()),
@@ -75,19 +74,31 @@ pub(in crate::transaction::intent::query_creation::update) fn encode(
     } else {
         0
     };
-    bytes.extend_from_slice(MAGIC);
+    bytes.extend_from_slice(T::MAGIC);
     bytes.extend_from_slice(&total.to_le_bytes());
-    bytes.extend_from_slice(&PROFILE.to_le_bytes());
+    bytes.extend_from_slice(&T::PROFILE.to_le_bytes());
     bytes.extend_from_slice(&presence.to_le_bytes());
     bytes.extend_from_slice(&value.before_length.to_le_bytes());
-    bytes.extend_from_slice(&value.before_binding);
+    bytes.extend_from_slice(value.before_binding);
     bytes.extend_from_slice(&value.native_id.to_le_bytes());
     bytes.extend_from_slice(&value.source_id.to_le_bytes());
     bytes.extend_from_slice(&value.source_definition.to_le_bytes());
     bytes.extend_from_slice(&declaration.captured_at().to_bits().to_le_bytes());
+    if matches!(T::FORMAT, Format::Definition) {
+        bytes.extend_from_slice(&0_u16.to_le_bytes());
+        bytes.extend_from_slice(&UPDATE_KIND.to_le_bytes());
+        bytes.extend_from_slice(&0_u32.to_le_bytes());
+    }
     bytes.extend_from_slice(&parameters.to_le_bytes());
     bytes.extend_from_slice(&assignments.to_le_bytes());
+    if matches!(T::FORMAT, Format::Definition) {
+        bytes.extend_from_slice(&0_u32.to_le_bytes());
+        bytes.extend_from_slice(&0_u32.to_le_bytes());
+    }
     bytes.extend_from_slice(&(declaration.selection().map_or(0, str::len) as u32).to_le_bytes());
+    if matches!(T::FORMAT, Format::Definition) {
+        bytes.extend_from_slice(&0_u32.to_le_bytes());
+    }
     for length in lengths {
         bytes.extend_from_slice(&length.to_le_bytes());
     }
@@ -125,6 +136,9 @@ pub(in crate::transaction::intent::query_creation::update) fn encode(
 
     if let Some(selection) = declaration.selection() {
         bytes.extend_from_slice(selection.as_bytes());
+    }
+    if bytes.len() != length {
+        return Err(Error::InvalidRecord);
     }
     check(budget, cancelled)?;
     Ok(bytes)

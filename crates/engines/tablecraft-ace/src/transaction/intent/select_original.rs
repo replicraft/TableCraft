@@ -13,6 +13,8 @@ use tablecraft_core::limits::{LimitError, Resource, ResourceBudget};
 
 pub(super) use decode::decode;
 pub(super) use encode::encode;
+pub(super) const HEADER_BYTES: usize = layout::HEADER;
+pub(super) const BODY_KIND_AT: usize = layout::RESERVED;
 
 pub(super) enum Error {
     Inspect(InspectError),
@@ -44,6 +46,7 @@ pub(super) trait Original: Sized {
     const MAGIC: &'static [u8; 8];
     const PREFIX: &'static [u8; 4];
     const PROFILE: u16;
+    const BODY_KIND: u16 = 0;
     fn admits_query_id(id: i32) -> bool;
     fn view(&self) -> View<'_>;
     fn from_data(data: Data) -> Self;
@@ -70,11 +73,10 @@ pub(super) struct Data {
 }
 
 pub(super) fn validate<T: Original>(
-    original: &T,
+    intent: &View<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), Error> {
-    let intent = original.view();
     identity::<T>(
         intent.before_length,
         intent.native_id,

@@ -1,10 +1,10 @@
 //! TCQC4 semantic originals retain typed role-scoped declaration metadata and full source.
-mod codec;
 #[cfg(feature = "ace16-create")]
 mod planning;
 mod recovery;
 
 use super::{NativeIntentError, binding};
+use crate::transaction::intent::update_original::{self, Data, Original, View, layout::Format};
 use crate::{
     InspectError, NativeRecoveryQualificationError, NativeUpdateQueryDeclaration, header::check,
 };
@@ -119,7 +119,7 @@ impl NativeUpdateQueryCreationIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Vec<u8>, UpdateQueryCreationIntentError> {
-        codec::encode(self, budget, cancelled)
+        update_original::encode::<Self>(self.view(), budget, cancelled).map_err(codec_error)
     }
 
     /// Complete borrowed frame validation precedes all owned name/list allocation.
@@ -130,7 +130,7 @@ impl NativeUpdateQueryCreationIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, UpdateQueryCreationIntentError> {
-        codec::decode(bytes, budget, cancelled)
+        update_original::decode(bytes, budget, cancelled).map_err(codec_error)
     }
 
     /// Verify the complete retained BEFORE before any native reconstruction.
@@ -174,7 +174,8 @@ impl NativeUpdateQueryCreationIntent {
             before_length,
             before_binding,
         };
-        codec::validate(&result, budget, cancelled)?;
+        update_original::validate::<Self>(&result.view(), budget, cancelled)
+            .map_err(codec_error)?;
         Ok((effect, result))
     }
 
@@ -221,3 +222,47 @@ impl NativeUpdateQueryCreationIntent {
 
 #[cfg(test)]
 mod tests;
+
+impl Original for NativeUpdateQueryCreationIntent {
+    const MAGIC: &'static [u8; 8] = b"TCQC0004";
+    const PREFIX: &'static [u8; 4] = b"TCQC";
+    const PROFILE: u16 = 4;
+    const FORMAT: Format = Format::Creation;
+
+    fn admits_query_id(id: i32) -> bool {
+        (i32::MIN + 1..0).contains(&id)
+    }
+
+    fn view(&self) -> View<'_> {
+        View {
+            declaration: &self.declaration,
+            native_id: self.native_id,
+            source_id: self.source_id,
+            source_definition: self.source_definition,
+            before_length: self.before_length,
+            before_binding: &self.before_binding,
+        }
+    }
+
+    fn from_data(data: Data) -> Self {
+        Self {
+            declaration: data.declaration,
+            native_id: data.native_id,
+            source_id: data.source_id,
+            source_definition: data.source_definition,
+            before_length: data.before_length,
+            before_binding: data.before_binding,
+        }
+    }
+}
+
+fn codec_error(error: update_original::Error) -> UpdateQueryCreationIntentError {
+    match error {
+        update_original::Error::Inspect(error) => UpdateQueryCreationIntentError::Inspect(error),
+        update_original::Error::Binding(error) => UpdateQueryCreationIntentError::Binding(error),
+        update_original::Error::InvalidRecord => UpdateQueryCreationIntentError::InvalidRecord,
+        update_original::Error::UnsupportedVersion => {
+            UpdateQueryCreationIntentError::UnsupportedVersion
+        }
+    }
+}

@@ -146,7 +146,7 @@ fn preflight<'a, T: Original>(
     if u32::from_le_bytes(read(bytes, TOTAL)?) as usize != bytes.len()
         || u16::from_le_bytes(read(bytes, PROFILE_AT)?) != T::PROFILE
         || presence & !(SOURCE_ALIAS | WHERE | HAVING) != 0
-        || u16::from_le_bytes(read(bytes, RESERVED)?) != 0
+        || u16::from_le_bytes(read(bytes, RESERVED)?) != T::BODY_KIND
         || u16::from_le_bytes(read(bytes, TAIL_RESERVED)?) != 0
     {
         return Err(Error::InvalidRecord);

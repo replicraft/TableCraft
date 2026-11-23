@@ -557,11 +557,14 @@ pub use transaction::{
     SelectQueryCreationIntentError,
 };
 
+#[cfg(feature = "journal")]
+pub use queries::QueryDefinitionReplacementBody;
+
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use queries::{
     NativeQueryDefinitionReplacementCandidate, NativeSelectQueryReplacementCandidate,
-    QueryDefinitionReplacementBody, QueryDefinitionReplacementDefinition,
-    QueryDefinitionReplacementError, QueryReplacementError, SelectQueryReplacementDefinition,
+    QueryDefinitionReplacementDefinition, QueryDefinitionReplacementError, QueryReplacementError,
+    SelectQueryReplacementDefinition,
 };
 
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
@@ -586,4 +589,12 @@ pub use transaction::RecoverableNativeUpdateQueryCreationPlan;
 pub use transaction::{
     NativeUpdateQueryCreationIntent, QualifiedNativeUpdateQueryCreationRecovery,
     UpdateQueryCreationIntentError,
+};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::RecoverableNativeQueryDefinitionReplacementPlan;
+#[cfg(feature = "journal")]
+pub use transaction::{
+    NativeQueryDefinitionReplacementIntent, QualifiedNativeQueryDefinitionReplacementRecovery,
+    QueryDefinitionReplacementIntentError,
 };

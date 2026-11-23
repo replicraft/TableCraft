@@ -1,4 +1,12 @@
 //! TCQR1 semantic original retains existing identity and explicit DateUpdate metadata.
+mod definition;
+#[cfg(feature = "ace16-create")]
+pub use definition::RecoverableNativeQueryDefinitionReplacementPlan;
+pub use definition::{
+    NativeQueryDefinitionReplacementIntent, QualifiedNativeQueryDefinitionReplacementRecovery,
+    QueryDefinitionReplacementIntentError,
+};
+
 #[cfg(feature = "ace16-create")]
 mod planning;
 mod recovery;
@@ -129,7 +137,7 @@ impl NativeSelectQueryReplacementIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Vec<u8>, SelectQueryReplacementIntentError> {
-        select_original::encode(self, budget, cancelled).map_err(codec_error)
+        select_original::encode::<Self>(self.view(), budget, cancelled).map_err(codec_error)
     }
 
     /// Complete borrowed frame validation precedes all owned name/list allocation.
@@ -181,7 +189,8 @@ impl NativeSelectQueryReplacementIntent {
             before_length,
             before_binding,
         };
-        select_original::validate(&result, budget, cancelled).map_err(codec_error)?;
+        select_original::validate::<Self>(&result.view(), budget, cancelled)
+            .map_err(codec_error)?;
         Ok((effect, result))
     }
 

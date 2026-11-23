@@ -1,11 +1,10 @@
 //! Complete borrowed preflight before allocating any owned UPDATE leaves.
 use super::{
-    Error, Intent, data_error, identity,
+    Data, Error, Original, data_error, identity,
     layout::{
-        ALIAS_LENGTH, ASSIGNMENT_HEADER, ASSIGNMENTS, BEFORE_LENGTH, BINDING, DATE, HEADER, MAGIC,
-        NAME_LENGTH, PARAMETER_HEADER, PARAMETERS, PRESENCE, PROFILE, PROFILE_AT, QUERY_ID,
-        RESERVED, SOURCE_ALIAS, SOURCE_DEFINITION, SOURCE_ID, TABLE_LENGTH, TOTAL, WHERE,
-        WHERE_LENGTH,
+        ASSIGNMENT_HEADER, BEFORE_LENGTH, BINDING, BODY_KIND, DATE, Format, GROUPS, HAVING_LENGTH,
+        PARAMETER_HEADER, PREDICATE, PRESENCE, PROFILE_AT, QUERY_ID, SORTS, SOURCE_ALIAS,
+        SOURCE_DEFINITION, SOURCE_ID, TOP, TOTAL, UPDATE_KIND, WHERE,
     },
     optional, parameter_error, read, text,
 };
@@ -42,18 +41,18 @@ struct Frame<'a> {
     assignments_at: usize,
     date: LegacyDateTime,
     before_length: u64,
-    binding: [u8; super::super::binding::DIGEST_BYTES],
+    binding: [u8; super::binding::DIGEST_BYTES],
     query_id: i32,
     source_id: i32,
     definition: u32,
 }
 
-pub(in crate::transaction::intent::query_creation::update) fn decode(
+pub(in crate::transaction::intent) fn decode<T: Original>(
     bytes: &[u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
-) -> Result<Intent, Error> {
-    let frame = preflight(bytes, budget, cancelled)?;
+) -> Result<T, Error> {
+    let frame = preflight::<T>(bytes, budget, cancelled)?;
 
     let mut parameters = vector(frame.parameters, budget, cancelled)?;
     let mut cursor = frame.parameters_at;
@@ -89,38 +88,50 @@ pub(in crate::transaction::intent::query_creation::update) fn decode(
     };
 
     check(budget, cancelled)?;
-    Ok(Intent {
+    Ok(T::from_data(Data {
         declaration,
         native_id: frame.query_id,
         source_id: frame.source_id,
         source_definition: frame.definition,
         before_length: frame.before_length,
         before_binding: frame.binding,
-    })
+    }))
 }
 
-fn preflight<'a>(
+fn preflight<'a, T: Original>(
     bytes: &'a [u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Frame<'a>, Error> {
     check(budget, cancelled)?;
-    if bytes.len() < HEADER
+    let layout = T::FORMAT.layout();
+    if bytes.len() < layout.header
         || u32::try_from(bytes.len()).is_err()
-        || bytes.get(..4) != Some(b"TCQC")
+        || bytes.get(..T::PREFIX.len()) != Some(T::PREFIX)
     {
         return Err(Error::InvalidRecord);
     }
-    if bytes.get(..MAGIC.len()) != Some(MAGIC) {
+    if bytes.get(..T::MAGIC.len()) != Some(T::MAGIC) {
         return Err(Error::UnsupportedVersion);
     }
 
     budget.charge(Resource::Steps, bytes.len() as u64)?;
     let presence = u16::from_le_bytes(read(bytes, PRESENCE)?);
     if u32::from_le_bytes(read(bytes, TOTAL)?) as usize != bytes.len()
-        || u16::from_le_bytes(read(bytes, PROFILE_AT)?) != PROFILE
+        || u16::from_le_bytes(read(bytes, PROFILE_AT)?) != T::PROFILE
         || presence & !(SOURCE_ALIAS | WHERE) != 0
-        || u16::from_le_bytes(read(bytes, RESERVED)?) != 0
+        || u16::from_le_bytes(read(bytes, layout.reserved)?) != 0
+    {
+        return Err(Error::InvalidRecord);
+    }
+
+    if matches!(T::FORMAT, Format::Definition)
+        && (u16::from_le_bytes(read(bytes, PREDICATE)?) != 0
+            || u16::from_le_bytes(read(bytes, BODY_KIND)?) != UPDATE_KIND
+            || u32::from_le_bytes(read(bytes, TOP)?) != 0
+            || u32::from_le_bytes(read(bytes, GROUPS)?) != 0
+            || u32::from_le_bytes(read(bytes, SORTS)?) != 0
+            || u32::from_le_bytes(read(bytes, HAVING_LENGTH)?) != 0)
     {
         return Err(Error::InvalidRecord);
     }
@@ -129,26 +140,26 @@ fn preflight<'a>(
     let query_id = i32::from_le_bytes(read(bytes, QUERY_ID)?);
     let source_id = i32::from_le_bytes(read(bytes, SOURCE_ID)?);
     let definition = u32::from_le_bytes(read(bytes, SOURCE_DEFINITION)?);
-    identity(before_length, query_id, source_id, definition)?;
+    identity::<T>(before_length, query_id, source_id, definition)?;
     let date = LegacyDateTime::from_bits(u64::from_le_bytes(read(bytes, DATE)?))
         .map_err(|_| Error::InvalidRecord)?;
-    let parameters = u32::from_le_bytes(read(bytes, PARAMETERS)?) as usize;
-    let assignments = u32::from_le_bytes(read(bytes, ASSIGNMENTS)?) as usize;
-    let mut cursor = HEADER;
+    let parameters = u32::from_le_bytes(read(bytes, layout.parameters)?) as usize;
+    let assignments = u32::from_le_bytes(read(bytes, layout.assignments)?) as usize;
+    let mut cursor = layout.header;
     let name = text(
         bytes,
         &mut cursor,
-        u16::from_le_bytes(read(bytes, NAME_LENGTH)?) as usize,
+        u16::from_le_bytes(read(bytes, layout.name_length)?) as usize,
     )?;
     let table = text(
         bytes,
         &mut cursor,
-        u16::from_le_bytes(read(bytes, TABLE_LENGTH)?) as usize,
+        u16::from_le_bytes(read(bytes, layout.table_length)?) as usize,
     )?;
     let alias = optional(
         bytes,
         &mut cursor,
-        u16::from_le_bytes(read(bytes, ALIAS_LENGTH)?) as usize,
+        u16::from_le_bytes(read(bytes, layout.alias_length)?) as usize,
         presence & SOURCE_ALIAS != 0,
     )?;
     for name in [Some(name), Some(table), alias].into_iter().flatten() {
@@ -195,7 +206,7 @@ fn preflight<'a>(
     let selection = optional(
         bytes,
         &mut cursor,
-        u32::from_le_bytes(read(bytes, WHERE_LENGTH)?) as usize,
+        u32::from_le_bytes(read(bytes, layout.where_length)?) as usize,
         presence & WHERE != 0,
     )?;
     if let Some(selection) = selection {

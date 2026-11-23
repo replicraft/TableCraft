@@ -1,5 +1,5 @@
 //! Shared encoding from validated nominal SELECT-original data.
-use super::{Error, Original, body, layout::*, validate};
+use super::{Error, Original, View, body, layout::*, validate};
 use crate::{
     InspectError, NativeLocalSelectProjectionKind, NativeSelectQueryProjection, header::check,
 };
@@ -14,12 +14,11 @@ struct Projection<'a> {
 }
 
 pub(in crate::transaction::intent) fn encode<T: Original>(
-    original: &T,
+    intent: View<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, Error> {
-    validate(original, budget, cancelled)?;
-    let intent = original.view();
+    validate::<T>(&intent, budget, cancelled)?;
     let declaration = intent.declaration;
     let mut length = HEADER;
     for text in [
@@ -95,7 +94,7 @@ pub(in crate::transaction::intent) fn encode<T: Original>(
     bytes.extend_from_slice(&intent.source_definition.to_le_bytes());
     bytes.extend_from_slice(&declaration.captured_at().to_bits().to_le_bytes());
     bytes.extend_from_slice(&body::flags(declaration.predicate()).to_le_bytes());
-    bytes.extend_from_slice(&0_u16.to_le_bytes());
+    bytes.extend_from_slice(&T::BODY_KIND.to_le_bytes());
     bytes.extend_from_slice(
         &declaration
             .predicate()

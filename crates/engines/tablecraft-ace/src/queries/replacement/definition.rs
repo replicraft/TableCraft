@@ -1,9 +1,9 @@
 //! Complete typed definition replacement, distinct from creation and legacy SELECT.
+pub(crate) mod effect;
 use crate::{
-    InspectError, NativeImage, NativeSelectQueryDeclaration, NativeUpdateQueryDeclaration,
-    QueryCreationError, SelectQueryCreationDefinition, SelectQuerySpec,
-    UpdateQueryCreationDefinition, UpdateQuerySpec, header::check,
-    queries::creation::source_identity::QuerySourceIdentity,
+    InspectError, NativeImage, QueryCreationError, QueryDefinitionReplacementBody,
+    SelectQueryCreationDefinition, SelectQuerySpec, UpdateQueryCreationDefinition, UpdateQuerySpec,
+    header::check, queries::creation::source_identity::QuerySourceIdentity,
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 
@@ -31,32 +31,6 @@ impl From<QueryCreationError> for QueryDefinitionReplacementError {
             QueryCreationError::Source => Self::Source,
             QueryCreationError::Definition => Self::Definition,
             QueryCreationError::Preservation => Self::Preservation,
-        }
-    }
-}
-
-/// Complete inert proposed body; neither variant grants SQL or mutation authority.
-pub enum QueryDefinitionReplacementBody {
-    /// Actual existing SELECT serializer grammar, including its clauses and parameters.
-    Select(NativeSelectQueryDeclaration),
-    /// Ordered UPDATE assignments, WHERE and parameters over one declared source.
-    Update(NativeUpdateQueryDeclaration),
-}
-
-impl QueryDefinitionReplacementBody {
-    /// Existing query selector; replacing the body does not rename the catalog row.
-    pub fn name(&self) -> &str {
-        match self {
-            Self::Select(body) => body.name(),
-            Self::Update(body) => body.name(),
-        }
-    }
-
-    /// Explicit modification DATE, never a creation instant or an engine clock.
-    pub const fn captured_update(&self) -> LegacyDateTime {
-        match self {
-            Self::Select(body) => body.captured_at(),
-            Self::Update(body) => body.captured_at(),
         }
     }
 }
@@ -106,6 +80,34 @@ impl QueryDefinitionReplacementDefinition {
         Ok(Self {
             body: QueryDefinitionReplacementBody::Update(body),
         })
+    }
+
+    pub(crate) fn into_body(self) -> QueryDefinitionReplacementBody {
+        self.body
+    }
+
+    pub(crate) fn from_body(
+        body: QueryDefinitionReplacementBody,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryDefinitionReplacementError> {
+        let result = match &body {
+            QueryDefinitionReplacementBody::Select(value) => {
+                crate::queries::select::validation::validate(value, budget, cancelled)
+            }
+            QueryDefinitionReplacementBody::Update(value) => {
+                crate::queries::update::validation::validate(value, budget, cancelled)
+            }
+        };
+        result.map_err(|error| match error {
+            crate::queries::select::validation::Error::Inspect(error) => {
+                QueryDefinitionReplacementError::Inspect(error)
+            }
+            crate::queries::select::validation::Error::Invalid => {
+                QueryDefinitionReplacementError::Definition
+            }
+        })?;
+        Ok(Self { body })
     }
 
     /// Exact owned proposed metadata, never arbitrary native rows or an AFTER image.

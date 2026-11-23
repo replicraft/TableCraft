@@ -127,7 +127,7 @@ impl NativeSelectQueryCreationIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Vec<u8>, SelectQueryCreationIntentError> {
-        select_original::encode(self, budget, cancelled).map_err(codec_error)
+        select_original::encode::<Self>(self.view(), budget, cancelled).map_err(codec_error)
     }
 
     /// Complete borrowed frame validation precedes all owned name/list allocation.
@@ -183,7 +183,8 @@ impl NativeSelectQueryCreationIntent {
             before_length,
             before_binding,
         };
-        select_original::validate(&result, budget, cancelled).map_err(codec_error)?;
+        select_original::validate::<Self>(&result.view(), budget, cancelled)
+            .map_err(codec_error)?;
         Ok((effect, result))
     }
 

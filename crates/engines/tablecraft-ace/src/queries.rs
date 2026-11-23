@@ -59,13 +59,18 @@ pub use select::{
 #[cfg(feature = "journal")]
 pub(crate) mod select_flags;
 
+#[cfg(feature = "journal")]
+mod definition;
+#[cfg(feature = "journal")]
+pub use definition::QueryDefinitionReplacementBody;
+
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub(crate) mod replacement;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use replacement::{
     NativeQueryDefinitionReplacementCandidate, NativeSelectQueryReplacementCandidate,
-    QueryDefinitionReplacementBody, QueryDefinitionReplacementDefinition,
-    QueryDefinitionReplacementError, QueryReplacementError, SelectQueryReplacementDefinition,
+    QueryDefinitionReplacementDefinition, QueryDefinitionReplacementError, QueryReplacementError,
+    SelectQueryReplacementDefinition,
 };
 
 #[cfg(feature = "journal")]
