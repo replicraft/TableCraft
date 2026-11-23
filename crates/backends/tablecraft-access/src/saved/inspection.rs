@@ -2,8 +2,8 @@
 #[cfg(test)]
 mod tests;
 use super::{
-    SavedRead, SavedReadError, SavedUpdate, crosstab, fragments, reconstruct_saved_read,
-    reconstruct_saved_update, union, update,
+    SavedDelete, SavedRead, SavedReadError, SavedUpdate, crosstab, delete, fragments,
+    reconstruct_saved_delete, reconstruct_saved_read, reconstruct_saved_update, union, update,
 };
 use tablecraft_ace::SavedQueryDefinition;
 use tablecraft_core::limits::ResourceBudget;
@@ -16,6 +16,8 @@ pub enum SavedQueryInspection {
     Read(SavedRead),
     /// Qualified UPDATE syntax under its distinct inert action owner.
     Update(SavedUpdate),
+    /// Qualified DELETE syntax; inspection never deletes a record.
+    Delete(SavedDelete),
 }
 
 impl SavedQueryInspection {
@@ -24,6 +26,7 @@ impl SavedQueryInspection {
         match self {
             Self::Read(saved) => saved.definition(),
             Self::Update(saved) => saved.definition(),
+            Self::Delete(saved) => saved.definition(),
         }
     }
 
@@ -32,12 +35,13 @@ impl SavedQueryInspection {
         match self {
             Self::Read(saved) => saved.query(),
             Self::Update(saved) => saved.query(),
+            Self::Delete(saved) => saved.query(),
         }
     }
 }
 
 /// Reconstruct an actual saved definition for explicit inert SQL inspection.
-/// Metadata chooses the qualified retrieval or UPDATE owner before parsing;
+/// Metadata chooses the qualified retrieval, UPDATE or DELETE owner before parsing;
 /// this does not bind, execute, open providers or grant save authority.
 ///
 /// # Errors
@@ -59,6 +63,8 @@ pub fn reconstruct_saved_query_inspection(
         }
         update::FAMILY => reconstruct_saved_update(definition, limits, budget, cancelled)
             .map(SavedQueryInspection::Update),
+        delete::FAMILY => reconstruct_saved_delete(definition, limits, budget, cancelled)
+            .map(SavedQueryInspection::Delete),
         _ => Err(SavedReadError::Unsupported),
     }
 }

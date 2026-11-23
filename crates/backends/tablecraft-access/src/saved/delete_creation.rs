@@ -1,0 +1,103 @@
+//! Inert DELETE candidate lowering and fresh complete-model native readback.
+mod readback;
+#[cfg(test)]
+mod tests;
+
+use super::{
+    SavedReadError, context::Context, creation::SavedQueryCreationOptions, declaration,
+    delete::declaration as delete_declaration,
+};
+use tablecraft_ace::{
+    DeleteQueryCreationDefinition, InspectError, NativeDeleteQueryCreationCandidate, NativeImage,
+    QueryCreationError,
+};
+use tablecraft_core::limits::ResourceBudget;
+use tablecraft_sql::query::Query;
+
+/// Failure before an inert DELETE definition candidate can be returned.
+/// This error does not grant saving, execution, recovery or row-action authority.
+#[derive(Debug, thiserror::Error)]
+pub enum SavedDeleteQueryCandidateError {
+    #[error(transparent)]
+    Native(#[from] InspectError),
+    #[error(transparent)]
+    Metadata(#[from] SavedReadError),
+    #[error(transparent)]
+    Construction(#[from] QueryCreationError),
+    #[error("query is outside the one-table DELETE declaration profile")]
+    Unsupported,
+    #[error("DELETE candidate does not retain the supplied owned model")]
+    Roundtrip,
+}
+
+impl From<declaration::Error> for SavedDeleteQueryCandidateError {
+    fn from(error: declaration::Error) -> Self {
+        match error {
+            declaration::Error::Metadata(error) => Self::Metadata(error),
+            declaration::Error::Unsupported => Self::Unsupported,
+        }
+    }
+}
+
+impl From<delete_declaration::Error> for SavedDeleteQueryCandidateError {
+    fn from(error: delete_declaration::Error) -> Self {
+        match error {
+            delete_declaration::Error::Metadata(error) => Self::Metadata(error),
+            delete_declaration::Error::Unsupported => Self::Unsupported,
+            delete_declaration::Error::Roundtrip => Self::Roundtrip,
+        }
+    }
+}
+
+/// Lower a one-local-source DELETE into a separate non-journalable candidate.
+/// The actual owned model supplies target wildcards, WHERE and ordered semantic
+/// parameter declarations. This does not bind targets, resolve functions, sample
+/// a clock, prompt for values, execute rows or acquire a normal save actor.
+///
+/// # Errors
+/// Refuses unsupported source/leaf/type profiles, native source or preservation
+/// failures, incomplete full-model readback, allocation, cancellation or either pool.
+pub fn prepare_saved_delete_query_creation_candidate(
+    image: NativeImage,
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<NativeDeleteQueryCreationCandidate, SavedDeleteQueryCandidateError> {
+    let _span = tracing::debug_span!("access.saved_query.prepare_delete_candidate").entered();
+    let mut context = Context::new(syntax, cancelled, options.limits);
+    context.check()?;
+    let definition = capture(query, options, native, &mut context)?;
+    let scope = image.catalog().catalog().scope();
+    let candidate = image.prepare_delete_query_creation(definition, native, cancelled)?;
+    readback::verify(
+        candidate.candidate_bytes(),
+        candidate.native_query_id(),
+        scope,
+        query,
+        options,
+        native,
+        &mut context,
+    )?;
+    Ok(candidate)
+}
+
+fn capture(
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    context: &mut Context<'_>,
+) -> Result<DeleteQueryCreationDefinition, SavedDeleteQueryCandidateError> {
+    let definition =
+        delete_declaration::with_spec(query, native, context, |spec, native, cancelled| {
+            DeleteQueryCreationDefinition::capture(
+                options.destination,
+                spec,
+                options.captured_at,
+                native,
+                cancelled,
+            )
+        })??;
+    Ok(definition)
+}

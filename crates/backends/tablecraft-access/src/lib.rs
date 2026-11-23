@@ -27,9 +27,9 @@ pub mod engineering;
 pub use editing::{NativeEditError, NativeEditor};
 mod saved;
 pub use saved::{
-    SavedQueryInspection, SavedRead, SavedReadError, SavedSelect, SavedSelectError, SavedUpdate,
-    reconstruct_saved_query_inspection, reconstruct_saved_read, reconstruct_saved_select,
-    reconstruct_saved_update,
+    SavedDelete, SavedQueryInspection, SavedRead, SavedReadError, SavedSelect, SavedSelectError,
+    SavedUpdate, reconstruct_saved_delete, reconstruct_saved_query_inspection,
+    reconstruct_saved_read, reconstruct_saved_select, reconstruct_saved_update,
 };
 #[cfg(feature = "journal")]
 pub use saved::{
@@ -37,6 +37,8 @@ pub use saved::{
     prepare_saved_query_sql_expression_edits,
 };
 
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use saved::{SavedDeleteQueryCandidateError, prepare_saved_delete_query_creation_candidate};
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use saved::{SavedUpdateQueryCandidateError, prepare_saved_update_query_creation_candidate};
 

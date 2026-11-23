@@ -15,12 +15,14 @@ mod fragments;
 mod identifier;
 mod inspection;
 pub use inspection::{SavedQueryInspection, reconstruct_saved_query_inspection};
+mod delete;
 mod ordering;
 mod parameters;
 mod predicate;
 mod read;
 mod relations;
 mod union;
+pub use delete::{SavedDelete, reconstruct_saved_delete};
 mod update;
 pub use update::{SavedUpdate, reconstruct_saved_update};
 
@@ -82,6 +84,13 @@ pub use select::SavedSelectQueryDeclarationError;
 
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 mod declaration;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+mod delete_creation;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use delete_creation::{
+    SavedDeleteQueryCandidateError, prepare_saved_delete_query_creation_candidate,
+};
+
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 mod update_creation;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
