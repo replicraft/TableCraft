@@ -1,0 +1,349 @@
+{
+  "date": "2026-11-23",
+  "scope": "Normal same-ID SELECT/UPDATE definition Save, retained V3 recovery and guarded GUI publication",
+  "commits": {
+    "native": "f59500d46",
+    "access_factory": "d8074a703",
+    "access_offline": "cc0f486ea",
+    "runtime": "2649775ed",
+    "runtime_acceptance": "d99a98755",
+    "recovery_test_correction": "04dde870d",
+    "ui": "64563663f",
+    "restoration_expectation_correction": "729550521"
+  },
+  "runs": [
+    {
+      "source": "2649775edd9e3d17d546d198517c872cbdab7d64",
+      "command": "cargo check -p tablecraft-runtime --all-features --all-targets --release --offline --locked",
+      "log": ".cache/query-definition-runtime-check-20261123.log",
+      "exit_code": 0,
+      "notes": "Passed with obsolete private read-only inspection helper warning; helper subsequently removed in d99a98755."
+    },
+    {
+      "source": "d99a98755403eebdb3f0fe0bc4a8b7dcc4b2434f",
+      "command": "cargo test -p tablecraft-ace -p tablecraft-access -p tablecraft-runtime --all-features --lib --release --offline --locked query_",
+      "log": ".cache/query-definition-native-runtime-tests-20261123.log",
+      "exit_code": 101,
+      "notes": "New recovery test borrowed checked journal while reading write counter. No test execution; corrected in04dde870d."
+    },
+    {
+      "source": "64563663ffae074ed3172d029c82274febd7c17a",
+      "command": "cargo test -p tablecraft-ace -p tablecraft-access -p tablecraft-runtime --all-features --lib --release --offline --locked",
+      "log": ".cache/query-definition-native-runtime-full-20261123.log",
+      "exit_code": 101,
+      "results": {
+        "access": {
+          "passed": 386,
+          "ignored": 2
+        },
+        "ace": {
+          "passed": 2325,
+          "ignored": 274
+        },
+        "runtime": {
+          "passed": 517,
+          "failed": 1,
+          "ignored": 1
+        }
+      },
+      "notes": "Only old SELECT-only restoration refusal assertion failed; UPDATE metadata observation is now intended. Correction729550521 asserts exact target/kind/full-model agreement, zero clock calls and unchanged source."
+    },
+    {
+      "source": "7295505215c1bcf57f9995db40fbf9aa25185c12",
+      "command": "cargo test -p tablecraft-ui -p tablecraft-desktop --all-features --release --offline --locked",
+      "log": ".cache/query-definition-ui-desktop-full-20261123.log",
+      "exit_code": 101,
+      "notes": "Five UI test-only compile errors: two direct capture calls lacked new body-kind argument and three assertions accessed sibling-private draft fields. Corrected in868843d38 using existing behavioral accessor, no visibility widening. No test execution."
+    },
+    {
+      "source": "868843d38785b26abc7f65b35d9100a0727facea",
+      "command": "cargo test -p tablecraft-ui -p tablecraft-desktop --all-features --release --offline --locked",
+      "log": ".cache/query-definition-ui-desktop-corrected-20261123.log",
+      "exit_code": 101,
+      "results": {
+        "desktop": {
+          "passed": 499,
+          "failed": 3,
+          "ignored": 2
+        }
+      },
+      "notes": "Three new journeys queried stale accessibility frame immediately after programmatic scratch editor open, before any Save. Added actual render step1d185bfa3. UI library compiled, but its tests were not executed after Desktop failure."
+    },
+    {
+      "name": "ui-desktop",
+      "source": "1d185bfa38d966775d8502de5450be16bf312f29",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "--all-features",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log": ".cache/query-definition-final-20261123-ui-desktop.log"
+    },
+    {
+      "name": "runtime-inspection",
+      "source": "1d185bfa38d966775d8502de5450be16bf312f29",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-runtime",
+        "--all-features",
+        "--lib",
+        "query::inspection::tests",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log": ".cache/query-definition-final-20261123-runtime-inspection.log"
+    },
+    {
+      "name": "ace-journal-only",
+      "source": "1d185bfa38d966775d8502de5450be16bf312f29",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "--lib",
+        "query_replacement::definition",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "log": ".cache/query-definition-final-20261123-ace-journal-only.log"
+    },
+    {
+      "name": "access-journal-only",
+      "source": "1d185bfa38d966775d8502de5450be16bf312f29",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-access",
+        "--no-default-features",
+        "--features",
+        "offline-edit",
+        "--lib",
+        "query_definition_replacement",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 101,
+      "log": ".cache/query-definition-final-20261123-access-journal-only.log"
+    },
+    {
+      "name": "runtime-minimal",
+      "source": "1d185bfa38d966775d8502de5450be16bf312f29",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--features",
+        "offline-edit",
+        "--all-targets",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 101,
+      "log": ".cache/query-definition-final-20261123-runtime-minimal.log"
+    },
+    {
+      "source": "1d185bfa38d966775d8502de5450be16bf312f29",
+      "command": "cargo test -p tablecraft-desktop --all-features --release --offline --locked query_definition::tests::replacement",
+      "log": ".cache/query-definition-desktop-transition-correction-20261123.log",
+      "exit_code": 0,
+      "results": {
+        "desktop": {
+          "passed": 3,
+          "filtered_out": 501
+        }
+      },
+      "notes": "Focused correction of stale test accessibility frame; same cases later pass in full final UI/Desktop run. Not additional distinct coverage."
+    },
+    {
+      "name": "access-journal-only",
+      "source": "d3ff9535dc3404972474a33e3b37895b0499420d",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-access",
+        "--no-default-features",
+        "--features",
+        "offline-write-session",
+        "--lib",
+        "query_definition_replacement",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/query-definition-candidate-checks-20261123-access-journal-only.log",
+      "exit_code": 101
+    },
+    {
+      "name": "runtime-minimal",
+      "source": "d3ff9535dc3404972474a33e3b37895b0499420d",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--features",
+        "offline-edit",
+        "--all-targets",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/query-definition-candidate-checks-20261123-runtime-minimal.log",
+      "exit_code": 101
+    },
+    {
+      "name": "delete-candidate",
+      "source": "d3ff9535dc3404972474a33e3b37895b0499420d",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "--all-features",
+        "--lib",
+        "creation::delete",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/query-definition-candidate-checks-20261123-delete-candidate.log",
+      "exit_code": 101
+    },
+    {
+      "name": "access-journal-only",
+      "source": "182741237895221a43cac9759c9fb6325e37a529",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-access",
+        "--no-default-features",
+        "--features",
+        "offline-write-session",
+        "--lib",
+        "query_definition_replacement",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/query-definition-candidate-corrected-20261123-access-journal-only.log",
+      "exit_code": 0
+    },
+    {
+      "name": "runtime-minimal",
+      "source": "182741237895221a43cac9759c9fb6325e37a529",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--features",
+        "offline-edit",
+        "--all-targets",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/query-definition-candidate-corrected-20261123-runtime-minimal.log",
+      "exit_code": 0
+    },
+    {
+      "name": "delete-candidate",
+      "source": "182741237895221a43cac9759c9fb6325e37a529",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "--all-features",
+        "--lib",
+        "creation::delete",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/query-definition-candidate-corrected-20261123-delete-candidate.log",
+      "exit_code": 0
+    }
+  ],
+  "qualification_limits": [
+    "Headless local macOS verification; no native Windows/Access comparison.",
+    "Current independently admitted ACE16/direct/unindexed source profiles; not older or indexed write qualification.",
+    "No painted layout changes; retained native SQL View/warning captures remain incomplete.",
+    "Baseline and corrective runs have different source pins and overlapping tests; counts are not summed as distinct coverage.",
+    "The first candidate matrix failed required public API documentation; corrected API docs and subsequent passing commands are retained separately.",
+    "Access/engine full libraries passed; the full Runtime baseline had one outdated restoration expectation, followed by a passing focused correction."
+  ],
+  "current_verified_behavior": [
+    "Same-ID SELECT\u2192UPDATE, UPDATE\u2192UPDATE and UPDATE\u2192SELECT use consuming Runtime review, query-only receipt, actual acknowledgement and complete guarded AFTER reopen.",
+    "Normal Save retains query identity, authored spelling, accepted epoch and unrelated parked editor owners; Save never executes the action.",
+    "Actual resulting body kind comes from the sealed native plan/witness; fresh observation reacquires eligibility without another clock read.",
+    "Journal-only native and adapter builds inspect TCQR2 data but refuse constructive recovery before writes.",
+    "Minimal offline-edit Runtime compiles with schema-only tests properly gated.",
+    "Independent native DELETE creation candidate passes six tests; it remains non-journalable and is not normal Save or GUI support."
+  ],
+  "selected_final_counts": {
+    "access_full_library": {
+      "passed": 386,
+      "ignored": 2
+    },
+    "ace_full_library": {
+      "passed": 2325,
+      "ignored": 274
+    },
+    "runtime_full_baseline": {
+      "passed": 517,
+      "failed": 1,
+      "ignored": 1
+    },
+    "runtime_restoration_corrective": {
+      "passed": 1,
+      "filtered_out": 518
+    },
+    "desktop_full": {
+      "passed": 502,
+      "ignored": 2
+    },
+    "ui_full": {
+      "passed": 827
+    },
+    "ace_journal_only": {
+      "passed": 4,
+      "filtered_out": 957
+    },
+    "access_journal_only": {
+      "passed": 2,
+      "filtered_out": 135
+    },
+    "delete_native_candidate": {
+      "passed": 6,
+      "filtered_out": 2599
+    }
+  }
+}

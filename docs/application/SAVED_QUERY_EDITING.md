@@ -1,5 +1,21 @@
 # Saved-query authoring and guarded persistence
 
+## Same-ID SELECT/UPDATE Save — 23 November 2026
+
+Qualified SELECT→UPDATE, UPDATE→UPDATE and UPDATE→SELECT replacements now retain
+native identity through TCQR2, exclusive offline staging and the consuming Runtime
+Save worker. The complete accepted AFTER witness binds the actual resulting body
+kind. GUI publication occurs only after acknowledgement and guarded reopen;
+unrelated active objects and parked authored text keep their own owners. Saving
+a definition does not execute it. Read→Read and expression edits retain their
+existing distinct native protocols and source policies.
+
+The [workflow checkpoint](../../tests/results/queries/query-definition-save-workflows-2026-11-23.json)
+separates full library/headless host acceptance, corrective tests and journal-only
+refusal checks. Native Access comparison, older/indexed profiles, QueryDef
+rename/delete and broader bodies remain unfinished.
+
+
 ## New query Save and Save As — 13 November 2026
 
 For [admitted native sources and declarations](../access/queries/NATIVE_QUERY_CREATION.md),
@@ -79,8 +95,8 @@ property storage. Missing MSysQueries initialization retains its own checked
 native effect. Existing system DATA/index topology, append capacity, active/opaque
 payloads and the other [source restrictions](../access/queries/NATIVE_QUERY_CREATION.md)
 still govern admission. Source-free general expressions, joins, named/derived or
-external sources and broader query bodies remain unfinished. Existing UPDATE
-definition replacement Save remains unfinished. Indexed system
+external sources and broader query bodies remain unfinished. Existing SELECT/UPDATE definition replacement uses the qualified same-ID
+service described above. Indexed system
 catalogs have a separate Constant-only source; indexed Local/general creation and
 replacement, older write profiles, QueryDef rename/delete and broader physical
 growth remain separate work. Ordinary SELECT replacement consumes its actual

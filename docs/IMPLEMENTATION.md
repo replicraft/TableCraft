@@ -1,5 +1,23 @@
 # Implementation status
 
+## Existing SELECT/UPDATE definition Save — 23 November 2026
+
+Qualified existing SELECT→UPDATE, UPDATE→UPDATE and UPDATE→SELECT definitions now
+save through the native TCQR2 original, exclusive adapter staging, shared Runtime
+review and the normal GUI save worker. Accepted publication requires the actual
+acknowledgement and complete guarded AFTER reopen. The native witness supplies
+the resulting body kind; query ID, authored spelling, accepted epoch and unrelated
+parked editor owners remain protected. Saving a definition never runs its action.
+
+The [source-pinned checkpoint](../tests/results/queries/query-definition-save-workflows-2026-11-23.json)
+records passing full engine/adapter and headless UI/Desktop runs, focused Runtime
+correction, journal-only no-write checks and minimal feature compilation. Failed
+compiler attempts and old test expectations remain separate. Current native
+admission is bounded ACE 16; older/indexed query writes and native Windows/Access
+comparison remain unfinished. A separately tested native DELETE creation
+candidate remains non-journalable; its normal Save integration is still pending.
+
+
 ## Existing-definition replacement candidates — 15 November 2026
 
 Native SELECT↔UPDATE and UPDATE→UPDATE candidates now preserve existing query
