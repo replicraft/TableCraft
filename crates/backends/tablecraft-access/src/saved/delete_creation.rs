@@ -18,14 +18,19 @@ use tablecraft_sql::query::Query;
 /// This error does not grant saving, execution, recovery or row-action authority.
 #[derive(Debug, thiserror::Error)]
 pub enum SavedDeleteQueryCandidateError {
+    /// Native inspection, allocation, cancellation or caller resource failure.
     #[error(transparent)]
     Native(#[from] InspectError),
+    /// Owned syntax reconstruction or metadata resource failure.
     #[error(transparent)]
     Metadata(#[from] SavedReadError),
+    /// Native source, declaration, placement or preservation refused.
     #[error(transparent)]
     Construction(#[from] QueryCreationError),
+    /// The owned DELETE shape is outside the selected serializer.
     #[error("query is outside the one-table DELETE declaration profile")]
     Unsupported,
+    /// Complete reconstructed native syntax differs from the requested model.
     #[error("DELETE candidate does not retain the supplied owned model")]
     Roundtrip,
 }
