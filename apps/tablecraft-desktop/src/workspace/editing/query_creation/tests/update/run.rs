@@ -295,7 +295,7 @@ fn fresh_native_update_sql_view_runs_through_observed_kind_without_creation_auth
             .state
             .can_run_saved_query(harness.state().state.selected_saved_target().unwrap(), &[])
     );
-    assert!(!harness.state().state.can_edit_saved_query_sql());
+    assert!(harness.state().state.can_edit_saved_query_sql());
     assert!(harness.state().state.query_creation_save_status().is_none());
     assert_eq!(clock.calls(), 0);
     image(&path, &source.expected);

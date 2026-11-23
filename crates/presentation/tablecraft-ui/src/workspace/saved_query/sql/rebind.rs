@@ -1,5 +1,5 @@
 //! Source-neutral SQL ownership transfer after a host-proven query-only reopen.
-use super::{Draft, SavedQuerySqlRequest, draft::Phase};
+use super::{Draft, SavedQueryBodyKind, SavedQuerySqlRequest, draft::Phase};
 use crate::workspace::{
     objects::memory::Counter, query::parameters::copy_text, saved_query::SavedQueryState,
 };
@@ -7,12 +7,17 @@ use crate::workspace::{
 pub(in crate::workspace) struct SqlResolution {
     baseline: String,
     revision: u64,
+    body_kind: SavedQueryBodyKind,
 }
 
 impl SqlResolution {
-    pub(in crate::workspace) fn prepare(request: &SavedQuerySqlRequest) -> Option<Self> {
+    pub(in crate::workspace) fn prepare(
+        request: &SavedQuerySqlRequest,
+        body_kind: SavedQueryBodyKind,
+    ) -> Option<Self> {
         Some(Self {
             baseline: copy_text(&request.proposed_sql)?,
+            body_kind,
             revision: request.draft_revision.checked_add(1)?,
         })
     }
@@ -90,6 +95,7 @@ impl SavedQueryState {
             sql.pending = None;
             if let Some(resolution) = resolution {
                 sql.original = Some(resolution.baseline);
+                sql.body_kind = Some(resolution.body_kind);
                 sql.saved_baseline_replaced();
                 sql.revision = resolution.revision;
                 sql.error = None;

@@ -145,7 +145,13 @@ fn all_dirty_sql_text_errors_tabs_and_scratch_survive_only_target_baseline_resol
     state.busy = true;
     assert!(state.can_rebind_saved_query_sql_layout(&request));
     let database = fresh(&state);
-    assert!(state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     assert!(state.busy);
     assert_eq!(state.active_object().unwrap().id, owner.id);
     assert_eq!(state.database.as_ref().unwrap().document_revision, 8);
@@ -216,7 +222,13 @@ fn parked_saved_owner_can_resolve_while_clean_table_stays_active() {
     assert!(state.set_table_data(table_data()));
     state.busy = true;
     let database = fresh(&state);
-    assert!(state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     assert_eq!(state.active_object().unwrap().id, table.id);
     assert!(state.data.is_none());
     state.busy = false;
@@ -266,7 +278,13 @@ fn parameter_preferences_and_submitted_spelling_survive_fresh_metadata_reload() 
     );
     let request = review(&mut state);
     let database = fresh(&state);
-    assert!(state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     let new_target = state.selected_saved_target().unwrap().clone();
     state.begin_saved_query_inspection(new_target.clone(), 41);
     assert!(state.set_saved_query_details(41, &new_target, vec![]));
@@ -304,12 +322,30 @@ fn wrong_catalog_or_review_refuses_without_touching_the_current_publication() {
         .rebind_buffer_identity();
     let mut database = fresh(&state);
     database.queries[1].name.push('x');
-    assert!(!state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(!state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     let database = fresh(&state);
-    assert!(!state.resolve_saved_query_sql_review_after_reopen(3, &request, 71, database));
+    assert!(!state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        71,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     let mut database = fresh(&state);
     database.document_revision = 7;
-    assert!(!state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(!state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     assert_eq!(state.database.as_ref().unwrap().document_revision, 7);
     assert_eq!(state.object_tabs(), before);
     assert_eq!(
@@ -346,7 +382,13 @@ fn large_spare_capacity_moves_without_duplicating_the_raw_draft() {
         .rebind_buffer_identity();
     assert!(state.can_rebind_saved_query_sql_layout(&request));
     let database = fresh(&state);
-    assert!(state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     let after = state
         .saved_query
         .sql
@@ -383,7 +425,13 @@ fn large_old_row_cache_does_not_impose_a_half_quota_on_small_transfer() {
     assert!(before > MAX_RETAINED_BYTES / 2);
     assert!(state.can_rebind_saved_query_sql_layout(&request));
     let database = fresh(&state);
-    assert!(state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     assert!(state.object_bytes().unwrap() < before / 2);
     assert_eq!(state.saved_query_sql().unwrap().1, "SELECT 43 AS Answer");
 }
@@ -443,7 +491,13 @@ fn stale_review_cannot_move_a_newer_user_buffer() {
         .unwrap()
         .rebind_buffer_identity();
     let database = fresh(&state);
-    assert!(!state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(!state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     assert_eq!(
         state
             .saved_query
@@ -482,7 +536,13 @@ fn other_dirty_review_authority_invalidates_without_changing_its_text_revision()
     );
     let request = review(&mut state);
     let database = fresh(&state);
-    assert!(state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     let other = state
         .object_tabs()
         .into_iter()
@@ -550,7 +610,13 @@ fn foreign_draft_in_another_owner_refuses_without_taking_either_buffer() {
     let before = state.object_tabs();
     assert!(!state.can_rebind_saved_query_sql_layout(&request));
     let database = fresh(&state);
-    assert!(!state.resolve_saved_query_sql_review_after_reopen(3, &request, 70, database));
+    assert!(!state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Read
+    ));
     assert_eq!(state.object_tabs(), before);
     assert_eq!(
         state
@@ -619,4 +685,106 @@ fn wrong_non_saved_destination_slot_refuses_before_any_owned_take() {
         buffers
     );
     assert!(state.matches_saved_query_sql_review(3, &request, 70));
+}
+
+#[test]
+fn resulting_kind_changes_only_with_the_exact_accepted_publication() {
+    let mut state = state();
+    open_sql(&mut state, target(9, "Q"), "SELECT 42 AS Answer", None);
+    let request = state
+        .begin_saved_query_sql_inspection(target(9, "Q"), 9)
+        .unwrap();
+    assert!(state.set_saved_query_sql_inspection(
+        9,
+        &request,
+        Some("SELECT 42 AS Answer".into()),
+        SavedQuerySqlEligibility::QualifiedDefinition,
+        Some(crate::SavedQueryBodyKind::Read),
+    ));
+    assert!(state.set_saved_query_sql_text("UPDATE Items SET Id=77".into()));
+    let request = review(&mut state);
+    let database = fresh(&state);
+    assert!(!state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        71,
+        database,
+        crate::SavedQueryBodyKind::Update,
+    ));
+    assert_eq!(
+        state.saved_query.sql.as_ref().unwrap().body_kind,
+        Some(crate::SavedQueryBodyKind::Read)
+    );
+    assert!(state.saved_query_sql_dirty());
+    let database = fresh(&state);
+    assert!(state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Update,
+    ));
+    assert_eq!(
+        state.saved_query.sql.as_ref().unwrap().body_kind,
+        Some(crate::SavedQueryBodyKind::Update)
+    );
+    assert_eq!(
+        state.saved_query_sql_eligibility(),
+        Some(SavedQuerySqlEligibility::Unavailable)
+    );
+    assert!(state.saved_query_sql_needs_created_eligibility_inspection());
+    assert!(state.saved_query_sql_action_origin().is_none());
+    let target = state.selected_saved_target().unwrap().clone();
+    let refresh = state
+        .begin_created_query_eligibility_inspection(target, 10)
+        .unwrap();
+    assert!(state.set_saved_query_sql_inspection(
+        10,
+        &refresh,
+        Some("UPDATE Items SET Id=77".into()),
+        SavedQuerySqlEligibility::QualifiedDefinition,
+        Some(crate::SavedQueryBodyKind::Update),
+    ));
+    assert!(state.can_edit_saved_query_sql());
+    assert!(state.saved_query_sql_action_origin().is_some());
+}
+
+#[test]
+fn accepted_update_replacement_keeps_an_unrelated_active_table_and_parked_kind() {
+    let mut state = state();
+    let table = state
+        .prepare_object_open(crate::workspace::objects::tests::table("A"))
+        .unwrap()
+        .tab;
+    let saved = open_sql(
+        &mut state,
+        target(9, "Q"),
+        "SELECT 42 AS Answer",
+        Some("UPDATE Items SET Id=77".into()),
+    );
+    let request = review(&mut state);
+    assert!(state.activate_object(&table));
+    let database = fresh(&state);
+    assert!(state.resolve_saved_query_sql_review_after_reopen(
+        3,
+        &request,
+        70,
+        database,
+        crate::SavedQueryBodyKind::Update,
+    ));
+    assert_eq!(state.active_object().unwrap().id, table.id);
+    assert!(state.selected_saved_target().is_none());
+    let fresh_saved = state
+        .object_tabs()
+        .into_iter()
+        .find(|tab| tab.id == saved.id)
+        .unwrap();
+    assert!(state.activate_object(&fresh_saved));
+    assert_eq!(
+        state.saved_query.sql.as_ref().unwrap().body_kind,
+        Some(crate::SavedQueryBodyKind::Update)
+    );
+    assert_eq!(state.saved_query_sql().unwrap().1, "UPDATE Items SET Id=77");
+    assert!(!state.saved_query_sql_dirty());
+    assert!(state.saved_query_sql_needs_created_eligibility_inspection());
 }

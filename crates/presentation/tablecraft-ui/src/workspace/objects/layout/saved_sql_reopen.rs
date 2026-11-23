@@ -9,7 +9,7 @@ use crate::workspace::{
     State,
     objects::{MAX_OBJECTS, MAX_RETAINED_BYTES, ObjectKind, ObjectTarget},
 };
-use crate::{Database, SavedQuerySqlRequest};
+use crate::{Database, SavedQueryBodyKind, SavedQuerySqlRequest};
 
 fn bound(database: &Database, target: &ObjectTarget) -> bool {
     if target.document_revision != database.document_revision {
@@ -92,7 +92,9 @@ impl State {
     /// runtime's query-only save route.
     ///
     /// Those are explicit caller preconditions, not facts inferred from Database
-    /// metadata or this presentation request. This method grants no backend
+    /// metadata or this presentation request. `body_kind` must come from that
+    /// same sealed witness, never parsed editor text or an ordinary receipt.
+    /// This method grants no backend
     /// authority. The host retains source-neutral native filter definitions for
     /// new-source reapplication and releases obsolete handles after success.
     ///
@@ -106,6 +108,7 @@ impl State {
         request: &SavedQuerySqlRequest,
         review_id: u64,
         database: Database,
+        body_kind: SavedQueryBodyKind,
     ) -> bool {
         if !self.can_rebind_saved_query_sql_layout(request)
             || !self
@@ -122,7 +125,7 @@ impl State {
         if !admission::fits(self, request, &database).is_some_and(|fits| fits) {
             return false;
         }
-        let Some(prepared) = capture::prepare(self, request, &database) else {
+        let Some(prepared) = capture::prepare(self, request, &database, body_kind) else {
             return false;
         };
         publication::publish(self, prepared, database)

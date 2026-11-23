@@ -65,18 +65,18 @@ fn assert_inert(harness: &mut Harness<'_, Desktop>, text: &str) -> ObjectTab {
     let (original, authored, _, eligibility) = state.saved_query_sql().unwrap();
     assert_eq!(original, text);
     assert_eq!(authored, text);
-    assert_eq!(eligibility, SavedQuerySqlEligibility::Unavailable);
+    assert_eq!(eligibility, SavedQuerySqlEligibility::QualifiedDefinition);
     let target = state.selected_saved_target().unwrap();
     assert!(state.saved_query_uses_inert_sql_view(target));
     assert!(!state.can_run_saved_query(target, &[]));
-    assert!(!state.can_edit_saved_query_sql());
+    assert!(state.can_edit_saved_query_sql());
     assert!(!state.can_review_saved_query_sql());
     assert!(!state.parameter_prompt_open());
     assert!(!state.query_action_dialog_open());
     assert!(!harness.state().editing.has_save());
     let editor = harness.get_by_role_and_label(Role::MultilineTextInput, "SQL query");
     assert_eq!(editor.accesskit_node().value().as_deref(), Some(text));
-    assert!(editor.accesskit_node().is_read_only());
+    assert!(!editor.accesskit_node().is_read_only());
 
     // An already queued retrieval command must be inert for this exact UPDATE
     // target too; it cannot acquire action or retrieval authority from Save.

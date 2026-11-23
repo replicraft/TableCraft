@@ -5,11 +5,11 @@ use crate::workspace::{Desktop, PendingOperation, filtering::RestoreFilter};
 use std::sync::Arc;
 use tablecraft_runtime::{
     Command, QueryExpressionReopen, QuerySqlReview, ReviewedQuerySql, SaveCompletion,
-    SaveOperation, SaveOutcome, SaveReport, journal_path,
+    SaveOperation, SaveOutcome, SaveReport, SavedQueryBodyKind as RuntimeBodyKind, journal_path,
 };
 use tablecraft_ui::{
-    Database, EditSaveOutcome, SaveCleanupNotice, SavedQuerySqlRequest, SavedQuerySqlSaveCommand,
-    SavedQuerySqlSaveIdentity, SavedQuerySqlSaveOperation,
+    Database, EditSaveOutcome, SaveCleanupNotice, SavedQueryBodyKind, SavedQuerySqlRequest,
+    SavedQuerySqlSaveCommand, SavedQuerySqlSaveIdentity, SavedQuerySqlSaveOperation,
 };
 
 /// This owner is not cleared by unrelated record reviews or presentation changes.
@@ -616,12 +616,20 @@ impl Desktop {
         if host.request_id != request_id || !host.reopening || !host.witnessed_reopen_authorized() {
             return;
         }
+        let Some(witness) = host.witness.as_ref() else {
+            return;
+        };
+        let body_kind = match witness.body_kind() {
+            RuntimeBodyKind::Read => SavedQueryBodyKind::Read,
+            RuntimeBodyKind::Update => SavedQueryBodyKind::Update,
+        };
         let revision = database.document_revision;
         if !self.state.resolve_saved_query_sql_review_after_reopen(
             host.request_id,
             &host.request,
             review_id,
             database,
+            body_kind,
         ) {
             let host = self.editing.query_definition.as_mut().unwrap();
             host.reopening = false;
@@ -670,6 +678,22 @@ impl Desktop {
                 self.close_object(tab);
             }
             self.resume_after_query_definition = true;
+        } else if body_kind == SavedQueryBodyKind::Update
+            && self.state.selected_saved_target().is_some_and(|target| {
+                target.object_id == close_object_id && target.name == close_name
+            })
+        {
+            let Some(target) = self.state.selected_saved_target() else {
+                return;
+            };
+            // NO_CLONE: Fresh inert inspection owns the exact target while the
+            // accepted editor retains its independently bound saved identity.
+            let target = target.clone();
+            if self.state.show_created_query_sql_view(&target) {
+                self.inspect_saved_query_sql(target);
+            } else {
+                self.state.error = Some(self.state.localizer.text("objects-open-refused"));
+            }
         } else if let Some(open) = self.state.active_object_load() {
             self.load_object(open);
         }

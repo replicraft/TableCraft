@@ -87,3 +87,33 @@ fn conflicting_current_body_fact_refuses_without_reclassifying_the_saved_draft()
     assert!(!state.saved_query_sql_pending());
     assert!(state.saved_query_sql_action_origin().is_none());
 }
+
+#[test]
+fn update_authoring_requires_actual_definition_eligibility_not_read_only_qualifiers() {
+    let (mut state, target) = state();
+    state.saved_query_sql_edit_available = true;
+    for (id, eligibility, editable) in [
+        (10, SavedQuerySqlEligibility::QualifiedSelect, false),
+        (
+            11,
+            SavedQuerySqlEligibility::QualifiedExpressionSelect,
+            false,
+        ),
+        (12, SavedQuerySqlEligibility::Unavailable, false),
+        (13, SavedQuerySqlEligibility::QualifiedDefinition, true),
+    ] {
+        let request = state
+            .begin_saved_query_sql_inspection(target.clone(), id)
+            .unwrap();
+        assert!(state.set_saved_query_sql_inspection(
+            id,
+            &request,
+            Some("UPDATE Items SET Id=77".into()),
+            eligibility,
+            Some(SavedQueryBodyKind::Update),
+        ));
+        assert_eq!(state.can_edit_saved_query_sql(), editable);
+        assert!(!state.can_review_saved_query_sql());
+        assert!(!state.saved_query_sql_dirty());
+    }
+}

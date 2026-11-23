@@ -5,7 +5,7 @@ use crate::workspace::{
     objects::{MAX_RETAINED_BYTES, ObjectKind, ObjectTarget, Objects, session::Session},
     saved_query::{SqlResolution, copy_rebind_text},
 };
-use crate::{Database, SavedQuerySqlRequest};
+use crate::{Database, SavedQueryBodyKind, SavedQuerySqlRequest};
 
 pub(super) struct Prepared {
     pub(super) objects: Objects,
@@ -39,6 +39,7 @@ pub(super) fn prepare(
     state: &mut State,
     request: &SavedQuerySqlRequest,
     fresh: &Database,
+    body_kind: SavedQueryBodyKind,
 ) -> Option<Prepared> {
     let active_id = state.objects.active?;
     let target_id = state
@@ -51,7 +52,7 @@ pub(super) fn prepare(
         })?
         .tab
         .id;
-    let resolution = SqlResolution::prepare(request)?;
+    let resolution = SqlResolution::prepare(request, body_kind)?;
     // The initialized revision/active-owner preflight makes synchronize_objects
     // a no-op. Existing owner capture copies preferences, never native rows.
     let layout = state.capture_workspace_layout();

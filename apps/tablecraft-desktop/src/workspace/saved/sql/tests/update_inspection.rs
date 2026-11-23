@@ -64,8 +64,8 @@ fn actual_saved_update_navigation_sql_view_displays_inert_name2_and_parameter_sy
     );
     let (original, proposed, _, eligibility) = state.saved_query_sql().unwrap();
     assert_eq!(original, proposed);
-    assert_eq!(eligibility, SavedQuerySqlEligibility::Unavailable);
-    assert!(!state.can_edit_saved_query_sql());
+    assert_eq!(eligibility, SavedQuerySqlEligibility::QualifiedDefinition);
+    assert!(state.can_edit_saved_query_sql());
     assert!(!state.can_review_saved_query_sql());
     assert!(!state.has_modified_saved_query_sql());
     let expected = parse_query(
@@ -82,7 +82,7 @@ fn actual_saved_update_navigation_sql_view_displays_inert_name2_and_parameter_sy
     );
     let editor = harness.get_by_role_and_label(Role::MultilineTextInput, "SQL query");
     assert_eq!(editor.accesskit_node().value().as_deref(), Some(proposed));
-    assert!(editor.accesskit_node().is_read_only());
+    assert!(!editor.accesskit_node().is_read_only());
     assert!(!harness.state().editing.has_save());
     assert_eq!(clock.calls(), 0);
     assert_eq!(std::fs::read(&path).unwrap(), source.expected);

@@ -14,6 +14,7 @@ pub enum SavedQueryBodyKind {
 pub enum SavedQuerySqlEligibility {
     QualifiedExpressionSelect,
     QualifiedSelect,
+    QualifiedDefinition,
     #[default]
     Unavailable,
 }
@@ -24,7 +25,7 @@ impl SavedQuerySqlEligibility {
     pub(super) fn is_qualified(self) -> bool {
         matches!(
             self,
-            Self::QualifiedExpressionSelect | Self::QualifiedSelect
+            Self::QualifiedExpressionSelect | Self::QualifiedSelect | Self::QualifiedDefinition
         )
     }
 }
