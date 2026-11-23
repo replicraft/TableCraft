@@ -1,4 +1,4 @@
-//! Native saved UPDATE identity precedes the existing explicit action inspection.
+//! Native saved action identity precedes the existing explicit action inspection.
 #[cfg(any(target_os = "macos", target_os = "linux", windows))]
 use super::{QuerySqlEditError, SavedQueryInspection};
 use crate::{
@@ -36,7 +36,10 @@ impl Document {
             return Err(EditError::ReadOnlySource.into());
         }
         let actual = self.inspect_query_sql_target(target, cancelled)?;
-        if !matches!(&actual, SavedQueryInspection::Update(_)) {
+        if !matches!(
+            &actual,
+            SavedQueryInspection::Update(_) | SavedQueryInspection::Delete(_)
+        ) {
             return Err(QuerySqlEditError::Unsupported.into());
         }
         let mut syntax = syntax_budget();

@@ -1,4 +1,6 @@
 //! Full SQL review uses distinct TCQE2 capabilities; literal TCQE1 stays separate.
+#[cfg(feature = "ace16-create")]
+mod delete_inspection;
 mod preconditions;
 #[cfg(feature = "ace16-create")]
 mod replacement;

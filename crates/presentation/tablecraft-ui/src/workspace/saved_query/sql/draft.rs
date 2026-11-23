@@ -7,6 +7,7 @@ use crate::workspace::{objects::memory::Counter, query::parameters::copy_text};
 pub enum SavedQueryBodyKind {
     Read,
     Update,
+    Delete,
 }
 
 /// Host-reported eligibility observation, without an editing capability.
@@ -135,8 +136,11 @@ impl Draft {
         }
     }
 
-    pub(in crate::workspace) fn is_update(&self) -> bool {
-        self.body_kind == Some(SavedQueryBodyKind::Update)
+    pub(in crate::workspace) fn is_action(&self) -> bool {
+        matches!(
+            self.body_kind,
+            Some(SavedQueryBodyKind::Update | SavedQueryBodyKind::Delete)
+        )
     }
 
     pub(in crate::workspace) fn text_capacity(&self) -> usize {

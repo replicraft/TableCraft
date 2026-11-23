@@ -39,9 +39,7 @@ use tablecraft_expressions::functions::dates::clock::Clock;
 #[cfg(feature = "ace16-create")]
 use tablecraft_expressions::functions::dates::clock::ClockFunction;
 use tablecraft_model::ObjectKind;
-use tablecraft_sql::ParseLimits;
-#[cfg(feature = "ace16-create")]
-use tablecraft_sql::query::Statement;
+use tablecraft_sql::{ParseLimits, query::Statement};
 
 pub(in crate::editing) struct State {
     pub(in crate::editing) reopen: Arc<QueryExpressionReopen>,
@@ -263,6 +261,9 @@ pub(in crate::editing) fn eligibility(
     let mut native = action_review_budget(document.edits.original.len())?;
     let mut syntax = syntax_budget();
     let original = parsed(sql, &mut syntax, cancelled)?;
+    if matches!(original.query().statement, Statement::Delete(_)) {
+        return Ok(QuerySqlEligibility::Unavailable);
+    }
     let expression = document.source.editable_native()
         && is_saved_query_expression_edit(
             &original,

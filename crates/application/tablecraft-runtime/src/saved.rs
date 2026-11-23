@@ -25,6 +25,8 @@ pub enum SavedQueryBodyKind {
     Read,
     /// Inert UPDATE definition; execution requires an explicit consuming review.
     Update,
+    /// Inert DELETE definition; execution requires an explicit consuming review.
+    Delete,
 }
 
 impl SavedQueryBodyKind {
@@ -33,6 +35,7 @@ impl SavedQueryBodyKind {
         match actual {
             SavedQueryInspection::Read(_) => Self::Read,
             SavedQueryInspection::Update(_) => Self::Update,
+            SavedQueryInspection::Delete(_) => Self::Delete,
         }
     }
 }

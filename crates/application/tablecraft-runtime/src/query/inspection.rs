@@ -82,7 +82,7 @@ impl InspectedQuery {
     }
 
     /// Actual saved editor identity and submitted text epoch, captured only after
-    /// native UPDATE metadata agrees with the complete authored model.
+    /// native action metadata agrees with the complete authored model.
     #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
     pub fn saved_sql_origin(&self) -> Option<(&SavedQueryTarget, u64)> {
         match &self.origin {

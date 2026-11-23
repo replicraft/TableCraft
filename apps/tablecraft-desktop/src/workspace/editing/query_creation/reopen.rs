@@ -104,6 +104,7 @@ impl Desktop {
         let body_kind = match witness.body_kind() {
             RuntimeBodyKind::Read => SavedQueryBodyKind::Read,
             RuntimeBodyKind::Update => SavedQueryBodyKind::Update,
+            RuntimeBodyKind::Delete => SavedQueryBodyKind::Delete,
         };
         let storage = match witness.storage_change() {
             QueryCreationStorageChange::Existing => QueryCreationCatalogChange::ExistingTables,
@@ -153,7 +154,10 @@ impl Desktop {
         if let Some(tab) = close_tab {
             self.close_object(tab);
             self.resume_after_query_definition = true;
-        } else if body_kind == SavedQueryBodyKind::Update {
+        } else if matches!(
+            body_kind,
+            SavedQueryBodyKind::Update | SavedQueryBodyKind::Delete
+        ) {
             let Some(target) = self.state.selected_saved_target() else {
                 return;
             };

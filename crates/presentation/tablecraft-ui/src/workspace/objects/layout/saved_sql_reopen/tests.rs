@@ -723,7 +723,7 @@ fn resulting_kind_changes_only_with_the_exact_accepted_publication() {
         database,
         crate::SavedQueryBodyKind::Update,
     ));
-    assert!(!state.saved_query.sql.as_ref().unwrap().is_update());
+    assert!(!state.saved_query.sql.as_ref().unwrap().is_action());
     assert!(state.saved_query_sql_dirty());
     let database = fresh(&state);
     assert!(state.resolve_saved_query_sql_review_after_reopen(
@@ -733,7 +733,7 @@ fn resulting_kind_changes_only_with_the_exact_accepted_publication() {
         database,
         crate::SavedQueryBodyKind::Update,
     ));
-    assert!(state.saved_query.sql.as_ref().unwrap().is_update());
+    assert!(state.saved_query.sql.as_ref().unwrap().is_action());
     assert_eq!(
         state.saved_query_sql_eligibility(),
         Some(SavedQuerySqlEligibility::Unavailable)
@@ -786,7 +786,7 @@ fn accepted_update_replacement_keeps_an_unrelated_active_table_and_parked_kind()
         .find(|tab| tab.id == saved.id)
         .unwrap();
     assert!(state.activate_object(&fresh_saved));
-    assert!(state.saved_query.sql.as_ref().unwrap().is_update());
+    assert!(state.saved_query.sql.as_ref().unwrap().is_action());
     assert_eq!(state.saved_query_sql().unwrap().1, "UPDATE Items SET Id=77");
     assert!(!state.saved_query_sql_dirty());
     assert!(state.saved_query_sql_needs_created_eligibility_inspection());

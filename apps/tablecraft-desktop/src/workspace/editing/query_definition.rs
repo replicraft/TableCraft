@@ -622,6 +622,7 @@ impl Desktop {
         let body_kind = match witness.body_kind() {
             RuntimeBodyKind::Read => SavedQueryBodyKind::Read,
             RuntimeBodyKind::Update => SavedQueryBodyKind::Update,
+            RuntimeBodyKind::Delete => SavedQueryBodyKind::Delete,
         };
         let revision = database.document_revision;
         if !self.state.resolve_saved_query_sql_review_after_reopen(
@@ -678,10 +679,13 @@ impl Desktop {
                 self.close_object(tab);
             }
             self.resume_after_query_definition = true;
-        } else if body_kind == SavedQueryBodyKind::Update
-            && self.state.selected_saved_target().is_some_and(|target| {
-                target.object_id == close_object_id && target.name == close_name
-            })
+        } else if matches!(
+            body_kind,
+            SavedQueryBodyKind::Update | SavedQueryBodyKind::Delete
+        ) && self
+            .state
+            .selected_saved_target()
+            .is_some_and(|target| target.object_id == close_object_id && target.name == close_name)
         {
             let Some(target) = self.state.selected_saved_target() else {
                 return;

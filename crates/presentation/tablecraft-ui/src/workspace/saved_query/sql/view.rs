@@ -32,10 +32,10 @@ impl State {
                 .saved_query
                 .sql
                 .as_ref()
-                .is_some_and(|draft| draft.target == *target && draft.is_update())
+                .is_some_and(|draft| draft.target == *target && draft.is_action())
     }
 
-    /// Source-bound SQL epoch for an explicitly selected saved UPDATE action.
+    /// Source-bound SQL epoch for an explicitly selected saved action.
     /// Merely being an unavailable SQL editor cannot select this route.
     pub fn saved_query_sql_action_origin(&self) -> Option<(&SavedQueryTarget, u64)> {
         let draft = self.saved_query.sql.as_ref()?;

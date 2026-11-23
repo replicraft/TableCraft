@@ -138,6 +138,7 @@ impl Desktop {
         let body_kind = Some(match draft.body_kind {
             RuntimeBodyKind::Read => SavedQueryBodyKind::Read,
             RuntimeBodyKind::Update => SavedQueryBodyKind::Update,
+            RuntimeBodyKind::Delete => SavedQueryBodyKind::Delete,
         });
         self.state.set_saved_query_sql_refresh_inspection(
             request_id,
@@ -178,6 +179,7 @@ impl Desktop {
         let body_kind = Some(match draft.body_kind {
             RuntimeBodyKind::Read => SavedQueryBodyKind::Read,
             RuntimeBodyKind::Update => SavedQueryBodyKind::Update,
+            RuntimeBodyKind::Delete => SavedQueryBodyKind::Delete,
         });
         self.state.set_saved_query_sql_inspection(
             request_id,
