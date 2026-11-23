@@ -246,7 +246,7 @@ fn cross_family_pending_committed_and_grown_mixed_recovery_keep_exact_existing_i
             .unwrap()
             .qualify_retained_recovery(checked, CatalogScope::new(59431), &mut budget(), &|| false)
             .unwrap();
-        assert_eq!((target.writes, file.writes), writes);
+        assert_eq!(target.writes, writes.0);
         assert_eq!(
             qualified.state(),
             if transition == 1 {
@@ -255,6 +255,15 @@ fn cross_family_pending_committed_and_grown_mixed_recovery_keep_exact_existing_i
                 ResizableState::Pending
             }
         );
+        // Release the checked journal borrow to observe that qualification had
+        // no effects, then obtain the actual checked owner used for recovery.
+        drop(qualified);
+        assert_eq!((target.writes, file.writes), writes);
+        let checked = journal::inspect_v3(&mut file, &mut budget(), &|| false).unwrap();
+        let qualified = Intent::decode(&wire, &mut budget(), &|| false)
+            .unwrap()
+            .qualify_retained_recovery(checked, CatalogScope::new(59431), &mut budget(), &|| false)
+            .unwrap();
         let outcome = qualified
             .recover_retained(&mut target, &mut budget(), &|| false)
             .unwrap();
