@@ -9,6 +9,8 @@ mod apply;
 #[cfg(feature = "ace16-create")]
 mod database_options;
 mod delete;
+#[cfg(feature = "ace16-create")]
+mod delete_query_creation;
 mod error;
 #[cfg(feature = "ace16-create")]
 mod field_addition;
@@ -58,6 +60,8 @@ pub use add_table::StagedAddTable;
 #[cfg(feature = "ace16-create")]
 pub use database_options::StagedDatabaseOptions;
 pub use delete::StagedDelete;
+#[cfg(feature = "ace16-create")]
+pub use delete_query_creation::StagedDeleteQueryCreation;
 pub use error::{Cause, Failure, OpenError, Phase};
 #[cfg(feature = "ace16-create")]
 pub use field_addition::StagedFieldAddition;

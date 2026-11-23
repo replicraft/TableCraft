@@ -33,9 +33,10 @@ use tablecraft_ace::{
     qualify_native_table_rename_recovery, qualify_native_update_recovery,
 };
 use tablecraft_ace::{
-    NativeLocalSelectQueryCreationIntent, NativeQueryCreationIntent,
-    NativeQueryDefinitionReplacementIntent, NativeSelectQueryCreationIntent,
-    NativeSelectQueryReplacementIntent, NativeUpdateQueryCreationIntent,
+    NativeDeleteQueryCreationIntent, NativeLocalSelectQueryCreationIntent,
+    NativeQueryCreationIntent, NativeQueryDefinitionReplacementIntent,
+    NativeSelectQueryCreationIntent, NativeSelectQueryReplacementIntent,
+    NativeUpdateQueryCreationIntent,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_io::journal::inspect_v3;
@@ -134,6 +135,18 @@ impl OfflineWriteSession {
                     let qualified = intent
                         .qualify_retained_recovery(checked, slot.scope, budget, cancelled)
                         .map_err(Cause::UpdateQueryCreationIntent)?;
+                    qualified
+                        .recover_retained(&mut target, budget, cancelled)
+                        .map_err(Cause::Recovery)
+                }
+                MutationIntent::DeleteQueryCreation(intent) => {
+                    let (mut target, mut journal) =
+                        pair.resizable_storage().map_err(Cause::Pair)?;
+                    let checked =
+                        inspect_v3(&mut journal, budget, cancelled).map_err(Cause::Recovery)?;
+                    let qualified = intent
+                        .qualify_retained_recovery(checked, slot.scope, budget, cancelled)
+                        .map_err(Cause::DeleteQueryCreationIntent)?;
                     qualified
                         .recover_retained(&mut target, budget, cancelled)
                         .map_err(Cause::Recovery)
@@ -800,6 +813,16 @@ impl OfflineWriteSession {
                         .confirm_completed(&mut target, budget, cancelled)
                         .map_err(Cause::Recovery)
                 }
+                MutationIntent::DeleteQueryCreation(intent) => {
+                    let checked =
+                        inspect_v3(&mut journal, budget, cancelled).map_err(Cause::Recovery)?;
+                    let qualified = intent
+                        .qualify_retained_recovery(checked, slot.scope, budget, cancelled)
+                        .map_err(Cause::DeleteQueryCreationIntent)?;
+                    qualified
+                        .confirm_completed(&mut target, budget, cancelled)
+                        .map_err(Cause::Recovery)
+                }
                 MutationIntent::QueryDefinitionReplacement(intent) => {
                     let checked =
                         inspect_v3(&mut journal, budget, cancelled).map_err(Cause::Recovery)?;
@@ -1335,6 +1358,7 @@ impl OfflineWriteSession {
         let target = slot.target.take().ok_or(Cause::InvalidState)?;
         let limit = NativeQueryDefinitionReplacementIntent::MAX_ENCODED_BYTES
             .max(NativeUpdateQueryCreationIntent::MAX_ENCODED_BYTES)
+            .max(NativeDeleteQueryCreationIntent::MAX_ENCODED_BYTES)
             .max(NativeSelectQueryReplacementIntent::MAX_ENCODED_BYTES)
             .max(NativeSelectQueryCreationIntent::MAX_ENCODED_BYTES)
             .max(NativeLocalSelectQueryCreationIntent::MAX_ENCODED_BYTES)

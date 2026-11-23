@@ -30,12 +30,13 @@ use tablecraft_ace::{
 };
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
-    LocalSelectQueryCreationIntentError, QueryCreationIntentError,
-    QueryDefinitionReplacementIntentError, RecoverableNativeLocalSelectQueryCreationPlan,
-    RecoverableNativeQueryCreationPlan, RecoverableNativeQueryDefinitionReplacementPlan,
-    RecoverableNativeSelectQueryCreationPlan, RecoverableNativeSelectQueryReplacementPlan,
-    RecoverableNativeUpdateQueryCreationPlan, SelectQueryCreationIntentError,
-    SelectQueryReplacementIntentError, UpdateQueryCreationIntentError,
+    DeleteQueryCreationIntentError, LocalSelectQueryCreationIntentError, QueryCreationIntentError,
+    QueryDefinitionReplacementIntentError, RecoverableNativeDeleteQueryCreationPlan,
+    RecoverableNativeLocalSelectQueryCreationPlan, RecoverableNativeQueryCreationPlan,
+    RecoverableNativeQueryDefinitionReplacementPlan, RecoverableNativeSelectQueryCreationPlan,
+    RecoverableNativeSelectQueryReplacementPlan, RecoverableNativeUpdateQueryCreationPlan,
+    SelectQueryCreationIntentError, SelectQueryReplacementIntentError,
+    UpdateQueryCreationIntentError,
 };
 use tablecraft_ace::{
     NativeClockInsertIntent, NativeCompleteInsertIntent, NativeCurrentFieldAdditionIntent,
@@ -47,9 +48,10 @@ use tablecraft_ace::{
     RecoverableTableDropPlan,
 };
 use tablecraft_ace::{
-    NativeLocalSelectQueryCreationIntent, NativeQueryCreationIntent,
-    NativeQueryDefinitionReplacementIntent, NativeSelectQueryCreationIntent,
-    NativeSelectQueryReplacementIntent, NativeUpdateQueryCreationIntent,
+    NativeDeleteQueryCreationIntent, NativeLocalSelectQueryCreationIntent,
+    NativeQueryCreationIntent, NativeQueryDefinitionReplacementIntent,
+    NativeSelectQueryCreationIntent, NativeSelectQueryReplacementIntent,
+    NativeUpdateQueryCreationIntent,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
@@ -61,6 +63,7 @@ const FIELD_DROP_FAMILY: &[u8; 4] = b"TCFD";
 const QUERY_DEFINITION_REPLACEMENT_TAG: &[u8] = b"TCQR0002";
 const QUERY_REPLACEMENT_FAMILY: &[u8; 4] = b"TCQR";
 const UPDATE_QUERY_CREATION_TAG: &[u8] = b"TCQC0004";
+const DELETE_QUERY_CREATION_TAG: &[u8] = b"TCQC0005";
 const QUERY_CREATION_FAMILY: &[u8; 4] = b"TCQC";
 const TABLE_DROP_FAMILY: &[u8; 4] = b"TCTD";
 const POPULATED_TABLE_FAMILY: &[u8; 4] = b"TCPT";
@@ -100,6 +103,8 @@ pub(super) enum MutationPlan {
     SelectQueryCreation(RecoverableNativeSelectQueryCreationPlan),
     #[cfg(feature = "ace16-create")]
     UpdateQueryCreation(RecoverableNativeUpdateQueryCreationPlan),
+    #[cfg(feature = "ace16-create")]
+    DeleteQueryCreation(RecoverableNativeDeleteQueryCreationPlan),
     #[cfg(feature = "ace16-create")]
     SelectQueryReplacement(RecoverableNativeSelectQueryReplacementPlan),
     #[cfg(feature = "ace16-create")]
@@ -193,6 +198,13 @@ impl MutationPlan {
                 Ok(Some(u64::from(length)))
             }
             #[cfg(feature = "ace16-create")]
+            Self::DeleteQueryCreation(_) => {
+                let length = u32::try_from(encoded_length).map_err(|_| {
+                    Cause::DeleteQueryCreationIntent(DeleteQueryCreationIntentError::InvalidRecord)
+                })?;
+                Ok(Some(u64::from(length)))
+            }
+            #[cfg(feature = "ace16-create")]
             Self::QueryDefinitionReplacement(_) => {
                 let length = u32::try_from(encoded_length).map_err(|_| {
                     Cause::QueryDefinitionReplacementIntent(
@@ -244,6 +256,11 @@ impl MutationPlan {
                 .intent()
                 .encode(budget, cancelled)
                 .map_err(Cause::UpdateQueryCreationIntent),
+            #[cfg(feature = "ace16-create")]
+            Self::DeleteQueryCreation(plan) => plan
+                .intent()
+                .encode(budget, cancelled)
+                .map_err(Cause::DeleteQueryCreationIntent),
             #[cfg(feature = "ace16-create")]
             Self::QueryDefinitionReplacement(plan) => plan
                 .intent()
@@ -344,6 +361,14 @@ impl MutationPlan {
             }
             #[cfg(feature = "ace16-create")]
             Self::UpdateQueryCreation(plan) => {
+                return plan
+                    .prepare_retained(target, journal, budget, cancelled)
+                    .map_err(Cause::Prepare)?
+                    .commit(budget, cancelled)
+                    .map_err(Cause::Commit);
+            }
+            #[cfg(feature = "ace16-create")]
+            Self::DeleteQueryCreation(plan) => {
                 return plan
                     .prepare_retained(target, journal, budget, cancelled)
                     .map_err(Cause::Prepare)?
@@ -516,6 +541,7 @@ pub(super) enum MutationIntent {
     LocalSelectQueryCreation(NativeLocalSelectQueryCreationIntent),
     SelectQueryCreation(NativeSelectQueryCreationIntent),
     UpdateQueryCreation(NativeUpdateQueryCreationIntent),
+    DeleteQueryCreation(NativeDeleteQueryCreationIntent),
     SelectQueryReplacement(NativeSelectQueryReplacementIntent),
     QueryDefinitionReplacement(NativeQueryDefinitionReplacementIntent),
     #[cfg(feature = "ace16-create")]
@@ -650,7 +676,8 @@ impl MutationIntent {
             Self::QueryCreation(_)
             | Self::LocalSelectQueryCreation(_)
             | Self::SelectQueryCreation(_)
-            | Self::UpdateQueryCreation(_) => Some(QueryChange::Created),
+            | Self::UpdateQueryCreation(_)
+            | Self::DeleteQueryCreation(_) => Some(QueryChange::Created),
             Self::SelectQueryReplacement(_) | Self::QueryDefinitionReplacement(_) => {
                 Some(QueryChange::ExpressionSaved)
             }
@@ -683,6 +710,11 @@ impl MutationIntent {
             return NativeSelectQueryReplacementIntent::decode(raw, budget, cancelled)
                 .map(Self::SelectQueryReplacement)
                 .map_err(Cause::SelectQueryReplacementIntent);
+        }
+        if raw.starts_with(DELETE_QUERY_CREATION_TAG) {
+            return NativeDeleteQueryCreationIntent::decode(raw, budget, cancelled)
+                .map(Self::DeleteQueryCreation)
+                .map_err(Cause::DeleteQueryCreationIntent);
         }
         if raw.starts_with(UPDATE_QUERY_CREATION_TAG) {
             return NativeUpdateQueryCreationIntent::decode(raw, budget, cancelled)
@@ -1093,3 +1125,6 @@ mod update_query_creation_tests;
     any(target_os = "macos", target_os = "linux", windows)
 ))]
 mod query_definition_replacement_tests;
+
+#[cfg(all(test, any(target_os = "macos", target_os = "linux", windows)))]
+mod delete_query_creation_tests;
