@@ -1,4 +1,6 @@
 //! Desired real TCQR workflows, authored separately from native/protocol oracles.
+mod definition;
+
 use super::inspect;
 use crate::tests::{request, terminal};
 use crate::{

@@ -17,7 +17,7 @@ use crate::{
 use tablecraft_access::{NativeSource, SavedQueryInspection, SavedQuerySqlEditError};
 #[cfg(feature = "ace16-create")]
 use tablecraft_access::{
-    SavedQueryDefinitionReplacementError, SavedQueryObservationError, SavedRead,
+    SavedQueryDefinitionReplacementError, SavedQueryObservationError,
     SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
 };
 use tablecraft_expressions::functions::dates::clock::Clock;
@@ -193,25 +193,6 @@ impl Document {
         }
         let mut source = NativeSource::new(&mut self.source, SCOPE, budget(), cancelled)?;
         let saved = source.inspect_saved_query(&target.name, ParseLimits::default())?;
-        let object = saved.definition().object();
-        if object.id().as_u128() != target.object_id || object.name().as_str() != target.name {
-            return Err(Error::StaleSavedQuery);
-        }
-        Ok(saved)
-    }
-
-    #[cfg(feature = "ace16-create")]
-    fn read_query_sql_target(
-        &mut self,
-        target: &SavedQueryTarget,
-        cancelled: &dyn Fn() -> bool,
-    ) -> Result<SavedRead, Error> {
-        check(cancelled)?;
-        if target.document_revision != self.revision {
-            return Err(Error::StaleSavedQuery);
-        }
-        let mut source = NativeSource::new(&mut self.source, SCOPE, budget(), cancelled)?;
-        let saved = source.read_saved_query(&target.name, ParseLimits::default())?;
         let object = saved.definition().object();
         if object.id().as_u128() != target.object_id || object.name().as_str() != target.name {
             return Err(Error::StaleSavedQuery);

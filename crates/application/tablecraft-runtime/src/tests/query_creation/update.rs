@@ -199,7 +199,7 @@ fn authored_update_and_actual_stored_copy_preserve_full_images_without_action_ex
         .unwrap() else {
             panic!("actual UPDATE SQL View");
         };
-        assert_eq!(draft.eligibility, QuerySqlEligibility::Unavailable);
+        assert_eq!(draft.eligibility, QuerySqlEligibility::QualifiedDefinition);
         let actual = parse_query(&draft.sql.unwrap(), ParseLimits::default()).unwrap();
         let authored = parse_query(SQL, ParseLimits::default()).unwrap();
         assert_eq!(actual.query().statement, authored.query().statement);
