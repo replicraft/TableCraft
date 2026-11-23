@@ -101,13 +101,13 @@ fn capture_with_profile(
         check(budget, cancelled)?;
         match row.attribute() {
             Some(QueryAttribute::Start) => {
-                if family == QueryFamily::Update && (!no_payload(row) || !zero_flag(row)) {
+                if !no_payload(row) || !zero_flag(row) {
                     return Err(QueryCreationError::Source);
                 }
                 start += 1;
             }
             Some(QueryAttribute::End) => {
-                if family == QueryFamily::Update && (!no_payload(row) || !zero_flag(row)) {
+                if !no_payload(row) || !zero_flag(row) {
                     return Err(QueryCreationError::Source);
                 }
                 end += 1;
@@ -184,7 +184,7 @@ fn capture_with_profile(
                             return Err(QueryCreationError::Source);
                         }
                     }
-                    QueryAttribute::Parameter if matches!(profile, Profile::Definition) => {
+                    QueryAttribute::Parameter => {
                         if row.expression().is_some()
                             || row.name2().is_some()
                             || row.name1().is_none_or(str::is_empty)

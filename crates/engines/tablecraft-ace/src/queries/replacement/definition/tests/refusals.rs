@@ -1,7 +1,7 @@
 //! Source grammar, legacy family and resource controls publish no candidate.
 use super::{
-    Assignment, Definition, Projection, budget, check, date, image, oracle, raw_update,
-    select_spec, update_request, update_spec,
+    Assignment, Definition, Projection, budget, check, date, image, oracle, raw_select, raw_update,
+    select_request, select_spec, update_request, update_spec,
 };
 use crate::{
     InspectError, QueryAttribute, QueryDefinitionReplacementError as Error, QueryReplacementError,
@@ -298,5 +298,168 @@ fn selected_parameter_language_is_checked_without_reinterpreting_unrelated_updat
             .unwrap();
         assert_eq!(preserved.flag(), Some(parameter.native_type));
         assert_eq!(preserved.extra(), parameter.length);
+    }
+}
+
+fn refuse_selected_read_metadata(before: &[u8]) {
+    let projections = [Projection::Expression {
+        expression: "[Id]",
+        alias: Some("After"),
+    }];
+    assert!(matches!(
+        image(before).inspect_select_query_replacement_source("Target", &mut budget(), &|| false),
+        Err(QueryReplacementError::Source)
+    ));
+    let old = SelectQueryReplacementDefinition::capture(
+        "Target",
+        select_spec(&projections),
+        date(45050.5),
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap();
+    assert!(matches!(
+        image(before).prepare_select_query_replacement(old, &mut budget(), &|| false),
+        Err(QueryReplacementError::Source)
+    ));
+    assert!(matches!(
+        image(before)
+            .inspect_query_definition_replacement_source("Target", &mut budget(), &|| false),
+        Err(Error::Source)
+    ));
+    let definition = Definition::capture_select(
+        "Target",
+        select_spec(&projections),
+        date(45050.5),
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap();
+    assert!(matches!(
+        image(before).prepare_query_definition_replacement(definition, &mut budget(), &|| false),
+        Err(Error::Source)
+    ));
+}
+
+fn accept_read_metadata(before: &[u8], native_id: i32) {
+    let projections = [Projection::Expression {
+        expression: "[Id]",
+        alias: Some("After"),
+    }];
+    let literal = [raw_select::Projection {
+        expression: "[Id]",
+        alias: Some("After"),
+    }];
+    let expected = oracle::after(
+        before,
+        native_id,
+        oracle::Body::Select(select_request(&literal)),
+        date(45050.5),
+    );
+    let old = SelectQueryReplacementDefinition::capture(
+        "Target",
+        select_spec(&projections),
+        date(45050.5),
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap();
+    let candidate = image(before)
+        .prepare_select_query_replacement(old, &mut budget(), &|| false)
+        .unwrap();
+    super::equal_image(candidate.candidate_bytes(), &expected);
+    let definition = Definition::capture_select(
+        "Target",
+        select_spec(&projections),
+        date(45050.5),
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap();
+    check(before, &expected, native_id, definition, date(45050.5));
+}
+
+#[test]
+fn both_native_replacement_profiles_reject_unknown_selected_boundary_flags_only() {
+    let projection = [raw_select::Projection {
+        expression: "[Id]",
+        alias: Some("Before"),
+    }];
+    let source = raw_select::source(Case::Ordinary, select_request(&projection));
+    for end in [false, true] {
+        let mut selected = source.expected.clone();
+        oracle::set_boundary_flag(&mut selected, source.native_query_id, end, 99);
+        refuse_selected_read_metadata(&selected);
+
+        let mut known_zero = source.expected.clone();
+        oracle::set_boundary_flag(&mut known_zero, source.native_query_id, end, 0);
+        accept_read_metadata(&known_zero, source.native_query_id);
+
+        let unrelated_id = source.native_query_id + 1;
+        let unrelated = raw_select::Request {
+            destination: "Unrelated",
+            ..select_request(&projection)
+        };
+        let mut before = raw_select::after(&source.expected, unrelated_id, unrelated);
+        oracle::set_boundary_flag(&mut before, unrelated_id, end, 99);
+        accept_read_metadata(&before, source.native_query_id);
+    }
+}
+
+#[test]
+fn both_native_replacement_profiles_validate_selected_parameter_tags_and_extra_cells() {
+    let projection = [raw_select::Projection {
+        expression: "[Id]",
+        alias: Some("Before"),
+    }];
+    for (tag, length) in [(99, None), (4, Some(1)), (10, Some(-1))] {
+        let parameters = [raw_select::Parameter {
+            name: "P",
+            native_type: tag,
+            length,
+        }];
+        let request = raw_select::Request {
+            parameters: &parameters,
+            ..select_request(&projection)
+        };
+        let selected = raw_select::source(Case::Ordinary, request);
+        refuse_selected_read_metadata(&selected.expected);
+
+        let valid = raw_select::source(Case::Ordinary, select_request(&projection));
+        let unrelated = raw_select::Request {
+            destination: "Unrelated",
+            ..request
+        };
+        let before = raw_select::after(&valid.expected, valid.native_query_id + 1, unrelated);
+        accept_read_metadata(&before, valid.native_query_id);
+    }
+    for (tag, length) in [
+        (0, None),
+        (1, None),
+        (2, None),
+        (3, None),
+        (4, None),
+        (5, None),
+        (6, None),
+        (7, None),
+        (8, None),
+        (9, None),
+        (10, None),
+        (10, Some(0)),
+        (10, Some(31)),
+        (11, None),
+        (15, None),
+    ] {
+        let parameters = [raw_select::Parameter {
+            name: "P",
+            native_type: tag,
+            length,
+        }];
+        let request = raw_select::Request {
+            parameters: &parameters,
+            ..select_request(&projection)
+        };
+        let selected = raw_select::source(Case::Ordinary, request);
+        accept_read_metadata(&selected.expected, selected.native_query_id);
     }
 }

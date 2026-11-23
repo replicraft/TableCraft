@@ -88,3 +88,33 @@ pub fn after(
         ),
     }
 }
+
+/// Set one selected boundary's literal Flag, retaining every other raw cell.
+/// This deliberately creates readable unknown metadata for target-admission tests.
+pub fn set_boundary_flag(bytes: &mut [u8], native_query_id: i32, end_boundary: bool, flag: i16) {
+    let storage = super::memo::query_storage(bytes);
+    let page = storage.data * 4096;
+    let count = usize::from(u16::from_le_bytes(
+        bytes[page + 12..page + 14].try_into().unwrap(),
+    ));
+    let attribute = if end_boundary { 255 } else { 0 };
+    let mut end = page + 4096;
+    let mut found = false;
+    for slot in 0..count {
+        let directory = page + 14 + 2 * slot;
+        let start = page
+            + usize::from(u16::from_le_bytes(
+                bytes[directory..directory + 2].try_into().unwrap(),
+            ));
+        if i32::from_le_bytes(bytes[start + 2..start + 6].try_into().unwrap()) == native_query_id
+            && bytes[start + 6] == attribute
+        {
+            assert!(!found, "duplicate boundary in raw fixture");
+            bytes[start + 7..start + 9].copy_from_slice(&flag.to_le_bytes());
+            bytes[end - 1] |= 0x40;
+            found = true;
+        }
+        end = start;
+    }
+    assert!(found, "selected boundary in raw fixture");
+}
