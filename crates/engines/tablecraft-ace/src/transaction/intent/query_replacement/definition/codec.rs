@@ -103,6 +103,7 @@ fn update_view<'a>(
     }
 }
 
+#[cfg(feature = "ace16-create")]
 pub(super) fn validate(
     intent: &Intent,
     budget: &mut ResourceBudget,
