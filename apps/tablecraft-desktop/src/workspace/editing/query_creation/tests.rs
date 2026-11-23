@@ -1,4 +1,5 @@
 //! Real Name entry, authored owner and consuming native save/reopen journeys.
+mod delete;
 mod design;
 mod failures;
 mod initialization;
