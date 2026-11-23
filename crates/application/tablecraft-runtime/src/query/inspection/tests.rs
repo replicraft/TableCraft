@@ -1,6 +1,7 @@
 //! Actual saved UPDATE metadata issues a distinct inert action inspection origin.
 use crate::{
-    Command, Error, QuerySqlEditError, Response, SavedQueryTarget, Worker, tests::request,
+    Command, Error, QuerySqlEditError, Response, SavedQueryBodyKind, SavedQueryTarget, Worker,
+    tests::request,
 };
 use std::sync::Arc;
 use tablecraft_core::values::{ExtendedDateTime, LegacyDateTime};
@@ -114,18 +115,27 @@ fn actual_saved_update_inspection_retains_identity_epoch_and_uses_real_review() 
     assert_eq!(std::fs::read(&path).unwrap(), source.expected);
     assert!(!crate::journal_path(&path).exists());
 
-    // The legacy restoration boundary remains SELECT-only even though this
-    // separate explicit action inspection can reconstruct UPDATE metadata.
-    assert!(
-        request(
-            &worker,
-            Command::InspectRestoredQuerySqlDraft {
-                target: saved.clone(),
-                original_sql: sql.into(),
-            }
-        )
-        .is_err()
-    );
+    // Fresh restoration observes the actual saved family and compares its model;
+    // it neither executes the action nor captures a new modification timestamp.
+    let Response::RestoredQuerySqlDraft {
+        draft,
+        baseline_matches,
+    } = request(
+        &worker,
+        Command::InspectRestoredQuerySqlDraft {
+            target: saved.clone(),
+            original_sql: sql.into(),
+        },
+    )
+    .unwrap()
+    else {
+        panic!("actual UPDATE restoration observation");
+    };
+    assert_eq!(draft.target, saved);
+    assert_eq!(draft.body_kind, SavedQueryBodyKind::Update);
+    assert!(baseline_matches);
+    assert_eq!(clock.calls(), 0);
+    assert_eq!(std::fs::read(&path).unwrap(), source.expected);
     let Response::QueryParameters {
         target: authored, ..
     } = request(
