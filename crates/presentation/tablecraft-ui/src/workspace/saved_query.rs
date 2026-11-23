@@ -90,7 +90,7 @@ impl SavedQueryState {
     }
 
     pub(super) fn needs_inspection(&self) -> bool {
-        self.parameters.is_none() && !self.sql.as_ref().is_some_and(sql::Draft::is_update)
+        self.parameters.is_none() && !self.sql.as_ref().is_some_and(sql::Draft::is_action)
     }
 
     pub(super) fn input_preferences(&self) -> Option<InputPreferences> {
