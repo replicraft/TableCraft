@@ -1,7 +1,7 @@
 //! Actual owned SQL models against independent cumulative native replacement images.
 use super::{
     SavedQueryDefinitionReplacementError as Error,
-    inspect_saved_query_definition_replacement_source,
+    inspect_saved_query_definition_replacement_source, prepare_saved_query_definition_replacement,
     prepare_saved_query_definition_replacement_candidate,
 };
 use crate::{SavedReadError, reconstruct_saved_query_inspection, saved_query_original_matches};
@@ -115,6 +115,27 @@ fn check(
     assert_eq!(candidate.native_query_id(), source.native_query_id);
     assert_eq!(candidate.source_native_id(), 7);
     assert_eq!(candidate.source_definition_page(), 7);
+    let plan = prepare_saved_query_definition_replacement(
+        image(&source.before),
+        "Target",
+        &original,
+        &proposed,
+        updated,
+        ParseLimits::default(),
+        &mut budget(),
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap();
+    equal_image(plan.before_bytes(), &source.before);
+    equal_image(plan.after_bytes(), &source.expected);
+    assert_eq!(plan.native_query_id(), source.native_query_id);
+    let encoded = plan.intent().encode(&mut budget(), &|| false).unwrap();
+    assert_eq!(&encoded[..8], b"TCQR0002");
+    plan.intent()
+        .verify_before(&source.before, &mut budget(), &|| false)
+        .unwrap();
+
     let saved = read_saved_query_definition(
         &mut Cursor::new(candidate.candidate_bytes()),
         CatalogScope::new(62042),
@@ -267,7 +288,8 @@ fn all_family_transitions_retain_complete_models_and_semantic_parameter_aliases_
 }
 
 #[test]
-fn original_statement_parameter_family_and_order_changes_refuse_before_candidate_publication() {
+fn original_statement_parameter_family_and_order_changes_refuse_before_candidate_or_plan_publication()
+ {
     let parameters = [
         raw_update::Parameter {
             name: "small",
@@ -309,12 +331,26 @@ fn original_statement_parameter_family_and_order_changes_refuse_before_candidate
             ),
             Err(Error::OriginalChanged)
         ));
+        assert!(matches!(
+            prepare_saved_query_definition_replacement(
+                image(&source.expected),
+                "Target",
+                &original,
+                &proposed,
+                date(45002.5),
+                ParseLimits::default(),
+                &mut budget(),
+                &mut budget(),
+                &|| false,
+            ),
+            Err(Error::OriginalChanged)
+        ));
     }
     equal_image(image(&source.expected).as_bytes(), &source.expected);
 }
 
 #[test]
-fn unsupported_models_and_independent_native_syntax_pools_never_publish_a_candidate() {
+fn unsupported_models_and_independent_native_syntax_pools_never_publish_an_effect() {
     let assignments = [raw_update::Assignment {
         target: "[Score]",
         expression: "1",
@@ -329,6 +365,20 @@ fn unsupported_models_and_independent_native_syntax_pools_never_publish_a_candid
         let proposed = parsed(sql);
         assert!(matches!(
             prepare_saved_query_definition_replacement_candidate(
+                image(&source.expected),
+                "Target",
+                &original,
+                &proposed,
+                date(45003.5),
+                ParseLimits::default(),
+                &mut budget(),
+                &mut budget(),
+                &|| false,
+            ),
+            Err(Error::Unsupported)
+        ));
+        assert!(matches!(
+            prepare_saved_query_definition_replacement(
                 image(&source.expected),
                 "Target",
                 &original,

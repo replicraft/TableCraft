@@ -1,4 +1,4 @@
-//! Full-model replacement lowering; native candidates remain non-journalable.
+//! Shared complete-model lowering and independent native replacement authority.
 #[cfg(test)]
 mod tests;
 use super::{
@@ -12,9 +12,11 @@ use std::io::Cursor;
 use tablecraft_ace::{
     InspectError, NativeImage, NativeQueryDefinitionReplacementCandidate,
     QueryDefinitionReplacementDefinition, QueryDefinitionReplacementError,
+    QueryDefinitionReplacementIntentError, RecoverableNativeQueryDefinitionReplacementPlan,
     read_saved_query_definition,
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
+use tablecraft_model::CatalogScope;
 use tablecraft_sql::{
     ParseLimits, ParsedQuery,
     query::{Query, Statement},
@@ -32,6 +34,9 @@ pub enum SavedQueryDefinitionReplacementError {
     /// Actual native declaration, source, placement or preservation refused.
     #[error(transparent)]
     Construction(#[from] QueryDefinitionReplacementError),
+    /// Actual retained-original construction or identity qualification failed.
+    #[error(transparent)]
+    Intent(#[from] QueryDefinitionReplacementIntentError),
     /// Paid full-model comparison could not be completed.
     #[error(transparent)]
     Observation(#[from] SavedQueryObservationError),
@@ -123,6 +128,116 @@ pub fn prepare_saved_query_definition_replacement_candidate(
     let _span = tracing::debug_span!("access.saved_query.prepare_definition_replacement_candidate")
         .entered();
     let scope = image.catalog().catalog().scope();
+    let captured = capture(
+        &image,
+        name,
+        original,
+        proposed,
+        captured_update,
+        limits,
+        native,
+        syntax,
+        cancelled,
+    )?;
+    let native_id = captured.native_id;
+    let definition = captured.definition;
+    let candidate = image.prepare_query_definition_replacement(definition, native, cancelled)?;
+    if candidate.native_query_id() != native_id {
+        return Err(SavedQueryDefinitionReplacementError::Roundtrip);
+    }
+    verify(
+        candidate.candidate_bytes(),
+        native_id,
+        scope,
+        name,
+        proposed,
+        limits,
+        native,
+        syntax,
+        cancelled,
+    )?;
+    Ok(candidate)
+}
+
+/// Prepare a normal identity-preserving definition Save through its own nominal
+/// original and native recoverable plan. This never promotes candidate bytes,
+/// retries another operation, evaluates query inputs or samples a clock.
+///
+/// # Errors
+/// Refuses a changed original, unsupported declaration/source, placement/proof
+/// failure, incomplete full-model readback, cancellation or either caller pool.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Retain source, original/proposed models, captured DATE and both cumulative pools."
+)]
+pub fn prepare_saved_query_definition_replacement(
+    image: NativeImage,
+    name: &str,
+    original: &ParsedQuery,
+    proposed: &ParsedQuery,
+    captured_update: LegacyDateTime,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<RecoverableNativeQueryDefinitionReplacementPlan, SavedQueryDefinitionReplacementError> {
+    let _span = tracing::debug_span!("access.saved_query.prepare_definition_replacement").entered();
+    let scope = image.catalog().catalog().scope();
+    let captured = capture(
+        &image,
+        name,
+        original,
+        proposed,
+        captured_update,
+        limits,
+        native,
+        syntax,
+        cancelled,
+    )?;
+    let native_id = captured.native_id;
+    let plan = image.plan_recoverable_query_definition_replacement(
+        captured.definition,
+        native,
+        cancelled,
+    )?;
+    if plan.native_query_id() != native_id {
+        return Err(QueryDefinitionReplacementIntentError::IdentityMismatch.into());
+    }
+    verify(
+        plan.after_bytes(),
+        native_id,
+        scope,
+        name,
+        proposed,
+        limits,
+        native,
+        syntax,
+        cancelled,
+    )?;
+    Ok(plan)
+}
+
+struct Captured {
+    native_id: i32,
+    definition: QueryDefinitionReplacementDefinition,
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Share actual original comparison and declaration capture without combining independent models, DATE or resource pools."
+)]
+fn capture(
+    image: &NativeImage,
+    name: &str,
+    original: &ParsedQuery,
+    proposed: &ParsedQuery,
+    captured_update: LegacyDateTime,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Captured, SavedQueryDefinitionReplacementError> {
+    let scope = image.catalog().catalog().scope();
     let stored = read_saved_query_definition(&mut image.reader(), scope, name, native, cancelled)?;
     let actual = reconstruct_saved_query_inspection(stored, limits, syntax, cancelled)?;
     let native_id = actual.definition().origin().native_id();
@@ -135,7 +250,7 @@ pub fn prepare_saved_query_definition_replacement_candidate(
         context.check()?;
         match &proposed.query().statement {
             Statement::Read(_) => select::with_spec(
-                &image,
+                image,
                 proposed.query(),
                 native,
                 &mut context,
@@ -166,22 +281,34 @@ pub fn prepare_saved_query_definition_replacement_candidate(
             _ => return Err(SavedQueryDefinitionReplacementError::Unsupported),
         }
     };
-    let candidate = image.prepare_query_definition_replacement(definition, native, cancelled)?;
-    if candidate.native_query_id() != native_id {
-        return Err(SavedQueryDefinitionReplacementError::Roundtrip);
-    }
-    let stored = read_saved_query_definition(
-        &mut Cursor::new(candidate.candidate_bytes()),
-        scope,
-        name,
-        native,
-        cancelled,
-    )?;
+    Ok(Captured {
+        native_id,
+        definition,
+    })
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Bind actual immutable AFTER bytes, exact identity/model/profile and both caller pools in one shared readback owner."
+)]
+fn verify(
+    bytes: &[u8],
+    native_id: i32,
+    scope: CatalogScope,
+    name: &str,
+    proposed: &ParsedQuery,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), SavedQueryDefinitionReplacementError> {
+    let stored =
+        read_saved_query_definition(&mut Cursor::new(bytes), scope, name, native, cancelled)?;
     let actual = reconstruct_saved_query_inspection(stored, limits, syntax, cancelled)?;
     if actual.definition().origin().native_id() != native_id
         || !saved_query_original_matches(proposed, &actual, limits, syntax, cancelled)?
     {
         return Err(SavedQueryDefinitionReplacementError::Roundtrip);
     }
-    Ok(candidate)
+    Ok(())
 }
