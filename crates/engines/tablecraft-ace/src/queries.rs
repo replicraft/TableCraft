@@ -82,3 +82,10 @@ pub use update::{
     NativeUpdateQueryAssignment, NativeUpdateQueryDeclaration, UpdateQueryAssignment,
     UpdateQuerySpec,
 };
+
+#[cfg(feature = "journal")]
+pub(crate) mod delete;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use creation::delete::{DeleteQueryCreationDefinition, NativeDeleteQueryCreationCandidate};
+#[cfg(feature = "journal")]
+pub use delete::{DeleteQuerySpec, DeleteQueryTargets, NativeDeleteQueryDeclaration};

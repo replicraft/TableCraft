@@ -33,6 +33,9 @@ use tablecraft_core::{
 };
 
 const UPDATE_TYPE_FLAG: i16 = 4;
+const DELETE_TYPE_FLAG: i16 = 5;
+const DELETE_STAR_FLAG: i16 = 1;
+const DELETE_DISTINCT_ROW_FLAG: i16 = 8;
 const ORDINARY_UPDATE_FLAGS: i16 = 0;
 
 const INTEGER_TEXT_BYTES: usize = i32::MIN.unsigned_abs().ilog10() as usize + 2;
@@ -246,6 +249,17 @@ pub(super) enum Expected<'a> {
         native_id: i32,
         attribute: QueryAttribute,
     },
+    DeleteBoundary {
+        native_id: i32,
+        attribute: QueryAttribute,
+        star: bool,
+        distinct_row: bool,
+    },
+    DeleteTarget {
+        native_id: i32,
+        expression: &'a str,
+        ordinal: u32,
+    },
     UpdateAssignment {
         native_id: i32,
         target: &'a str,
@@ -294,6 +308,8 @@ impl<'a> Expected<'a> {
             | Self::QueryStorage { native_id, .. }
             | Self::SelectBoundary { native_id, .. }
             | Self::UpdateBoundary { native_id, .. }
+            | Self::DeleteBoundary { native_id, .. }
+            | Self::DeleteTarget { native_id, .. }
             | Self::UpdateAssignment { native_id, .. }
             | Self::ConstantFragment { native_id, .. }
             | Self::LocalTable { native_id, .. }
@@ -309,7 +325,9 @@ impl<'a> Expected<'a> {
             Self::QueryCatalog { .. } | Self::QueryStorage { .. } => None,
             Self::ConstantFragment { attribute, .. }
             | Self::SelectBoundary { attribute, .. }
-            | Self::UpdateBoundary { attribute, .. } => Some(attribute),
+            | Self::UpdateBoundary { attribute, .. }
+            | Self::DeleteBoundary { attribute, .. } => Some(attribute),
+            Self::DeleteTarget { .. } => Some(QueryAttribute::Column),
             Self::UpdateAssignment { .. } => Some(QueryAttribute::Column),
             Self::SelectFlags { .. } => Some(QueryAttribute::Flags),
             Self::SelectParameter { .. } => Some(QueryAttribute::Parameter),
@@ -328,7 +346,8 @@ impl<'a> Expected<'a> {
 
     fn order(self) -> [u8; 4] {
         match self {
-            Self::UpdateAssignment { ordinal, .. }
+            Self::DeleteTarget { ordinal, .. }
+            | Self::UpdateAssignment { ordinal, .. }
             | Self::LocalColumn { ordinal, .. }
             | Self::SelectParameter { ordinal, .. }
             | Self::SelectExpression { ordinal, .. } => ordinal.to_be_bytes(),
@@ -358,6 +377,7 @@ impl<'a> Expected<'a> {
                 },
                 "Expression",
             ) => Some(literal),
+            (Self::DeleteTarget { expression, .. }, "Expression") => Some(expression),
             (Self::UpdateAssignment { target, .. }, "Name2") => Some(target),
             (Self::UpdateAssignment { expression, .. }, "Expression") => Some(expression),
             (Self::LocalTable { table, .. }, "Name1") => Some(table),
@@ -389,6 +409,14 @@ impl<'a> Expected<'a> {
             return true;
         }
         match (self, name) {
+            (Self::DeleteTarget { .. }, "Flag" | "Expression") => true,
+            (
+                Self::DeleteBoundary {
+                    attribute: QueryAttribute::Start,
+                    ..
+                },
+                "Flag",
+            ) => true,
             (Self::UpdateAssignment { .. }, "Flag" | "Name2" | "Expression") => true,
             (
                 Self::UpdateBoundary {
@@ -454,6 +482,26 @@ impl<'a> Expected<'a> {
                 .attribute()
                 .is_some_and(|attribute| *value == attribute.code()),
             ("Flag", Value::Int16(value)) => match self {
+                Self::DeleteBoundary {
+                    attribute,
+                    star,
+                    distinct_row,
+                    ..
+                } => match attribute {
+                    QueryAttribute::Type => *value == DELETE_TYPE_FLAG,
+                    QueryAttribute::Start => *value == 0,
+                    QueryAttribute::Flags => {
+                        *value
+                            == (if star { DELETE_STAR_FLAG } else { 0 }
+                                | if distinct_row {
+                                    DELETE_DISTINCT_ROW_FLAG
+                                } else {
+                                    0
+                                })
+                    }
+                    _ => false,
+                },
+                Self::DeleteTarget { .. } => *value == 0,
                 Self::UpdateBoundary { attribute, .. } => match attribute {
                     QueryAttribute::Type => *value == UPDATE_TYPE_FLAG,
                     QueryAttribute::Start | QueryAttribute::Flags => {

@@ -1,6 +1,7 @@
 //! Native QueryDef creation candidate; no journal or application permission.
 pub(crate) mod declaration;
 mod definition;
+pub(crate) mod delete;
 pub(crate) mod effect;
 pub(crate) mod kind;
 pub(crate) mod local_select;

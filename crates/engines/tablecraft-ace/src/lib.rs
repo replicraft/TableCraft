@@ -598,3 +598,8 @@ pub use transaction::{
     NativeQueryDefinitionReplacementIntent, QualifiedNativeQueryDefinitionReplacementRecovery,
     QueryDefinitionReplacementIntentError,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::{DeleteQueryCreationDefinition, NativeDeleteQueryCreationCandidate};
+#[cfg(feature = "journal")]
+pub use queries::{DeleteQuerySpec, DeleteQueryTargets, NativeDeleteQueryDeclaration};

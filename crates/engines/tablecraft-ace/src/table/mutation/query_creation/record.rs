@@ -1,4 +1,5 @@
 //! Borrowed declared cells below the operation-specific system-row certificate.
+pub(super) mod delete;
 mod parameters;
 pub(super) mod select;
 pub(super) mod update;

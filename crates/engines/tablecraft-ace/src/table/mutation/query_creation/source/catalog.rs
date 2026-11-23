@@ -75,6 +75,22 @@ pub(super) fn qualify_update(
     )
 }
 
+pub(super) fn qualify_delete(
+    image: &NativeImage,
+    schema: &TableSchema,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<i32, QueryCreationError> {
+    qualify_roles(
+        image,
+        schema,
+        QueryStorage::Existing,
+        QueryFamily::Delete,
+        budget,
+        cancelled,
+    )
+}
+
 #[derive(Clone, Copy)]
 enum QueryStorage {
     Existing,

@@ -1,5 +1,6 @@
 //! Source-qualified new native query object; no ordinary system-row INSERT.
 mod append;
+pub(crate) mod delete;
 mod indexed;
 mod initialize;
 pub(crate) mod local_select;

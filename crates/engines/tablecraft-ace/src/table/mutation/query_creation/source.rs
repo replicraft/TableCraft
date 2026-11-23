@@ -1,6 +1,7 @@
 //! New-object source authority over complete native catalog/query storage.
 mod allocator;
 mod catalog;
+mod delete;
 mod fragments;
 pub(super) mod initialization;
 mod schema;
@@ -143,14 +144,18 @@ fn capture_storage_for_family(
     let captured_parent = match family {
         QueryFamily::Select => catalog::qualify(image, &catalog, budget, cancelled)?,
         QueryFamily::Update => catalog::qualify_update(image, &catalog, budget, cancelled)?,
+        QueryFamily::Delete => catalog::qualify_delete(image, &catalog, budget, cancelled)?,
     };
     if captured_parent != parent {
         return Err(QueryCreationError::Source);
     }
     schema_dependencies::require_empty(image, budget, cancelled).map_err(edit_error)?;
     fragments::qualify(image, &queries, budget, cancelled)?;
-    if family == QueryFamily::Update {
+    if matches!(family, QueryFamily::Update | QueryFamily::Delete) {
         update::qualify(image, budget, cancelled)?;
+    }
+    if family == QueryFamily::Delete {
+        delete::qualify(image, budget, cancelled)?;
     }
 
     // This actual shared physical census includes every live and retired TDEF,
