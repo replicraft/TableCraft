@@ -1,4 +1,5 @@
 //! Independent QueryDef creation bytes, never using a production mutation codec.
+pub mod delete;
 pub mod initialization;
 pub mod local_select;
 pub mod local_tables;
