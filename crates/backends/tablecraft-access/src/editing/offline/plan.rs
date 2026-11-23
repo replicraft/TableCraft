@@ -31,7 +31,8 @@ use tablecraft_ace::{
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
     LocalSelectQueryCreationIntentError, QueryCreationIntentError,
-    RecoverableNativeLocalSelectQueryCreationPlan, RecoverableNativeQueryCreationPlan,
+    QueryDefinitionReplacementIntentError, RecoverableNativeLocalSelectQueryCreationPlan,
+    RecoverableNativeQueryCreationPlan, RecoverableNativeQueryDefinitionReplacementPlan,
     RecoverableNativeSelectQueryCreationPlan, RecoverableNativeSelectQueryReplacementPlan,
     RecoverableNativeUpdateQueryCreationPlan, SelectQueryCreationIntentError,
     SelectQueryReplacementIntentError, UpdateQueryCreationIntentError,
@@ -47,8 +48,8 @@ use tablecraft_ace::{
 };
 use tablecraft_ace::{
     NativeLocalSelectQueryCreationIntent, NativeQueryCreationIntent,
-    NativeSelectQueryCreationIntent, NativeSelectQueryReplacementIntent,
-    NativeUpdateQueryCreationIntent,
+    NativeQueryDefinitionReplacementIntent, NativeSelectQueryCreationIntent,
+    NativeSelectQueryReplacementIntent, NativeUpdateQueryCreationIntent,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
@@ -57,6 +58,7 @@ use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
 const FIELD_RENAME_FAMILY: &[u8; 4] = b"TCFR";
 #[cfg(feature = "ace16-create")]
 const FIELD_DROP_FAMILY: &[u8; 4] = b"TCFD";
+const QUERY_DEFINITION_REPLACEMENT_TAG: &[u8] = b"TCQR0002";
 const QUERY_REPLACEMENT_FAMILY: &[u8; 4] = b"TCQR";
 const UPDATE_QUERY_CREATION_TAG: &[u8] = b"TCQC0004";
 const QUERY_CREATION_FAMILY: &[u8; 4] = b"TCQC";
@@ -100,6 +102,8 @@ pub(super) enum MutationPlan {
     UpdateQueryCreation(RecoverableNativeUpdateQueryCreationPlan),
     #[cfg(feature = "ace16-create")]
     SelectQueryReplacement(RecoverableNativeSelectQueryReplacementPlan),
+    #[cfg(feature = "ace16-create")]
+    QueryDefinitionReplacement(RecoverableNativeQueryDefinitionReplacementPlan),
     #[cfg(feature = "ace16-create")]
     IndexCreation(IndexCreationPlan),
     #[cfg(feature = "ace16-create")]
@@ -189,6 +193,15 @@ impl MutationPlan {
                 Ok(Some(u64::from(length)))
             }
             #[cfg(feature = "ace16-create")]
+            Self::QueryDefinitionReplacement(_) => {
+                let length = u32::try_from(encoded_length).map_err(|_| {
+                    Cause::QueryDefinitionReplacementIntent(
+                        QueryDefinitionReplacementIntentError::InvalidRecord,
+                    )
+                })?;
+                Ok(Some(u64::from(length)))
+            }
+            #[cfg(feature = "ace16-create")]
             Self::SelectQueryReplacement(_) => {
                 let length = u32::try_from(encoded_length).map_err(|_| {
                     Cause::SelectQueryReplacementIntent(
@@ -231,6 +244,11 @@ impl MutationPlan {
                 .intent()
                 .encode(budget, cancelled)
                 .map_err(Cause::UpdateQueryCreationIntent),
+            #[cfg(feature = "ace16-create")]
+            Self::QueryDefinitionReplacement(plan) => plan
+                .intent()
+                .encode(budget, cancelled)
+                .map_err(Cause::QueryDefinitionReplacementIntent),
             #[cfg(feature = "ace16-create")]
             Self::SelectQueryReplacement(plan) => plan
                 .intent()
@@ -326,6 +344,14 @@ impl MutationPlan {
             }
             #[cfg(feature = "ace16-create")]
             Self::UpdateQueryCreation(plan) => {
+                return plan
+                    .prepare_retained(target, journal, budget, cancelled)
+                    .map_err(Cause::Prepare)?
+                    .commit(budget, cancelled)
+                    .map_err(Cause::Commit);
+            }
+            #[cfg(feature = "ace16-create")]
+            Self::QueryDefinitionReplacement(plan) => {
                 return plan
                     .prepare_retained(target, journal, budget, cancelled)
                     .map_err(Cause::Prepare)?
@@ -491,6 +517,7 @@ pub(super) enum MutationIntent {
     SelectQueryCreation(NativeSelectQueryCreationIntent),
     UpdateQueryCreation(NativeUpdateQueryCreationIntent),
     SelectQueryReplacement(NativeSelectQueryReplacementIntent),
+    QueryDefinitionReplacement(NativeQueryDefinitionReplacementIntent),
     #[cfg(feature = "ace16-create")]
     IndexCreation(NativeIndexCreateIntent),
     #[cfg(feature = "ace16-create")]
@@ -624,7 +651,9 @@ impl MutationIntent {
             | Self::LocalSelectQueryCreation(_)
             | Self::SelectQueryCreation(_)
             | Self::UpdateQueryCreation(_) => Some(QueryChange::Created),
-            Self::SelectQueryReplacement(_) => Some(QueryChange::ExpressionSaved),
+            Self::SelectQueryReplacement(_) | Self::QueryDefinitionReplacement(_) => {
+                Some(QueryChange::ExpressionSaved)
+            }
             Self::QueryExpressionEdits(intent) => intent
                 .edits()
                 .iter()
@@ -645,6 +674,11 @@ impl MutationIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, Cause> {
+        if raw.starts_with(QUERY_DEFINITION_REPLACEMENT_TAG) {
+            return NativeQueryDefinitionReplacementIntent::decode(raw, budget, cancelled)
+                .map(Self::QueryDefinitionReplacement)
+                .map_err(Cause::QueryDefinitionReplacementIntent);
+        }
         if raw.starts_with(QUERY_REPLACEMENT_FAMILY) {
             return NativeSelectQueryReplacementIntent::decode(raw, budget, cancelled)
                 .map(Self::SelectQueryReplacement)
@@ -1052,3 +1086,10 @@ mod select_query_replacement_tests;
     any(target_os = "macos", target_os = "linux", windows)
 ))]
 mod update_query_creation_tests;
+
+#[cfg(all(
+    test,
+    not(feature = "ace16-create"),
+    any(target_os = "macos", target_os = "linux", windows)
+))]
+mod query_definition_replacement_tests;

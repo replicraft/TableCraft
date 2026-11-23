@@ -17,7 +17,8 @@ use tablecraft_ace::{
     TableDropIntentError, TableRenameIntentError, UnadornedFieldAdditionIntentError,
 };
 use tablecraft_ace::{
-    LocalSelectQueryCreationIntentError, QueryCreationIntentError, SelectQueryCreationIntentError,
+    LocalSelectQueryCreationIntentError, QueryCreationIntentError,
+    QueryDefinitionReplacementIntentError, SelectQueryCreationIntentError,
     SelectQueryReplacementIntentError, UpdateQueryCreationIntentError,
 };
 use tablecraft_io::{
@@ -80,6 +81,9 @@ pub enum Cause {
     /// UPDATE original or complete fresh native creation proof refused.
     #[error(transparent)]
     UpdateQueryCreationIntent(UpdateQueryCreationIntentError),
+    /// Complete SELECT/UPDATE replacement original or native proof refused.
+    #[error(transparent)]
+    QueryDefinitionReplacementIntent(QueryDefinitionReplacementIntentError),
     /// Existing SELECT replacement original or fresh native proof refused.
     #[error(transparent)]
     SelectQueryReplacementIntent(SelectQueryReplacementIntentError),

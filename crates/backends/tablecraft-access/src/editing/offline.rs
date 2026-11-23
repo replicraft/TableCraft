@@ -30,6 +30,8 @@ mod plan;
 mod populated_table;
 #[cfg(feature = "ace16-create")]
 mod query_creation;
+#[cfg(feature = "ace16-create")]
+mod query_definition_replacement;
 mod query_expression;
 mod recovery;
 mod rename;
@@ -76,6 +78,8 @@ pub use local_select_query_creation::StagedLocalSelectQueryCreation;
 pub use populated_table::StagedPopulatedAddTable;
 #[cfg(feature = "ace16-create")]
 pub use query_creation::StagedQueryCreation;
+#[cfg(feature = "ace16-create")]
+pub use query_definition_replacement::StagedQueryDefinitionReplacement;
 pub use query_expression::StagedQueryExpression;
 pub use rename::StagedTableRename;
 #[cfg(feature = "ace16-create")]
