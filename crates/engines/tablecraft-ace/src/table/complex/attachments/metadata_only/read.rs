@@ -76,10 +76,10 @@ pub fn read_attachment_metadata_with_limits<R: NativeReadSource>(
     names
         .try_reserve_exact(count)
         .map_err(|_| InspectError::Allocation)?;
-    for role in 0..schema::FIELD_COUNT {
+    for (role, position) in qualified.positions.iter().copied().enumerate() {
         check(budget, cancelled)?;
         if role != schema::DATA {
-            names.push(flat.columns()[qualified.positions[role]].name());
+            names.push(flat.columns()[position].name());
         }
     }
     for reference in references {

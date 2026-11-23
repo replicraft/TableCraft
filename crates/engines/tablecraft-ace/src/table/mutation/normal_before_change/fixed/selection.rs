@@ -162,14 +162,10 @@ fn ordinary_fixed(field: &NativeColumn) -> bool {
         (DATE_TIME, Some(ScalarType::DateTime)) => size_of::<f64>(),
         _ => return false,
     };
-    if !field.fixed()
-        || field.storage_length() != width
-        || field.extended_flags() != 0
-        || field.flags() != (FIXED_FLAG | UPDATABLE_FLAG)
-    {
-        return false;
-    }
-    true
+    field.fixed()
+        && field.storage_length() == width
+        && field.extended_flags() == 0
+        && field.flags() == (FIXED_FLAG | UPDATABLE_FLAG)
 }
 
 fn indexed(

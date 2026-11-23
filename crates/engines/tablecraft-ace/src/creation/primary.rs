@@ -145,10 +145,10 @@ pub(super) fn capture<'a>(
         entries: [Entry { value: 0, slot: 0 }; profile::MAX_ROWS],
         count: rows.count(),
     };
-    for ordinal in 0..rows.count() {
+    for (ordinal, entry) in prepared.entries[..prepared.count].iter_mut().enumerate() {
         check(budget, cancelled)?;
         let value = kind.value(rows.cell(ordinal, column))?;
-        prepared.entries[ordinal] = Entry {
+        *entry = Entry {
             value,
             slot: u8::try_from(ordinal).map_err(|_| CreateDatabaseError::Layout)?,
         };

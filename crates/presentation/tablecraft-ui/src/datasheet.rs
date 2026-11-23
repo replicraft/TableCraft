@@ -361,10 +361,10 @@ fn render_rows(
                                         grid_cell(ui, true);
                                         ui.centered_and_justified(|ui| ui.label("*"));
                                     });
-                                    for position in 0..data.columns.len() {
+                                    for column in &data.columns {
                                         row.col(|ui| {
                                             grid_cell(ui, false);
-                                            inline.cell(ui, &data.columns[position].name, actions);
+                                            inline.cell(ui, &column.name, actions);
                                         });
                                     }
                                     if add_column {
@@ -379,7 +379,7 @@ fn render_rows(
                                         grid_cell(ui, true);
                                         ui.centered_and_justified(|ui| ui.label("*"));
                                     });
-                                    for position in 0..data.columns.len() {
+                                    for column in &data.columns {
                                         row.col(|ui| {
                                             grid_cell(ui, false);
                                             if position == 0 {
