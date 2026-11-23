@@ -187,6 +187,7 @@ fn issue(
     let captured_at = plan.captured_at();
     let body_kind = match &plan {
         SavedQueryCreationPlan::Update(_) => SavedQueryBodyKind::Update,
+        SavedQueryCreationPlan::Delete(_) => SavedQueryBodyKind::Delete,
         SavedQueryCreationPlan::Constant(_)
         | SavedQueryCreationPlan::Local(_)
         | SavedQueryCreationPlan::Select(_) => SavedQueryBodyKind::Read,
@@ -213,6 +214,7 @@ fn issue(
             SavedQueryCreationPlan::Local(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Select(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Update(plan) => plan.after_shared_bytes(),
+            SavedQueryCreationPlan::Delete(plan) => plan.after_shared_bytes(),
         },
         document_revision: document.revision,
         // NO_CLONE: The read witness remains usable after SaveWorker consumes

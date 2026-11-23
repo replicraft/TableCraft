@@ -267,6 +267,7 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
             Cause::LocalSelectQueryCreationIntent(error) => query_creation::local_intent(error),
             Cause::SelectQueryCreationIntent(error) => query_creation::select_intent(error),
             Cause::UpdateQueryCreationIntent(error) => query_creation::update_intent(error),
+            Cause::DeleteQueryCreationIntent(error) => query_creation::delete_intent(error),
             Cause::SelectQueryReplacementIntent(error) => query_replacement::intent(error),
             Cause::QueryDefinitionReplacementIntent(error) => {
                 query_replacement::definition_intent(error)
@@ -337,6 +338,9 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
         error.downcast_ref::<tablecraft_ace::QueryDefinitionReplacementIntentError>()
     {
         return query_replacement::definition_intent(error);
+    }
+    if let Some(error) = error.downcast_ref::<tablecraft_ace::DeleteQueryCreationIntentError>() {
+        return query_creation::delete_intent(error);
     }
     if let Some(error) = error.downcast_ref::<tablecraft_ace::SelectQueryReplacementIntentError>() {
         return query_replacement::intent(error);
