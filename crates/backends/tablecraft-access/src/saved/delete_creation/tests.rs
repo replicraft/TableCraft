@@ -3,7 +3,13 @@ use super::{
     SavedDeleteQueryCandidateError as Error, prepare_saved_delete_query_creation_candidate,
     readback,
 };
-use crate::saved::{context::Context, creation::SavedQueryCreationOptions};
+use crate::saved::{
+    context::Context,
+    creation::{
+        SavedQueryCreationError, SavedQueryCreationOptions, SavedQueryCreationPlan,
+        prepare_saved_query_creation,
+    },
+};
 use std::io::Cursor;
 use tablecraft_ace::NativeImage;
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
@@ -104,6 +110,30 @@ fn complete_alias_target_modes_and_semantic_parameter_aliases_match_independent_
                 candidate.source_definition_page(),
                 source.source_definition_page
             );
+            let plan = prepare_saved_query_creation(
+                image(&source.before),
+                parsed.query(),
+                options(),
+                &mut budget(),
+                &mut budget(),
+                &|| false,
+            )
+            .unwrap();
+            assert_eq!(plan.before_bytes(), source.before);
+            assert_eq!(plan.after_bytes(), source.expected);
+            assert_eq!(plan.native_query_id(), source.native_query_id);
+            assert_eq!(plan.name(), "CreatedDelete");
+            assert_eq!(plan.captured_at(), date());
+            let SavedQueryCreationPlan::Delete(plan) = plan else {
+                panic!("normal DELETE factory selected another native family");
+            };
+            assert_eq!(
+                &plan.intent().encode(&mut budget(), &|| false).unwrap()[..8],
+                b"TCQC0005"
+            );
+            plan.intent()
+                .verify_before(&source.before, &mut budget(), &|| false)
+                .unwrap();
         }
     }
 }
@@ -129,6 +159,22 @@ fn unsupported_models_and_independent_native_syntax_or_cancel_refusals_return_no
             ),
             Err(Error::Unsupported)
         ));
+        if matches!(
+            parsed.query().statement,
+            tablecraft_sql::query::Statement::Delete(_)
+        ) {
+            assert!(matches!(
+                prepare_saved_query_creation(
+                    image(&before),
+                    parsed.query(),
+                    options(),
+                    &mut budget(),
+                    &mut budget(),
+                    &|| false,
+                ),
+                Err(SavedQueryCreationError::Unsupported)
+            ));
+        }
     }
     let parsed = parse_query("DELETE FROM Items WHERE Id > 0", ParseLimits::default()).unwrap();
     for native_empty in [false, true] {
@@ -150,6 +196,27 @@ fn unsupported_models_and_independent_native_syntax_or_cancel_refusals_return_no
                 &mut native,
                 &mut syntax,
                 &|| false
+            )
+            .is_err()
+        );
+        let mut native = if native_empty {
+            ResourceBudget::new(0, 0, 0)
+        } else {
+            budget()
+        };
+        let mut syntax = if native_empty {
+            budget()
+        } else {
+            ResourceBudget::new(0, 0, 0)
+        };
+        assert!(
+            prepare_saved_query_creation(
+                image(&before),
+                parsed.query(),
+                options(),
+                &mut native,
+                &mut syntax,
+                &|| false,
             )
             .is_err()
         );

@@ -9,7 +9,7 @@ use super::{
 };
 use tablecraft_ace::{
     DeleteQueryCreationDefinition, InspectError, NativeDeleteQueryCreationCandidate, NativeImage,
-    QueryCreationError,
+    QueryCreationError, RecoverableNativeDeleteQueryCreationPlan,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_sql::query::Query;
@@ -100,4 +100,43 @@ fn capture(
             )
         })??;
     Ok(definition)
+}
+
+// Both factories capture the same actual DELETE declaration. The normal route
+// calls the original planner directly, never promotes a disposable candidate.
+pub(super) fn prepare(
+    image: NativeImage,
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<RecoverableNativeDeleteQueryCreationPlan, super::creation::SavedQueryCreationError> {
+    let mut context = Context::new(syntax, cancelled, options.limits);
+    context.check()?;
+    let definition = capture(query, options, native, &mut context)?;
+    let scope = image.catalog().catalog().scope();
+    let plan = image.plan_recoverable_delete_query_creation(definition, native, cancelled)?;
+    readback::verify(
+        plan.after_bytes(),
+        plan.native_query_id(),
+        scope,
+        query,
+        options,
+        native,
+        &mut context,
+    )?;
+    Ok(plan)
+}
+
+impl From<SavedDeleteQueryCandidateError> for super::creation::SavedQueryCreationError {
+    fn from(error: SavedDeleteQueryCandidateError) -> Self {
+        match error {
+            SavedDeleteQueryCandidateError::Native(error) => Self::Native(error),
+            SavedDeleteQueryCandidateError::Metadata(error) => Self::Metadata(error),
+            SavedDeleteQueryCandidateError::Construction(error) => Self::DeleteIntent(error.into()),
+            SavedDeleteQueryCandidateError::Unsupported => Self::Unsupported,
+            SavedDeleteQueryCandidateError::Roundtrip => Self::Roundtrip,
+        }
+    }
 }

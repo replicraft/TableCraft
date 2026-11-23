@@ -1,8 +1,8 @@
 //! The actual selected native plan, without fabricated common scalar facts.
 use tablecraft_ace::{
-    NativeQueryStorageChange, RecoverableNativeLocalSelectQueryCreationPlan,
-    RecoverableNativeQueryCreationPlan, RecoverableNativeSelectQueryCreationPlan,
-    RecoverableNativeUpdateQueryCreationPlan,
+    NativeQueryStorageChange, RecoverableNativeDeleteQueryCreationPlan,
+    RecoverableNativeLocalSelectQueryCreationPlan, RecoverableNativeQueryCreationPlan,
+    RecoverableNativeSelectQueryCreationPlan, RecoverableNativeUpdateQueryCreationPlan,
 };
 use tablecraft_core::values::LegacyDateTime;
 
@@ -17,6 +17,8 @@ pub enum SavedQueryCreationPlan {
     Select(RecoverableNativeSelectQueryCreationPlan),
     /// Complete inert UPDATE metadata over one actual declared local source.
     Update(RecoverableNativeUpdateQueryCreationPlan),
+    /// Complete inert DELETE metadata over one actual declared local source.
+    Delete(RecoverableNativeDeleteQueryCreationPlan),
 }
 
 impl SavedQueryCreationPlan {
@@ -27,6 +29,7 @@ impl SavedQueryCreationPlan {
             Self::Local(plan) => plan.intent().name(),
             Self::Select(plan) => plan.intent().name(),
             Self::Update(plan) => plan.intent().name(),
+            Self::Delete(plan) => plan.intent().name(),
         }
     }
 
@@ -37,6 +40,7 @@ impl SavedQueryCreationPlan {
             Self::Local(plan) => plan.intent().captured_at(),
             Self::Select(plan) => plan.intent().captured_at(),
             Self::Update(plan) => plan.intent().captured_at(),
+            Self::Delete(plan) => plan.intent().captured_at(),
         }
     }
 
@@ -47,6 +51,7 @@ impl SavedQueryCreationPlan {
             Self::Local(plan) => plan.native_query_id(),
             Self::Select(plan) => plan.native_query_id(),
             Self::Update(plan) => plan.native_query_id(),
+            Self::Delete(plan) => plan.native_query_id(),
         }
     }
 
@@ -57,6 +62,7 @@ impl SavedQueryCreationPlan {
             Self::Local(plan) => plan.storage_change(),
             Self::Select(plan) => plan.storage_change(),
             Self::Update(plan) => plan.storage_change(),
+            Self::Delete(plan) => plan.storage_change(),
         }
     }
 
@@ -67,6 +73,7 @@ impl SavedQueryCreationPlan {
             Self::Local(plan) => plan.before_bytes(),
             Self::Select(plan) => plan.before_bytes(),
             Self::Update(plan) => plan.before_bytes(),
+            Self::Delete(plan) => plan.before_bytes(),
         }
     }
 
@@ -77,6 +84,7 @@ impl SavedQueryCreationPlan {
             Self::Local(plan) => plan.after_bytes(),
             Self::Select(plan) => plan.after_bytes(),
             Self::Update(plan) => plan.after_bytes(),
+            Self::Delete(plan) => plan.after_bytes(),
         }
     }
 }
