@@ -1,10 +1,9 @@
 //! Inert DELETE declaration metadata; saving never binds targets or removes rows.
-#[cfg(feature = "ace16-create")]
+pub(crate) mod validation;
 use crate::QueryAttribute;
 use crate::{NativeSelectQueryParameter, SelectQueryParameter};
 use tablecraft_core::values::LegacyDateTime;
 
-#[cfg(feature = "ace16-create")]
 pub(crate) const BASE_DELETE_FRAGMENT_COUNT: usize = [
     QueryAttribute::Start,
     QueryAttribute::Type,
@@ -53,7 +52,6 @@ pub struct NativeDeleteQueryDeclaration {
 }
 
 impl NativeDeleteQueryDeclaration {
-    #[cfg(feature = "ace16-create")]
     pub(crate) fn fragment_count(&self) -> Option<usize> {
         BASE_DELETE_FRAGMENT_COUNT
             .checked_add(self.parameters.len())

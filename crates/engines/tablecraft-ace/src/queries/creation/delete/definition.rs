@@ -73,6 +73,28 @@ impl DeleteQueryCreationDefinition {
         })
     }
 
+    pub(crate) fn into_declaration(self) -> NativeDeleteQueryDeclaration {
+        self.declaration
+    }
+
+    pub(crate) fn from_declaration(
+        declaration: NativeDeleteQueryDeclaration,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        crate::queries::delete::validation::validate(&declaration, budget, cancelled).map_err(
+            |error| match error {
+                crate::queries::select::validation::Error::Inspect(error) => {
+                    QueryCreationError::Inspect(error)
+                }
+                crate::queries::select::validation::Error::Invalid => {
+                    QueryCreationError::Definition
+                }
+            },
+        )?;
+        Ok(Self { declaration })
+    }
+
     pub(crate) fn declaration(&self) -> &NativeDeleteQueryDeclaration {
         &self.declaration
     }

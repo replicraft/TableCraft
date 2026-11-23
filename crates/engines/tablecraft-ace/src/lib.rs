@@ -603,3 +603,11 @@ pub use transaction::{
 pub use queries::{DeleteQueryCreationDefinition, NativeDeleteQueryCreationCandidate};
 #[cfg(feature = "journal")]
 pub use queries::{DeleteQuerySpec, DeleteQueryTargets, NativeDeleteQueryDeclaration};
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::RecoverableNativeDeleteQueryCreationPlan;
+#[cfg(feature = "journal")]
+pub use transaction::{
+    DeleteQueryCreationIntentError, NativeDeleteQueryCreationIntent,
+    QualifiedNativeDeleteQueryCreationRecovery,
+};

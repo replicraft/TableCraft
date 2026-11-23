@@ -255,3 +255,11 @@ pub use update::{
     NativeUpdateQueryCreationIntent, QualifiedNativeUpdateQueryCreationRecovery,
     UpdateQueryCreationIntentError,
 };
+
+mod delete;
+#[cfg(feature = "ace16-create")]
+pub use delete::RecoverableNativeDeleteQueryCreationPlan;
+pub use delete::{
+    DeleteQueryCreationIntentError, NativeDeleteQueryCreationIntent,
+    QualifiedNativeDeleteQueryCreationRecovery,
+};

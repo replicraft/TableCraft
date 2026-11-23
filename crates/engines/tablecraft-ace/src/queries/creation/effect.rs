@@ -1,4 +1,5 @@
 //! Move-only names and independently proved QueryDef images.
+use super::delete::{DeleteQueryCreationDefinition, NativeDeleteQueryCreationCandidate};
 use super::local_select::{
     LocalSelectQueryCreationDefinition, NativeLocalSelectQueryCreationCandidate,
 };
@@ -18,6 +19,7 @@ enum Family {
     LocalSelect,
     Select,
     Update,
+    Delete,
 }
 
 /// Only the qualified QueryDef constructor can produce this immutable effect.
@@ -44,6 +46,10 @@ impl NativeQueryCreationEffect {
 
     pub(crate) const fn is_update(&self) -> bool {
         matches!(self.family, Family::Update)
+    }
+
+    pub(crate) fn is_delete(&self) -> bool {
+        matches!(self.family, Family::Delete)
     }
 
     pub(crate) const fn storage_change(&self) -> NativeQueryStorageChange {
@@ -179,6 +185,40 @@ impl NativeUpdateQueryCreationCandidate {
             source: self.source,
             effect: NativeQueryCreationEffect {
                 family: Family::Update,
+                before: self.before,
+                after: self.after,
+                native_id: self.native_id,
+                storage_change: self.storage_change,
+            },
+        }
+    }
+}
+
+pub(crate) struct NativeDeleteQueryCreationParts {
+    definition: DeleteQueryCreationDefinition,
+    effect: NativeQueryCreationEffect,
+    source: QuerySourceIdentity,
+}
+
+impl NativeDeleteQueryCreationParts {
+    pub(crate) fn into_parts(
+        self,
+    ) -> (
+        DeleteQueryCreationDefinition,
+        NativeQueryCreationEffect,
+        QuerySourceIdentity,
+    ) {
+        (self.definition, self.effect, self.source)
+    }
+}
+
+impl NativeDeleteQueryCreationCandidate {
+    pub(crate) fn into_creation_parts(self) -> NativeDeleteQueryCreationParts {
+        NativeDeleteQueryCreationParts {
+            definition: self.definition,
+            source: self.source,
+            effect: NativeQueryCreationEffect {
+                family: Family::Delete,
                 before: self.before,
                 after: self.after,
                 native_id: self.native_id,
