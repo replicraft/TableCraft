@@ -454,7 +454,13 @@ fn injected_prepublication_slot_refusal_preserves_all_original_buffers() {
         .unwrap()
         .rebind_buffer_identity();
     let database = fresh(&state);
-    let mut prepared = capture::prepare(&mut state, &request, &database).unwrap();
+    let mut prepared = capture::prepare(
+        &mut state,
+        &request,
+        &database,
+        crate::SavedQueryBodyKind::Read,
+    )
+    .unwrap();
     // Inject a wrong destination variant at the final publication boundary.
     // Collection must refuse before any current owned buffer is taken.
     prepared.active = crate::workspace::objects::session::Session::empty(&ObjectKind::Sql);
@@ -663,7 +669,13 @@ fn wrong_non_saved_destination_slot_refuses_before_any_owned_take() {
         .unwrap()
         .rebind_buffer_identity();
     let database = fresh(&state);
-    let mut prepared = capture::prepare(&mut state, &request, &database).unwrap();
+    let mut prepared = capture::prepare(
+        &mut state,
+        &request,
+        &database,
+        crate::SavedQueryBodyKind::Read,
+    )
+    .unwrap();
     let entry = prepared
         .objects
         .entries
@@ -711,10 +723,7 @@ fn resulting_kind_changes_only_with_the_exact_accepted_publication() {
         database,
         crate::SavedQueryBodyKind::Update,
     ));
-    assert_eq!(
-        state.saved_query.sql.as_ref().unwrap().body_kind,
-        Some(crate::SavedQueryBodyKind::Read)
-    );
+    assert!(!state.saved_query.sql.as_ref().unwrap().is_update());
     assert!(state.saved_query_sql_dirty());
     let database = fresh(&state);
     assert!(state.resolve_saved_query_sql_review_after_reopen(
@@ -724,10 +733,7 @@ fn resulting_kind_changes_only_with_the_exact_accepted_publication() {
         database,
         crate::SavedQueryBodyKind::Update,
     ));
-    assert_eq!(
-        state.saved_query.sql.as_ref().unwrap().body_kind,
-        Some(crate::SavedQueryBodyKind::Update)
-    );
+    assert!(state.saved_query.sql.as_ref().unwrap().is_update());
     assert_eq!(
         state.saved_query_sql_eligibility(),
         Some(SavedQuerySqlEligibility::Unavailable)
@@ -780,10 +786,7 @@ fn accepted_update_replacement_keeps_an_unrelated_active_table_and_parked_kind()
         .find(|tab| tab.id == saved.id)
         .unwrap();
     assert!(state.activate_object(&fresh_saved));
-    assert_eq!(
-        state.saved_query.sql.as_ref().unwrap().body_kind,
-        Some(crate::SavedQueryBodyKind::Update)
-    );
+    assert!(state.saved_query.sql.as_ref().unwrap().is_update());
     assert_eq!(state.saved_query_sql().unwrap().1, "UPDATE Items SET Id=77");
     assert!(!state.saved_query_sql_dirty());
     assert!(state.saved_query_sql_needs_created_eligibility_inspection());
