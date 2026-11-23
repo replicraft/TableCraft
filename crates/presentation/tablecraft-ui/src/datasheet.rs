@@ -379,7 +379,7 @@ fn render_rows(
                                         grid_cell(ui, true);
                                         ui.centered_and_justified(|ui| ui.label("*"));
                                     });
-                                    for column in &data.columns {
+                                    for position in 0..data.columns.len() {
                                         row.col(|ui| {
                                             grid_cell(ui, false);
                                             if position == 0 {
