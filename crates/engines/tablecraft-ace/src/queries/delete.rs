@@ -61,18 +61,22 @@ impl NativeDeleteQueryDeclaration {
             .and_then(|count| count.checked_add(usize::from(self.selection.is_some())))
     }
 
+    /// Exact captured catalog name, independent of target-expression spelling.
     pub fn name(&self) -> &str {
         &self.name
     }
 
+    /// Declared local source name, without resolving inert target expressions.
     pub fn table(&self) -> &str {
         &self.table
     }
 
+    /// Exact optional source occurrence alias.
     pub fn source_alias(&self) -> Option<&str> {
         self.source_alias.as_deref()
     }
 
+    /// Ordered native parameter declarations, without execution values.
     pub fn parameters(&self) -> &[NativeSelectQueryParameter] {
         &self.parameters
     }
@@ -82,14 +86,17 @@ impl NativeDeleteQueryDeclaration {
         self.targets.as_deref()
     }
 
+    /// Whether the stored selection declares DISTINCTROW.
     pub const fn distinct_row(&self) -> bool {
         self.distinct_row
     }
 
+    /// Complete stored WHERE text, without expression evaluation.
     pub fn selection(&self) -> Option<&str> {
         self.selection.as_deref()
     }
 
+    /// Captured catalog DATE reused by construction and recovery.
     pub const fn captured_at(&self) -> LegacyDateTime {
         self.captured_at
     }

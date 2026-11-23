@@ -1,6 +1,7 @@
 //! Paid capture of DELETE roles without field binding, execution or clock access.
 use crate::{
-    DeleteQuerySpec, DeleteQueryTargets, NativeDeleteQueryDeclaration, QueryCreationError,
+    DeleteQuerySpec, DeleteQueryTargets, NativeDeleteQueryDeclaration, NativeSelectQueryParameter,
+    QueryCreationError,
     queries::{
         creation::{
             declaration::{copy_optional, expression_leaf, name, optional_name, vector},
@@ -76,34 +77,42 @@ impl DeleteQueryCreationDefinition {
         &self.declaration
     }
 
+    /// Exact captured catalog name, independent of target-expression spelling.
     pub fn name(&self) -> &str {
         self.declaration.name()
     }
 
+    /// Declared local source name, without resolving inert target expressions.
     pub fn table(&self) -> &str {
         self.declaration.table()
     }
 
+    /// Exact optional source occurrence alias.
     pub fn source_alias(&self) -> Option<&str> {
         self.declaration.source_alias()
     }
 
-    pub fn parameters(&self) -> &[crate::NativeSelectQueryParameter] {
+    /// Ordered native parameter declarations, without execution values.
+    pub fn parameters(&self) -> &[NativeSelectQueryParameter] {
         self.declaration.parameters()
     }
 
+    /// None is global star; Some preserves each ordered native target expression.
     pub fn targets(&self) -> Option<&[String]> {
         self.declaration.targets()
     }
 
+    /// Whether the stored selection declares DISTINCTROW.
     pub const fn distinct_row(&self) -> bool {
         self.declaration.distinct_row()
     }
 
+    /// Complete stored WHERE text, without expression evaluation.
     pub fn selection(&self) -> Option<&str> {
         self.declaration.selection()
     }
 
+    /// Captured catalog DATE reused by construction and recovery.
     pub const fn captured_at(&self) -> LegacyDateTime {
         self.declaration.captured_at()
     }
