@@ -118,6 +118,7 @@ fn journey(old_update: bool, new_update: bool) {
         document_revision: revision,
         kind: ObjectKind::Sql,
     });
+    harness.run_steps(2);
     harness
         .get_by_role_and_label(Role::MultilineTextInput, "SQL query")
         .focus();
