@@ -3,7 +3,7 @@ mod outcome;
 pub use outcome::{QueryExpressionOutcomeError, QueryExpressionReopenFacts};
 
 use super::platform;
-use crate::{Error, Response, SavedQueryTarget, document::Document};
+use crate::{Error, Response, SavedQueryBodyKind, SavedQueryTarget, document::Document};
 use bytes::Bytes;
 use std::{
     path::{Path, PathBuf},
@@ -27,6 +27,7 @@ pub struct QueryExpressionReopen {
     pub(crate) expected: Bytes,
     pub(crate) target: SavedQueryTarget,
     pub(crate) native_id: i32,
+    pub(crate) body_kind: SavedQueryBodyKind,
 }
 
 impl QueryExpressionReopen {
@@ -40,6 +41,11 @@ impl QueryExpressionReopen {
 
     pub fn native_id(&self) -> i32 {
         self.native_id
+    }
+
+    /// Actual resulting native body bound to the complete accepted AFTER image.
+    pub fn body_kind(&self) -> SavedQueryBodyKind {
+        self.body_kind
     }
 
     pub fn document_revision(&self) -> u64 {

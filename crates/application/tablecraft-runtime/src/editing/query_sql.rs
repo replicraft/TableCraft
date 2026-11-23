@@ -17,8 +17,8 @@ use crate::{
 use tablecraft_access::{NativeSource, SavedQueryInspection, SavedQuerySqlEditError};
 #[cfg(feature = "ace16-create")]
 use tablecraft_access::{
-    SavedQueryObservationError, SavedRead, SavedSelectQueryDeclarationError,
-    SavedSelectQueryReplacementError,
+    SavedQueryDefinitionReplacementError, SavedQueryObservationError, SavedRead,
+    SavedSelectQueryDeclarationError, SavedSelectQueryReplacementError,
 };
 use tablecraft_expressions::functions::dates::clock::Clock;
 use tablecraft_sql::ParseLimits;
@@ -32,6 +32,9 @@ pub enum QuerySqlEligibility {
     /// Fresh metadata admits the native full-definition one-table SELECT source.
     /// Future proposed text and placement still require a complete fresh review.
     QualifiedSelect,
+    /// Fresh native metadata admits same-ID SELECT/UPDATE definition replacement.
+    /// Actual proposed syntax, storage and preservation require a consuming review.
+    QualifiedDefinition,
     /// The definition, storage, source or host is outside the current writer.
     Unavailable,
 }
@@ -84,6 +87,10 @@ pub enum QuerySqlEditError {
     /// Shared paid comparison of an authored model with actual native metadata failed.
     #[error(transparent)]
     Observation(SavedQueryObservationError),
+    #[cfg(feature = "ace16-create")]
+    /// Complete definition source, construction or retained-original proof refused.
+    #[error(transparent)]
+    DefinitionBackend(SavedQueryDefinitionReplacementError),
 }
 
 impl From<SavedQuerySqlEditError> for QuerySqlEditError {
@@ -109,6 +116,17 @@ impl From<SavedSelectQueryReplacementError> for QuerySqlEditError {
     }
 }
 
+#[cfg(feature = "ace16-create")]
+impl From<SavedQueryDefinitionReplacementError> for QuerySqlEditError {
+    fn from(error: SavedQueryDefinitionReplacementError) -> Self {
+        match error {
+            SavedQueryDefinitionReplacementError::OriginalChanged => Self::OriginalChanged,
+            SavedQueryDefinitionReplacementError::Unsupported => Self::Unsupported,
+            other => Self::DefinitionBackend(other),
+        }
+    }
+}
+
 impl Document {
     pub(crate) fn inspect_query_sql_draft(
         &mut self,
@@ -119,12 +137,7 @@ impl Document {
         let body_kind = SavedQueryBodyKind::from_inspection(&saved);
         let mut output = Presentation::new(cancelled);
         let sql = display::query(saved.query(), &mut output)?;
-        let eligibility = match saved {
-            SavedQueryInspection::Read(_) => {
-                platform::query_sql::eligibility(self, target, &sql, cancelled)?
-            }
-            SavedQueryInspection::Update(_) => QuerySqlEligibility::Unavailable,
-        };
+        let eligibility = platform::query_sql::eligibility(self, target, &sql, cancelled)?;
         check(cancelled)?;
         Ok(Response::QuerySqlDraft {
             draft: QuerySqlDraft {

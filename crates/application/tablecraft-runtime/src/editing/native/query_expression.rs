@@ -1,6 +1,6 @@
 //! Lease-free existing-query review retains the native original request and scope.
 use crate::{
-    Error, Response, SavedQueryTarget,
+    Error, Response, SavedQueryBodyKind, SavedQueryTarget,
     controls::{SCOPE, budget, check},
     display::Presentation,
     document::Document,
@@ -88,6 +88,7 @@ pub(in crate::editing) fn review(
             name: output.text(plan.query())?,
         },
         native_id: plan.native_id(),
+        body_kind: SavedQueryBodyKind::Read,
     });
     let capability = ReviewedQueryExpression {
         state: Box::new(State {

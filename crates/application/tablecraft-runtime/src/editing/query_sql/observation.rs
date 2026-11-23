@@ -7,7 +7,7 @@ use crate::{
     document::Document,
     editing::query_syntax::{parsed, syntax_budget},
 };
-use tablecraft_access::{SavedQueryInspection, saved_query_original_matches};
+use tablecraft_access::saved_query_original_matches;
 use tablecraft_sql::ParseLimits;
 
 impl Document {
@@ -19,7 +19,8 @@ impl Document {
     ) -> Result<Response, Error> {
         let _span = tracing::debug_span!("application.inspect_restored_query_sql").entered();
         // Real native reconstruction first validates document and native identity.
-        let actual = SavedQueryInspection::Read(self.read_query_sql_target(target, cancelled)?);
+        let actual = self.inspect_query_sql_target(target, cancelled)?;
+        let body_kind = SavedQueryBodyKind::from_inspection(&actual);
         let mut syntax = syntax_budget();
         let original = parsed(original_sql, &mut syntax, cancelled)?;
         let baseline_matches = saved_query_original_matches(
@@ -43,7 +44,7 @@ impl Document {
                 },
                 sql: Some(sql),
                 eligibility,
-                body_kind: SavedQueryBodyKind::Read,
+                body_kind,
             },
             baseline_matches,
         })

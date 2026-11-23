@@ -1,9 +1,12 @@
 //! Actual nominal plan ownership behind the existing consuming SQL capability.
-use crate::{Error, controls::check};
+use crate::{Error, SavedQueryBodyKind, controls::check};
 use bytes::Bytes;
 use tablecraft_ace::RecoverableNativeQueryExpressionEditsPlan;
 #[cfg(feature = "ace16-create")]
-use tablecraft_ace::RecoverableNativeSelectQueryReplacementPlan;
+use tablecraft_ace::{
+    QueryDefinitionReplacementBody, RecoverableNativeQueryDefinitionReplacementPlan,
+    RecoverableNativeSelectQueryReplacementPlan,
+};
 use tablecraft_core::limits::{Resource, ResourceBudget};
 
 #[cfg(feature = "ace16-create")]
@@ -17,6 +20,8 @@ pub(in crate::editing) enum Plan {
     Expression(RecoverableNativeQueryExpressionEditsPlan),
     #[cfg(feature = "ace16-create")]
     Select(RecoverableNativeSelectQueryReplacementPlan),
+    #[cfg(feature = "ace16-create")]
+    Definition(RecoverableNativeQueryDefinitionReplacementPlan),
 }
 
 impl Plan {
@@ -25,6 +30,8 @@ impl Plan {
             Self::Expression(plan) => plan.before_bytes(),
             #[cfg(feature = "ace16-create")]
             Self::Select(plan) => plan.before_bytes(),
+            #[cfg(feature = "ace16-create")]
+            Self::Definition(plan) => plan.before_bytes(),
         }
     }
 
@@ -33,6 +40,8 @@ impl Plan {
             Self::Expression(plan) => plan.after_bytes(),
             #[cfg(feature = "ace16-create")]
             Self::Select(plan) => plan.after_bytes(),
+            #[cfg(feature = "ace16-create")]
+            Self::Definition(plan) => plan.after_bytes(),
         }
     }
 
@@ -41,6 +50,8 @@ impl Plan {
             Self::Expression(plan) => plan.query(),
             #[cfg(feature = "ace16-create")]
             Self::Select(plan) => plan.intent().name(),
+            #[cfg(feature = "ace16-create")]
+            Self::Definition(plan) => plan.intent().name(),
         }
     }
 
@@ -49,6 +60,21 @@ impl Plan {
             Self::Expression(plan) => plan.native_id(),
             #[cfg(feature = "ace16-create")]
             Self::Select(plan) => plan.native_query_id(),
+            #[cfg(feature = "ace16-create")]
+            Self::Definition(plan) => plan.native_query_id(),
+        }
+    }
+
+    pub(super) fn body_kind(&self) -> SavedQueryBodyKind {
+        match self {
+            Self::Expression(_) => SavedQueryBodyKind::Read,
+            #[cfg(feature = "ace16-create")]
+            Self::Select(_) => SavedQueryBodyKind::Read,
+            #[cfg(feature = "ace16-create")]
+            Self::Definition(plan) => match plan.intent().body() {
+                QueryDefinitionReplacementBody::Select(_) => SavedQueryBodyKind::Read,
+                QueryDefinitionReplacementBody::Update(_) => SavedQueryBodyKind::Update,
+            },
         }
     }
 
@@ -62,9 +88,9 @@ impl Plan {
         match self {
             Self::Expression(plan) => Ok(plan.changed()),
             #[cfg(feature = "ace16-create")]
-            Self::Select(plan) => {
-                let before = plan.before_bytes();
-                let after = plan.after_bytes();
+            Self::Select(_) | Self::Definition(_) => {
+                let before = self.before_bytes();
+                let after = self.after_bytes();
                 if before.len() != after.len() {
                     return Ok(true);
                 }
@@ -91,6 +117,11 @@ impl Plan {
         match self {
             Self::Expression(plan) => {
                 super::super::reopen_image::capture(plan.after_bytes(), native, cancelled)
+            }
+            #[cfg(feature = "ace16-create")]
+            Self::Definition(plan) => {
+                check(cancelled)?;
+                Ok(plan.after_shared_bytes())
             }
             #[cfg(feature = "ace16-create")]
             Self::Select(plan) => {

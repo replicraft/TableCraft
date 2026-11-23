@@ -35,7 +35,7 @@ pub(super) fn apply_query_sql(
     let mut native = match &reviewed.plan {
         Plan::Expression(_) => budget(),
         #[cfg(feature = "ace16-create")]
-        Plan::Select(_) => match action_review_budget(before) {
+        Plan::Select(_) | Plan::Definition(_) => match action_review_budget(before) {
             Ok(budget) => budget,
             Err(_) => return SaveOutcome::Failed(no_session(SaveFailureKind::Resource)),
         },
@@ -49,6 +49,19 @@ pub(super) fn apply_query_sql(
     match reviewed.plan {
         Plan::Expression(plan) => {
             let staged = match session.stage_reviewed_query_expression_edits_with_budgets(
+                plan,
+                &mut native,
+                &mut proof,
+                &cancel,
+            ) {
+                Ok(staged) => staged,
+                Err(failure) => return retain(failure, retained),
+            };
+            finish(staged.apply(&bundle, &mut persistence, &cancel), retained)
+        }
+        #[cfg(feature = "ace16-create")]
+        Plan::Definition(plan) => {
+            let staged = match session.stage_reviewed_query_definition_replacement_with_budgets(
                 plan,
                 &mut native,
                 &mut proof,
