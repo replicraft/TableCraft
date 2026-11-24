@@ -22,7 +22,19 @@ fn joined_correlated_predicates_save_only_selected_original_rows() {
 }
 
 fn review_save_reopen(sql: &str) {
-    let source = joined_update::source();
+    review_source_save_reopen(joined_update::source(), sql, ["5", "7"]);
+}
+
+#[test]
+fn unqualified_set_uses_the_unique_physical_target_and_reopens_exact_rows() {
+    review_source_save_reopen(
+        joined_update::distinct_source(),
+        "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.CopiedScore SET Score=c.CopiedScore+24 WHERE t.ID=1",
+        ["1", "2"],
+    );
+}
+
+fn review_source_save_reopen(source: joined_update::Source, sql: &str, changes: [&str; 2]) {
     let before = source.bytes;
     let definition = source.target_definition;
     let expected = field_changes::update_score(&before, definition, 0, Some(25));
@@ -87,8 +99,8 @@ fn review_save_reopen(sql: &str) {
     .unwrap() else {
         panic!("expected unchanged joined source rows");
     };
-    assert_eq!(rows[0][1].text, "5");
-    assert_eq!(rows[1][1].text, "7");
+    assert_eq!(rows[0].last().unwrap().text, changes[0]);
+    assert_eq!(rows[1].last().unwrap().text, changes[1]);
     assert_image(&std::fs::read(&path).unwrap(), &expected);
     assert!(!crate::journal_path(&path).exists());
 }
@@ -118,4 +130,84 @@ fn joined_late_rhs_failure_and_repeated_target_matches_create_no_save_or_journal
         assert_image(&std::fs::read(&path).unwrap(), &before);
         assert!(!crate::journal_path(&path).exists());
     }
+}
+
+#[test]
+fn target_resolution_refuses_ambiguity_parameters_and_multiple_occurrences_without_effects() {
+    for (distinct, sql, parameter, expected) in [
+        (
+            false,
+            "PARAMETERS Score LONG; UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET Score=88",
+            Some("Score"),
+            QueryError::AmbiguousName,
+        ),
+        (
+            true,
+            "UPDATE Table1 AS t INNER JOIN Table1 AS c ON t.ID=c.ID SET Score=88",
+            None,
+            QueryError::AmbiguousName,
+        ),
+        (
+            true,
+            "PARAMETERS missing LONG; UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.CopiedScore SET missing=88",
+            Some("missing"),
+            QueryError::UnknownName,
+        ),
+        (
+            true,
+            "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.CopiedScore SET Score=88,CopiedScore=99",
+            None,
+            QueryError::Unsupported,
+        ),
+    ] {
+        let source = if distinct {
+            joined_update::distinct_source()
+        } else {
+            joined_update::source()
+        };
+        let (_directory, path, worker, revision) = opened(&source.bytes);
+        let (target, _) = inspect(&worker, revision, sql);
+        let parameters = parameter
+            .into_iter()
+            .map(|name| crate::ParameterInput {
+                name: name.into(),
+                kind: "int32".into(),
+                text: "42".into(),
+                is_null: false,
+            })
+            .collect();
+        assert!(matches!(
+            request(&worker, Command::ReviewQueryUpdate { target, parameters }),
+            Err(Error::QueryUpdate(RecoverableError::Shape(actual))) if actual == expected
+        ));
+        assert_image(&std::fs::read(&path).unwrap(), &source.bytes);
+        assert!(!crate::journal_path(&path).exists());
+    }
+}
+
+#[test]
+fn unqualified_target_late_rhs_error_discards_earlier_staged_assignment() {
+    let source = joined_update::distinct_source();
+    let (_directory, path, worker, revision) = opened(&source.bytes);
+    let (target, _) = inspect(
+        &worker,
+        revision,
+        "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.CopiedScore SET Score=10 \\ (c.CopiedScore-2)",
+    );
+    assert!(matches!(
+        request(
+            &worker,
+            Command::ReviewQueryUpdate {
+                target,
+                parameters: Vec::new()
+            }
+        ),
+        Err(Error::QueryUpdate(RecoverableError::Plan(
+            UpdateError::Query(QueryError::Evaluation(
+                tablecraft_expressions::EvalError::DivisionByZero
+            ))
+        )))
+    ));
+    assert_image(&std::fs::read(&path).unwrap(), &source.bytes);
+    assert!(!crate::journal_path(&path).exists());
 }
