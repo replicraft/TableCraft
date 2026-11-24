@@ -1,5 +1,42 @@
 # Visual query design
 
+## DELETE design
+
+DELETE uses Field/Table/Delete/Criteria/or rows. From accepts a whole-table
+wildcard; Where supplies a criterion operand and never means deleting a field.
+The documented SELECT-to-DELETE conversion makes existing table wildcards From
+and scalar operands Where. Adding a table wildcard in active DELETE also selects
+From. A criterion-only one-table design is a valid global DELETE and receives no
+invented wildcard. These workflows follow Microsoft's
+[query introduction](https://support.microsoft.com/en-us/access/introduction-to-queries)
+and [delete-query example](https://support.microsoft.com/en-us/access/delete-duplicate-records-with-a-query).
+
+The typed model keeps Global and ordered Explicit targets distinct. Removing the
+last explicit target leaves an incomplete design, not global deletion. The
+editor's Global profile accepts one source without joins; broader or lossy shapes
+refuse. DELETE Unique Records uses its own DISTINCTROW property. SELECT aliases,
+Show/Sort choices and UPDATE assignments remain dormant; unsupported Totals/TOP
+or SELECT modifiers refuse conversion rather than disappear. Explicit SELECT
+reentry applies the same role conversion; broader native conversion details
+remain an inference rather than observed Windows behavior.
+
+Field edits publish operand, role and mode atomically. Unresolved raw input
+remains visible without replacing the parsed model. Explicit Cancel validates
+its retained baseline against current other targets before publication. Baseline
+scope accounts for the whole virtual converted grid, so cancelling another field
+after target removal cannot broaden an incomplete Explicit design to Global.
+Parked immutable payloads remain shared while editor scope facts stay independent.
+
+Build/Import are metadata-only. Run and Save use the existing separately issued
+Runtime services; selecting DELETE or building SQL never executes an action or
+grants persistence authority. The
+[checkpoint](../../tests/results/queries/query-design-delete-workflows-2026-11-24.json)
+records independent models, actual controls, stale/refused input, transport and
+light/dark offscreen checks. The 1280×820 normal-host renders use scale 1 with
+Windows-input emulation on macOS ARM64. Actual retained SELECT/UPDATE references
+were reopened; their source scale is unknown and no DELETE capture exists.
+DELETE geometry/dark styling is an approximation, not verified native parity.
+
 ## Saving and closing Design
 
 Saved Design belongs to its actual saved object, including while parked. Build
@@ -11,8 +48,8 @@ model or historical Design datasheet remains. Such cached rows cannot select tha
 old model for saving newer SQL.
 
 Save builds first and retains Design mode. Scratch Save then requests a name;
-ordinary saved SELECT Design Save uses its positively selected qualified
-expression-edit or SELECT-replacement review.
+qualified saved Design Save uses the shared expression-edit or complete-body
+replacement review.
 Save As creates from current authored SQL. Successful scratch creation rebinds
 the same tab to the actual saved identity; saved Save As keeps the original dirty
 source and opens a distinct created tab. Build alone never marks a changed query
@@ -30,21 +67,22 @@ save cannot arm a later unrelated Save to close the tab or resume deferred Open/
 Checked SELECT creation and replacement retain their own native source and
 serializer restrictions. The [local workflow checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
 is historical evidence for the direct-field/wildcard route; it does not qualify
-the newer UPDATE authoring slice. UPDATE QueryDef Save and Save As remain
-unsupported: executing a row action does not persist its query definition.
+the newer action authoring slices. Qualified UPDATE/DELETE Save and Save As now
+use their separately checked native services; executing a row action never
+persists its query definition by itself.
 See [saved-query editing](../application/SAVED_QUERY_EDITING.md) for current native
 source/serializer restrictions and the source-pinned GUI lifecycle record.
 Native saved-SQL review diagnostics are visible in Design and Results as well as
 SQL View, without changing that writer's alias/model eligibility. The Navigation
 Pane query context menu also opens stored SQL directly, including qualified inert
-UPDATE text, without a preliminary retrieval inspection. UPDATE text is read-only:
-this entry neither runs the action nor grants Save eligibility. Existing SQL drafts
+UPDATE text, without a preliminary retrieval inspection. Actual Runtime observation determines UPDATE/DELETE edit eligibility; this
+entry neither runs an action nor grants Save authority. Existing SQL drafts
 retain their text/epoch; a ready Design-owned view uses the existing checked
 Build→SQL route from the same menu. Unresolved input still refuses. Created queries
 obtain ordinary edit eligibility from real Runtime inspection. Its canonical stored
 comparison text never replaces authored SQL, advances its epoch or changes Design.
 
-Scratch and saved-query objects have a bounded visual SELECT and UPDATE designer. Each
+Scratch and saved-query objects have a bounded visual SELECT, UPDATE and DELETE designer. Each
 retains its own authoring SQL, Design draft and revision; changing views or
 building SQL does not itself change a stored definition.
 The headless `tablecraft-builders::query` module owns the design model, expression
@@ -346,9 +384,10 @@ to happen automatically during restoration.
 
 ## Current limits and visual evidence
 
-This bounded editor supports SELECT and reviewed UPDATE row actions. It does
-not persist UPDATE QueryDefs or provide other action-query designers, dynamic
-pivot design, schema design or arbitrary SQL round trips. Grouping follows the bounded Total-role and clause rules above.
+This bounded editor supports SELECT and reviewed UPDATE/DELETE authoring.
+Qualified native QueryDefs persist through the shared Save services. Other
+action-query designers, dynamic pivot design, schema design and arbitrary SQL
+round trips remain unfinished. Grouping follows the bounded Total-role and clause rules above.
 Unsupported shapes remain available in SQL View
 through the existing explicit query profile. Native query admission may reject a
 design that can be represented syntactically.

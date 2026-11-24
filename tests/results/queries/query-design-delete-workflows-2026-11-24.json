@@ -1,0 +1,496 @@
+{
+  "date": "2026-11-24",
+  "scope": "Bounded SELECT/UPDATE/DELETE visual query design, metadata-only Runtime services and complete MCP draft transport; no new native writer admission.",
+  "accepted_evidence": {
+    "full_unit_source": "3cea6f21f1b5b47b85ed9e6b7bed507f9e764e38",
+    "full_unit_targets": {
+      "tablecraft-access": {
+        "passed": 410,
+        "ignored": 2
+      },
+      "tablecraft-ace": {
+        "passed": 2354,
+        "ignored": 274
+      },
+      "tablecraft-builders": {
+        "passed": 78
+      },
+      "tablecraft-desktop": {
+        "passed": 507,
+        "ignored": 2
+      },
+      "tablecraft-mcp": {
+        "passed": 99,
+        "failed": 1
+      },
+      "tablecraft-runtime": {
+        "passed": 520,
+        "ignored": 1
+      },
+      "tablecraft-ui": {
+        "passed": 838,
+        "failed": 1
+      }
+    },
+    "correction_source": "b9692f688651011624587f0a8c27306661f6f62b",
+    "corrections": "Only two obsolete DELETE-unavailable test expectations and test initializers changed after the full unit run; production behavior is unchanged.",
+    "query_design_filter": {
+      "desktop_passed": 14,
+      "mcp_passed": 12,
+      "runtime_passed": 12,
+      "ui_passed": 82
+    },
+    "builder_delete_filter_passed": 9,
+    "strict_seven_packages_all_targets": "passed",
+    "support_gates_source": "fc7730689fe5c3dfd9bed97041f2ffca780be954",
+    "mcp_stdio": "passed",
+    "runtime_minimal_all_targets": "passed",
+    "counting": "Filtered targets in corrective runs are compilation evidence only, not fresh passes."
+  },
+  "behaviors": [
+    "Typed From/Where and distinct Global/Explicit target mode; one-source criterion-only Global needs no fabricated wildcard.",
+    "Documented SELECT wildcard-to-From and scalar-to-Where conversion, active DELETE wildcard addition, and separate DELETE DISTINCTROW.",
+    "Atomic complete-model Build/Import, no raw-input or parsed-owner loss on refused target edits.",
+    "Field Cancel captures the whole virtual converted grid; removing another target cannot turn an Explicit baseline into Global.",
+    "Independent parked baseline payloads share immutable storage while small scope facts remain per editor.",
+    "All eight Fluent catalogs retain section-local DELETE labels.",
+    "Complete MCP typed role/mode/property round trips use the existing Runtime service without execution or write authority."
+  ],
+  "primary_sources": [
+    "https://support.microsoft.com/en-us/access/introduction-to-queries",
+    "https://support.microsoft.com/en-us/access/delete-duplicate-records-with-a-query",
+    "https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/delete-statement-microsoft-access-sql"
+  ],
+  "visual": {
+    "host": "macOS14.7.2 arm64",
+    "input_emulation": "Windows",
+    "logical_size": [
+      1280,
+      820
+    ],
+    "scale": 1,
+    "normal_host_ribbon": true,
+    "native_windows_opened": false,
+    "reference_scope": "Actual retained SELECT601x420 and UPDATE347x90 images reopened; original capture platform/scale unknown. No retained DELETE capture.",
+    "inspection": "Full Ribbon fits; From/Where row and scalar criterion are visible, Sort/Show/Update To/Totals rows are hidden; popups/cursor do not obstruct the view. Light/dark readability inspected; no DELETE pixel-parity claim.",
+    "sandbox_attempt": {
+      "head": "b9692f688651011624587f0a8c27306661f6f62b",
+      "binary_source": "3cea6f21f1b5b47b85ed9e6b7bed507f9e764e38",
+      "binary_sha256": "fdd8b5a0443b14d00f2e0484f38898f34972108588c5d9740a826025bb27708a",
+      "platform": "macOS14.7.2 arm64; existing Windows-input emulation",
+      "size": [
+        1280,
+        820
+      ],
+      "scale": 1,
+      "jobs": [
+        {
+          "theme": "light",
+          "exit_code": 101,
+          "elapsed_seconds": 0.5071597099304199,
+          "log": ".cache/ui-previews/query-design-delete/light.log"
+        },
+        {
+          "theme": "dark",
+          "exit_code": 101,
+          "elapsed_seconds": 0.042971134185791016,
+          "log": ".cache/ui-previews/query-design-delete/dark.log"
+        }
+      ]
+    },
+    "gpu_attempt": {
+      "head": "b9692f688651011624587f0a8c27306661f6f62b",
+      "binary_source": "3cea6f21f1b5b47b85ed9e6b7bed507f9e764e38",
+      "binary_sha256": "fdd8b5a0443b14d00f2e0484f38898f34972108588c5d9740a826025bb27708a",
+      "platform": "macOS14.7.2 arm64; existing Windows-input emulation",
+      "size": [
+        1280,
+        820
+      ],
+      "scale": 1,
+      "mode": "offscreen GPU access; no native windows",
+      "jobs": [
+        {
+          "theme": "light",
+          "exit_code": 0,
+          "elapsed_seconds": 0.1071481704711914,
+          "log": ".cache/ui-previews/query-design-delete/gpu-light.log"
+        },
+        {
+          "theme": "dark",
+          "exit_code": 0,
+          "elapsed_seconds": 0.07433223724365234,
+          "log": ".cache/ui-previews/query-design-delete/gpu-dark.log"
+        }
+      ]
+    },
+    "images": [
+      {
+        "theme": "light",
+        "path": ".cache/ui-previews/query-design-delete/en-US-light-query-design-delete.png",
+        "sha256": "5aeb9b7089106912784de988ba558afdc092860ceaa1974587b3c1dc75534ab7",
+        "pixels": [
+          1280,
+          820
+        ],
+        "inspected": true
+      },
+      {
+        "theme": "dark",
+        "path": ".cache/ui-previews/query-design-delete/en-US-dark-query-design-delete.png",
+        "sha256": "d7a3b8db40f200b76366f2329e542f69b9dc68c1b4b18ce3868fb5a10f4e0b06",
+        "pixels": [
+          1280,
+          820
+        ],
+        "inspected": true
+      }
+    ]
+  },
+  "failed_attempts": "Initial test-helper privacy/import errors, obsolete refusal expectations and initializer lints remain recorded separately. The sandbox renderer could not obtain a GPU adapter; the approved PNG-only offscreen rerun passed.",
+  "limitations": [
+    "No native Windows/Access behavioral comparison or retained DELETE capture.",
+    "Explicit Select reentry/global-wildcard conversion policy is an implementation inference where the documented workflow does not establish it.",
+    "Global editor profile is one source without joins; broader representations may refuse lossless import.",
+    "Totals/TOP/incompatible SELECT predicate conversions refuse without dropping clauses.",
+    "Native Save and row execution still require their independently qualified sources and capabilities; other visual action-query types remain unavailable."
+  ],
+  "attempts": [
+    {
+      "source": "fc7730689fe5c3dfd9bed97041f2ffca780be954",
+      "root_target": "target/",
+      "profile": "release",
+      "jobs": [
+        {
+          "name": "unit",
+          "command": [
+            "cargo",
+            "test",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--lib",
+            "--bins",
+            "--no-fail-fast"
+          ],
+          "exit_code": 101,
+          "elapsed_seconds": 54.71945905685425,
+          "log": ".cache/qbe-delete-20261124-unit.log",
+          "log_sha256": "17dd285b3ef7467102d8c731dd9e59e0178c642044a26a028190ca114875ffb8"
+        },
+        {
+          "name": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--all-targets",
+            "--keep-going",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exit_code": 101,
+          "elapsed_seconds": 8.460941791534424,
+          "log": ".cache/qbe-delete-20261124-strict.log",
+          "log_sha256": "0bf96fc7b8ec34db8eb64c7000ad824ebf56e0b7b5da1b8edcfa487046c96b83"
+        },
+        {
+          "name": "stdio",
+          "command": [
+            "cargo",
+            "test",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--test",
+            "stdio",
+            "--no-fail-fast"
+          ],
+          "exit_code": 0,
+          "elapsed_seconds": 10.397824048995972,
+          "log": ".cache/qbe-delete-20261124-stdio.log",
+          "log_sha256": "54fa4d813973a8568647b7046b18bc289490e4dba74f4f8b12936e0ca171c1aa"
+        },
+        {
+          "name": "runtime-minimal",
+          "command": [
+            "cargo",
+            "check",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-runtime",
+            "--no-default-features",
+            "--features",
+            "offline-edit",
+            "--all-targets"
+          ],
+          "exit_code": 0,
+          "elapsed_seconds": 2.527147054672241,
+          "log": ".cache/qbe-delete-20261124-runtime-minimal.log",
+          "log_sha256": "4bfc6af74476fd50177482a2e7462f141718790baf0d1f31c0c199ccb27a0f7a"
+        }
+      ]
+    },
+    {
+      "source": "3cea6f21f1b5b47b85ed9e6b7bed507f9e764e38",
+      "root_target": "target/",
+      "profile": "release",
+      "jobs": [
+        {
+          "name": "unit",
+          "command": [
+            "cargo",
+            "test",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--lib",
+            "--bins",
+            "--no-fail-fast"
+          ],
+          "exit_code": 101,
+          "elapsed_seconds": 129.50483989715576,
+          "log": ".cache/qbe-delete-corrected1-20261124-unit.log",
+          "log_sha256": "fa2007ad77b5f76978cbba9b72d9718e4ba9f52f31893b4e63d66e4b1aaf4a84"
+        },
+        {
+          "name": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--all-targets",
+            "--keep-going",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exit_code": 101,
+          "elapsed_seconds": 7.900903940200806,
+          "log": ".cache/qbe-delete-corrected1-20261124-strict.log",
+          "log_sha256": "11b1161fdd553ee3181dae802a59e4150e80a6532301dd8966e25354d1a574a7"
+        },
+        {
+          "name": "render-build",
+          "command": [
+            "cargo",
+            "build",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--example",
+            "render_preview"
+          ],
+          "exit_code": 0,
+          "elapsed_seconds": 3.590991973876953,
+          "log": ".cache/qbe-delete-corrected1-20261124-render-build.log",
+          "log_sha256": "7d9ebaa1dab84bc1790c5d596bc85bd7194513e10f5dc08567c686ace90664e3"
+        }
+      ]
+    },
+    {
+      "source": "b9692f688651011624587f0a8c27306661f6f62b",
+      "root_target": "target/",
+      "profile": "release",
+      "jobs": [
+        {
+          "name": "query-design",
+          "command": [
+            "cargo",
+            "test",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--lib",
+            "--bins",
+            "--no-fail-fast",
+            "query_design"
+          ],
+          "exit_code": 0,
+          "elapsed_seconds": 33.483113050460815,
+          "log": ".cache/qbe-delete-corrected2-20261124-query-design.log",
+          "log_sha256": "05510f9b942f2310d6402c4d2b11151d58a945fbef10b86347375787953dc638"
+        },
+        {
+          "name": "builder-delete",
+          "command": [
+            "cargo",
+            "test",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--lib",
+            "--bins",
+            "--no-fail-fast",
+            "query::tests::delete"
+          ],
+          "exit_code": 0,
+          "elapsed_seconds": 0.7923059463500977,
+          "log": ".cache/qbe-delete-corrected2-20261124-builder-delete.log",
+          "log_sha256": "34bc42f300e113443dae7c1678cce1add8a20c8cd4e94d412f7076d2417a444a"
+        },
+        {
+          "name": "strict",
+          "command": [
+            "cargo",
+            "clippy",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "tablecraft-builders",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--all-targets",
+            "--keep-going",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "exit_code": 0,
+          "elapsed_seconds": 10.083047151565552,
+          "log": ".cache/qbe-delete-corrected2-20261124-strict.log",
+          "log_sha256": "5b4ea64aedcbb2c8bb5dabe1d2a79400e8e06a5dbd654139f05897555ff2b03b"
+        }
+      ]
+    }
+  ]
+}

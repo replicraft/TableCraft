@@ -116,6 +116,16 @@ These are local macOS/headless checks, not native Windows/Access qualification.
 
 ### Query-design draft round trips
 
+The typed transport retains `operation` (select/update/delete), UPDATE assignment
+text and DELETE-specific `delete_target_mode` (global/explicit),
+`delete_distinct_row`, and each column's `delete_role` (from/where). Emitted drafts
+retain these fields so importing and rebuilding cannot erase target intent.
+Optional defaults preserve existing SELECT/UPDATE requests; the shared builder
+still validates complete models and never turns an empty Explicit target list
+into Global. The [DELETE checkpoint](../../tests/results/queries/query-design-delete-workflows-2026-11-24.json)
+records actual transport round trips. No native capability or execution follows
+from constructing this JSON.
+
 `describe_query_design`, `import_query_design`, `build_query_design` and
 `rebuild_query_design` use the same metadata-only Runtime design services as the
 desktop. Build/import do not run SQL, change a saved QueryDef or acquire a native

@@ -16,7 +16,7 @@ refusals and journal-only no-write controls. Full host/unit results and targeted
 Runtime assertion corrections retain separate source pins and failed attempts.
 Strict Clippy, MCP stdio and minimal feature compilation pass. Native
 Windows/Access comparison, older/indexed write profiles, broader serializers,
-visual DELETE design and QueryDef rename/drop remain unfinished.
+broader visual query types and QueryDef rename/drop remain unfinished.
 
 ## Native DELETE QueryDef Save and explicit Run — 24 November 2026
 

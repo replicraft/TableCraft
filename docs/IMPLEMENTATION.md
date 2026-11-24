@@ -1,5 +1,21 @@
 # Implementation status
 
+## DELETE visual query design — 24 November 2026
+
+The shared designer now represents DELETE with typed From/Where roles, separate
+global/explicit targets and DELETE DISTINCTROW. Build/Import use existing
+metadata-only Runtime services; MCP retains the complete typed model. Native
+Save and row execution still require their separate consuming capabilities.
+
+The [checkpoint](../tests/results/queries/query-design-delete-workflows-2026-11-24.json)
+records independent AST oracles, real headless controls, atomic Field/Cancel
+ownership, target-removal safety and corrected full/targeted verification. Strict
+seven-package Clippy, MCP stdio and minimal Runtime compilation pass. Light/dark
+1280×820 offscreen renders were inspected without native windows. Retained
+SELECT/UPDATE references were reopened; DELETE-specific pixel/Windows parity is
+unverified. Other visual action types and broader native writer admission remain
+unfinished.
+
 ## Four-body existing-query Save — 24 November 2026
 
 Qualified source-free signed-LONG SELECT, local SELECT, UPDATE and DELETE
@@ -16,7 +32,7 @@ refusals and journal-only no-write controls. Full host/unit results and targeted
 Runtime assertion corrections retain separate source pins and failed attempts.
 Strict Clippy, MCP stdio and minimal feature compilation pass. Native
 Windows/Access comparison, older/indexed write profiles, broader serializers,
-visual DELETE design and QueryDef rename/drop remain unfinished.
+broader visual query types and QueryDef rename/drop remain unfinished.
 
 ## Four-body replacement candidates — 24 November 2026
 
