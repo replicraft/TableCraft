@@ -1,10 +1,13 @@
 //! Actual SQL-owner models against independently authored complete native images.
 use super::*;
 use crate::{SavedQueryCreationPlan, prepare_saved_query_creation};
-use tablecraft_ace::NativeQueryStorageChange;
-use tablecraft_core::values::LegacyDateTime;
+use tablecraft_ace::{InspectError, NativeQueryStorageChange};
+use tablecraft_core::{limits::Resource, values::LegacyDateTime};
 use tablecraft_model::CatalogScope;
-use tablecraft_sql::{ParseLimits, parse_query};
+use tablecraft_sql::{
+    ParseLimits, parse_query,
+    query::{ReadBody, Statement},
+};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::local_select as raw;
 
 fn budget() -> ResourceBudget {
@@ -106,7 +109,7 @@ fn actual_direct_and_mixed_wildcard_models_keep_complete_native_images_and_order
 }
 
 #[test]
-fn joined_external_and_action_shapes_still_refuse_before_native_capture() {
+fn local_shape_refusals_remain_distinct_from_generic_relational_capture() {
     let source = raw::source(
         raw::Case::Ordinary,
         raw::Request {
@@ -122,7 +125,47 @@ fn joined_external_and_action_shapes_still_refuse_before_native_capture() {
     );
     for sql in [
         "SELECT A.Id FROM Items A INNER JOIN Items B ON A.Id=B.Id",
-        "SELECT Id FROM Items, Items AS Other",
+        "SELECT Items.Id FROM Items, Items AS Other",
+    ] {
+        let parsed = parse_query(sql, ParseLimits::default()).unwrap();
+        let Statement::Read(read) = &parsed.query().statement else {
+            panic!("literal is a read");
+        };
+        let ReadBody::Select(select) = &read.body else {
+            panic!("literal is a SELECT");
+        };
+        assert!(
+            matches!(
+                prepare(
+                    image(&source.before),
+                    parsed.query(),
+                    select,
+                    options(),
+                    &mut ResourceBudget::new(0, 1_000_000, 500_000_000),
+                    &mut budget(),
+                    &|| false,
+                ),
+                Err(Error::Unsupported)
+            ),
+            "local family: {sql}"
+        );
+        assert!(
+            matches!(
+                prepare_saved_query_creation(
+                    image(&source.before),
+                    parsed.query(),
+                    options(),
+                    &mut ResourceBudget::new(0, 1_000_000, 500_000_000),
+                    &mut budget(),
+                    &|| false,
+                ),
+                Err(Error::Native(InspectError::Limit(error)))
+                    if error.resource == Resource::Bytes
+            ),
+            "generic native capture: {sql}"
+        );
+    }
+    for sql in [
         "SELECT Id FROM (SELECT Id FROM Items) AS DerivedRows",
         "SELECT Id INTO Copy FROM Items",
         "SELECT Id FROM Items IN 'foreign.accdb'",
