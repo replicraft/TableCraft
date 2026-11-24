@@ -80,7 +80,8 @@ fn complete_alias_target_modes_and_semantic_parameter_aliases_match_independent_
             "PARAMETERS [Floor] INTEGER, [Short] VARBINARY, [Long] IMAGE, [Label] CHAR(3); DELETE DISTINCTROW [src].*, [Unbound].* FROM [Items] AS [src] WHERE NeverRunMe([Floor]) > 0",
         ),
     ] {
-        let parsed = parse_query(sql, ParseLimits::default()).unwrap();
+        let parsed = parse_query(sql, ParseLimits::default())
+            .unwrap_or_else(|error| panic!("refusal input {sql:?}: {error}"));
         let request = raw::Request {
             destination: "CreatedDelete",
             table: "Items",
@@ -143,11 +144,12 @@ fn unsupported_models_and_independent_native_syntax_or_cancel_refusals_return_no
     let before = raw::before(Case::Ordinary);
     for sql in [
         "SELECT * FROM Items",
-        "DELETE FROM Items IN 'unauthorized.accdb'",
+        "DELETE FROM [unauthorized.accdb].Items",
         "DELETE Items.* FROM Items INNER JOIN Other ON Items.Id=Other.Id",
         "PARAMETERS [Amount] DECIMAL; DELETE FROM Items",
     ] {
-        let parsed = parse_query(sql, ParseLimits::default()).unwrap();
+        let parsed = parse_query(sql, ParseLimits::default())
+            .unwrap_or_else(|error| panic!("refusal input {sql:?}: {error}"));
         assert!(matches!(
             prepare_saved_delete_query_creation_candidate(
                 image(&before),
@@ -267,7 +269,8 @@ fn fresh_readback_requires_written_target_order_and_ordered_semantic_parameter_t
         "PARAMETERS [A] IMAGE, [B] VARBINARY; DELETE Items.*, Other.* FROM Items",
         "PARAMETERS [A] VARBINARY, [B] IMAGE; DELETE Other.*, Items.* FROM Items",
     ] {
-        let parsed = parse_query(sql, ParseLimits::default()).unwrap();
+        let parsed = parse_query(sql, ParseLimits::default())
+            .unwrap_or_else(|error| panic!("refusal input {sql:?}: {error}"));
         let mut syntax = budget();
         let mut context = Context::new(&mut syntax, &|| false, ParseLimits::default());
         assert!(matches!(
