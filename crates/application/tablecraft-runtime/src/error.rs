@@ -17,7 +17,7 @@ use tablecraft_ace::{
 
 #[cfg(feature = "offline-edit")]
 use crate::{EditError, QuerySqlEditError, ReplaceError};
-use crate::{FilterError, FindError, TotalsError};
+use crate::{FilterError, FindError, QueryDesignSourceUnavailable, TotalsError};
 use tablecraft_builders::query::QueryDesignError;
 
 /// A typed task failure. Display text contains no credentials or row payloads.
@@ -200,6 +200,8 @@ pub enum Error {
     Replace(#[from] ReplaceError),
     #[error(transparent)]
     QueryDesign(#[from] QueryDesignError),
+    #[error(transparent)]
+    QueryDesignSourceUnavailable(#[from] QueryDesignSourceUnavailable),
     #[error(transparent)]
     Totals(#[from] TotalsError),
     #[cfg(feature = "offline-edit")]

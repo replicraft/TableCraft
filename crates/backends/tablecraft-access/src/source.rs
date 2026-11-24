@@ -24,7 +24,9 @@ mod selection;
 mod snapshot;
 
 use std::cell::{OnceCell, RefCell};
-use tablecraft_ace::{AttachmentDecodeLimits, InspectError, TableSnapshot, TableSnapshotLimits};
+use tablecraft_ace::{
+    AttachmentDecodeLimits, InspectError, TableSchema, TableSnapshot, TableSnapshotLimits,
+};
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
     values::Value,
@@ -41,6 +43,7 @@ struct Entry {
     name: String,
     origin: handle::TableOrigin,
     columns: OnceCell<schema::ScalarSchema>,
+    native_schema: OnceCell<TableSchema>,
     table: OnceCell<TableSnapshot>,
     index: Option<tablecraft_schema::SchemaName>,
     projected: RefCell<Vec<projection::CachedProjection>>,
@@ -332,7 +335,9 @@ impl<R: tablecraft_ace::NativeReadSource> Source for NativeSource<'_, R> {
     }
 
     fn query(&self, name: &str) -> Result<Option<&tablecraft_sql::query::Query>, QueryError> {
-        self.named_query(name)
+        Ok(self
+            .named_query_metadata(name)?
+            .map(crate::SavedRead::query))
     }
     fn columns(&self, table: &str) -> Result<&[Column], QueryError> {
         self.schema_columns(table)

@@ -10,8 +10,9 @@ use crate::{
 };
 use crate::{
     Cell, CollectionKind, Column, ContentsTarget, DiscoveredQuery, Field, FieldFilterDescription,
-    FilteredData, FindPosition, FindRequest, InspectedQuery, ParameterSpec, QueryDesignTarget,
-    SavedQuery, SavedQueryTarget, Table, TotalsData, TotalsDescription,
+    FilteredData, FindPosition, FindRequest, InspectedQuery, ParameterSpec, QueryDesignSource,
+    QueryDesignSourceAvailability, QueryDesignTarget, SavedQuery, SavedQueryTarget, Table,
+    TotalsData, TotalsDescription,
 };
 #[cfg(feature = "offline-edit")]
 use crate::{
@@ -125,9 +126,10 @@ pub enum Response {
     TableCreationReviewed {
         capability: ReviewedTableCreation,
     },
-    QueryDesignTable {
+    QueryDesignSource {
         target: QueryDesignTarget,
-        metadata: DesignTableMetadata,
+        source: QueryDesignSource,
+        availability: QueryDesignSourceAvailability,
     },
     QueryDesignBuilt {
         target: QueryDesignTarget,

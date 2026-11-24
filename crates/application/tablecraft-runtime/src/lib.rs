@@ -93,7 +93,10 @@ pub use query::inspection::{InspectedQuery, QueryOperation};
 pub use query::options::{QueryPoolLimits, QueryRunOptions, QueryRunOptionsError, QueryRunPool};
 pub use query::parameter_discovery::DiscoveredQuery;
 pub use query::parameters::{MAX_QUERY_PARAMETERS, ParameterInput, ParameterSpec};
-pub use query_design::QueryDesignTarget;
+pub use query_design::{
+    QueryDesignSource, QueryDesignSourceAvailability, QueryDesignSourceUnavailable,
+    QueryDesignTarget,
+};
 pub use saved::{SavedQuery, SavedQueryBodyKind, SavedQueryTarget};
 pub use scalar_input::InputHint;
 pub use schema::{Field, FieldProperty, FieldPropertyValue};

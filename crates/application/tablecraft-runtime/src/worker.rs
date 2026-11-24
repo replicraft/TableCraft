@@ -517,10 +517,10 @@ impl Worker {
                 base.as_ref(),
                 cancelled,
             ),
-            Command::DescribeQueryDesign { target, table } => document
+            Command::DescribeQueryDesign { target, source } => document
                 .as_mut()
                 .ok_or(Error::NoDatabase)?
-                .describe_query_design(target, table, cancelled),
+                .describe_query_design(target, source, cancelled),
             Command::BuildQueryDesign { target, draft } => document
                 .as_mut()
                 .ok_or(Error::NoDatabase)?

@@ -53,6 +53,7 @@ pub(super) fn read(
                 storage,
             },
             columns: OnceCell::new(),
+            native_schema: OnceCell::new(),
             table: OnceCell::new(),
             index: None,
             projected: RefCell::new(Vec::new()),

@@ -1,7 +1,9 @@
 //! Query design is source-bound metadata and syntax, never an implicit table scan.
 mod delete;
 use super::{request, stored::opened};
-use crate::{Command, Error, QueryDesignTarget, Response};
+use crate::{
+    Command, Error, QueryDesignSource, QueryDesignSourceAvailability, QueryDesignTarget, Response,
+};
 use std::sync::Arc;
 use tablecraft_builders::query::{
     DesignColumn, DesignField, DesignJoin, DesignJoinKind, DesignSort, DesignSource,
@@ -17,7 +19,7 @@ fn draft() -> QueryDesignDraft {
     QueryDesignDraft {
         sources: vec![DesignSource {
             id: 1,
-            table: "Items".into(),
+            source: QueryDesignSource::TableName("Items".into()),
             alias: None,
         }],
         joins: Vec::new(),
@@ -36,14 +38,18 @@ fn design_metadata_build_and_import_do_not_read_user_records() {
     let target = QueryDesignTarget {
         document_revision: revision,
     };
-    let Response::QueryDesignTable { metadata, .. } = request(
+    let Response::QueryDesignSource {
+        availability: QueryDesignSourceAvailability::Available(metadata),
+        ..
+    } = request(
         &worker,
         Command::DescribeQueryDesign {
-            target: target.clone(),
+            target,
             table: "Items".into(),
         },
     )
-    .unwrap() else {
+    .unwrap()
+    else {
         panic!("inert native field descriptions");
     };
     assert_eq!(
@@ -57,7 +63,7 @@ fn design_metadata_build_and_import_do_not_read_user_records() {
     let Response::QueryDesignBuilt { built, .. } = request(
         &worker,
         Command::BuildQueryDesign {
-            target: target.clone(),
+            target,
             draft: Arc::new(draft()),
         },
     )
@@ -71,7 +77,7 @@ fn design_metadata_build_and_import_do_not_read_user_records() {
     } = request(
         &worker,
         Command::ImportQueryDesign {
-            target: target.clone(),
+            target,
             sql: built.sql.clone(),
         },
     )
@@ -104,7 +110,7 @@ fn unsupported_sql_is_rejected_before_missing_native_sources_and_stale_revision_
         request(
             &worker,
             Command::ImportQueryDesign {
-                target: target.clone(),
+                target,
                 sql: "SELECT Id FROM Missing UNION SELECT Id FROM Missing".into()
             }
         ),
@@ -113,7 +119,7 @@ fn unsupported_sql_is_rejected_before_missing_native_sources_and_stale_revision_
     let Response::QueryDesignBuilt { .. } = request(
         &worker,
         Command::BuildQueryDesign {
-            target: target.clone(),
+            target,
             draft: Arc::new(draft()),
         },
     )
@@ -190,7 +196,7 @@ fn typed_self_join_graphs_build_then_execute_with_native_outer_join_membership()
         } = request(
             &worker,
             Command::BuildQueryDesign {
-                target: target.clone(),
+                target,
                 draft: Arc::new(draft.clone()),
             },
         )

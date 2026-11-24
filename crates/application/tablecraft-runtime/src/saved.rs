@@ -15,6 +15,7 @@ use std::cell::RefCell;
 #[cfg(feature = "offline-edit")]
 use tablecraft_access::SavedQueryInspection;
 use tablecraft_access::{NativeSource, SavedRead};
+use tablecraft_core::ids::ObjectId;
 use tablecraft_sql::ParseLimits;
 
 /// Body reconstructed by the actual inert saved-definition owner. This metadata
@@ -118,7 +119,7 @@ impl Document {
     }
 }
 
-fn require_revision(
+pub(crate) fn require_revision(
     document: &Document,
     target: &SavedQueryTarget,
     cancelled: &dyn Fn() -> bool,
@@ -130,20 +131,29 @@ fn require_revision(
     Ok(())
 }
 
-fn require_object(
+pub(crate) fn require_object(
     saved: &SavedRead,
     target: &SavedQueryTarget,
     output: &mut Presentation<'_>,
 ) -> Result<(), Error> {
     let object = saved.definition().object();
-    output.work(1 + object.name().as_str().len() as u64 + target.name.len() as u64)?;
-    if object.id().as_u128() != target.object_id || object.name().as_str() != target.name {
+    require_identity(object.id(), object.name().as_str(), target, output)
+}
+
+pub(crate) fn require_identity(
+    object_id: ObjectId,
+    canonical_name: &str,
+    target: &SavedQueryTarget,
+    output: &mut Presentation<'_>,
+) -> Result<(), Error> {
+    output.work(1 + canonical_name.len() as u64 + target.name.len() as u64)?;
+    if object_id.as_u128() != target.object_id || canonical_name != target.name {
         return Err(Error::StaleSavedQuery);
     }
     Ok(())
 }
 
-fn copy_target(
+pub(crate) fn copy_target(
     target: &SavedQueryTarget,
     output: &mut Presentation<'_>,
 ) -> Result<SavedQueryTarget, Error> {

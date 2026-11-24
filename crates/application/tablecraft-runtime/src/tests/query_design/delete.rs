@@ -31,7 +31,7 @@ fn real_delete_design_build_import_and_stale_refusal_preserve_corrupt_unread_use
     let Response::QueryDesignBuilt { built, .. } = request(
         &worker,
         Command::BuildQueryDesign {
-            target: target.clone(),
+            target,
             draft: Arc::new(draft),
         },
     )
@@ -59,7 +59,7 @@ fn real_delete_design_build_import_and_stale_refusal_preserve_corrupt_unread_use
     } = request(
         &worker,
         Command::ImportQueryDesign {
-            target: target.clone(),
+            target,
             sql: "DELETE * FROM [Items] WHERE [Items].[Id] IS NULL".into(),
         },
     )

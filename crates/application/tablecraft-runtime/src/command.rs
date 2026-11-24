@@ -10,8 +10,8 @@ use crate::{
 use crate::{
     ContentsTarget, DiscoveredQuery, FieldFilterOperator, FieldFilterTarget, FilterComparison,
     FilterDefinition, FilterHandle, FilterSelectionTarget, FindRequest, InspectedQuery,
-    ParameterInput, QueryDesignTarget, QueryRunOptions, SavedQueryTarget, SortSpec, SortTarget,
-    TotalSpec, TotalsTarget,
+    ParameterInput, QueryDesignSource, QueryDesignTarget, QueryRunOptions, SavedQueryTarget,
+    SortSpec, SortTarget, TotalSpec, TotalsTarget,
 };
 #[cfg(feature = "offline-edit")]
 use crate::{
@@ -209,7 +209,7 @@ pub enum Command {
     },
     DescribeQueryDesign {
         target: QueryDesignTarget,
-        table: String,
+        source: QueryDesignSource,
     },
     BuildQueryDesign {
         target: QueryDesignTarget,
