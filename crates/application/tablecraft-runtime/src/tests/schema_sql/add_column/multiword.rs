@@ -1,7 +1,7 @@
 //! Compound Text aliases feed the same unadorned declaration without gallery defaults.
 use super::{inspect, review, same};
 use crate::tests::{request, stored::opened, terminal};
-use crate::{Command, Error, Response, SaveOutcome, SaveSchemaChange, SaveWorker};
+use crate::{Command, FieldAdditionOrigin, Response, SaveOutcome, SaveSchemaChange, SaveWorker};
 use std::{fs, io::Cursor};
 use tablecraft_ace::{inspect_table_schema, read_table};
 use tablecraft_core::{limits::ResourceBudget, values::Value};
@@ -93,20 +93,34 @@ fn compound_text_add_saves_seven_native_utf16_units_and_historical_null_without_
 }
 
 #[test]
-fn binary_compound_syntax_does_not_grant_unsupported_add_storage_authority() {
+fn binary_aliases_issue_the_same_explicit_byte_declaration_and_independent_after_witness() {
     let source = declared_fields::source();
+    let expected =
+        unadorned_fields::binary_after(&source.bytes, source.definition, "AddedValue", 16);
     let (_directory, path, worker, revision) = opened(&source.bytes);
-    for alias in ["BINARY VARYING", "BIT VARYING"] {
+    for alias in ["BINARY", "VARBINARY", "BINARY VARYING", "BIT VARYING"] {
         let target = inspect(
             &worker,
             revision,
             &format!("ALTER TABLE Items ADD COLUMN AddedValue {alias}(16)"),
         );
-        assert!(matches!(
-            review(&worker, &target),
-            Err(Error::SchemaSqlUnsupported)
-        ));
+        let Response::FieldAdditionReviewed { review, capability } =
+            review(&worker, &target).unwrap()
+        else {
+            panic!("explicit binary SQL must issue the actual field-addition owner");
+        };
+        assert!(
+            matches!(review.origin, FieldAdditionOrigin::SqlBinary(bytes) if bytes.get() == 16)
+        );
+        assert_eq!(capability.captured_origin(), review.origin);
+        let witness = capability.reopen_witness();
+        assert_eq!(witness.document_revision(), revision);
+        assert_eq!(witness.table_name(), "Items");
+        assert_eq!(witness.column_name(), "AddedValue");
+        same(witness.expected_bytes(), &expected);
         same(&fs::read(&path).unwrap(), &source.bytes);
         assert!(!crate::journal_path(&path).exists());
+        drop(capability);
+        same(&fs::read(&path).unwrap(), &source.bytes);
     }
 }

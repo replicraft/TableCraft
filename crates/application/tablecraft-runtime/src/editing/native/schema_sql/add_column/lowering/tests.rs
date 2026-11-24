@@ -45,7 +45,7 @@ fn annotation_and_other_type_refusals_do_not_substitute_gallery_defaults() {
         "CURRENCY DEFAULT 0",
         "CURRENCY CONSTRAINT AmountKey PRIMARY KEY",
         "COUNTER",
-        "BINARY(16)",
+        "BINARY",
         "TEXT",
     ] {
         let syntax = column(&format!("ALTER TABLE Table1 ADD COLUMN Amount {suffix}"));
@@ -69,4 +69,20 @@ fn unicode_identifier_spelling_reaches_native_admission_without_transliteration(
     let syntax = column("ALTER TABLE Table1 ADD COLUMN [Beträg] CURRENCY");
     let captured = capture(&syntax).unwrap();
     assert_eq!(captured.name(), "Beträg");
+}
+
+#[test]
+fn binary_aliases_retain_explicit_byte_capacity_without_scalar_or_gallery_policies() {
+    for kind in ["BINARY", "VARBINARY", "BINARY VARYING", "BIT VARYING"] {
+        let syntax = column(&format!("ALTER TABLE Table1 ADD COLUMN Payload {kind}(16)"));
+        let captured = capture(&syntax).unwrap();
+        assert_eq!(captured.scalar_type(), ScalarType::Binary);
+        assert_eq!(captured.max_binary_bytes(), Some(16));
+        assert_eq!(captured.max_text_utf16_units(), None);
+        assert_eq!(captured.required(), None);
+        assert_eq!(captured.allow_zero_length(), None);
+        assert!(captured.default_literal().is_none());
+        assert!(captured.description().is_none());
+        assert!(!captured.unicode_compression());
+    }
 }

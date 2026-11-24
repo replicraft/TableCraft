@@ -255,7 +255,7 @@ fn sql_add_refuses_annotations_and_other_kinds_without_using_gallery_defaults() 
         "CURRENCY NOT NULL",
         "CURRENCY DEFAULT 0",
         "COUNTER",
-        "BINARY(16)",
+        "BINARY",
         "TEXT",
     ] {
         let target = inspect(
