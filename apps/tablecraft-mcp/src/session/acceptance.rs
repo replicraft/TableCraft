@@ -12,6 +12,7 @@ mod query_design_sources;
 mod recovery;
 mod saved_query_support;
 mod schema;
+mod schema_sql;
 mod typed_field_addition;
 mod typed_field_drop;
 
