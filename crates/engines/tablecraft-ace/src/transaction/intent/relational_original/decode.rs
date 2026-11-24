@@ -13,7 +13,7 @@ use crate::{
 };
 use tablecraft_core::limits::ResourceBudget;
 
-pub(super) fn decode<T: Original>(
+pub(in crate::transaction::intent) fn decode<T: Original>(
     bytes: &[u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,

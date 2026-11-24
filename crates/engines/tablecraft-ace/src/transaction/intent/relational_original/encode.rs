@@ -15,7 +15,7 @@ use crate::transaction::intent::select_original::{
 use crate::{InspectError, NativeRelationalSelectNode, header::check};
 use tablecraft_core::limits::{Resource, ResourceBudget};
 
-pub(super) fn encode<T: Original>(
+pub(in crate::transaction::intent) fn encode<T: Original>(
     view: View<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
