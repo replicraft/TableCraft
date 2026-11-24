@@ -65,6 +65,10 @@ mod fixed_scalar_kind;
 mod format;
 #[cfg(feature = "journal")]
 pub use fixed_scalar_kind::NativeFixedScalarKind;
+#[cfg(feature = "journal")]
+mod retained_fixed_kind;
+#[cfg(feature = "journal")]
+pub use retained_fixed_kind::NativeRetainedFixedKind;
 mod header;
 #[cfg(any(feature = "ace16-create", feature = "journal"))]
 mod identifier;

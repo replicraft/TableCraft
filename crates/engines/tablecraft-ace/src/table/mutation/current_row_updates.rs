@@ -1,6 +1,7 @@
 //! Current sparse declarations use one source-bound scalar replacement language.
 mod batch;
 mod indexed;
+mod multiple;
 mod proof;
 
 use super::{
