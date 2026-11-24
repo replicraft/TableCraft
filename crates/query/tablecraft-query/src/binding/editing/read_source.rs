@@ -19,15 +19,10 @@ pub(crate) fn bind(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<BoundUpdate, QueryError> {
-    let Statement::Update(update) = &query.statement else {
+    let Statement::Update(_) = &query.statement else {
         return Err(QueryError::Unsupported);
     };
-    for assignment in &update.assignments {
-        syntax::assignment(&assignment.value, budget, cancelled)?;
-    }
-    if let Some(filter) = &update.selection {
-        syntax::predicate(filter, budget, cancelled)?;
-    }
+    syntax::validate_update_read_syntax(query, budget, cancelled)?;
     bind_assignments(
         query,
         source,

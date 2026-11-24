@@ -2,13 +2,42 @@
 use crate::QueryError;
 use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_sql::{
-    query::{ReadBody, ReadQuery},
+    query::{Query, ReadBody, ReadQuery, Statement},
     select::{Expression, FunctionArgument, Projection, TableSource},
 };
 
 enum Visit<'a> {
     Expression(&'a Expression, bool),
     Read(&'a ReadQuery),
+}
+
+/// Validate the closed SET and read-predicate vocabulary without source callbacks.
+///
+/// Local EXISTS/IN predicates retain their written correlation scopes. Scalar or
+/// quantified retrieval in SET, external/derived subqueries, grouped
+/// or ordered subqueries and other unsupported retrieval syntax are refused
+/// before a host opens an editor or a planner requests source metadata. Actual
+/// names, native updateability and bound-plan admission remain separate checks.
+///
+/// # Errors
+/// Returns unsupported statement/expression shape, cancellation, allocation or
+/// cumulative caller resource failure. This grants no execution/save capability.
+pub fn validate_update_read_syntax(
+    query: &Query,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryError> {
+    tick(budget, cancelled)?;
+    let Statement::Update(update) = &query.statement else {
+        return Err(QueryError::Unsupported);
+    };
+    for value in &update.assignments {
+        assignment(&value.value, budget, cancelled)?;
+    }
+    if let Some(value) = &update.selection {
+        predicate(value, budget, cancelled)?;
+    }
+    Ok(())
 }
 
 pub(crate) fn predicate(

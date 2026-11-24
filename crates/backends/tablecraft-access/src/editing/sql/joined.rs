@@ -5,7 +5,7 @@ use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_db::EditableTable;
 use tablecraft_query::{
     JoinedMutationOptions, MutationOptions, PreparedJoinedUpdate, QueryError, Source,
-    prepare_joined_batch_update_with_options,
+    prepare_joined_batch_update_with_options, validate_update_read_syntax,
 };
 use tablecraft_sql::{
     query::{Query, Statement},
@@ -46,6 +46,7 @@ pub fn local_joined_update_target<'a>(
     {
         return Err(QueryError::Unsupported);
     }
+    validate_update_read_syntax(query, budget, cancelled)?;
     let qualifier = update.assignments[0]
         .target
         .qualifier

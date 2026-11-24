@@ -43,6 +43,7 @@ mod mutation;
 pub(crate) mod mutation_parameters;
 pub(crate) use inserting::{BoundInsertValues, ValuesSource, bind_insert_values};
 mod mutation_reads;
+pub use mutation_reads::syntax::validate_update_read_syntax;
 mod mutation_relation;
 pub(crate) mod mutation_scalar;
 mod named;

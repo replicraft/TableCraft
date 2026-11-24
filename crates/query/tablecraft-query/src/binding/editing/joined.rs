@@ -3,7 +3,7 @@ use super::BoundAssignment;
 use crate::binding::mutation_relation::{self, JoinedTargetSource, Target};
 use crate::{
     QueryError, Source,
-    binding::{Binder, Parameter, resolve},
+    binding::{Binder, Parameter, mutation_reads, resolve},
     plan::{Expr, Relation},
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
@@ -77,11 +77,8 @@ pub(crate) fn bind_joined_update(
         .as_ref()
         .map(|value| binder.expression(value, &scopes, false, 1))
         .transpose()?;
-    if filter
-        .as_ref()
-        .is_some_and(|value| !crate::binding::mutation_scalar::predicate_admitted(value))
-    {
-        return Err(QueryError::Unsupported);
+    if let Some(filter) = &filter {
+        mutation_reads::admit(filter, &mut binder)?;
     }
     Ok(BoundJoinedUpdate {
         parameters: binder.parameters,

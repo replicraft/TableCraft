@@ -1,4 +1,5 @@
 //! Independent action selections retain snapshot identity through scalar joins.
+mod read_predicates;
 use super::*;
 use crate::{
     plan_batch_update,

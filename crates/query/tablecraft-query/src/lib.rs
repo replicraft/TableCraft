@@ -40,6 +40,7 @@ pub use binding::{
     ParameterOrigin, ParameterType, PreparationOptions, PreparedParameterQuery, PreparedQuery,
     ResolvedParameterDeclaration, parameter_discovery_mode, prepare, prepare_with_options,
     prepare_with_parameter_discovery, resolve_parameter_declaration, resolve_parameter_type,
+    validate_update_read_syntax,
 };
 pub use error::QueryError;
 pub use error::source::SourceFailure;

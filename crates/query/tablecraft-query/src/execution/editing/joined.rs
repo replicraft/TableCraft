@@ -88,7 +88,9 @@ struct JoinedColumn {
 /// original snapshot, never from equality matching or read-source row ordering.
 /// INNER/LEFT/RIGHT and comma products are supported. Derived/collection sources,
 /// assignments spanning target occurrences and repeated selected target matches
-/// remain explicitly unsupported. Native write admission remains backend-owned.
+/// remain explicitly unsupported. Closed local EXISTS/IN predicates use the
+/// same read-predicate admission as ordinary UPDATE; SET retrieval remains
+/// refused. Native write admission remains backend-owned.
 ///
 /// # Errors
 /// Refuses mismatched snapshot/schema preconditions, ambiguous or unsupported
@@ -109,6 +111,7 @@ pub fn prepare_joined_batch_update_with_options<E: EditableBatch>(
     query_budget
         .charge(Resource::Steps, 1)
         .map_err(QueryError::from)?;
+    crate::validate_update_read_syntax(query, query_budget, cancelled)?;
     let snapshot = editor.snapshot();
     if snapshot.id() != options.target_snapshot {
         return Err(QueryError::Source.into());
