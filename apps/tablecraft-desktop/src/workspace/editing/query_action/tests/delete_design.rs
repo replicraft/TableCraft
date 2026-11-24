@@ -1,5 +1,5 @@
 //! Actual QBE DELETE Build, decision, native save and fresh Design restoration.
-use super::{ReviewedAction, assert_image, confirm_parameter};
+use super::{PARKED, ReviewedAction, assert_image, confirm_parameter, park_saved_sql};
 use crate::workspace::{
     Desktop,
     query_design::tests::{design, run, scratch, sql},
@@ -11,35 +11,7 @@ use std::fs;
 use tablecraft_builders::query::{DesignDeleteRole, DesignDeleteTargetMode, DesignOperation};
 use tablecraft_runtime::{SaveOutcome, journal_path};
 use tablecraft_testkit::fixtures::access::{canonical_native17_creation, saved_queries::writable};
-use tablecraft_ui::{ObjectKind, ObjectTarget};
-
-const PARKED: &str = " SELECT 101 AS [Parked heading]; -- retain this exact owner\n";
-
-fn parked(harness: &mut Harness<'_, Desktop>) -> (u64, u64) {
-    let database = harness.state().state.database.as_ref().unwrap();
-    let entry = database
-        .queries
-        .iter()
-        .find(|query| query.name == "Empty")
-        .unwrap();
-    let target = ObjectTarget {
-        document_revision: database.document_revision,
-        kind: ObjectKind::SavedQuery {
-            object_id: entry.object_id,
-            name: "Empty".into(),
-        },
-    };
-    harness.state_mut().open_saved_query_sql(target);
-    harness.run_steps(1);
-    finish_reads(harness);
-    sql(harness, PARKED);
-
-    assert!(harness.state().state.saved_query_sql_dirty());
-    (
-        harness.state().state.active_object().unwrap().id,
-        harness.state().state.saved_query_sql().unwrap().2,
-    )
-}
+use tablecraft_ui::ObjectKind;
 
 #[test]
 fn qbe_delete_cancel_no_yes_preserves_querydefs_and_parked_owner() {
@@ -47,7 +19,7 @@ fn qbe_delete_cancel_no_yes_preserves_querydefs_and_parked_owner() {
         let source = writable::source();
         let expected = canonical_native17_creation::deleted_items_rows(&source.before, &[1]);
         let (_directory, path, before, mut harness) = opened(source.before);
-        let (parked_id, parked_epoch) = parked(&mut harness);
+        let (parked_id, parked_epoch) = park_saved_sql(&mut harness);
         scratch(&mut harness);
         sql(&mut harness, "SELECT 99 AS Previous");
         run(&mut harness);

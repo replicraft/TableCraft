@@ -1,5 +1,6 @@
 //! Connected SQL action review, decision, save and fresh reopen without windows.
 mod delete_design;
+mod multi_column;
 mod schema;
 mod update_design;
 
@@ -595,3 +596,31 @@ mod date_intervals;
 mod currency_batch;
 
 mod fixed_scalar_batch;
+
+const PARKED: &str = " SELECT 101 AS [Parked heading]; -- retain this exact owner\n";
+
+fn park_saved_sql(harness: &mut Harness<'_, Desktop>) -> (u64, u64) {
+    let database = harness.state().state.database.as_ref().unwrap();
+    let entry = database
+        .queries
+        .iter()
+        .find(|query| query.name == "Empty")
+        .unwrap();
+    let target = ObjectTarget {
+        document_revision: database.document_revision,
+        kind: ObjectKind::SavedQuery {
+            object_id: entry.object_id,
+            name: "Empty".into(),
+        },
+    };
+    harness.state_mut().open_saved_query_sql(target);
+    harness.run_steps(1);
+    finish_reads(harness);
+    crate::workspace::query_design::tests::sql(harness, PARKED);
+
+    assert!(harness.state().state.saved_query_sql_dirty());
+    (
+        harness.state().state.active_object().unwrap().id,
+        harness.state().state.saved_query_sql().unwrap().2,
+    )
+}

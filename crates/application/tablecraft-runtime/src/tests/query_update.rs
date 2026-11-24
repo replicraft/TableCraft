@@ -608,3 +608,6 @@ mod currency_batch;
 
 #[cfg(feature = "ace16-create")]
 mod fixed_scalar_batch;
+
+#[cfg(feature = "ace16-create")]
+mod multi_column;
