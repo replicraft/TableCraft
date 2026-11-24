@@ -1,4 +1,6 @@
 //! Source grammar, legacy family and resource controls publish no candidate.
+mod roles;
+
 use super::{
     Assignment, Definition, Projection, budget, check, date, image, oracle, raw_select, raw_update,
     select_request, select_spec, update_request, update_spec,
@@ -342,6 +344,18 @@ fn refuse_selected_read_metadata(before: &[u8]) {
 }
 
 fn accept_read_metadata(before: &[u8], native_id: i32) {
+    assert_eq!(
+        image(before)
+            .inspect_select_query_replacement_source("Target", &mut budget(), &|| false)
+            .unwrap(),
+        native_id,
+    );
+    assert_eq!(
+        image(before)
+            .inspect_query_definition_replacement_source("Target", &mut budget(), &|| false)
+            .unwrap(),
+        native_id,
+    );
     let projections = [Projection::Expression {
         expression: "[Id]",
         alias: Some("After"),

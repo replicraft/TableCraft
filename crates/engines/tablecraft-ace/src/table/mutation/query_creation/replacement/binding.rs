@@ -99,6 +99,9 @@ fn capture_with_profile(
     let mut columns = 0;
     for row in saved.rows() {
         check(budget, cancelled)?;
+        if family == QueryFamily::Select {
+            read_payload(row)?;
+        }
         match row.attribute() {
             Some(QueryAttribute::Start) => {
                 if !no_payload(row) || !zero_flag(row) {
@@ -312,5 +315,41 @@ fn parameter(row: &SavedQueryRow) -> Result<(), QueryCreationError> {
     };
     let tag = u16::try_from(tag).map_err(|_| QueryCreationError::Source)?;
     SelectQueryParameterType::from_native_tag(tag, length).ok_or(QueryCreationError::Source)?;
+    Ok(())
+}
+
+fn read_payload(row: &SavedQueryRow) -> Result<(), QueryCreationError> {
+    let clause = match row.attribute() {
+        Some(QueryAttribute::Column) => false,
+        Some(
+            QueryAttribute::Where
+            | QueryAttribute::GroupBy
+            | QueryAttribute::Having
+            | QueryAttribute::OrderBy,
+        ) => true,
+        _ => return Ok(()),
+    };
+
+    if !zero_flag(row)
+        || row.extra().is_some()
+        || row.name2().is_some()
+        || row.expression().is_none_or(str::is_empty)
+    {
+        return Err(QueryCreationError::Source);
+    }
+
+    if clause {
+        let order = row.attribute() == Some(QueryAttribute::OrderBy);
+        let valid_name = if order {
+            row.name1()
+                .is_none_or(|name| name.eq_ignore_ascii_case("A") || name.eq_ignore_ascii_case("D"))
+        } else {
+            row.name1().is_none()
+        };
+        if !valid_name {
+            return Err(QueryCreationError::Source);
+        }
+    }
+
     Ok(())
 }
