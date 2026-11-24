@@ -14,6 +14,17 @@ const UPDATE: &str =
 
 #[test]
 fn normal_run_joined_review_no_then_yes_saves_exact_image_and_restores_sql_draft() {
+    review_no_yes_reopen(UPDATE);
+}
+
+#[test]
+fn normal_run_correlated_joined_predicates_review_no_then_yes_preserve_original_rows() {
+    review_no_yes_reopen(
+        "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET t.Score=c.Score+20 WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.ID AND x.Score=c.Score) AND t.ID IN (SELECT x.Id FROM Changes AS x WHERE x.Score=5)",
+    );
+}
+
+fn review_no_yes_reopen(sql: &str) {
     let source = joined_update::source();
     let expected =
         field_changes::update_score(&source.bytes, source.target_definition, 0, Some(25));
@@ -27,7 +38,7 @@ fn normal_run_joined_review_no_then_yes_saves_exact_image_and_restores_sql_draft
         .unwrap()
         .rows
         .as_ptr();
-    reviewed(&mut harness, UPDATE);
+    reviewed(&mut harness, sql);
     assert_image(&std::fs::read(&path).unwrap(), &before);
     assert!(!journal_path(&path).exists());
     assert_eq!(
@@ -48,7 +59,7 @@ fn normal_run_joined_review_no_then_yes_saves_exact_image_and_restores_sql_draft
     assert!(!harness.state().editing.has_save());
     assert!(harness.state().editing.query_action_review.is_none());
     assert_eq!(harness.state().state.active_object().unwrap(), original);
-    assert_eq!(harness.state().state.sql, UPDATE);
+    assert_eq!(harness.state().state.sql, sql);
     assert_eq!(
         harness
             .state()
@@ -62,7 +73,7 @@ fn normal_run_joined_review_no_then_yes_saves_exact_image_and_restores_sql_draft
     );
     assert_image(&std::fs::read(&path).unwrap(), &before);
     assert!(!journal_path(&path).exists());
-    reviewed(&mut harness, UPDATE);
+    reviewed(&mut harness, sql);
     assert!(
         !journal_path(&path).exists(),
         "review holds no save journal"
@@ -85,7 +96,7 @@ fn normal_run_joined_review_no_then_yes_saves_exact_image_and_restores_sql_draft
     finish_reads(&mut harness);
     assert!(!harness.state().editing.has_save());
     assert!(!journal_path(&path).exists());
-    assert_eq!(harness.state().state.sql, UPDATE);
+    assert_eq!(harness.state().state.sql, sql);
     let fresh = harness.state().state.active_object().unwrap();
     assert_eq!(fresh.target.kind, ObjectKind::Sql);
     assert!(fresh.target.document_revision > original.target.document_revision);
@@ -136,6 +147,7 @@ fn normal_run_joined_review_no_then_yes_saves_exact_image_and_restores_sql_draft
 #[test]
 fn normal_run_joined_late_error_and_repeated_targets_keep_prior_results_without_writes() {
     for sql in [
+        "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET t.Score=88 WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.ID) AND 1/(t.ID-2) <> 0",
         "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET t.Score=10 \\ (c.Score-7)",
         "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=1 SET t.Score=c.Score",
     ] {

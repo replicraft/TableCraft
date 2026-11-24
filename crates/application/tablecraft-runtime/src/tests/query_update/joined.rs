@@ -9,12 +9,24 @@ use tablecraft_testkit::fixtures::access::canonical_retained_add_table::{
 
 #[test]
 fn joined_update_review_save_ack_and_reopen_preserve_the_independent_native_image() {
+    review_save_reopen(
+        "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET t.Score=c.Score+20 WHERE t.ID=1",
+    );
+}
+
+#[test]
+fn joined_correlated_predicates_save_only_selected_original_rows() {
+    review_save_reopen(
+        "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET t.Score=c.Score+20 WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.ID AND x.Score=c.Score) AND t.ID IN (SELECT x.Id FROM Changes AS x WHERE x.Score=5)",
+    );
+}
+
+fn review_save_reopen(sql: &str) {
     let source = joined_update::source();
     let before = source.bytes;
     let definition = source.target_definition;
     let expected = field_changes::update_score(&before, definition, 0, Some(25));
     let (_directory, path, worker, revision) = opened(&before);
-    let sql = "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET t.Score=c.Score+20 WHERE t.ID=1";
     let (target, _) = inspect(&worker, revision, sql);
     let (stale, _) = inspect(&worker, revision, sql);
     let Response::QueryUpdateReviewed { review, capability } = request(
@@ -86,6 +98,10 @@ fn joined_late_rhs_failure_and_repeated_target_matches_create_no_save_or_journal
     let before = joined_update::source().bytes;
     let (_directory, path, worker, revision) = opened(&before);
     for (sql, expected) in [
+        (
+            "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET t.Score=88 WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.ID) AND 1/(t.ID-2) <> 0",
+            QueryError::Evaluation(tablecraft_expressions::EvalError::DivisionByZero),
+        ),
         (
             "UPDATE Table1 AS t INNER JOIN Changes AS c ON t.ID=c.Id SET t.Score=10 \\ (c.Score-7)",
             QueryError::Evaluation(tablecraft_expressions::EvalError::DivisionByZero),
