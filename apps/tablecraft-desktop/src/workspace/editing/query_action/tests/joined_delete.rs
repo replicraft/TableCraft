@@ -14,8 +14,26 @@ const DELETE: &str = "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes
 
 #[test]
 fn normal_run_joined_delete_no_then_yes_removes_one_original_target_and_reopens_exact_image() {
+    review_no_yes_reopen(DELETE, &[0], &[("2", "NULL")]);
+}
+
+#[test]
+fn correlated_joined_delete_deduplicates_only_original_targets_and_keeps_absent_frames() {
+    review_no_yes_reopen(
+        "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=1 WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=c.ID AND t.ID=1) AND c.ID IN (SELECT x.Id FROM Changes AS x WHERE x.Score>0)",
+        &[0],
+        &[("2", "NULL")],
+    );
+    review_no_yes_reopen(
+        "DELETE DISTINCTROW t.* FROM Changes AS c LEFT JOIN Table1 AS t ON t.ID=c.ID AND t.ID=1 WHERE NOT EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.ID) AND c.ID IN (SELECT x.Id FROM Changes AS x WHERE x.Score=7)",
+        &[],
+        &[("1", "17"), ("2", "NULL")],
+    );
+}
+
+fn review_no_yes_reopen(sql: &str, removed: &[usize], survivors: &[(&str, &str)]) {
     let source = joined_update::source();
-    let expected = deletes::after(&source.bytes, source.target_definition, &[0]);
+    let expected = deletes::after(&source.bytes, source.target_definition, removed);
     let (_directory, path, before, mut harness) = opened(source.bytes);
     let original = harness.state().state.active_object().unwrap();
     let prior = harness
@@ -27,9 +45,9 @@ fn normal_run_joined_delete_no_then_yes_removes_one_original_target_and_reopens_
         .rows
         .as_ptr();
 
-    let first_review = reviewed(&mut harness, DELETE);
+    let first_review = reviewed(&mut harness, sql);
     let mut arguments = FluentArgs::new();
-    arguments.set("count", "1");
+    arguments.set("count", removed.len().to_string());
     for key in ["query-action-matched", "query-action-delete-deleted"] {
         let label = harness.state().state.localizer.format(key, &arguments);
         harness.get_by_role_and_label(Role::Label, &label);
@@ -48,7 +66,7 @@ fn normal_run_joined_delete_no_then_yes_removes_one_original_target_and_reopens_
     assert!(!harness.state().editing.has_save());
     assert!(harness.state().editing.query_action_review.is_none());
     assert_eq!(harness.state().state.active_object().unwrap(), original);
-    assert_eq!(harness.state().state.sql, DELETE);
+    assert_eq!(harness.state().state.sql, sql);
     assert_eq!(
         harness
             .state()
@@ -63,7 +81,7 @@ fn normal_run_joined_delete_no_then_yes_removes_one_original_target_and_reopens_
     assert_image(&std::fs::read(&path).unwrap(), &before);
     assert!(!journal_path(&path).exists());
 
-    reviewed(&mut harness, DELETE);
+    reviewed(&mut harness, sql);
     harness
         .get_by_role_and_label(Role::Button, "Yes")
         .click_accesskit();
@@ -71,7 +89,7 @@ fn normal_run_joined_delete_no_then_yes_removes_one_original_target_and_reopens_
     let report = finish_save(&mut harness);
     assert!(
         matches!(report.outcome, SaveOutcome::Saved { receipt }
-        if receipt.matched_rows == Some(1) && receipt.changed_rows == Some(1)
+        if receipt.matched_rows == Some(removed.len()) && receipt.changed_rows == Some(removed.len())
         && receipt.schema_change.is_none()),
         "{report:?}"
     );
@@ -85,7 +103,7 @@ fn normal_run_joined_delete_no_then_yes_removes_one_original_target_and_reopens_
     finish_reads(&mut harness);
     assert!(!harness.state().editing.has_save());
     assert!(!journal_path(&path).exists());
-    assert_eq!(harness.state().state.sql, DELETE);
+    assert_eq!(harness.state().state.sql, sql);
     let fresh = harness.state().state.active_object().unwrap();
     assert_eq!(fresh.target.kind, ObjectKind::Sql);
     assert!(fresh.target.document_revision > original.target.document_revision);
@@ -97,9 +115,11 @@ fn normal_run_joined_delete_no_then_yes_removes_one_original_target_and_reopens_
 
     run(&mut harness, "SELECT ID,Score FROM Table1 ORDER BY ID");
     let rows = &harness.state().state.query_data.as_ref().unwrap().rows;
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0][0].text, "2");
-    assert_eq!(rows[0][1].text, "NULL");
+    assert_eq!(rows.len(), survivors.len());
+    for (row, (id, score)) in rows.iter().zip(survivors) {
+        assert_eq!(row[0].text, *id);
+        assert_eq!(row[1].text, *score);
+    }
     run(&mut harness, "SELECT Id,Score FROM Changes ORDER BY Id");
     let rows = &harness.state().state.query_data.as_ref().unwrap().rows;
     assert_eq!(rows.len(), 2);
@@ -182,6 +202,22 @@ fn changed_sql_or_reopened_source_revision_cannot_confirm_an_old_joined_delete()
 
 #[test]
 fn late_eager_joined_delete_failure_keeps_prior_relation_and_never_stages_a_save() {
+    refused_without_save(
+        "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=1 WHERE c.ID=1 OR 10 \\ (c.Score-7)>0",
+    );
+}
+
+#[test]
+fn correlated_duplicate_and_absent_frames_cannot_hide_late_predicate_failure() {
+    for sql in [
+        "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=1 WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=c.ID AND t.ID=1) AND 10 \\ (c.Score-7)<>0",
+        "DELETE DISTINCTROW t.* FROM Changes AS c LEFT JOIN Table1 AS t ON t.ID=c.ID AND t.ID=1 WHERE NOT EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.ID) AND 10 \\ (c.Score-7)<>0",
+    ] {
+        refused_without_save(sql);
+    }
+}
+
+fn refused_without_save(sql: &str) {
     let source = joined_update::source();
     let (_directory, path, before, mut harness) = opened(source.bytes);
     let original = harness.state().state.active_object().unwrap();
@@ -193,7 +229,6 @@ fn late_eager_joined_delete_failure_keeps_prior_relation_and_never_stages_a_save
         .unwrap()
         .rows
         .as_ptr();
-    let sql = "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=1 WHERE c.Id=1 OR 10 \\ (c.Score-7)>0";
     assert!(harness.state_mut().state.replace_query_sql(sql.into()));
     harness.run_steps(2);
     harness

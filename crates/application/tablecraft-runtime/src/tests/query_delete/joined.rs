@@ -18,6 +18,14 @@ fn assert_image(actual: &[u8], expected: &[u8]) {
 #[test]
 fn distinctrow_join_reviews_once_per_original_row_and_saves_independent_after() {
     for (sql, removed) in [
+        (
+            "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=1 WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=c.ID AND t.ID=1) AND c.ID IN (SELECT x.Id FROM Changes AS x WHERE x.Score>0)",
+            &[0][..],
+        ),
+        (
+            "DELETE DISTINCTROW t.* FROM Changes AS c LEFT JOIN Table1 AS t ON t.ID=c.ID AND t.ID=1 WHERE NOT EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.ID) AND c.ID IN (SELECT x.Id FROM Changes AS x WHERE x.Score=7)",
+            &[][..],
+        ),
         // Both Changes records match one original target. They are not two
         // deletions, and distinct target rows would never merge by equal cells.
         (
@@ -110,6 +118,16 @@ fn distinctrow_join_reviews_once_per_original_row_and_saves_independent_after() 
             panic!("expected fresh target survivors");
         };
         assert_eq!(rows.len(), 2 - removed.len());
+        let survivors: &[(&str, &str)] = match removed {
+            [] => &[("1", "17"), ("2", "NULL")],
+            [0] => &[("2", "NULL")],
+            [1] => &[("1", "17")],
+            _ => panic!("fixture expects explicit original target ordinals"),
+        };
+        for (row, (id, score)) in rows.iter().zip(survivors) {
+            assert_eq!(row[0].text, *id);
+            assert_eq!(row[1].text, *score);
+        }
         let Response::Data { rows, .. } = request(
             &worker,
             Command::Page {
@@ -131,25 +149,29 @@ fn distinctrow_join_reviews_once_per_original_row_and_saves_independent_after() 
 fn repeated_matches_do_not_hide_late_errors_or_enable_unqualified_join_deletes() {
     let raw = joined_update::source();
     let (_directory, path, worker, revision) = opened(&raw.bytes);
-    let (target, _) = inspect(
-        &worker,
-        revision,
+    for sql in [
         "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=1 WHERE c.ID=1 OR 10 \\ (c.Score-7)>0",
-    );
-    assert!(matches!(
-        request(
-            &worker,
-            Command::ReviewQueryDelete {
-                target,
-                parameters: Vec::new()
-            },
-        ),
-        Err(Error::QueryDelete(RecoverableDeleteError::Plan(
-            DeleteError::Query(QueryError::Evaluation(
-                tablecraft_expressions::EvalError::DivisionByZero
-            ))
-        )))
-    ));
+        "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=1 WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=c.ID AND t.ID=1) AND 10 \\ (c.Score-7)<>0",
+        "DELETE DISTINCTROW t.* FROM Changes AS c LEFT JOIN Table1 AS t ON t.ID=c.ID AND t.ID=1 WHERE NOT EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.ID) AND 10 \\ (c.Score-7)<>0",
+    ] {
+        let (target, _) = inspect(&worker, revision, sql);
+        assert!(matches!(
+            request(
+                &worker,
+                Command::ReviewQueryDelete {
+                    target,
+                    parameters: Vec::new()
+                },
+            ),
+            Err(Error::QueryDelete(RecoverableDeleteError::Plan(
+                DeleteError::Query(QueryError::Evaluation(
+                    tablecraft_expressions::EvalError::DivisionByZero
+                ))
+            )))
+        ));
+        assert_image(&fs::read(&path).unwrap(), &raw.bytes);
+        assert!(!crate::journal_path(&path).exists());
+    }
     for sql in [
         "DELETE t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=c.ID",
         "DELETE DISTINCTROW t.* FROM Table1 AS t,Changes AS c WHERE t.ID=c.ID",
