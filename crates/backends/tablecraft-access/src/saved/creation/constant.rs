@@ -1,16 +1,13 @@
 //! The original constant creation profile remains closed and nominal.
 use super::{SavedQueryCreationError, SavedQueryCreationOptions};
-use crate::saved::{SavedReadError, context::Context, reconstruct_saved_read, render};
+use crate::saved::{SavedReadError, constant, context::Context, reconstruct_saved_read, render};
 use std::io::Cursor;
 use tablecraft_ace::{
     NativeImage, QueryAttribute, QueryCreationDefinition, QueryCreationIntentError,
     RecoverableNativeQueryCreationPlan, read_saved_query_definition,
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
-use tablecraft_sql::{
-    query::{Query, ReadBody, Statement},
-    select::{Expression, Projection, SelectPredicate},
-};
+use tablecraft_sql::query::Query;
 
 pub(super) fn prepare(
     image: NativeImage,
@@ -23,7 +20,8 @@ pub(super) fn prepare(
     let _span = tracing::debug_span!("access.saved_query.prepare_creation").entered();
     let mut context = Context::new(syntax, cancelled, options.limits);
     context.check()?;
-    let (projection, alias, value) = constant(query)?;
+    let (projection, alias, value) =
+        constant::declaration(query).ok_or(SavedQueryCreationError::Unsupported)?;
     context
         .budget
         .charge(Resource::Steps, alias.len() as u64 + 1)
@@ -70,42 +68,4 @@ pub(super) fn prepare(
         return Err(SavedQueryCreationError::Roundtrip);
     }
     Ok(plan)
-}
-
-fn constant(query: &Query) -> Result<(&Projection, &str, i32), SavedQueryCreationError> {
-    if !query.parameters.is_empty() {
-        return Err(SavedQueryCreationError::Unsupported);
-    }
-    let Statement::Read(read) = &query.statement else {
-        return Err(SavedQueryCreationError::Unsupported);
-    };
-    let ReadBody::Select(select) = &read.body else {
-        return Err(SavedQueryCreationError::Unsupported);
-    };
-    if !read.order_by.is_empty()
-        || read.owner_access
-        || select.predicate != SelectPredicate::All
-        || !select.from.is_empty()
-        || select.selection.is_some()
-        || !select.group_by.is_empty()
-        || select.having.is_some()
-        || !select.order_by.is_empty()
-        || select.owner_access
-        || select.into.is_some()
-        || select.into_external.is_some()
-        || select.external.is_some()
-    {
-        return Err(SavedQueryCreationError::Unsupported);
-    }
-    let [
-        projection @ Projection::Expression {
-            expression: Expression::Integer(value),
-            alias: Some(alias),
-        },
-    ] = select.projection.as_slice()
-    else {
-        return Err(SavedQueryCreationError::Unsupported);
-    };
-    let value = i32::try_from(*value).map_err(|_| SavedQueryCreationError::Unsupported)?;
-    Ok((projection, alias.as_str(), value))
 }
