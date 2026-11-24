@@ -5,6 +5,7 @@ mod failures;
 mod initialization;
 mod local_select;
 mod preservation;
+mod relational;
 mod unsupported;
 mod update;
 

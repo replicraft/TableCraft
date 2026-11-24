@@ -354,7 +354,7 @@ fn first_general_expression_query_initializes_real_storage_and_runs_after_guarde
 }
 
 #[test]
-fn unsupported_join_save_keeps_name_authored_sql_prior_result_and_complete_source() {
+fn unsupported_derived_join_save_keeps_name_authored_sql_prior_result_and_complete_source() {
     let projections = [native::Projection {
         expression: "[Id]",
         alias: None,
@@ -372,7 +372,8 @@ fn unsupported_join_save_keeps_name_authored_sql_prior_result_and_complete_sourc
         .unwrap()
         .rows
         .as_ptr();
-    let authored = "SELECT p.Id FROM Items AS p INNER JOIN Items AS q ON p.Id=q.Id";
+    let authored =
+        "SELECT p.Id FROM (SELECT Id FROM Items) AS p INNER JOIN Items AS q ON p.Id=q.Id";
     sql(&mut harness, authored);
     let old = harness.state().state.active_object().unwrap();
     name(&mut harness, false);
