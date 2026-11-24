@@ -98,3 +98,8 @@ qbe-parameter-decimal = Dezimal
 qbe-parameter-value = Wert
 
 qbe-update-to = Aktualisieren
+
+qbe-delete = Löschen:
+qbe-delete-from = Von
+qbe-delete-where = Bedingung
+qbe-delete-role-invalid = Diese Löschrolle ist mit dem Feld oder anderen Zielen nicht vereinbar.

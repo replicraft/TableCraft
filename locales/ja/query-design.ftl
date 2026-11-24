@@ -98,3 +98,8 @@ qbe-parameter-decimal = 十進型
 qbe-parameter-value = 値
 
 qbe-update-to = レコードの更新
+
+qbe-delete = 削除:
+qbe-delete-from = 削除対象
+qbe-delete-where = 条件
+qbe-delete-role-invalid = この削除の役割は、フィールドまたは他の対象と競合しています。

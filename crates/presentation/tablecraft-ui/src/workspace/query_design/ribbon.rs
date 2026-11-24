@@ -154,6 +154,7 @@ impl State {
                                 let operation = match *key {
                                     "ribbon-query-select" => Some(DesignOperation::Select),
                                     "ribbon-query-update" => Some(DesignOperation::Update),
+                                    "ribbon-query-delete" => Some(DesignOperation::Delete),
                                     _ => None,
                                 };
                                 if let Some(operation) = operation {
@@ -263,7 +264,14 @@ impl State {
                             ui,
                             Icon::Properties,
                             &tr(ui, "qbe-property-sheet"),
-                            design_ready,
+                            ready
+                                && self.query_design_visible()
+                                && self.query_design_draft().is_some_and(|draft| {
+                                    matches!(
+                                        draft.operation,
+                                        DesignOperation::Select | DesignOperation::Delete
+                                    )
+                                }),
                             CommandSize::Small,
                         )
                         .clicked()

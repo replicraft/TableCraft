@@ -3,13 +3,13 @@ mod field;
 
 use std::borrow::Cow;
 
-use super::{MAX_DESIGN_COLUMNS, MAX_DESIGN_TEXT_BYTES, Session, totals};
+use super::{MAX_DESIGN_COLUMNS, MAX_DESIGN_TEXT_BYTES, Session, delete_roles, totals};
 use crate::localization::tr;
 use crate::workspace::focus::{self, Pane};
 use egui::{Align, Layout, ScrollArea, TextBuffer, TextEdit, Ui};
 use egui_extras::{Column, TableBuilder};
 use tablecraft_builders::query::{
-    DesignColumn, DesignExpression, DesignOperation, DesignSort, DesignTotal,
+    DesignColumn, DesignExpression, DesignOperation, DesignSort, DesignTotal, set_delete_role,
 };
 
 const GRID_COLUMN_WIDTH: f32 = 175.0;
@@ -23,14 +23,23 @@ enum GridRow {
     Table,
     Total,
     UpdateTo,
+    DeleteRole,
     Sort,
     Show,
     Criterion(usize),
 }
 
 impl GridRow {
-    fn at(index: usize, totals: bool, update: bool) -> Self {
-        if update {
+    fn at(index: usize, totals: bool, operation: DesignOperation) -> Self {
+        if operation == DesignOperation::Delete {
+            return match index {
+                0 => Self::Field,
+                1 => Self::Table,
+                2 => Self::DeleteRole,
+                index => Self::Criterion(index - 3),
+            };
+        }
+        if operation == DesignOperation::Update {
             return match index {
                 0 => Self::Field,
                 1 => Self::Table,
@@ -56,6 +65,7 @@ impl GridRow {
             Self::Table => "qbe-table",
             Self::Total => "qbe-total",
             Self::UpdateTo => "qbe-update-to",
+            Self::DeleteRole => "qbe-delete",
             Self::Sort => "qbe-sort",
             Self::Show => "qbe-show",
             Self::Criterion(0) => "qbe-criteria",
@@ -67,8 +77,10 @@ impl GridRow {
 pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
     let mut changed = false;
     let mut remove = None;
-    let update = session.draft.operation == DesignOperation::Update;
-    let totals_enabled = !update && session.draft.totals;
+    let mut role_change = None;
+    let mut field_error = None;
+    let operation = session.draft.operation;
+    let totals_enabled = operation == DesignOperation::Select && session.draft.totals;
     let mut budget = InputBudget {
         remaining: MAX_DESIGN_TEXT_BYTES.saturating_sub(
             session
@@ -107,32 +119,29 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
             table.body(|body| {
                 body.rows(
                     GRID_ROW_HEIGHT,
-                    if update {
-                        3 + criteria_rows
-                    } else {
-                        4 + usize::from(totals_enabled) + criteria_rows
+                    match operation {
+                        DesignOperation::Select => 4 + usize::from(totals_enabled) + criteria_rows,
+                        DesignOperation::Update | DesignOperation::Delete => 3 + criteria_rows,
                     },
                     |mut grid_row| {
-                        let row = GridRow::at(grid_row.index(), totals_enabled, update);
+                        let row = GridRow::at(grid_row.index(), totals_enabled, operation);
                         grid_row.col(|ui| {
                             grid_cell(ui, true, |ui| {
                                 ui.label(tr(ui, row.label()));
                             });
                         });
-                        let sources = &session.draft.sources;
-                        for (index, column) in session.draft.columns.iter_mut().enumerate() {
-                            let where_only = totals_enabled && column.total == DesignTotal::Where;
+                        for index in 0..session.draft.columns.len() {
                             grid_row.col(|ui| {
                                 grid_cell(ui, false, |ui| {
-                                    ui.push_id(("qbe_cell", index, row), |ui| match row {
-                                        GridRow::Field => {
+                                    ui.push_id(("qbe_cell", index, row), |ui| {
+                                        if matches!(row, GridRow::Field) {
                                             let (_, edited, removed) = field::show(
                                                 ui,
                                                 field::Cell {
-                                                    sources,
+                                                    draft: &mut session.draft,
                                                     metadata: &session.metadata,
-                                                    column,
                                                     index,
+                                                    error: &mut field_error,
                                                 },
                                                 &mut session.field_inputs,
                                                 &mut budget,
@@ -141,94 +150,49 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
                                             if removed {
                                                 remove = Some(index);
                                             }
+                                            return;
                                         }
-                                        GridRow::Table => {
-                                            let table = match &column.expression {
-                                                DesignExpression::Field(field) => sources
-                                                    .iter()
-                                                    .find(|source| source.id == field.source_id),
-                                                DesignExpression::AllFields(Some(id)) => {
-                                                    sources.iter().find(|source| source.id == *id)
-                                                }
-                                                _ => None,
-                                            };
-                                            ui.label(table.map_or("", |source| {
-                                                source.alias.as_deref().unwrap_or(&source.table)
-                                            }));
-                                        }
-                                        GridRow::UpdateTo => {
-                                            let previous_bytes = column.update_to.len();
-                                            let mut text = Cow::Borrowed(column.update_to.as_str());
-                                            let response = bounded_input(
-                                                ui,
-                                                &mut text,
-                                                "qbe-update-to",
-                                                previous_bytes,
-                                                &mut budget,
-                                                None,
-                                            );
-                                            let label = format!(
-                                                "{} {}",
-                                                tr(ui, "qbe-update-to"),
-                                                index + 1
-                                            );
-                                            ui.ctx().accesskit_node_builder(response.id, |node| {
-                                                node.set_label(label);
-                                            });
-                                            focus::register(
-                                                ui,
-                                                Pane::QueryGrid,
-                                                &response,
-                                                response.has_focus(),
-                                            );
-                                            if response.changed() {
-                                                column.update_to = text.into_owned();
-                                                changed = true;
-                                            }
-                                        }
-                                        GridRow::Total => {
-                                            changed |= totals::column(ui, column, index);
-                                        }
-                                        GridRow::Sort => {
-                                            ui.add_enabled_ui(!where_only, |ui| {
-                                                let response =
-                                                    egui::ComboBox::from_id_salt("qbe_sort")
-                                                        .selected_text(tr(
-                                                            ui,
-                                                            match column.sort {
-                                                                None => "qbe-unsorted",
-                                                                Some(DesignSort::Ascending) => {
-                                                                    "qbe-ascending"
-                                                                }
-                                                                Some(DesignSort::Descending) => {
-                                                                    "qbe-descending"
-                                                                }
-                                                            },
-                                                        ))
-                                                        .show_ui(ui, |ui| {
-                                                            for (sort, key) in [
-                                                                (None, "qbe-unsorted"),
-                                                                (
-                                                                    Some(DesignSort::Ascending),
-                                                                    "qbe-ascending",
-                                                                ),
-                                                                (
-                                                                    Some(DesignSort::Descending),
-                                                                    "qbe-descending",
-                                                                ),
-                                                            ] {
-                                                                changed |= ui
-                                                                    .selectable_value(
-                                                                        &mut column.sort,
-                                                                        sort,
-                                                                        tr(ui, key),
-                                                                    )
-                                                                    .changed();
-                                                            }
+                                        let sources = &session.draft.sources;
+                                        let column = &mut session.draft.columns[index];
+                                        let where_only =
+                                            totals_enabled && column.total == DesignTotal::Where;
+                                        match row {
+                                            GridRow::Field => {}
+                                            GridRow::Table => {
+                                                let table = match &column.expression {
+                                                    DesignExpression::Field(field) => {
+                                                        sources.iter().find(|source| {
+                                                            source.id == field.source_id
                                                         })
-                                                        .response;
-                                                let label =
-                                                    format!("{} {}", tr(ui, "qbe-sort"), index + 1);
+                                                    }
+                                                    DesignExpression::AllFields(Some(id)) => {
+                                                        sources
+                                                            .iter()
+                                                            .find(|source| source.id == *id)
+                                                    }
+                                                    _ => None,
+                                                };
+                                                ui.label(table.map_or("", |source| {
+                                                    source.alias.as_deref().unwrap_or(&source.table)
+                                                }));
+                                            }
+                                            GridRow::UpdateTo => {
+                                                let previous_bytes = column.update_to.len();
+                                                let mut text =
+                                                    Cow::Borrowed(column.update_to.as_str());
+                                                let response = bounded_input(
+                                                    ui,
+                                                    &mut text,
+                                                    "qbe-update-to",
+                                                    previous_bytes,
+                                                    &mut budget,
+                                                    None,
+                                                );
+                                                let label = format!(
+                                                    "{} {}",
+                                                    tr(ui, "qbe-update-to"),
+                                                    index + 1
+                                                );
                                                 ui.ctx().accesskit_node_builder(
                                                     response.id,
                                                     |node| {
@@ -241,68 +205,145 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
                                                     &response,
                                                     response.has_focus(),
                                                 );
-                                            });
-                                        }
-                                        GridRow::Show => {
-                                            let response = ui
-                                                .with_layout(
-                                                    Layout::centered_and_justified(
-                                                        egui::Direction::LeftToRight,
-                                                    ),
-                                                    |ui| {
-                                                        ui.add_enabled(
-                                                            !where_only,
-                                                            egui::Checkbox::without_text(
-                                                                &mut column.show,
-                                                            ),
-                                                        )
-                                                    },
-                                                )
-                                                .inner;
-                                            let label =
-                                                format!("{} {}", tr(ui, "qbe-show"), index + 1);
-                                            ui.ctx().accesskit_node_builder(response.id, |node| {
-                                                node.set_label(label)
-                                            });
-                                            changed |= response.changed();
-                                            focus::register(
-                                                ui,
-                                                Pane::QueryGrid,
-                                                &response,
-                                                response.has_focus(),
-                                            );
-                                        }
-                                        GridRow::Criterion(criterion) => {
-                                            let mut text = column
-                                                .criteria
-                                                .get(criterion)
-                                                .cloned()
-                                                .unwrap_or_default();
-                                            let response = bounded_input(
-                                                ui,
-                                                &mut text,
-                                                "qbe-criterion-input",
-                                                column
+                                                if response.changed() {
+                                                    column.update_to = text.into_owned();
+                                                    changed = true;
+                                                }
+                                            }
+                                            GridRow::DeleteRole => {
+                                                if let Some(role) = delete_roles::column(
+                                                    ui,
+                                                    column,
+                                                    index,
+                                                    !session.field_inputs.unresolved(),
+                                                ) {
+                                                    role_change = Some((index, role));
+                                                }
+                                            }
+                                            GridRow::Total => {
+                                                changed |= totals::column(ui, column, index);
+                                            }
+                                            GridRow::Sort => {
+                                                ui.add_enabled_ui(!where_only, |ui| {
+                                                    let response =
+                                                        egui::ComboBox::from_id_salt("qbe_sort")
+                                                            .selected_text(tr(
+                                                                ui,
+                                                                match column.sort {
+                                                                    None => "qbe-unsorted",
+                                                                    Some(DesignSort::Ascending) => {
+                                                                        "qbe-ascending"
+                                                                    }
+                                                                    Some(
+                                                                        DesignSort::Descending,
+                                                                    ) => "qbe-descending",
+                                                                },
+                                                            ))
+                                                            .show_ui(ui, |ui| {
+                                                                for (sort, key) in [
+                                                                    (None, "qbe-unsorted"),
+                                                                    (
+                                                                        Some(DesignSort::Ascending),
+                                                                        "qbe-ascending",
+                                                                    ),
+                                                                    (
+                                                                        Some(
+                                                                            DesignSort::Descending,
+                                                                        ),
+                                                                        "qbe-descending",
+                                                                    ),
+                                                                ] {
+                                                                    changed |= ui
+                                                                        .selectable_value(
+                                                                            &mut column.sort,
+                                                                            sort,
+                                                                            tr(ui, key),
+                                                                        )
+                                                                        .changed();
+                                                                }
+                                                            })
+                                                            .response;
+                                                    let label = format!(
+                                                        "{} {}",
+                                                        tr(ui, "qbe-sort"),
+                                                        index + 1
+                                                    );
+                                                    ui.ctx().accesskit_node_builder(
+                                                        response.id,
+                                                        |node| {
+                                                            node.set_label(label);
+                                                        },
+                                                    );
+                                                    focus::register(
+                                                        ui,
+                                                        Pane::QueryGrid,
+                                                        &response,
+                                                        response.has_focus(),
+                                                    );
+                                                });
+                                            }
+                                            GridRow::Show => {
+                                                let response = ui
+                                                    .with_layout(
+                                                        Layout::centered_and_justified(
+                                                            egui::Direction::LeftToRight,
+                                                        ),
+                                                        |ui| {
+                                                            ui.add_enabled(
+                                                                !where_only,
+                                                                egui::Checkbox::without_text(
+                                                                    &mut column.show,
+                                                                ),
+                                                            )
+                                                        },
+                                                    )
+                                                    .inner;
+                                                let label =
+                                                    format!("{} {}", tr(ui, "qbe-show"), index + 1);
+                                                ui.ctx()
+                                                    .accesskit_node_builder(response.id, |node| {
+                                                        node.set_label(label)
+                                                    });
+                                                changed |= response.changed();
+                                                focus::register(
+                                                    ui,
+                                                    Pane::QueryGrid,
+                                                    &response,
+                                                    response.has_focus(),
+                                                );
+                                            }
+                                            GridRow::Criterion(criterion) => {
+                                                let mut text = column
                                                     .criteria
                                                     .get(criterion)
-                                                    .map_or(0, String::len),
-                                                &mut budget,
-                                                None,
-                                            );
-                                            focus::register(
-                                                ui,
-                                                Pane::QueryGrid,
-                                                &response,
-                                                response.has_focus(),
-                                            );
-                                            if response.changed() {
-                                                if column.criteria.len() <= criterion {
+                                                    .cloned()
+                                                    .unwrap_or_default();
+                                                let response = bounded_input(
+                                                    ui,
+                                                    &mut text,
+                                                    "qbe-criterion-input",
                                                     column
                                                         .criteria
-                                                        .resize(criterion + 1, String::new());
+                                                        .get(criterion)
+                                                        .map_or(0, String::len),
+                                                    &mut budget,
+                                                    None,
+                                                );
+                                                focus::register(
+                                                    ui,
+                                                    Pane::QueryGrid,
+                                                    &response,
+                                                    response.has_focus(),
+                                                );
+                                                if response.changed() {
+                                                    if column.criteria.len() <= criterion {
+                                                        column
+                                                            .criteria
+                                                            .resize(criterion + 1, String::new());
+                                                    }
+                                                    column.criteria[criterion] = text;
+                                                    changed = true;
                                                 }
-                                                column.criteria[criterion] = text;
-                                                changed = true;
                                             }
                                         }
                                     });
@@ -329,6 +370,7 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
             );
             if add_expression.clicked() {
                 session.draft.columns.push(DesignColumn {
+                    delete_role: Default::default(),
                     update_to: String::new(),
                     expression: DesignExpression::Expression(String::new()),
                     total: DesignTotal::GroupBy,
@@ -352,10 +394,19 @@ pub(super) fn design_grid(ui: &mut Ui, session: &mut Session) -> bool {
             }
         });
     });
+    if let Some((index, role)) = role_change {
+        match set_delete_role(&mut session.draft, index, role) {
+            Ok(()) => changed = true,
+            Err(_) => session.error = Some(tr(ui, "qbe-delete-role-invalid")),
+        }
+    }
     if let Some(index) = remove {
         session.field_inputs.remove_column(index);
         session.draft.columns.remove(index);
         changed = true;
+    }
+    if let Some(key) = field_error {
+        session.error = Some(tr(ui, key));
     }
     if budget.rejected {
         session.error = Some(tr(ui, "qbe-limit"));

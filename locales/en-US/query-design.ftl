@@ -98,3 +98,8 @@ qbe-parameter-decimal = Decimal
 qbe-parameter-value = Value
 
 qbe-update-to = Update To
+
+qbe-delete = Delete:
+qbe-delete-from = From
+qbe-delete-where = Where
+qbe-delete-role-invalid = This delete role conflicts with the field or other targets.

@@ -333,10 +333,12 @@ impl State {
     }
 
     pub(super) fn query_design_properties(&mut self, ui: &mut Ui) {
-        let enabled = self
-            .query_design_draft()
-            .is_some_and(|draft| draft.operation == DesignOperation::Select)
-            && self.query_design_ready();
+        let enabled = self.query_design_draft().is_some_and(|draft| {
+            matches!(
+                draft.operation,
+                DesignOperation::Select | DesignOperation::Delete
+            )
+        }) && self.query_design_ready();
         let Some(session) = self.query_design.session.as_mut() else {
             return;
         };
@@ -360,12 +362,23 @@ impl State {
                         } else {
                             "qbe-unique-values"
                         };
-                        let mut value = if records {
+                        let delete = session.draft.operation == DesignOperation::Delete;
+                        let mut value = if delete && records {
+                            session.draft.delete_distinct_row
+                        } else if records {
                             unique_records(session.draft.predicate)
                         } else {
                             unique_values(session.draft.predicate)
                         };
-                        let property = ui.checkbox(&mut value, tr(ui, key));
+                        let mut property = ui
+                            .add_enabled_ui(!delete || records, |ui| {
+                                ui.checkbox(&mut value, tr(ui, key))
+                            })
+                            .inner;
+                        if delete && !records {
+                            property =
+                                property.on_disabled_hover_text(tr(ui, "ribbon-unavailable"));
+                        }
                         crate::workspace::focus::register(
                             ui,
                             crate::workspace::focus::Pane::Properties,
@@ -374,11 +387,15 @@ impl State {
                         );
                         if property.changed() {
                             if let Some(revision) = session.revision.checked_add(1) {
-                                session.draft.predicate = if records {
-                                    set_unique_records(session.draft.predicate, value)
+                                if delete {
+                                    session.draft.delete_distinct_row = value;
                                 } else {
-                                    set_unique_values(session.draft.predicate, value)
-                                };
+                                    session.draft.predicate = if records {
+                                        set_unique_records(session.draft.predicate, value)
+                                    } else {
+                                        set_unique_values(session.draft.predicate, value)
+                                    };
+                                }
                                 session.revision = revision;
                             } else {
                                 session.error = Some(tr(ui, "qbe-limit"));

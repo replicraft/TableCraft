@@ -98,3 +98,8 @@ qbe-parameter-decimal = Decimal
 qbe-parameter-value = Valor
 
 qbe-update-to = Actualizar a
+
+qbe-delete = Eliminar:
+qbe-delete-from = Desde
+qbe-delete-where = Donde
+qbe-delete-role-invalid = Esta función de eliminación no es compatible con el campo u otros destinos.

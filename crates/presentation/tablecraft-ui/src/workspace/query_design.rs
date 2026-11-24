@@ -2,6 +2,7 @@
 mod baseline;
 mod context_menu;
 mod declarations;
+mod delete_roles;
 mod dialog;
 mod field_inputs;
 mod grid;
@@ -64,7 +65,7 @@ struct Session {
     declarations: Option<declarations::Editor>,
     result_revision: Option<u64>,
     totals_off_qualification: Option<(u64, bool)>,
-    update_qualification: Option<(u64, bool)>,
+    operation_qualification: operation::Qualification,
     metadata: Vec<DesignTableMetadata>,
     pending: Option<Pending>,
     error: Option<String>,

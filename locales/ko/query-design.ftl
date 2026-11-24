@@ -98,3 +98,8 @@ qbe-parameter-decimal = 10진수
 qbe-parameter-value = 값
 
 qbe-update-to = 업데이트
+
+qbe-delete = 삭제:
+qbe-delete-from = 삭제 대상
+qbe-delete-where = 조건
+qbe-delete-role-invalid = 이 삭제 역할은 필드 또는 다른 대상과 충돌합니다.

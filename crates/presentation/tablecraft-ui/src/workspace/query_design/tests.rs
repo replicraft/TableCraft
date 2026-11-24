@@ -1,3 +1,4 @@
+mod delete;
 mod saved_error;
 use super::*;
 use crate::preview::{Preview, Scene};

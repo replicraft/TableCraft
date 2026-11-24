@@ -31,6 +31,8 @@ fn draft() -> QueryDesignDraft {
     prefilter.criteria.push("> 1".into());
 
     QueryDesignDraft {
+        delete_target_mode: Default::default(),
+        delete_distinct_row: false,
         operation: Default::default(),
         predicate: SelectPredicate::All,
         totals: true,

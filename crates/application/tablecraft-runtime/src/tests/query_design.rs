@@ -1,4 +1,5 @@
 //! Query design is source-bound metadata and syntax, never an implicit table scan.
+mod delete;
 use super::{request, stored::opened};
 use crate::{Command, Error, QueryDesignTarget, Response};
 use std::sync::Arc;

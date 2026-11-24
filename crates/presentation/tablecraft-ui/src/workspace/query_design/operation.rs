@@ -1,7 +1,32 @@
 //! Switching query kind preserves dormant SELECT choices and authored assignment text.
 use crate::workspace::State;
-use tablecraft_builders::query::{DesignOperation, validate_totals_off};
-use tablecraft_sql::select::SelectPredicate;
+use tablecraft_builders::query::{DesignOperation, set_operation, validate_operation};
+
+#[derive(Default)]
+pub(super) struct Qualification {
+    update: Option<(u64, bool)>,
+    delete: Option<(u64, bool)>,
+}
+
+impl Qualification {
+    fn get(&self, revision: u64, operation: DesignOperation) -> Option<bool> {
+        let cached = match operation {
+            DesignOperation::Select => return Some(true),
+            DesignOperation::Update => self.update,
+            DesignOperation::Delete => self.delete,
+        };
+        cached.and_then(|(captured, available)| (captured == revision).then_some(available))
+    }
+
+    fn set(&mut self, revision: u64, operation: DesignOperation, available: bool) {
+        let slot = match operation {
+            DesignOperation::Select => return,
+            DesignOperation::Update => &mut self.update,
+            DesignOperation::Delete => &mut self.delete,
+        };
+        *slot = Some((revision, available));
+    }
+}
 
 impl State {
     pub(super) fn can_set_query_design_operation(&mut self, operation: DesignOperation) -> bool {
@@ -17,18 +42,18 @@ impl State {
         let Some(session) = self.query_design.session.as_mut() else {
             return false;
         };
-        if session.draft.totals || session.draft.predicate != SelectPredicate::All {
-            return false;
-        }
-        if let Some((revision, available)) = session.update_qualification
-            && revision == session.revision
+        if let Some(available) = session
+            .operation_qualification
+            .get(session.revision, operation)
         {
             return available;
         }
         // Parse bounded editable expressions once per revision for truthful
         // disabled controls. The consuming switch validates afresh below.
-        let available = validate_totals_off(&session.draft).is_ok();
-        session.update_qualification = Some((session.revision, available));
+        let available = validate_operation(&session.draft, operation).is_ok();
+        session
+            .operation_qualification
+            .set(session.revision, operation, available);
         available
     }
 
@@ -39,9 +64,6 @@ impl State {
         let Some(session) = self.query_design.session.as_mut() else {
             return false;
         };
-        if operation == DesignOperation::Update && validate_totals_off(&session.draft).is_err() {
-            return false;
-        }
         if session.draft.operation == operation {
             return true;
         }
@@ -49,7 +71,15 @@ impl State {
             session.error = Some(self.localizer.text("qbe-limit"));
             return false;
         };
-        session.draft.operation = operation;
+        let previous = session.draft.operation;
+        if set_operation(&mut session.draft, operation).is_err() {
+            return false;
+        }
+        if previous == DesignOperation::Select && operation == DesignOperation::Delete {
+            session
+                .field_inputs
+                .convert_delete_baselines(&session.draft);
+        }
         session.revision = revision;
         session.error = None;
         true

@@ -64,6 +64,8 @@ impl Preview {
         filtered.show = false;
         filtered.criteria.push(">0".into());
         let draft = QueryDesignDraft {
+            delete_target_mode: Default::default(),
+            delete_distinct_row: false,
             operation: Default::default(),
             predicate: SelectPredicate::All,
             totals: true,
@@ -124,6 +126,8 @@ impl Preview {
             columns.push(column);
         }
         let draft = QueryDesignDraft {
+            delete_target_mode: Default::default(),
+            delete_distinct_row: false,
             operation: Default::default(),
             predicate: SelectPredicate::All,
             totals: false,
@@ -238,6 +242,8 @@ impl Preview {
         let mut name = DesignColumn::field(1, "CustomerName".into());
         name.criteria = vec!["Like \"A*\"".into()];
         let draft = QueryDesignDraft {
+            delete_target_mode: Default::default(),
+            delete_distinct_row: false,
             operation: Default::default(),
             predicate: SelectPredicate::All,
             totals: false,

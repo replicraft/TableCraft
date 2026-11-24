@@ -7,8 +7,9 @@ use crate::localization::tr;
 use crate::workspace::click;
 use egui::{Frame, Rect, Response, ScrollArea, Stroke, Ui};
 use tablecraft_builders::query::{
-    DesignColumn, DesignExpression, DesignField, DesignJoin, DesignJoinKind, DesignSource,
-    DesignTotal, MAX_DESIGN_COLUMNS, MAX_DESIGN_JOINS,
+    DesignColumn, DesignDeleteRole, DesignExpression, DesignField, DesignJoin, DesignJoinKind,
+    DesignOperation, DesignSource, DesignTotal, MAX_DESIGN_COLUMNS, MAX_DESIGN_JOINS,
+    set_delete_role,
 };
 
 const SOURCE_WIDTH: f32 = 170.0;
@@ -94,6 +95,11 @@ pub(super) fn source_area(ui: &mut Ui, session: &mut Session, height: f32) -> bo
                 && (output != keyboard::Output::Hide || column.show)
         });
         if let Some(position) = position {
+            if session.draft.operation == DesignOperation::Delete {
+                // DELETE has no Show projection. Reusing a criterion operand
+                // must not change the dormant SELECT visibility choice.
+                continue;
+            }
             let column = &mut session.draft.columns[position];
             let show = match output {
                 keyboard::Output::Show => true,
@@ -112,6 +118,7 @@ pub(super) fn source_area(ui: &mut Ui, session: &mut Session, height: f32) -> bo
                 ui,
                 session,
                 DesignColumn {
+                    delete_role: Default::default(),
                     update_to: String::new(),
                     expression,
                     total: Default::default(),
@@ -151,7 +158,16 @@ fn append_column(ui: &Ui, session: &mut Session, column: DesignColumn) -> bool {
     // failed validation leaves the original intact and later edits cannot change an
     // in-flight request.
     let mut candidate = session.draft.clone();
+    let from = candidate.operation == DesignOperation::Delete
+        && matches!(column.expression, DesignExpression::AllFields(_));
     candidate.columns.push(column);
+    if from {
+        let index = candidate.columns.len() - 1;
+        if set_delete_role(&mut candidate, index, DesignDeleteRole::From).is_err() {
+            session.error = Some(tr(ui, "qbe-delete-role-invalid"));
+            return false;
+        }
+    }
     if candidate.columns.len() <= MAX_DESIGN_COLUMNS && session.editable_bytes(&candidate).is_ok() {
         session.draft = candidate;
         true
@@ -217,6 +233,7 @@ fn source_fields(ui: &mut Ui, session: &Session, source: &DesignSource, events: 
         && click::activate(ui, &all_fields, &mut events.pair)
     {
         events.column = Some(DesignColumn {
+            delete_role: Default::default(),
             update_to: String::new(),
             expression: DesignExpression::AllFields(Some(source.id)),
             total: Default::default(),

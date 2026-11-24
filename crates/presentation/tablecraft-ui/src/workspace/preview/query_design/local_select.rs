@@ -21,6 +21,7 @@ impl Preview {
 
         let columns = if wildcard {
             vec![DesignColumn {
+                delete_role: Default::default(),
                 update_to: String::new(),
                 expression: DesignExpression::AllFields(Some(1)),
                 total: Default::default(),
@@ -35,6 +36,8 @@ impl Preview {
             vec![DesignColumn::field(1, "CustomerID".into()), customer]
         };
         let draft = QueryDesignDraft {
+            delete_target_mode: Default::default(),
+            delete_distinct_row: false,
             operation: Default::default(),
             predicate: SelectPredicate::All,
             totals: false,

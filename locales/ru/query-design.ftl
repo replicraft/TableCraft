@@ -98,3 +98,8 @@ qbe-parameter-decimal = Десятичный
 qbe-parameter-value = Значение
 
 qbe-update-to = Обновление
+
+qbe-delete = Удаление:
+qbe-delete-from = Из
+qbe-delete-where = Условие
+qbe-delete-role-invalid = Эта роль удаления несовместима с полем или другими целями.

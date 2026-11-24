@@ -98,3 +98,8 @@ qbe-parameter-decimal = 小数
 qbe-parameter-value = 值
 
 qbe-update-to = 更新到
+
+qbe-delete = 删除:
+qbe-delete-from = 删除源
+qbe-delete-where = 条件
+qbe-delete-role-invalid = 此删除角色与字段或其他目标冲突。
