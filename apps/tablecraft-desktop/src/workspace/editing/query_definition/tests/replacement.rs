@@ -1,4 +1,5 @@
 //! Real same-ID Save changes definition family; Save itself never changes rows.
+mod body;
 use crate::workspace::{
     Desktop,
     test_support::{finish_reads, finish_schema_save, query_clock},
@@ -8,7 +9,7 @@ use egui_kittest::{Harness, kittest::Queryable};
 use std::{fs, path::Path};
 use tablecraft_core::values::{ExtendedDateTime, LegacyDateTime};
 use tablecraft_expressions::functions::dates::clock::ClockReading;
-use tablecraft_runtime::journal_path;
+use tablecraft_runtime::{SavedQueryBodyKind, journal_path};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
     local_select::Case, replacement::definition as replacement, select, update,
 };
@@ -102,9 +103,25 @@ fn journey(old_update: bool, new_update: bool) {
         body(new_update),
         LegacyDateTime::from_ole_days(45000.5).unwrap(),
     );
+    save_journey(
+        &source.before,
+        &source.expected,
+        if new_update { UPDATE } else { READ },
+        new_update,
+        None,
+    );
+}
+
+fn save_journey(
+    before: &[u8],
+    expected: &[u8],
+    authored: &str,
+    action_body: bool,
+    witnessed_body: Option<(i32, SavedQueryBodyKind)>,
+) {
     let reading =
         ClockReading::new(ExtendedDateTime::new(2023, 3, 15, 12, 0, 0, 0).unwrap()).unwrap();
-    let (_directory, path, clock, mut harness) = query_clock::opened(&source.before, reading);
+    let (_directory, path, clock, mut harness) = query_clock::opened(before, reading);
     let revision = harness
         .state()
         .state
@@ -112,8 +129,8 @@ fn journey(old_update: bool, new_update: bool) {
         .as_ref()
         .unwrap()
         .document_revision;
-    // Keep a genuine independent dirty SQL owner without broadening the legacy
-    // Read source admission to a mixed UPDATE preservation cohort.
+    // Keep a genuine independent dirty SQL owner while the selected QueryDef
+    // publishes its accepted native metadata and document revision.
     harness.state_mut().open_object(ObjectTarget {
         document_revision: revision,
         kind: ObjectKind::Sql,
@@ -149,13 +166,33 @@ fn journey(old_update: bool, new_update: bool) {
     finish_reads(&mut harness);
     assert!(harness.state().state.can_edit_saved_query_sql());
     let original_tab = harness.state().state.active_object().unwrap();
-    let authored = if new_update { UPDATE } else { READ };
     edit(&mut harness, authored);
     let epoch = harness.state().state.saved_query_sql().unwrap().2;
-    harness.key_press_modifiers(Modifiers::COMMAND, Key::S);
-    harness.run_steps(1);
+    if let Some((native_id, body_kind)) = witnessed_body {
+        let request = harness
+            .state()
+            .state
+            .saved_query_sql_review_request()
+            .unwrap();
+        harness.state_mut().save_query_definition(request);
+        let (generation, review, capability) = super::take_review_response(&harness);
+        assert_eq!(review.native_id, native_id);
+        assert_eq!(review.proposed_sql, authored);
+        let witness = capability.reopen_witness();
+        assert_eq!(witness.native_id(), native_id);
+        assert_eq!(witness.body_kind(), body_kind);
+        image(&path, before);
+        assert_eq!(clock.calls(), 1);
+        assert!(!harness.state().state.query_action_dialog_open());
+        harness
+            .state_mut()
+            .start_reviewed_query_definition(generation, review, capability);
+    } else {
+        harness.key_press_modifiers(Modifiers::COMMAND, Key::S);
+        harness.run_steps(1);
+    }
     finish_schema_save(&mut harness);
-    image(&path, &source.expected);
+    image(&path, expected);
     assert_eq!(clock.calls(), 1);
     assert!(!journal_path(&path).exists());
     assert!(!harness.state().editing.has_save());
@@ -182,7 +219,7 @@ fn journey(old_update: bool, new_update: bool) {
             .state()
             .state
             .saved_query_uses_inert_sql_view(target),
-        new_update
+        action_body
     );
     assert_eq!(
         harness
@@ -190,10 +227,12 @@ fn journey(old_update: bool, new_update: bool) {
             .state
             .saved_query_sql_action_origin()
             .is_some(),
-        new_update
+        action_body
     );
     assert!(!harness.state().state.saved_query_sql_pending());
-    if new_update {
+    assert!(!harness.state().state.parameter_prompt_open());
+    assert!(!harness.state().state.query_action_dialog_open());
+    if action_body && witnessed_body.is_none() {
         // Explicit Run acquires a separate actual row-action review. Declining
         // it must not replay the definition Save or authorize a queued Yes.
         harness
@@ -216,7 +255,7 @@ fn journey(old_update: bool, new_update: bool) {
         harness.state_mut().apply_query_action(declined);
         assert!(!harness.state().state.query_action_dialog_open());
         assert!(!harness.state().editing.has_save());
-        image(&path, &source.expected);
+        image(&path, expected);
         assert_eq!(clock.calls(), 1);
         assert_eq!(
             harness.state().state.saved_query_sql().unwrap().2,
@@ -237,7 +276,7 @@ fn journey(old_update: bool, new_update: bool) {
         harness.state().state.sql,
         " select 99 as [Parked]; -- keep this dirty\n"
     );
-    image(&path, &source.expected);
+    image(&path, expected);
     assert_eq!(clock.calls(), 1);
 }
 
