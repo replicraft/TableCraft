@@ -1,4 +1,5 @@
 //! Real SQL Run → native schema review → explicit decision → guarded publication.
+mod binary_addition;
 mod grouping;
 mod index_creation;
 mod index_drop;
