@@ -59,6 +59,14 @@ INSERT warning is labelled Append query and displays the native plan's inserted
 count, with no matched-old-row count. VALUES admits one record; qualified SELECT
 append can report zero or multiple records. The UI does not invent a batch limit.
 
+Qualified DISTINCTROW joined DELETE retains one explicit target while allowing
+closed local EXISTS/IN/NOT IN WHERE reads. The warning counts original target
+records once, even when joins/read-side duplicates repeat them. Absent outer
+targets select no invented row; eager errors in any frame refuse before review.
+JOIN ON and nested-read shape restrictions remain those of the
+[shared query contract](../query/JOINED_ACTION_QUERIES.md#joined-delete-where-reads),
+with the existing native proof and No/Yes/save/ACK lifecycle.
+
 The shared `QueryActionReview` carries a typed UPDATE, DELETE or INSERT effect.
 The presentation owner captures the expected `QueryActionKind` when review begins
 and rejects a mismatched effect. Plain display facts never select a native save
@@ -85,6 +93,14 @@ has not been captured here. The current warnings show reviewed counts; they do
 not add a separate action-result preview. No corresponding local warning capture
 is retained, so these dialog layouts remain adaptations rather than verified
 Access replicas.
+
+Joined UPDATE may use a bare SET field when complete local metadata identifies
+one written occurrence. Mixed bare/qualified assignments must target that same
+occurrence; ambiguous fields, self-join collisions and parameter-only names refuse
+before a review is issued. The shared query/Access resolver chooses the physical
+target without scanning records. It does not make a joined result cell editable
+or bypass the original target and native source proof. See
+[target selection](../query/JOINED_ACTION_QUERIES.md#metadata-target-selection).
 
 The original scratch inspection's SQL allocation, edit revision, tab/document
 identity, publication witness and fully confirmed parameter inputs transfer into

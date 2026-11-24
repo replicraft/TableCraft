@@ -960,8 +960,13 @@ planner: every SET expression is evaluated before one consuming native finish.
 Declared parameters use the shared strict input service before native image
 capture or source construction. Envelope checks, typed conversion and review
 presentation share one cumulative presentation allowance. Qualified joined UPDATE
-uses its explicit target-occurrence planner and now accepts the same closed local
-EXISTS/IN/NOT IN WHERE reads. The nested predicate sees the original joined frame;
+uses the query-owned metadata target resolver before capturing the selected
+editor, then its explicit target-occurrence planner. Bare SET fields must resolve
+uniquely across all logical occurrences; qualified and bare fields must choose
+the same occurrence, with no parameter or first-table fallback. Access confirms
+an actual physical native table through the same source. Metadata selection scans
+no user rows and grants no write capability. Joined UPDATE also accepts the same
+closed local EXISTS/IN/NOT IN WHERE reads. The nested predicate sees the original joined frame;
 selected writes still use only the chosen occurrence's original handles. Scalar
 and quantified SET subqueries, external/derived/grouped/ordered predicate reads
 and repeated qualifying target matches remain refused. Local UPDATE with these
@@ -1320,6 +1325,16 @@ work pays capture, schema/alignment and the consuming native finish. Every
 predicate must succeed before that finish, including for an empty selection.
 Unsupported targets, expressions, comparison policies and required programs fail
 explicitly. No source path stored in SQL authorizes an external open or edit.
+
+Qualified explicit single-target DISTINCTROW joined DELETE uses the same
+closed local correlated EXISTS/IN/NOT IN WHERE owner. Syntax is checked before
+choosing an editor and requesting query source metadata; ON stays scalar and the
+original target/provenance checks remain mandatory. Every frame evaluates its
+predicate before its original-handle membership step, including repeated or
+absent targets. The complete selection is published only after all frames
+succeed, so a late error prevents every effect. Empty selection still consumes native finish.
+This adds no native DELETE original or broader write profile. See the
+[joined predicate contract](../query/JOINED_ACTION_QUERIES.md#joined-delete-where-reads).
 
 Review returns `QueryDeleteReview` facts (table, document revision, matched rows,
 deleted roots and review identifier) plus a separate opaque `ReviewedQueryDelete`.

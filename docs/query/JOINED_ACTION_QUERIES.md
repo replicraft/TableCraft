@@ -17,6 +17,36 @@ Updateability and native constraints remain separate from a join's read results.
 This implementation admits a restricted profile rather than claiming every
 Access updateable query or ambiguous-match behavior.
 
+## Metadata target selection
+
+`tablecraft-query::resolve_joined_update_target` resolves every SET target against
+the complete scalar metadata of all written local occurrences. A bare target is
+accepted when exactly one occurrence supplies that field. Qualified and bare
+assignments may be mixed only when all resolve to the same occurrence. Shared
+physical storage in a self join does not merge the aliases. Ambiguous, missing or
+multiple-occurrence targets refuse; a declared parameter never becomes a SET
+field or hides an ambiguous real field.
+
+For example, `SET Score=c.NewScore` can select Items when its joined Changes
+source has NewScore but no Score. If both sources contain Score, the target must
+be qualified. Duplicate assignments and the full SET/WHERE language retain their
+later bound-plan checks; choosing a target does not execute either expression.
+
+The result borrows the actual AST table/alias spelling and grants no mutation
+capability. This query-owned service performs no record scan. Access's
+`resolve_native_joined_update_target` additionally requires an actual physical
+table schema from the same configured NativeSource, rather than treating named
+query metadata as write authority. The normal host constructs that early metadata
+source only for joined UPDATE; ordinary actions keep their existing capture order.
+Native, query and comparison work stays cumulative, and short budget borrows end
+before source callbacks. No syntax-only table choice or failed-planner retry is
+used.
+
+The consuming joined planner still verifies the selected editor's original
+snapshot, fields and text policies. Original row handles, outer absence,
+duplicate-match refusal, native finish and save/recovery authority remain separate
+from these metadata facts.
+
 ## Target identity and evaluation
 
 `JoinedMutationOptions` identifies the exact original `SnapshotId` and written
@@ -109,6 +139,33 @@ mode before preparation; a failed legacy planner is never retried through it.
 Scalar/quantified subqueries, aggregate/grouped/ordered or external/named/collection
 read contexts remain refused in this profile. This does not supply the separate joined DELETE or ambiguous-match/UniqueRecords
 contract.
+
+### Joined DELETE WHERE reads
+
+Explicit single-target DISTINCTROW joined DELETE now admits the same closed local
+EXISTS/IN/NOT IN WHERE predicates. `validate_joined_delete_read_syntax` is the
+query-owned grammar used before metadata callbacks and by native target selection.
+The bound predicate is checked again through the existing mutation-read owner.
+JOIN ON stays scalar; comma products, implicit/multiple targets, missing
+DISTINCTROW, external/derived sources and scalar/quantified/grouped/ordered nested
+reads remain refused.
+
+Microsoft's [SQL subquery contract](https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/sql-subqueries-microsoft-access-sql)
+explicitly includes DELETE and UPDATE containment, IN/NOT IN/EXISTS forms and
+references to outer table aliases. This supports the query-language direction;
+it does not establish this implementation's complete syntax coverage, native
+updateability, ambiguous-match defaults or Windows/Access parity.
+
+A nested predicate sees the full original joined frame, including both aliases
+and nullable outer occurrences. Each frame's predicate evaluates before its
+original-target membership step, even when that target was already selected or
+is absent. The complete selection stays unpublished until every frame succeeds.
+Repeated frames are deduplicated only by original target handle; equal cells do not supply identity, and an absent target cannot invent a
+row. Late failures, including duplicate or absent frames, discard the whole
+selection. NULL IN/NOT IN and explicit parameters retain the existing query rules.
+Empty selections still invoke native finish and its full source/action admission.
+The native DELETE original, proof, save/recovery owner and constraints remain
+unchanged; saving does not reevaluate the predicate.
 
 The GUI keeps the actual runtime-issued capability through No/Yes, save and ACK;
 SQL is not reevaluated while saving. Headless cases preserve independent complete
