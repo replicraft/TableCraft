@@ -1,6 +1,6 @@
 //! Independent full-image saved-query replacement oracles.
+pub mod definition;
 pub mod metadata;
-pub mod update;
 use super::{encoded_query_fragments, local_select::Case, memo, select};
 use crate::fixtures::access::{canonical_native17_creation, packed_record::append_record, put32};
 use std::borrow::Cow;

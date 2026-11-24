@@ -97,6 +97,28 @@ fn after_at(
     captured_at: LegacyDateTime,
     storage: QueryStorage,
 ) -> Vec<u8> {
+    with_constant_fragments(native_query_id, alias, value, |fragments| {
+        append_query(
+            Cow::Borrowed(before),
+            QueryIdentity {
+                native_id: native_query_id,
+                flags: 0,
+            },
+            destination,
+            captured_at,
+            storage,
+            fragments,
+        )
+    })
+}
+
+/// Borrow the existing literal constant recipe for creation and replacement goldens.
+fn with_constant_fragments<T>(
+    native_query_id: i32,
+    alias: &str,
+    value: i32,
+    consume: impl FnOnce(&[Fragment<'_>]) -> T,
+) -> T {
     let expression = value.to_string();
     let fragments = [
         Fragment {
@@ -134,17 +156,7 @@ fn after_at(
             ..Default::default()
         },
     ];
-    append_query(
-        Cow::Borrowed(before),
-        QueryIdentity {
-            native_id: native_query_id,
-            flags: 0,
-        },
-        destination,
-        captured_at,
-        storage,
-        &fragments,
-    )
+    consume(&fragments)
 }
 
 /// Independent catalog/record framing shared by the actual constant and local

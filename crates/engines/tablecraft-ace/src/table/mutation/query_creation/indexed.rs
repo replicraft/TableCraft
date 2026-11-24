@@ -42,10 +42,10 @@ pub(super) fn build(
         budget,
         cancelled,
     )?;
-    let fragments = record::fragments(
+    let fragments = record::constant::fragments(
         storage.queries().schema(),
         source.native_id(),
-        definition,
+        definition.declaration(),
         budget,
         cancelled,
     )?;

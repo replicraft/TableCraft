@@ -11,7 +11,7 @@ use tablecraft_io::journal::{self, RecoveryOutcome, ResizableState};
 use tablecraft_model::CatalogScope;
 use tablecraft_testkit::{
     fixtures::access::saved_queries::creation::{
-        local_select::Case, replacement, replacement::update as raw, select, update,
+        local_select::Case, replacement, replacement::definition as raw, select, update,
     },
     support::io::journal::MemoryStorage,
 };

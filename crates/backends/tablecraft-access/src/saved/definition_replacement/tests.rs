@@ -11,7 +11,7 @@ use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_model::CatalogScope;
 use tablecraft_sql::{ParseLimits, ParsedQuery, parse_query};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
-    local_select::Case, replacement, replacement::update as oracle, select as raw_select,
+    local_select::Case, replacement, replacement::definition as oracle, select as raw_select,
     update as raw_update,
 };
 

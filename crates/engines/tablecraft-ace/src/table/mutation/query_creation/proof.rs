@@ -6,8 +6,8 @@ use super::memo::proof::{MemoProof, verify_inline};
 use super::source::{self, Source};
 use crate::queries::creation::kind::QueryFamily;
 use crate::{
-    InspectError, NativeImage, QueryAttribute, QueryCreationDefinition, QueryCreationError,
-    TableSchema,
+    InspectError, NativeConstantQueryDeclaration, NativeImage, QueryAttribute,
+    QueryCreationDefinition, QueryCreationError, TableSchema,
     format::{
         data_append::Page,
         data_type::{LONG_TEXT, SHORT_TEXT},
@@ -142,7 +142,7 @@ pub(super) fn verify(
             )?,
             Expected::ConstantFragment {
                 native_id: original.native_id,
-                definition,
+                definition: definition.declaration(),
                 attribute,
             },
             None,
@@ -286,7 +286,7 @@ pub(super) enum Expected<'a> {
     },
     ConstantFragment {
         native_id: i32,
-        definition: &'a QueryCreationDefinition,
+        definition: &'a NativeConstantQueryDeclaration,
         attribute: QueryAttribute,
     },
     LocalTable {
@@ -836,4 +836,19 @@ pub(super) fn verify_storage_record(
         budget,
         cancelled,
     )
+}
+
+pub(in crate::table::mutation::query_creation) fn constant_at<'a>(
+    declaration: &'a NativeConstantQueryDeclaration,
+    native_id: i32,
+    position: usize,
+) -> Result<Expected<'a>, QueryCreationError> {
+    let attribute = *ATTRIBUTES
+        .get(position)
+        .ok_or(QueryCreationError::Definition)?;
+    Ok(Expected::ConstantFragment {
+        native_id,
+        definition: declaration,
+        attribute,
+    })
 }

@@ -30,7 +30,7 @@ pub(super) fn verify(
         before,
         after,
         Body::Select(definition.declaration()),
-        submitted,
+        Some(submitted),
         Profile::Select,
         budget,
         cancelled,
@@ -49,7 +49,7 @@ pub(super) fn verify_definition(
         before,
         after,
         body,
-        submitted,
+        Some(submitted),
         Profile::Definition,
         budget,
         cancelled,
@@ -60,6 +60,7 @@ pub(super) fn verify_definition(
 enum Profile {
     Select,
     Definition,
+    Complete,
 }
 
 impl Profile {
@@ -73,6 +74,9 @@ impl Profile {
             Self::Select => source::capture_after(image, budget, cancelled),
             Self::Definition => {
                 source::capture_after_for_family(image, QueryFamily::Update, budget, cancelled)
+            }
+            Self::Complete => {
+                source::capture_after_for_family(image, QueryFamily::Delete, budget, cancelled)
             }
         }
     }
@@ -90,6 +94,7 @@ impl Profile {
             Self::Definition => {
                 binding::capture_definition(image, storage, name, budget, cancelled)
             }
+            Self::Complete => binding::capture_complete(image, storage, name, budget, cancelled),
         }
     }
 }
@@ -98,7 +103,7 @@ fn verify_body(
     before: &NativeImage,
     after: &NativeImage,
     body: Body<'_>,
-    submitted: &QuerySourceIdentity,
+    submitted: Option<&QuerySourceIdentity>,
     profile: Profile,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
@@ -123,7 +128,13 @@ fn verify_body(
     }
     for image in [before, after] {
         let observed = body.capture_source(image, budget, cancelled)?;
-        local_source::equal(submitted, &observed, budget, cancelled)?;
+        match (submitted, observed.as_ref()) {
+            (Some(submitted), Some(observed)) => {
+                local_source::equal(submitted, observed, budget, cancelled)?
+            }
+            (None, None) => {}
+            _ => return Err(QueryCreationError::Preservation),
+        }
     }
     let old_page = append::page(before.as_bytes(), old.query_page)?;
     let new_page = append::page(after.as_bytes(), new.query_page)?;
@@ -221,7 +232,7 @@ fn verify_body(
         &old_catalog[target_row.start..target_row.end],
         budget,
     )?;
-    let flags = if matches!(profile, Profile::Definition) {
+    let flags = if matches!(profile, Profile::Definition | Profile::Complete) {
         let span = binding::flags_span(
             &old.catalog,
             &old_catalog[target_row.start..target_row.end],
@@ -274,3 +285,25 @@ mod tests;
 
 #[cfg(test)]
 mod definition_tests;
+
+pub(super) fn verify_complete(
+    before: &NativeImage,
+    after: &NativeImage,
+    body: Body<'_>,
+    submitted: Option<&QuerySourceIdentity>,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    verify_body(
+        before,
+        after,
+        body,
+        submitted,
+        Profile::Complete,
+        budget,
+        cancelled,
+    )
+}
+
+#[cfg(test)]
+mod body_tests;

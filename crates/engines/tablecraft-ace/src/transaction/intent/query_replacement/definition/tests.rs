@@ -24,7 +24,7 @@ use tablecraft_model::CatalogScope;
 #[cfg(not(feature = "ace16-create"))]
 use tablecraft_testkit::{
     fixtures::access::saved_queries::creation::{
-        local_select::Case, replacement::update as raw, update,
+        local_select::Case, replacement::definition as raw, update,
     },
     support::io::journal::MemoryStorage,
 };
@@ -266,6 +266,10 @@ fn explicit_body_kind_and_full_signed_retained_identity_are_independent_literal_
                 .verify_before(&before, &mut budget(), &|| false)
                 .unwrap();
             match intent.body() {
+                QueryDefinitionReplacementBody::Constant(_)
+                | QueryDefinitionReplacementBody::Delete(_) => {
+                    panic!("TCQR2 decoded a body outside its closed language")
+                }
                 QueryDefinitionReplacementBody::Select(body) => {
                     assert!(!update_body);
                     assert_eq!(body.parameters()[0].name(), "Floor");

@@ -68,8 +68,10 @@ impl Plan {
             Self::Select(_) => SavedQueryBodyKind::Read,
             #[cfg(feature = "ace16-create")]
             Self::Definition(plan) => match plan.intent().body() {
-                QueryDefinitionReplacementBody::Select(_) => SavedQueryBodyKind::Read,
+                QueryDefinitionReplacementBody::Constant(_)
+                | QueryDefinitionReplacementBody::Select(_) => SavedQueryBodyKind::Read,
                 QueryDefinitionReplacementBody::Update(_) => SavedQueryBodyKind::Update,
+                QueryDefinitionReplacementBody::Delete(_) => SavedQueryBodyKind::Delete,
             },
         }
     }

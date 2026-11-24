@@ -89,3 +89,10 @@ pub(crate) mod delete;
 pub use creation::delete::{DeleteQueryCreationDefinition, NativeDeleteQueryCreationCandidate};
 #[cfg(feature = "journal")]
 pub use delete::{DeleteQuerySpec, DeleteQueryTargets, NativeDeleteQueryDeclaration};
+
+#[cfg(feature = "journal")]
+pub(crate) mod constant;
+#[cfg(feature = "journal")]
+pub use constant::NativeConstantQueryDeclaration;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use replacement::body::NativeQueryBodyReplacementCandidate;

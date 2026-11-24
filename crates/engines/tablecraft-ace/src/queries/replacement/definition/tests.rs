@@ -15,7 +15,8 @@ use std::io::Cursor;
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_model::CatalogScope;
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
-    local_select::Case, replacement::update as oracle, select as raw_select, update as raw_update,
+    local_select::Case, replacement::definition as oracle, select as raw_select,
+    update as raw_update,
 };
 
 fn budget() -> ResourceBudget {
@@ -174,6 +175,7 @@ fn check(
         image(before).catalog().catalog().objects().len()
     );
     match candidate.definition().body() {
+        Body::Constant(_) | Body::Delete(_) => panic!("old candidate admitted a new body family"),
         Body::Select(_) => {
             assert_eq!(saved.origin().flags(), 0);
             assert_eq!(

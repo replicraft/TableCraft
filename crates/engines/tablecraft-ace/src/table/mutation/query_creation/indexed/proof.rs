@@ -164,7 +164,7 @@ pub(super) fn verify(
             )?,
             rows::Expected::ConstantFragment {
                 native_id: original.native_id(),
-                definition,
+                definition: definition.declaration(),
                 attribute,
             },
             None,

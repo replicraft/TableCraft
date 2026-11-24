@@ -10,7 +10,7 @@ use std::io::Cursor;
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_model::CatalogScope;
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
-    local_select::Case, replacement::update as raw, select, update,
+    local_select::Case, replacement::definition as raw, select, update,
 };
 
 fn budget() -> ResourceBudget {

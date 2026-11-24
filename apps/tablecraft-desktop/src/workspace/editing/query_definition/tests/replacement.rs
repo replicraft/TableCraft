@@ -10,7 +10,7 @@ use tablecraft_core::values::{ExtendedDateTime, LegacyDateTime};
 use tablecraft_expressions::functions::dates::clock::ClockReading;
 use tablecraft_runtime::journal_path;
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
-    local_select::Case, replacement::update as replacement, select, update,
+    local_select::Case, replacement::definition as replacement, select, update,
 };
 use tablecraft_ui::{ObjectKind, ObjectTarget, SavedQuerySqlEligibility};
 

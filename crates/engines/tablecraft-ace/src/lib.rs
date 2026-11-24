@@ -611,3 +611,8 @@ pub use transaction::{
     DeleteQueryCreationIntentError, NativeDeleteQueryCreationIntent,
     QualifiedNativeDeleteQueryCreationRecovery,
 };
+
+#[cfg(feature = "journal")]
+pub use queries::NativeConstantQueryDeclaration;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::NativeQueryBodyReplacementCandidate;

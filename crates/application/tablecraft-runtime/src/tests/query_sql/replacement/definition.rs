@@ -12,7 +12,8 @@ use std::sync::{
 use tablecraft_expressions::functions::dates::clock::Clock;
 use tablecraft_sql::{ParseLimits, parse_query};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
-    local_select::Case, replacement::update as oracle, select as raw_select, update as raw_update,
+    local_select::Case, replacement::definition as oracle, select as raw_select,
+    update as raw_update,
 };
 
 fn update<'a>(assignments: &'a [raw_update::Assignment<'a>]) -> raw_update::Request<'a> {

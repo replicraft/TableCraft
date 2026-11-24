@@ -1,13 +1,14 @@
 //! Complete typed definition replacement, distinct from creation and legacy SELECT.
 pub(crate) mod effect;
 use crate::{
-    InspectError, NativeImage, QueryCreationError, QueryDefinitionReplacementBody,
-    SelectQueryCreationDefinition, SelectQuerySpec, UpdateQueryCreationDefinition, UpdateQuerySpec,
-    header::check, queries::creation::source_identity::QuerySourceIdentity,
+    DeleteQueryCreationDefinition, DeleteQuerySpec, InspectError, NativeConstantQueryDeclaration,
+    NativeImage, QueryCreationError, QueryDefinitionReplacementBody, SelectQueryCreationDefinition,
+    SelectQuerySpec, UpdateQueryCreationDefinition, UpdateQuerySpec, header::check,
+    queries::creation::source_identity::QuerySourceIdentity,
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 
-/// Failure of the complete SELECT/UPDATE definition replacement operation.
+/// Failure of a source-bound native definition replacement operation.
 #[derive(Debug, thiserror::Error)]
 pub enum QueryDefinitionReplacementError {
     /// Actual native observation, allocation, cancellation or caller resources failed.
@@ -82,6 +83,49 @@ impl QueryDefinitionReplacementDefinition {
         })
     }
 
+    /// Capture a genuine source-free signed LONG SELECT without a table identity.
+    /// # Errors
+    /// Refuses invalid names, allocation, cancellation and caller resources.
+    pub fn capture_constant(
+        name: &str,
+        alias: &str,
+        value: i32,
+        captured_update: LegacyDateTime,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryDefinitionReplacementError> {
+        let body = NativeConstantQueryDeclaration::capture(
+            name,
+            alias,
+            value,
+            captured_update,
+            budget,
+            cancelled,
+        )
+        .map_err(validation_error)?;
+        Ok(Self {
+            body: QueryDefinitionReplacementBody::Constant(body),
+        })
+    }
+
+    /// Capture inert DELETE data independently of any selected target or execution.
+    /// # Errors
+    /// Refuses invalid declaration, allocation, cancellation and caller resources.
+    pub fn capture_delete(
+        name: &str,
+        spec: DeleteQuerySpec<'_>,
+        captured_update: LegacyDateTime,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryDefinitionReplacementError> {
+        let body =
+            DeleteQueryCreationDefinition::capture(name, spec, captured_update, budget, cancelled)?
+                .into_declaration();
+        Ok(Self {
+            body: QueryDefinitionReplacementBody::Delete(body),
+        })
+    }
+
     pub(crate) fn into_body(self) -> QueryDefinitionReplacementBody {
         self.body
     }
@@ -92,6 +136,10 @@ impl QueryDefinitionReplacementDefinition {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, QueryDefinitionReplacementError> {
         let result = match &body {
+            QueryDefinitionReplacementBody::Constant(value) => value.validate(budget, cancelled),
+            QueryDefinitionReplacementBody::Delete(value) => {
+                crate::queries::delete::validation::validate(value, budget, cancelled)
+            }
             QueryDefinitionReplacementBody::Select(value) => {
                 crate::queries::select::validation::validate(value, budget, cancelled)
             }
@@ -228,3 +276,16 @@ impl NativeQueryDefinitionReplacementCandidate {
 
 #[cfg(test)]
 mod tests;
+
+fn validation_error(
+    error: crate::queries::select::validation::Error,
+) -> QueryDefinitionReplacementError {
+    match error {
+        crate::queries::select::validation::Error::Inspect(error) => {
+            QueryDefinitionReplacementError::Inspect(error)
+        }
+        crate::queries::select::validation::Error::Invalid => {
+            QueryDefinitionReplacementError::Definition
+        }
+    }
+}

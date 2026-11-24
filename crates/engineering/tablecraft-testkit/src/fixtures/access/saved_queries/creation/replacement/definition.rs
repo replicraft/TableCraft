@@ -1,20 +1,27 @@
-//! Literal SELECT/UPDATE family transitions at an unchanged native identity.
+//! Literal four-body transitions at an unchanged native query identity.
 #[cfg(test)]
 mod tests;
 
 use super::{Source, replace_with};
 use crate::fixtures::access::saved_queries::creation::{
-    encoded_query_fragments, local_select::Case, select, update,
+    QueryIdentity, append_query, delete, encoded_query_fragments, local_select, local_select::Case,
+    select, update, with_constant_fragments,
 };
 use tablecraft_core::values::LegacyDateTime;
 
-/// The two actual independent raw body recipes, not executable SQL or rows
-/// supplied by a production writer. Name/creation date belong to each creation
-/// request only; replacement always retains the target catalog record.
+/// Actual independent raw body recipes, never executable SQL or production rows.
+/// Names and creation dates belong to creation requests; replacement retains the catalog record.
 #[derive(Clone, Copy)]
 pub enum Body<'a> {
     Select(select::Request<'a>),
     Update(update::Request<'a>),
+    Delete(delete::Request<'a>),
+    Constant {
+        destination: &'a str,
+        alias: &'a str,
+        value: i32,
+        captured_at: LegacyDateTime,
+    },
 }
 
 impl<'a> Body<'a> {
@@ -22,13 +29,15 @@ impl<'a> Body<'a> {
         match self {
             Self::Select(request) => request.destination,
             Self::Update(request) => request.destination,
+            Self::Delete(request) => request.destination,
+            Self::Constant { destination, .. } => destination,
         }
     }
 }
 
 /// Construct the complete old family, then replace its body and family cells.
-/// All three transitions SELECT→UPDATE, UPDATE→UPDATE and UPDATE→SELECT use this
-/// same raw storage path; no native planner/allocator or SQL parser is invoked.
+/// All bodies share the same real raw storage path; no native planner,
+/// allocator or SQL parser is invoked.
 pub fn source(
     case: Case,
     previous: Body<'_>,
@@ -44,6 +53,34 @@ pub fn source(
         Body::Update(request) => {
             let source = update::source(case, request);
             (source.expected, source.native_query_id)
+        }
+        Body::Delete(request) => {
+            let source = delete::source(case, request);
+            (source.expected, source.native_query_id)
+        }
+        Body::Constant {
+            destination,
+            alias,
+            value,
+            captured_at,
+        } => {
+            let base = local_select::base(case);
+            let (before, storage, native_query_id) =
+                local_select::query_storage(&base, case, captured_at);
+            let after = with_constant_fragments(native_query_id, alias, value, |fragments| {
+                append_query(
+                    before,
+                    QueryIdentity {
+                        native_id: native_query_id,
+                        flags: 0,
+                    },
+                    destination,
+                    captured_at,
+                    storage,
+                    fragments,
+                )
+            });
+            (after, native_query_id)
         }
     };
     let expected = after(&before, native_query_id, replacement, updated);
@@ -64,6 +101,28 @@ pub fn after(
     updated: LegacyDateTime,
 ) -> Vec<u8> {
     match replacement {
+        Body::Constant { alias, value, .. } => replace_with(
+            before,
+            native_query_id,
+            Some(0),
+            updated,
+            |bytes, definition| {
+                with_constant_fragments(native_query_id, alias, value, |fragments| {
+                    encoded_query_fragments(bytes, definition, fragments)
+                })
+            },
+        ),
+        Body::Delete(request) => replace_with(
+            before,
+            native_query_id,
+            Some(0x20),
+            updated,
+            |bytes, definition| {
+                delete::with_fragments(native_query_id, request, |fragments| {
+                    encoded_query_fragments(bytes, definition, fragments)
+                })
+            },
+        ),
         Body::Select(request) => replace_with(
             before,
             native_query_id,

@@ -1,14 +1,22 @@
-//! Borrowed actual declaration dispatch for both existing replacement operations.
-use super::super::{local_source, memo::Memo, proof::Expected, record, select, update};
+//! Shared borrowed declarations beneath operation-specific replacement policies.
+use super::super::{
+    delete, local_source,
+    memo::Memo,
+    proof::{Expected, constant_at},
+    record, select, update,
+};
 use crate::{
-    NativeImage, NativeSelectQueryDeclaration, NativeSelectQueryProjection,
-    NativeUpdateQueryDeclaration, QueryCreationError, TableSchema,
+    NativeConstantQueryDeclaration, NativeDeleteQueryDeclaration, NativeImage,
+    NativeSelectQueryDeclaration, NativeSelectQueryProjection, NativeUpdateQueryDeclaration,
+    QueryCreationError, TableSchema,
     queries::creation::{kind::QueryFamily, source_identity::QuerySourceIdentity},
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 
 #[derive(Clone, Copy)]
 pub(super) enum Body<'a> {
+    Constant(&'a NativeConstantQueryDeclaration),
+    Delete(&'a NativeDeleteQueryDeclaration),
     Select(&'a NativeSelectQueryDeclaration),
     Update(&'a NativeUpdateQueryDeclaration),
 }
@@ -16,6 +24,8 @@ pub(super) enum Body<'a> {
 impl<'a> Body<'a> {
     pub(super) fn name(self) -> &'a str {
         match self {
+            Self::Constant(body) => body.name(),
+            Self::Delete(body) => body.name(),
             Self::Select(body) => body.name(),
             Self::Update(body) => body.name(),
         }
@@ -23,6 +33,8 @@ impl<'a> Body<'a> {
 
     pub(super) const fn captured_update(self) -> LegacyDateTime {
         match self {
+            Self::Constant(body) => body.captured_at(),
+            Self::Delete(body) => body.captured_at(),
             Self::Select(body) => body.captured_at(),
             Self::Update(body) => body.captured_at(),
         }
@@ -30,13 +42,16 @@ impl<'a> Body<'a> {
 
     pub(super) const fn family(self) -> QueryFamily {
         match self {
-            Self::Select(_) => QueryFamily::Select,
+            Self::Constant(_) | Self::Select(_) => QueryFamily::Select,
+            Self::Delete(_) => QueryFamily::Delete,
             Self::Update(_) => QueryFamily::Update,
         }
     }
 
     pub(super) fn fragment_count(self) -> Result<usize, QueryCreationError> {
         let count = match self {
+            Self::Constant(_) => Some(record::constant::FRAGMENT_COUNT),
+            Self::Delete(body) => body.fragment_count(),
             Self::Select(body) => body.fragment_count(),
             Self::Update(body) => body.fragment_count(),
         };
@@ -48,8 +63,10 @@ impl<'a> Body<'a> {
         image: &NativeImage,
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
-    ) -> Result<QuerySourceIdentity, QueryCreationError> {
+    ) -> Result<Option<QuerySourceIdentity>, QueryCreationError> {
         match self {
+            Self::Constant(_) => Ok(None),
+            Self::Delete(body) => delete::capture_source(image, body, budget, cancelled).map(Some),
             Self::Select(body) => local_source::capture(
                 image,
                 body.table(),
@@ -59,8 +76,9 @@ impl<'a> Body<'a> {
                     .map(NativeSelectQueryProjection::source),
                 budget,
                 cancelled,
-            ),
-            Self::Update(body) => update::capture_source(image, body, budget, cancelled),
+            )
+            .map(Some),
+            Self::Update(body) => update::capture_source(image, body, budget, cancelled).map(Some),
         }
     }
 
@@ -73,6 +91,12 @@ impl<'a> Body<'a> {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Vec<Vec<u8>>, QueryCreationError> {
         match self {
+            Self::Constant(body) => {
+                record::constant::fragments(schema, native_id, body, budget, cancelled)
+            }
+            Self::Delete(body) => {
+                record::delete::fragments(schema, native_id, body, memo, budget, cancelled)
+            }
             Self::Select(body) => {
                 record::select::fragments(schema, native_id, body, memo, budget, cancelled)
             }
@@ -90,6 +114,10 @@ impl<'a> Body<'a> {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Expected<'a>, QueryCreationError> {
         match self {
+            Self::Constant(body) => constant_at(body, native_id, position),
+            Self::Delete(body) => {
+                delete::proof::expected_at(body, native_id, position, budget, cancelled)
+            }
             Self::Select(body) => {
                 select::proof::expected_at(body, native_id, position, budget, cancelled)
             }

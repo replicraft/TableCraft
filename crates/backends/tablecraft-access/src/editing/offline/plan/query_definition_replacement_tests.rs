@@ -10,7 +10,7 @@ use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_io::journal::{self, filesystem::OfflineJournalPair};
 use tablecraft_model::CatalogScope;
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
-    local_select::Case, replacement, replacement::update as oracle, select, update,
+    local_select::Case, replacement, replacement::definition as oracle, select, update,
 };
 
 fn budget() -> ResourceBudget {

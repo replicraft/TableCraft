@@ -78,10 +78,10 @@ fn build_existing(
         budget,
         cancelled,
     )?;
-    let fragments = record::fragments(
+    let fragments = record::constant::fragments(
         &source.storage.queries,
         source.native_id,
-        definition,
+        definition.declaration(),
         budget,
         cancelled,
     )?;

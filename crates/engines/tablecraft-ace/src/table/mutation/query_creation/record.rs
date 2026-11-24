@@ -1,4 +1,5 @@
 //! Borrowed declared cells below the operation-specific system-row certificate.
+pub(super) mod constant;
 pub(super) mod delete;
 mod parameters;
 pub(super) mod select;
@@ -16,31 +17,20 @@ use super::super::{
 };
 use crate::queries::creation::kind::QueryFamily;
 use crate::{
-    EditError, InspectError, QueryAttribute, QueryCreationDefinition, QueryCreationError,
-    TableSchema,
+    EditError, InspectError, QueryAttribute, QueryCreationError, TableSchema,
     format::data_type::{LONG_TEXT, SHORT_BINARY, SHORT_TEXT},
     header::check,
 };
-use arrayvec::ArrayString;
-use std::fmt::Write;
 use tablecraft_core::{
     limits::ResourceBudget,
     values::{LegacyDateTime, Value},
 };
 
-const INTEGER_TEXT_BYTES: usize = i32::MIN.unsigned_abs().ilog10() as usize + 2;
 const SELECT_TYPE: i16 = 1;
 const QUERY_OBJECT_TYPE: i16 = 5;
 const SYSTEM_TABLE_TYPE: i16 = 1;
 const SYSTEM_TABLE_FLAGS: i32 = 0x8000_0002_u32 as i32;
 const ORDER: [u8; size_of::<u32>()] = [0, 0, 0, 1];
-const ATTRIBUTES: [QueryAttribute; 5] = [
-    QueryAttribute::Start,
-    QueryAttribute::Type,
-    QueryAttribute::Flags,
-    QueryAttribute::Column,
-    QueryAttribute::End,
-];
 
 #[derive(Clone, Copy)]
 enum Cell<'a> {
@@ -127,43 +117,6 @@ pub(super) fn query_storage_catalog(
         budget,
         cancelled,
     )
-}
-
-pub(super) fn fragments(
-    schema: &TableSchema,
-    native_id: i32,
-    definition: &QueryCreationDefinition,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<Vec<Vec<u8>>, QueryCreationError> {
-    check(budget, cancelled)?;
-    budget.charge_allocation(ATTRIBUTES.len() as u64, size_of::<Vec<u8>>() as u64)?;
-    let mut records = Vec::new();
-    records
-        .try_reserve_exact(ATTRIBUTES.len())
-        .map_err(|_| InspectError::Allocation)?;
-    let mut literal = ArrayString::<INTEGER_TEXT_BYTES>::new();
-    write!(literal, "{}", definition.value()).map_err(|_| QueryCreationError::Definition)?;
-
-    for attribute in ATTRIBUTES {
-        records.push(encode(
-            schema,
-            None,
-            |name| match (name, attribute) {
-                ("ObjectId", _) => Cell::Long(native_id),
-                ("Attribute", _) => Cell::Byte(attribute.code()),
-                ("Order", _) => Cell::Binary(&ORDER),
-                ("Flag", QueryAttribute::Type) => Cell::Short(SELECT_TYPE),
-                ("Flag", QueryAttribute::Flags) => Cell::Short(0),
-                ("Expression", QueryAttribute::Column) => Cell::Text(&literal),
-                ("Name1", QueryAttribute::Column) => Cell::Text(definition.alias()),
-                _ => Cell::Null,
-            },
-            budget,
-            cancelled,
-        )?);
-    }
-    Ok(records)
 }
 
 fn encode<'cell>(

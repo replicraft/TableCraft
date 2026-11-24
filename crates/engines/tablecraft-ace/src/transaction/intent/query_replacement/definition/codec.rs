@@ -110,6 +110,9 @@ pub(super) fn validate(
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), Error> {
     match &intent.body {
+        QueryDefinitionReplacementBody::Constant(_) | QueryDefinitionReplacementBody::Delete(_) => {
+            Err(Error::UnsupportedSource)
+        }
         QueryDefinitionReplacementBody::Select(body) => {
             select::validate::<SelectData>(&select_view(intent, body), budget, cancelled)
                 .map_err(select_error)
@@ -130,6 +133,9 @@ pub(super) fn encode(
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, Error> {
     match &intent.body {
+        QueryDefinitionReplacementBody::Constant(_) | QueryDefinitionReplacementBody::Delete(_) => {
+            Err(Error::UnsupportedSource)
+        }
         QueryDefinitionReplacementBody::Select(body) => {
             select::encode::<SelectData>(select_view(intent, body), budget, cancelled)
                 .map_err(select_error)

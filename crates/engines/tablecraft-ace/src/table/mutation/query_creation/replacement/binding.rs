@@ -22,6 +22,7 @@ const FRAGMENT_ROLE_SLOTS: usize = QueryAttribute::OrderBy.code() as usize + 1;
 const QUERY_TYPE: i16 = 5;
 const SELECT_TYPE: i16 = 1;
 const UPDATE_TYPE: i16 = 4;
+const DELETE_TYPE: i16 = 5;
 const STAR: i16 = 1;
 const SUPPORTED_FLAGS: i16 = STAR | DISTINCT | DISTINCT_ROW | TOP | PERCENT;
 
@@ -29,6 +30,7 @@ const SUPPORTED_FLAGS: i16 = STAR | DISTINCT | DISTINCT_ROW | TOP | PERCENT;
 enum Profile {
     Select,
     Definition,
+    Complete,
 }
 
 pub(super) struct Target {
@@ -58,6 +60,16 @@ pub(super) fn capture_definition(
     capture_with_profile(image, storage, name, Profile::Definition, budget, cancelled)
 }
 
+pub(super) fn capture_complete(
+    image: &NativeImage,
+    storage: &CheckedStorage,
+    name: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Target, QueryCreationError> {
+    capture_with_profile(image, storage, name, Profile::Complete, budget, cancelled)
+}
+
 fn capture_with_profile(
     image: &NativeImage,
     storage: &CheckedStorage,
@@ -81,13 +93,18 @@ fn capture_with_profile(
     if origin.type_code() != QUERY_TYPE
         || (matches!(profile, Profile::Select) && origin.flags() != 0)
         || (matches!(profile, Profile::Definition) && !QueryFamily::Update.protects(origin.flags()))
+        || (matches!(profile, Profile::Complete) && !QueryFamily::Delete.protects(origin.flags()))
         || origin.is_system()
         || origin.parent_id() != storage.parent
         || origin.page() != storage.catalog_page
     {
         return Err(QueryCreationError::Source);
     }
-    let family = if origin.flags() == u32::from(QueryFamily::Update.catalog_flags()) {
+    let family = if matches!(profile, Profile::Complete)
+        && origin.flags() == u32::from(QueryFamily::Delete.catalog_flags())
+    {
+        QueryFamily::Delete
+    } else if origin.flags() == u32::from(QueryFamily::Update.catalog_flags()) {
         QueryFamily::Update
     } else {
         QueryFamily::Select
@@ -97,10 +114,16 @@ fn capture_with_profile(
     let mut end = 0;
     let mut table = None;
     let mut columns = 0;
+    let mut target_flags = None;
     for row in saved.rows() {
         check(budget, cancelled)?;
-        if family == QueryFamily::Select {
+        if matches!(profile, Profile::Complete) {
+            complete_row(row, family)?;
+        } else if family == QueryFamily::Select {
             read_payload(row)?;
+        }
+        if row.attribute() == Some(QueryAttribute::Flags) {
+            target_flags = row.flag();
         }
         match row.attribute() {
             Some(QueryAttribute::Start) => {
@@ -127,7 +150,7 @@ fn capture_with_profile(
                 | QueryAttribute::OrderBy),
             ) => {
                 kinds[usize::from(attribute.code())] += 1;
-                if family == QueryFamily::Update
+                if family != QueryFamily::Select
                     && matches!(
                         attribute,
                         QueryAttribute::GroupBy | QueryAttribute::Having | QueryAttribute::OrderBy
@@ -138,10 +161,10 @@ fn capture_with_profile(
                 match attribute {
                     QueryAttribute::Type
                         if row.flag()
-                            != Some(if family == QueryFamily::Select {
-                                SELECT_TYPE
-                            } else {
-                                UPDATE_TYPE
+                            != Some(match family {
+                                QueryFamily::Select => SELECT_TYPE,
+                                QueryFamily::Update => UPDATE_TYPE,
+                                QueryFamily::Delete => DELETE_TYPE,
                             })
                             || (family == QueryFamily::Update && !no_payload(row)) =>
                     {
@@ -207,8 +230,16 @@ fn capture_with_profile(
         || end != 1
         || kinds[usize::from(QueryAttribute::Type.code())] != 1
         || kinds[usize::from(QueryAttribute::Flags.code())] != 1
-        || kinds[usize::from(QueryAttribute::Table.code())] != 1
-        || columns == 0
+        || (if matches!(profile, Profile::Complete) {
+            let tables = kinds[usize::from(QueryAttribute::Table.code())];
+            let star = target_flags.is_some_and(|flags| flags & STAR != 0);
+            tables > 1
+                || (tables == 0 && (family != QueryFamily::Select || star))
+                || (columns == 0 && !star)
+                || (family == QueryFamily::Delete && star != (columns == 0))
+        } else {
+            kinds[usize::from(QueryAttribute::Table.code())] != 1 || columns == 0
+        })
         || kinds[usize::from(QueryAttribute::Where.code())] > 1
         || kinds[usize::from(QueryAttribute::Having.code())] > 1
     {
@@ -216,14 +247,18 @@ fn capture_with_profile(
     }
     // Old expression leaves are inert too. Observe the real one-table source;
     // do not infer field binding or reject unrelated preserved source columns.
-    drop(local_source::capture(
-        image,
-        table.ok_or(QueryCreationError::Source)?,
-        local_source::ProjectionPolicy::StoredMetadata,
-        std::iter::empty(),
-        budget,
-        cancelled,
-    )?);
+    if let Some(table) = table {
+        drop(local_source::capture(
+            image,
+            table,
+            local_source::ProjectionPolicy::StoredMetadata,
+            std::iter::empty(),
+            budget,
+            cancelled,
+        )?);
+    } else if !matches!(profile, Profile::Complete) || family != QueryFamily::Select {
+        return Err(QueryCreationError::Source);
+    }
     Ok(Target {
         native_id: origin.native_id(),
         catalog_slot: usize::from(origin.slot()),
@@ -316,6 +351,82 @@ fn parameter(row: &SavedQueryRow) -> Result<(), QueryCreationError> {
     let tag = u16::try_from(tag).map_err(|_| QueryCreationError::Source)?;
     SelectQueryParameterType::from_native_tag(tag, length).ok_or(QueryCreationError::Source)?;
     Ok(())
+}
+
+fn complete_row(row: &SavedQueryRow, family: QueryFamily) -> Result<(), QueryCreationError> {
+    if family == QueryFamily::Select
+        && matches!(
+            row.attribute(),
+            Some(
+                QueryAttribute::Column
+                    | QueryAttribute::Where
+                    | QueryAttribute::GroupBy
+                    | QueryAttribute::Having
+                    | QueryAttribute::OrderBy
+            )
+        )
+    {
+        return read_payload(row);
+    }
+
+    let expression = row.expression().is_some_and(|value| !value.is_empty());
+    let no_names = row.name1().is_none() && row.name2().is_none();
+    let ordinary = zero_flag(row) && row.extra().is_none();
+    let accepted = match row.attribute() {
+        Some(QueryAttribute::Start | QueryAttribute::End) => no_payload(row) && zero_flag(row),
+        Some(QueryAttribute::Type) => no_payload(row),
+        Some(QueryAttribute::Parameter) => true, // The shared strict parameter guard runs below.
+        Some(QueryAttribute::Flags) => {
+            let flags = row.flag().ok_or(QueryCreationError::Source)?;
+            let payload =
+                row.expression().is_none() && row.name2().is_none() && row.extra().is_none();
+            match family {
+                QueryFamily::Select => {
+                    payload
+                        && flags & !SUPPORTED_FLAGS == 0
+                        && flags & (DISTINCT | DISTINCT_ROW) != (DISTINCT | DISTINCT_ROW)
+                        && (flags & PERCENT == 0 || flags & TOP != 0)
+                        && if flags & TOP != 0 {
+                            row.name1()
+                                .is_some_and(|value| value.parse::<u32>().is_ok())
+                        } else {
+                            row.name1().is_none()
+                        }
+                }
+                QueryFamily::Update => payload && zero_flag(row) && row.name1().is_none(),
+                QueryFamily::Delete => {
+                    payload && flags & !(STAR | DISTINCT_ROW) == 0 && row.name1().is_none()
+                }
+            }
+        }
+        Some(QueryAttribute::Table) => {
+            ordinary
+                && row.expression().is_none()
+                && row.name1().is_some_and(|value| !value.is_empty())
+                && row.name2().is_none_or(|value| !value.is_empty())
+        }
+        Some(QueryAttribute::Column) => {
+            ordinary
+                && expression
+                && match family {
+                    QueryFamily::Select => false,
+                    QueryFamily::Update => {
+                        row.name1().is_none() && row.name2().is_some_and(|value| !value.is_empty())
+                    }
+                    QueryFamily::Delete => no_names,
+                }
+        }
+        Some(QueryAttribute::Where | QueryAttribute::GroupBy | QueryAttribute::Having) => {
+            ordinary && expression && no_names
+        }
+        Some(QueryAttribute::OrderBy) => false,
+        _ => false,
+    };
+    if accepted {
+        Ok(())
+    } else {
+        Err(QueryCreationError::Source)
+    }
 }
 
 fn read_payload(row: &SavedQueryRow) -> Result<(), QueryCreationError> {

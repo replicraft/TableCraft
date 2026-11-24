@@ -57,7 +57,7 @@ pub(super) fn verify(
     )
 }
 
-fn expected_at<'a>(
+pub(in crate::table::mutation::query_creation) fn expected_at<'a>(
     definition: &'a NativeDeleteQueryDeclaration,
     native_id: i32,
     mut position: usize,
