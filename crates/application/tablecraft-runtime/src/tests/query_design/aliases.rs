@@ -115,7 +115,11 @@ fn alias_only_edit_on_second_case_spelled_source_keeps_its_identity_and_result_h
     );
     assert!(source_revision.is_none());
     assert_eq!(fs::read(&path).unwrap(), before);
-    assert!(!crate::journal_path(&path).exists());
+    assert!(
+        std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .all(|entry| entry.unwrap().path() == path)
+    );
 }
 
 #[test]
@@ -168,5 +172,9 @@ fn incomplete_alias_operand_cannot_build_or_replace_its_owned_draft() {
         "Chosen: IIf("
     );
     assert_eq!(fs::read(&path).unwrap(), before);
-    assert!(!crate::journal_path(&path).exists());
+    assert!(
+        std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .all(|entry| entry.unwrap().path() == path)
+    );
 }

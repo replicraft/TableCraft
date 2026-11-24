@@ -98,7 +98,11 @@ fn issued_discovery_runs_selected_value_and_rejects_stale_source_before_input() 
         Err(Error::StaleQuery)
     ));
     assert_image(&std::fs::read(&path).unwrap(), &original);
-    assert!(!crate::journal_path(&path).exists());
+    assert!(
+        std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .all(|entry| entry.unwrap().path() == path)
+    );
 }
 
 #[test]

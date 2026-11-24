@@ -72,7 +72,11 @@ fn modifiers_roundtrip_through_services_and_execute_with_percentages_and_ties() 
         assert_eq!(actual, expected, "{sql}");
     }
     assert_eq!(fs::read(&path).unwrap(), before);
-    assert!(!crate::journal_path(&path).exists());
+    assert!(
+        std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .all(|entry| entry.unwrap().path() == path)
+    );
 }
 
 #[test]
@@ -105,5 +109,9 @@ fn top_keeps_later_projection_errors_and_the_source_unchanged() {
         )))
     ));
     assert_eq!(fs::read(&path).unwrap(), before);
-    assert!(!crate::journal_path(&path).exists());
+    assert!(
+        std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .all(|entry| entry.unwrap().path() == path)
+    );
 }
