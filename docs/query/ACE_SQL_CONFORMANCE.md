@@ -45,7 +45,7 @@ compatibility. The owning documents describe the exact admitted shapes.
 | SQL DDL | Issued [runtime schema reviews](../application/RUNTIME.md#reviewed-sql-schema-statements) route qualified CREATE TABLE, DROP TABLE, ALTER TABLE DROP COLUMN, qualified unadorned scalar ADD COLUMN, distinct explicit-byte Binary TCAC15 ADD and one-field ordinary nonunique numeric CREATE INDEX, separately qualified manual-LONG UNIQUE creation/drop and qualified ordinary LONG DROP INDEX through existing native planning/save services. The [UNIQUE/context checkpoint](../../tests/results/queries/unique-like-context-workflows-2026-11-12.json) records native original/recovery, actual host save/reopen and explicit expression-context qualification without broadening other constrained keys. The [scalar ADD original checkpoint](../../tests/results/queries/unadorned-scalar-add-originals-2026-11-11.json) retains native declaration parameters, full-source binding and recovery evidence; application acceptance is checked separately. | [GUI SQL Run](../ui/SQL_WORKSPACE.md#reviewed-schema-sql) now confirms these qualified operations and publishes only their actual guarded AFTER reopen; destructive targets must have closed tabs. The [numeric index checkpoint](../../tests/results/indexes/numeric-index-workflows-2026-11-12.json) covers native originals/recovery and normal headless GUI Run for the qualified numeric categories. General ALTER/type/property changes, broader typed UNIQUE and PRIMARY/foreign/compound index creation, saved-definition DDL and broader source/declaration coverage remain unfinished. See [parser scope](SQL_PARSER.md). |
 | DDL grammar details | CHECK expressions, DEFAULT annotations and ALTER COLUMN nullability/default/inline constraints now parse into owned fields, alongside primary/unique/not-null/foreign-key declarations. Same-limit normalization covers deep CHECK/default expressions, including nested retrievals and precedence. | Provider expression validity, native constraint enforcement and GUI execution remain separate. Parser tests do not qualify any native mutation. |
 | OWNERACCESS | The clause is parsed. | Retrieval binding refuses it. Implement the actual applicable security policy rather than ignoring the clause. |
-| Saved definitions | Qualified native retrieval, restricted saved SELECT expression edits and distinct [constant/local-field query creation services](../access/queries/NATIVE_QUERY_CREATION.md) with distinct recovery and guarded reopen work. | GUI Save/Save As, genuine saved Design and exact scratch/Design close ownership connect to the bounded creation service. Protected local tables and independently initialized missing system storage have explicit native/host effects; the [GUI lifecycle record](../../tests/results/queries/querydef-gui-lifecycle-2026-11-13.json) keeps current UI/Desktop and reused earlier owner scopes separate. The [local SELECT checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json) separately qualifies actual SQL/QBE save/reopen/Run and stored-copy workflows within the one-local-table field/wildcard profile. The [MCP creation consumer](../interfaces/MCP.md#querydef-creation-and-stored-copies) now uses the same Runtime route with separate permission/custody/reopen qualification. Qualified same-ID SELECT/UPDATE model replacement now passes the [23 November checkpoint](../../tests/results/queries/query-definition-save-workflows-2026-11-23.json). Qualified DELETE Save/Save As and explicit saved-action inspection now pass the [24 November checkpoint](../../tests/results/queries/delete-query-save-workflows-2026-11-24.json). Qualified four-body existing-definition Save now passes the [normal Save checkpoint](../../tests/results/queries/query-body-save-workflows-2026-11-24.json), including source-free constants and DELETE. Existing-definition Save and TCQR3 recovery preserve qualified known QueryDef bystanders through the [mixed-source checkpoint](../../tests/results/queries/query-body-preservation-save-recovery-2026-11-24.json). New Save/Save As also pass the [creation preservation checkpoint](../../tests/results/queries/query-creation-preservation-workflows-2026-11-24.json). Direct-local relational SELECT New Save/Save As now has its own TCQC6 [creation checkpoint](../../tests/results/queries/relational-query-creation-workflows-2026-11-24.json), including actual Design output-alias sorting and Desktop/MCP lifecycle checks. Qualified same-identity relational SELECT replacement now has its own TCQR4 [Save checkpoint](../../tests/results/queries/relational-query-save-workflows-2026-11-24.json), including actual saved Design and MCP body changes with full-image/recovery/permission checks. QueryDef rename/drop and broader serializers/source layouts remain unfinished. See [saved query editing](../application/SAVED_QUERY_EDITING.md). |
+| Saved definitions | Qualified native retrieval, expression edits, creation/Save As and same-identity body replacement use shared Runtime/Desktop/MCP services. Constant and clause-bearing local SELECT, one-local-source UPDATE/DELETE and direct-local relational SELECT retain separate original/recovery languages. [Creation](../../tests/results/queries/relational-query-creation-workflows-2026-11-24.json) and [replacement](../../tests/results/queries/relational-query-save-workflows-2026-11-24.json) records cover complete images, actual host lifecycle, source binding and guarded reopen. Save does not execute the definition. | QueryDef rename/drop, broader serialized bodies and source/storage layouts remain unfinished. Dirty saved SQL execution also needs an authored-draft inspection path; stored identity must never silently substitute the persisted SQL for editor text. See [saved query editing](../application/SAVED_QUERY_EDITING.md). |
 | External/application contexts | Explicit host-bound external sources and named definitions have working read profiles. | No stored path opens a provider implicitly. Forms/Reports/TempVars and user-defined calls need supplied host contracts; deferred VBA execution is not activated by parsing. |
 
 This list intentionally excludes foreign SQL features such as window functions,
@@ -103,31 +103,18 @@ qualifies visible alias prefixes, retained unfinished input and consuming
 execution/save-refresh guards through local tests and offscreen inspection.
 QBE colon-prefix editing does not expand executable SELECT grammar.
 
-The [native construction candidate](../access/queries/NATIVE_QUERY_CREATION.md)
-now creates and checks Constant and Local SELECT catalog/fragments under their
-explicit source profiles. Local retains one physical table, direct fields and
-genuine dynamic wildcards; the [local checkpoint](../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json)
-records its actual native/host workflows. Authored
-GUI Save/Save As connects that service to genuine saved
-Design ownership and exact scratch/Design close. The source now admits protected
-local tables and can initialize missing MSysQueries through independent native
-allocation/proof, with nominal full-witness catalog publication. The
-[GUI lifecycle record](../../tests/results/queries/querydef-gui-lifecycle-2026-11-13.json)
-separates current presentation checks and reused earlier source-pinned owner scopes.
-The earlier record retains its constant-query scope. The new Local route does not
-widen existing-query replacement, accept broader clauses/bodies or qualify other
-native profiles; see the
+Qualified saved Design now uses the same normal creation and same-identity
+replacement services as SQL authoring. Constant and clause-bearing local SELECT,
+one-local-source UPDATE/DELETE and direct-local relational SELECT have distinct
+native originals, reconstruction and guarded save/reopen contracts. The
+[creation checkpoint](../../tests/results/queries/relational-query-creation-workflows-2026-11-24.json)
+and [replacement checkpoint](../../tests/results/queries/relational-query-save-workflows-2026-11-24.json)
+record actual Desktop/MCP workflows and complete native images, including retained
+query bystanders. These services remain restricted by their actual source and
+storage admission; named/derived/external serialization, broader bodies and
+older-profile writes remain unfinished. Construction candidates remain separate
+from consuming save authority. See the
 [current persistence contract](../application/SAVED_QUERY_EDITING.md).
-
-The [clause-bearing construction checkpoint](../../tests/results/queries/querydef-select-construction-2026-11-15.json)
-now covers native one-table SELECT image construction and complete SQL-model
-readback for computed columns, clauses, modifiers and qualified parameters.
-The candidate remains non-journalable. Separate native
-[TCQC3 planning and recovery](../../tests/results/queries/querydef-select-original-recovery-2026-11-15.json)
-now reconstruct that body under complete BEFORE/AFTER proofs; normal host Save
-integration remains required. Existing GUI/MCP services still use their separate
-Constant/Local recoverable profiles. Neither this constructor nor syntax
-acceptance completes QueryDef persistence or older-profile compatibility.
 
 ## Evidence required for a completed row
 

@@ -1,0 +1,510 @@
+{
+  "scope": "Metadata-resolved joined UPDATE assignment targets and correlated local WHERE predicates in explicit single-target DISTINCTROW joined DELETE, through actual Runtime/Desktop save workflows.",
+  "execution": {
+    "source": "71213d224a9bbbd26b0041fccba7788b1fed8b16",
+    "root_target": "target/",
+    "profile": "release",
+    "jobs": [
+      {
+        "name": "unit",
+        "command": [
+          "cargo",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--lib",
+          "--bins",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 462.37190413475037,
+        "log": ".cache/joined-actions-conformance-20261124-unit.log",
+        "log_sha256": "5580b7b67af730f0dceb689ba684e590339cc76453049db541f95fafa7199a0f",
+        "test_summaries": [
+          {
+            "status": "ok",
+            "passed": 434,
+            "failed": 0,
+            "ignored": 2
+          },
+          {
+            "status": "ok",
+            "passed": 2389,
+            "failed": 0,
+            "ignored": 274
+          },
+          {
+            "status": "ok",
+            "passed": 82,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "status": "ok",
+            "passed": 520,
+            "failed": 0,
+            "ignored": 2
+          },
+          {
+            "status": "ok",
+            "passed": 112,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "status": "ok",
+            "passed": 198,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "status": "ok",
+            "passed": 530,
+            "failed": 0,
+            "ignored": 1
+          },
+          {
+            "status": "ok",
+            "passed": 846,
+            "failed": 0,
+            "ignored": 0
+          }
+        ],
+        "test_totals": {
+          "passed": 5111,
+          "failed": 0,
+          "ignored": 279
+        }
+      },
+      {
+        "name": "strict",
+        "command": [
+          "cargo",
+          "clippy",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--all-targets",
+          "--keep-going",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 103.83787894248962,
+        "log": ".cache/joined-actions-conformance-20261124-strict.log",
+        "log_sha256": "6b03ac3ca31425def6570dab0156111dfbb1100b40ff8bc9f429f641f5e0388c"
+      },
+      {
+        "name": "mcp-stdio",
+        "command": [
+          "cargo",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--test",
+          "stdio",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 11.511996984481812,
+        "log": ".cache/joined-actions-conformance-20261124-mcp-stdio.log",
+        "log_sha256": "738811684dfea6c38d47ec72b3568ccd075838d4e742cb1b367d8bf62329edf4",
+        "test_summaries": [
+          {
+            "status": "ok",
+            "passed": 3,
+            "failed": 0,
+            "ignored": 0
+          }
+        ],
+        "test_totals": {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        }
+      },
+      {
+        "name": "library-docs",
+        "command": [
+          "cargo",
+          "doc",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "--all-features",
+          "--no-deps"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 31.60458493232727,
+        "log": ".cache/joined-actions-conformance-20261124-library-docs.log",
+        "log_sha256": "5bac170b0a4f23b96ffb13d42052d9962e32a29495ab1aeb98bf7bd213ee3d98"
+      },
+      {
+        "name": "journal-codecs",
+        "command": [
+          "cargo",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-ace",
+          "--no-default-features",
+          "--features",
+          "journal",
+          "--lib",
+          "query_",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 105.57153582572937,
+        "log": ".cache/joined-actions-conformance-20261124-journal-codecs.log",
+        "log_sha256": "c59c9e7e1c68b004002db1b95ca44b0e8a4fb17b0c708b12b7c2c27d81261c98",
+        "test_summaries": [
+          {
+            "status": "ok",
+            "passed": 58,
+            "failed": 0,
+            "ignored": 1
+          }
+        ],
+        "test_totals": {
+          "passed": 58,
+          "failed": 0,
+          "ignored": 1
+        }
+      },
+      {
+        "name": "no-create-access",
+        "command": [
+          "cargo",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-access",
+          "--no-default-features",
+          "--features",
+          "offline-write-session",
+          "--lib",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 50.94514799118042,
+        "log": ".cache/joined-actions-conformance-20261124-no-create-access.log",
+        "log_sha256": "9150307eb48dcb4054bf0e6e6556273c4777edef8d0c6e0a7f6b4449a0df1134",
+        "test_summaries": [
+          {
+            "status": "ok",
+            "passed": 151,
+            "failed": 0,
+            "ignored": 1
+          }
+        ],
+        "test_totals": {
+          "passed": 151,
+          "failed": 0,
+          "ignored": 1
+        }
+      },
+      {
+        "name": "minimal-runtime",
+        "command": [
+          "cargo",
+          "check",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-runtime",
+          "--no-default-features",
+          "--all-targets"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 28.508862257003784,
+        "log": ".cache/joined-actions-conformance-20261124-minimal-runtime.log",
+        "log_sha256": "0c656e9b9d476ca349ce08dbb1aefa36a859e469dbd682c53dbd679d2de17db0"
+      }
+    ]
+  },
+  "preceding_interrupted_execution": {
+    "source": "a3cf52f385dd35f0f2057a0617149b6f6ffc072e",
+    "root_target": "target/",
+    "profile": "release",
+    "jobs": [
+      {
+        "name": "unit",
+        "command": [
+          "cargo",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--lib",
+          "--bins",
+          "--no-fail-fast"
+        ],
+        "exit_code": 101,
+        "elapsed_seconds": 272.9450969696045,
+        "log": ".cache/joined-update-target-resolution-20261124-unit.log",
+        "log_sha256": "f24e6f4afe30a02dd77ca9795e380e9e588d7f739979bf43c55b2ec981df1341",
+        "test_summaries": [
+          {
+            "status": "ok",
+            "passed": 434,
+            "failed": 0,
+            "ignored": 2
+          },
+          {
+            "status": "ok",
+            "passed": 2389,
+            "failed": 0,
+            "ignored": 274
+          },
+          {
+            "status": "ok",
+            "passed": 82,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "status": "ok",
+            "passed": 518,
+            "failed": 0,
+            "ignored": 2
+          },
+          {
+            "status": "ok",
+            "passed": 112,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "status": "ok",
+            "passed": 196,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "status": "FAILED",
+            "passed": 529,
+            "failed": 1,
+            "ignored": 1
+          },
+          {
+            "status": "ok",
+            "passed": 846,
+            "failed": 0,
+            "ignored": 0
+          }
+        ]
+      },
+      {
+        "name": "strict",
+        "command": [
+          "cargo",
+          "clippy",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--all-targets",
+          "--keep-going",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 71.06937003135681,
+        "log": ".cache/joined-update-target-resolution-20261124-strict.log",
+        "log_sha256": "bb98937113f8d5dec20cb4c87e10a722f685d42123f442a4011d1fdb0f1b6ffe",
+        "test_summaries": []
+      },
+      {
+        "name": "mcp-stdio",
+        "command": [
+          "cargo",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--test",
+          "stdio",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 11.683233976364136,
+        "log": ".cache/joined-update-target-resolution-20261124-mcp-stdio.log",
+        "log_sha256": "507b116eaa0cdb6874ecb2938efe4e7805fb869a9378f7b99ba07ad78190b862",
+        "test_summaries": [
+          {
+            "status": "ok",
+            "passed": 3,
+            "failed": 0,
+            "ignored": 0
+          }
+        ]
+      },
+      {
+        "name": "library-docs",
+        "command": [
+          "cargo",
+          "doc",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "--all-features",
+          "--no-deps"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 7.3602612018585205,
+        "log": ".cache/joined-update-target-resolution-20261124-library-docs.log",
+        "log_sha256": "56c57d33f36281fa18d2b76738e6a6cedf308b51753495e4da74cd93d01622b2",
+        "test_summaries": []
+      }
+    ],
+    "interrupted": true,
+    "interruption_reason": "User requested deletion of generated build caches; stopped during journal-codecs after completed unit, strict, stdio and library-docs jobs.",
+    "not_run_to_completion": [
+      "journal-codecs",
+      "no-create-access",
+      "minimal-runtime"
+    ],
+    "diagnosis": "One Runtime expectation still required Unsupported for a missing joined table; metadata resolution now returns UnknownName. Corrected separately; execution pending."
+  },
+  "acceptance": [
+    "Joined UPDATE resolves qualified and uniquely unqualified SET fields from complete metadata without row scans; parameter names cannot supply target fields.",
+    "Ambiguous, self-joined and mixed-target assignments preserve original owners and bytes; missing source reports UnknownName distinctly from unsupported syntax.",
+    "Joined DELETE admits closed local correlated EXISTS/IN/NOT IN in WHERE, retaining scalar ON, one explicit DISTINCTROW target and original target provenance.",
+    "All joined frames evaluate predicates before original-handle deduplication, including duplicate matches and outer-join absent targets; late errors publish no selected prefix.",
+    "Actual headless Runtime/Desktop No/Yes/save/acknowledgment/guarded-reopen journeys compare complete independent native files and explicit rereads."
+  ],
+  "boundaries": [
+    "No new native writer or original/recovery dialect; existing native field/source/constraint/program admission remains authoritative.",
+    "General nested read contexts, SET subqueries, multiple physical update targets, broad scalar/native profiles and older-profile writes remain unfinished.",
+    "Tests ignored by their packages were not executed; journal-only and no-create counts are separate feature scopes, not additional full-suite coverage.",
+    "Headless application evidence is not native Windows/Access behavior or new visual verification.",
+    "The preceding source pin had one stale Runtime expectation failure and was interrupted during journal-only checks for user-requested build-cache cleanup; the current full batch is a fresh passing run."
+  ]
+}

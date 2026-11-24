@@ -1,5 +1,24 @@
 # Implementation status
 
+## Joined action metadata and predicates — 24 November 2026
+
+Joined UPDATE now resolves every assignment target from complete local metadata,
+including uniquely unqualified fields, without scanning rows. Ambiguous names,
+mixed target occurrences and missing sources retain their exact errors. Joined
+DELETE now admits qualified local correlated EXISTS/IN/NOT IN predicates in WHERE,
+while scalar ON and explicit single-target DISTINCTROW admission stay separate.
+Every joined frame evaluates before original-handle deduplication; duplicate or
+absent targets cannot hide late errors.
+
+The [checkpoint](../tests/results/queries/joined-actions-conformance-workflows-2026-11-24.json)
+records 5,111 passing eight-package checks with 279 existing ignores, strict
+Clippy, three stdio tests, Rustdoc, 58 journal-only query tests, 151 no-create
+adapter tests and minimal Runtime checks. Actual headless Runtime/Desktop
+No/Yes/save/acknowledgment/reopen journeys compare complete independent files.
+The earlier interrupted run and its stale assertion failure remain recorded.
+This changes no native writer/original profile and does not qualify broader
+mutation types, older-profile writes or Windows/Access behavior.
+
 ## MCP schema-SQL workflow parity — 24 November 2026
 
 MCP now adapts the same issued Runtime schema-SQL reviews as Desktop. CREATE and
