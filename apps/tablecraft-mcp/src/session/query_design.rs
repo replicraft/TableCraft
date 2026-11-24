@@ -1,4 +1,5 @@
 //! Headless design uses checked builder drafts and actual native metadata.
+mod description;
 use super::{Session, arguments as arg};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -23,14 +24,14 @@ impl Session {
         args: &Value,
     ) -> Result<Value, String> {
         let revision = self.current_revision(args)?;
+        if operation == "describe_query_design" {
+            return self.describe_design_source(args, revision);
+        }
+
         let target = QueryDesignTarget {
             document_revision: revision,
         };
         let command = match operation {
-            "describe_query_design" => Command::DescribeQueryDesign {
-                target,
-                table: arg::owned(args, "table")?,
-            },
             "import_query_design" => Command::ImportQueryDesign {
                 target,
                 sql: arg::owned(args, "sql")?,
@@ -57,12 +58,6 @@ impl Session {
             _ => return Err("Unknown query-design operation".into()),
         };
         match self.request(command)? {
-            Response::QueryDesignTable {
-                target,
-                metadata: table,
-            } => Ok(
-                json!({"document_revision": target.document_revision, "metadata": metadata(&table)}),
-            ),
             Response::QueryDesignBuilt {
                 target,
                 built,
@@ -91,7 +86,19 @@ impl Session {
 }
 
 fn metadata(table: &DesignTableMetadata) -> Value {
-    json!({"table": table.table, "fields": table.fields.iter().map(|field| json!({"name": field.name, "scalar_type": field.scalar_type.map(|kind| format!("{kind:?}"))})).collect::<Vec<_>>()})
+    let fields = table
+        .fields
+        .iter()
+        .map(|field| {
+            json!({
+                "name": field.name,
+                "scalar_type": field.scalar_type.map(|kind| format!("{kind:?}")),
+            })
+        })
+        .collect::<Vec<_>>();
+    let mut result = json!({"table": table.table});
+    result["fields"] = Value::Array(fields);
+    result
 }
 
 fn field_json(field: &DesignField) -> Value {

@@ -4,10 +4,25 @@ use serde::Deserialize;
 use serde_json::{Map, Value};
 
 #[derive(Deserialize, JsonSchema)]
+#[serde(untagged)]
+enum Describe<'a> {
+    Table(#[serde(borrow)] DescribeTable<'a>),
+    SavedQuery(#[serde(borrow)] DescribeSavedQuery<'a>),
+}
+
+#[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-struct Describe<'a> {
+struct DescribeTable<'a> {
     document_revision: u64,
     table: &'a str,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct DescribeSavedQuery<'a> {
+    document_revision: u64,
+    object_id: &'a str,
+    name: &'a str,
 }
 
 #[derive(Deserialize, JsonSchema)]

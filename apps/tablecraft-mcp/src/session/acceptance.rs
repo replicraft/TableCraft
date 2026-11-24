@@ -8,6 +8,7 @@ mod other_services;
 mod populated_row_composition;
 mod query_creation;
 mod query_definition;
+mod query_design_sources;
 mod recovery;
 mod saved_query_support;
 mod schema;
