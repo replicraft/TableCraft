@@ -21,6 +21,8 @@ mod navigation;
 mod query_collections;
 #[path = "render_preview/query_declarations.rs"]
 mod query_declarations;
+#[path = "render_preview/query_delete.rs"]
+mod query_delete;
 #[path = "render_preview/query_limits.rs"]
 mod query_limits;
 #[path = "render_preview/query_predicate.rs"]
@@ -114,6 +116,15 @@ fn main() -> Result<(), Box<dyn Error>> {
     } else {
         format!("-return-{query_predicate}")
     };
+    let query_delete = match setting("TABLECRAFT_PREVIEW_QUERY_DELETE", "false")?.as_str() {
+        "false" => false,
+        "true" => true,
+        _ => return Err(io::Error::other("query-delete setting must be true or false").into()),
+    };
+    if query_delete && scenes != [Scene::QueryDesign] {
+        return Err(io::Error::other("query-delete rendering requires query-design").into());
+    }
+    let delete_suffix = if query_delete { "-delete" } else { "" };
     let query_limits = match setting("TABLECRAFT_PREVIEW_QUERY_LIMITS", "false")?.as_str() {
         "false" => false,
         "true" => true,
@@ -371,6 +382,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         + usize::from(field_rename != "none")
         + usize::from(database_options != "none")
         + usize::from(query_limits)
+        + usize::from(query_delete)
         + usize::from(query_predicate != "none")
         + usize::from(query_declarations != "none")
         + usize::from(update_mode != "none");
@@ -531,6 +543,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         if query_limits {
             query_limits::prepare(&mut harness);
         }
+        if query_delete {
+            query_delete::prepare(&mut harness);
+        }
         if query_predicate != "none" {
             query_predicate::prepare(&mut harness, &query_predicate);
         }
@@ -542,7 +557,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         let image = harness.render().map_err(io::Error::other)?;
         let path = directory.join(format!(
-            "{}-{}-{}{}{}{ribbon_suffix}{gallery_suffix}{initial_suffix}{table_suffix}{navigation_suffix}{date_suffix}{rename_suffix}{saved_sql_suffix}{field_addition_suffix}{field_drop_suffix}{field_rename_suffix}{database_options_suffix}{query_limits_suffix}{predicate_suffix}{declarations_suffix}{query_collection_suffix}{update_suffix}{}.png",
+            "{}-{}-{}{}{}{ribbon_suffix}{gallery_suffix}{initial_suffix}{table_suffix}{navigation_suffix}{date_suffix}{rename_suffix}{saved_sql_suffix}{field_addition_suffix}{field_drop_suffix}{field_rename_suffix}{database_options_suffix}{query_limits_suffix}{delete_suffix}{predicate_suffix}{declarations_suffix}{query_collection_suffix}{update_suffix}{}.png",
             locale.as_str(),
             theme_name,
             scene.as_str(),
