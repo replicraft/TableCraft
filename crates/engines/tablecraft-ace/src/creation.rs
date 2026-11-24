@@ -22,6 +22,8 @@ mod first_table;
 mod input;
 mod multiple;
 mod native;
+#[cfg(feature = "journal")]
+pub(crate) mod ordinary_field;
 mod primary;
 pub(crate) mod profile;
 pub(crate) mod properties;

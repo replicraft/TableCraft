@@ -8,7 +8,7 @@ use super::{
 };
 use crate::{
     InspectError, NativeImage, NativeImageSource, NativeSortOrder,
-    UnadornedFieldAdditionDefinition, header::check,
+    UnadornedFieldAdditionDefinition, creation::ordinary_field::Definition, header::check,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_schema::ScalarType;
@@ -169,54 +169,79 @@ impl NativeImage {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<NativeUnadornedFieldAdditionCandidate, Error> {
         let _span = tracing::debug_span!("native.field_addition.prepare_declared").entered();
-        let source = unadorned_source::capture(self, table, definition.name(), budget, cancelled)?;
-        let order = text_order(&source, &definition, budget, cancelled)?;
-        let current = source.proof().table();
-        let plan = Plan::for_field(
-            source.proof().image(),
-            &current.schema,
-            definition.field(0).map_err(creation_error)?,
-            budget,
-            cancelled,
-        )?;
-        if definition.name().len() > plan.maximum_name_units {
-            return Err(Error::Capacity);
-        }
-        let field = definition
-            .field(plan.fixed_offset)
-            .map_err(creation_error)?;
-        let after = plan.build_field_with_order(
-            source.proof().image(),
-            definition.name(),
-            field,
-            order,
-            budget,
-            cancelled,
-        )?;
-        proof::candidate(&source, &plan, &definition, &after, budget, cancelled)?;
-        let mut native_table = None;
-        for origin in source.proof().image().catalog().origins() {
-            check(budget, cancelled)?;
-            if origin.object_id() == current.schema.object_id()
-                && native_table.replace(origin.native_id()).is_some()
-            {
-                return Err(InspectError::Malformed.into());
-            }
-        }
+        let built = build(self, table, definition.shared(), budget, cancelled)?;
         Ok(NativeUnadornedFieldAdditionCandidate {
-            native_table: native_table.ok_or(InspectError::Malformed)?,
-            native_number: plan.number,
-            column_id: plan.column_id,
-            source,
-            after,
+            source: built.source,
+            after: built.after,
             definition,
+            native_table: built.native_table,
+            native_number: built.native_number,
+            column_id: built.column_id,
         })
     }
 }
 
+pub(super) struct Built {
+    source: unadorned_source::Source,
+    after: Vec<u8>,
+    native_table: i32,
+    native_number: usize,
+    column_id: u16,
+}
+
+pub(super) fn build(
+    image: NativeImage,
+    table: &str,
+    definition: &Definition,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Built, Error> {
+    let source = unadorned_source::capture(image, table, definition.name(), budget, cancelled)?;
+    let order = text_order(&source, definition, budget, cancelled)?;
+    let current = source.proof().table();
+    let plan = Plan::for_field(
+        source.proof().image(),
+        &current.schema,
+        definition.field(0).map_err(creation_error)?,
+        budget,
+        cancelled,
+    )?;
+    if definition.name().len() > plan.maximum_name_units {
+        return Err(Error::Capacity);
+    }
+    let field = definition
+        .field(plan.fixed_offset)
+        .map_err(creation_error)?;
+    let after = plan.build_field_with_order(
+        source.proof().image(),
+        definition.name(),
+        field,
+        order,
+        budget,
+        cancelled,
+    )?;
+    proof::candidate(&source, &plan, definition, &after, budget, cancelled)?;
+    let mut native_table = None;
+    for origin in source.proof().image().catalog().origins() {
+        check(budget, cancelled)?;
+        if origin.object_id() == current.schema.object_id()
+            && native_table.replace(origin.native_id()).is_some()
+        {
+            return Err(InspectError::Malformed.into());
+        }
+    }
+    Ok(Built {
+        native_table: native_table.ok_or(InspectError::Malformed)?,
+        native_number: plan.number,
+        column_id: plan.column_id,
+        source,
+        after,
+    })
+}
+
 fn text_order(
     source: &unadorned_source::Source,
-    definition: &UnadornedFieldAdditionDefinition,
+    definition: &Definition,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Option<NativeSortOrder>, Error> {

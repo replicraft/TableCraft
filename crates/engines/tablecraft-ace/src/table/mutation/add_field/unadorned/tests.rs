@@ -242,7 +242,7 @@ fn annotated_unsupported_requests_and_forged_effects_never_gain_authority() {
     let layout = Plan::for_field(
         captured.proof().image(),
         &captured.proof().table().schema,
-        request.field(0).unwrap(),
+        request.shared().field(0).unwrap(),
         &mut budget(),
         &|| false,
     )
@@ -268,7 +268,7 @@ fn annotated_unsupported_requests_and_forged_effects_never_gain_authority() {
             proof::candidate(
                 &captured,
                 &layout,
-                &request,
+                request.shared(),
                 &forged,
                 &mut budget(),
                 &|| false

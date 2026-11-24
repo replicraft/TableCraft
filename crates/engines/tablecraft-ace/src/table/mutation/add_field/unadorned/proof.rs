@@ -1,7 +1,8 @@
 //! Literal TDEF reconstruction and complete source/row complement checks.
 use super::super::{CurrentFieldAdditionError as Error, definition::Plan};
 use crate::{
-    InspectError, NativeImage, PropertyGroupKind, UnadornedFieldAdditionDefinition,
+    InspectError, NativeImage, PropertyGroupKind,
+    creation::ordinary_field::Definition,
     header::check,
     read_table,
     table::mutation::{current_schema::Family, normal_fitted::binding},
@@ -36,7 +37,7 @@ const DEFINITION_RESERVED: usize = 8;
 pub(super) fn candidate(
     source: &super::unadorned_source::Source,
     plan: &Plan,
-    definition: &UnadornedFieldAdditionDefinition,
+    definition: &Definition,
     after: &[u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
@@ -253,7 +254,7 @@ fn equal_payload(
 }
 
 // Literal independent native tags/widths; do not call the producer profile map.
-fn storage(definition: &UnadornedFieldAdditionDefinition) -> Result<(u8, usize, bool), Error> {
+fn storage(definition: &Definition) -> Result<(u8, usize, bool), Error> {
     let column = definition.column();
     Ok(match column.scalar_type() {
         ScalarType::Boolean => (1, 0, true),
