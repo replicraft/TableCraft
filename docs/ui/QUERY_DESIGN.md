@@ -37,6 +37,16 @@ Windows-input emulation on macOS ARM64. Actual retained SELECT/UPDATE references
 were reopened; their source scale is unknown and no DELETE capture exists.
 DELETE geometry/dark styling is an approximation, not verified native parity.
 
+Qualified one-local-table DELETE designs now use the actual row-action review
+and save lifecycle for Global and Explicit targets. Parameter Cancel, review No,
+fresh Yes and acknowledged reopen preserve the Design owner and parked dirty
+QueryDef SQL/epoch. Matching action/design kinds are required; stale owners and
+cross-kind reviews refuse. Row-action refresh retains parked inputs and requires
+fresh save eligibility; the existing scratch Schema restriction remains. The
+[action checkpoint](../../tests/results/queries/query-design-delete-actions-preservation-2026-11-24.json)
+records real headless Desktop and MCP decisions, independent full-file oracles
+and fresh row membership. This does not broaden native row-write admission.
+
 ## Saving and closing Design
 
 Saved Design belongs to its actual saved object, including while parked. Build

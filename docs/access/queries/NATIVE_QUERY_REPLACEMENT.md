@@ -26,6 +26,28 @@ recovery remain separate closed contracts. Their decoders do not acquire the new
 body language. Exact TCQR3 decoding is terminal before older generic TCQR
 handling; malformed data never retries another decoder or native writer.
 
+## Inert QueryDef preservation candidates
+
+`prepare_query_body_preservation` returns a distinct
+`NativeQueryBodyPreservationCandidate` for an otherwise qualified ACE 16 source
+containing additional stored QueryDef families. Exact catalog flags and one
+matching native Type record are required for SELECT, crosstab, DELETE, UPDATE,
+append, make-table, DDL, pass-through and UNION. Missing or duplicate Type records,
+unknown families/attributes and broken catalog ownership refuse admission.
+
+Unselected query expressions, parameters, remote-source tokens and joined DELETE
+records remain inert raw/Memo data. They are neither bound nor executed. The
+selected constant, local SELECT, UPDATE or DELETE still passes its complete
+binder. Catalog properties/programs, physical ownership and the full protected
+byte complement retain their existing checks.
+
+This candidate has no conversion to an original, plan, effect or recovery
+capability. Normal Save and cold recovery retain their own source admission;
+accepting this candidate does not qualify those routes for the additional
+bystanders. Older files, encoded/indexed system storage and broader selected
+bodies remain separate compatibility work. The [preservation and action checkpoint](../../../tests/results/queries/query-design-delete-actions-preservation-2026-11-24.json)
+records the independent complete-image and tamper tests.
+
 ## Checked recovery
 
 The consuming plan prepares the checked V3 expected-image protocol on explicit

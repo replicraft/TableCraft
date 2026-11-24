@@ -1,5 +1,21 @@
 # Implementation status
 
+## DELETE action workflows and inert QueryDef preservation — 24 November 2026
+
+Qualified DELETE Design Run now completes parameter Cancel, review No/Yes,
+consuming native save and acknowledged reopen while retaining authored Design and
+parked dirty QueryDef inputs. Actual QBE/action kinds must match. Row actions
+preserve parked SQL owners; scratch Schema restrictions remain. Desktop and MCP
+acceptance compares complete independent images and fresh row membership.
+
+A separate native replacement candidate can preserve exact known crosstab,
+append, make-table, DDL, pass-through, UNION and joined DELETE bystanders as inert
+raw/Memo records. Selected bodies remain strictly bound. This candidate grants
+no normal Save or recovery authority; that source integration remains unfinished.
+The [checkpoint](../tests/results/queries/query-design-delete-actions-preservation-2026-11-24.json)
+records source-pinned unit/lint/feature checks, independent preservation faults
+and corrected earlier failures. Native Windows/Access parity remains unverified.
+
 ## DELETE visual query design — 24 November 2026
 
 The shared designer now represents DELETE with typed From/Where roles, separate

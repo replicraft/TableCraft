@@ -1,0 +1,173 @@
+{
+  "date": "2026-11-24",
+  "scope": "Actual SQL/QBE DELETE decision and native row-save workflows with parked authored QueryDefs; separate nonjournalable QueryDef-bystander preservation candidates.",
+  "source": "90b982eab778cafb39654a52039d9fc98a0d398e",
+  "profile": "release",
+  "target_directory": "target/",
+  "unit": {
+    "targets": {
+      "tablecraft-access": {
+        "passed": 410,
+        "failed": 0,
+        "ignored": 2,
+        "filtered": 0
+      },
+      "tablecraft-ace": {
+        "passed": 2358,
+        "failed": 0,
+        "ignored": 274,
+        "filtered": 0
+      },
+      "tablecraft-builders": {
+        "passed": 78,
+        "failed": 0,
+        "ignored": 0,
+        "filtered": 0
+      },
+      "tablecraft-desktop": {
+        "passed": 508,
+        "failed": 0,
+        "ignored": 2,
+        "filtered": 0
+      },
+      "tablecraft-mcp": {
+        "passed": 100,
+        "failed": 0,
+        "ignored": 0,
+        "filtered": 0
+      },
+      "tablecraft-runtime": {
+        "passed": 520,
+        "failed": 0,
+        "ignored": 1,
+        "filtered": 0
+      },
+      "tablecraft-ui": {
+        "passed": 841,
+        "failed": 0,
+        "ignored": 0,
+        "filtered": 0
+      }
+    },
+    "passed": 4815,
+    "ignored": 279
+  },
+  "behaviors": [
+    "Actual Desktop Global and Explicit DELETE Design Run, parameter Cancel, No, fresh Yes, native save and acknowledgement retain the draft and parked SQL identity/epoch.",
+    "Complete independent raw row-deletion images protect unrelated stored QueryDefs.",
+    "MCP SQL and imported/rebuilt DELETE Design preserve actual row counts and use a consuming typed review followed by fresh membership readback.",
+    "QBE review acquisition requires matching action/design kinds; cross-kind refusal preserves the acquired origin and stale design edits retire it.",
+    "Parked dirty QueryDef text permits row actions while the existing scratch Schema guard remains.",
+    "Candidate replacements preserve six additional known query families and joined DELETE as inert raw/Memo bystanders; the selected four-body binder remains strict.",
+    "Independent whole-file candidate expectations, malformed ownership/type checks and seven readable complement faults exercise preservation."
+  ],
+  "boundaries": [
+    "The new preservation candidate grants no normal Save, original, journal, recovery or row-execution authority.",
+    "Normal QueryDef Save and cold recovery source-cohort integration remain separate work.",
+    "Retained unencoded ACE16/subversion0 with qualified direct unindexed system storage only.",
+    "Headless implementation evidence; no native Access, Windows execution or power-loss qualification.",
+    "Ignored tests and earlier failed runs are not counted as passes."
+  ],
+  "earlier_failures": {
+    "source": "fb82e97228a9d959f5849660d257c6e6dd03170c",
+    "desktop": "60 passed, 1 failed: actual DELETE QBE was refused by an UPDATE-only review gate.",
+    "mcp": "2 passed, 1 failed: the test used 64-row slot assumptions against a three-row QueryDef-bearing source.",
+    "corrections": [
+      "MCP fixture-dependent expected rows and parameters corrected in 68981334f; targeted action suite passed all three cases.",
+      "Actual QBE kind-pair and parked row-action ownership fixes committed in 87db6b7b7.",
+      "Selected Flags proof omission in the new native profile caught by peer review and corrected before execution in 90b982eab."
+    ]
+  },
+  "verification": [
+    {
+      "name": "unit",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--lib",
+        "--bins",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 363.388307094574,
+      "log": ".cache/qbe-delete-preservation-batch-20261124-unit.log"
+    },
+    {
+      "name": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--all-targets",
+        "--keep-going",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 70.40926480293274,
+      "log": ".cache/qbe-delete-preservation-batch-20261124-strict.log"
+    },
+    {
+      "name": "journal-only",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "--lib",
+        "--no-fail-fast",
+        "query_replacement::body"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 81.10571575164795,
+      "log": ".cache/qbe-delete-preservation-batch-20261124-journal-only.log"
+    }
+  ],
+  "journal_only": {
+    "passed": 3,
+    "filtered": 965,
+    "note": "Filtered targets are compilation evidence only, not fresh passes."
+  }
+}
