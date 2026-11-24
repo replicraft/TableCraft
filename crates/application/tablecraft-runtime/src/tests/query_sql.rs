@@ -16,7 +16,7 @@ use crate::{
 #[cfg(feature = "ace16-create")]
 use tablecraft_access::SavedQueryDefinitionReplacementError;
 #[cfg(feature = "ace16-create")]
-use tablecraft_ace::{InspectError, QueryDefinitionReplacementError};
+use tablecraft_ace::{QueryBodyReplacementIntentError, QueryDefinitionReplacementError};
 use tablecraft_testkit::fixtures::access::saved_queries::{
     Fragment, QUERY_ID, database_with_query_flags, fitting_select::storage_pair,
 };
@@ -145,8 +145,8 @@ fn unsupported_constant_shapes_sources_clauses_and_parameters_cannot_gain_author
     assert!(matches!(
         result,
         Err(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
-            SavedQueryDefinitionReplacementError::Construction(
-                QueryDefinitionReplacementError::Source
+            SavedQueryDefinitionReplacementError::BodyIntent(
+                QueryBodyReplacementIntentError::Native(QueryDefinitionReplacementError::Source)
             )
         )))
     ));
@@ -280,8 +280,10 @@ fn readable_table_query_sql_is_visible_without_scanning_rows_or_qualifying_write
         matches!(
             error,
             Some(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
-                SavedQueryDefinitionReplacementError::Construction(
-                    QueryDefinitionReplacementError::Inspect(InspectError::Unsupported)
+                SavedQueryDefinitionReplacementError::BodyIntent(
+                    QueryBodyReplacementIntentError::Native(
+                        QueryDefinitionReplacementError::Source
+                    )
                 )
             )))
         ),
