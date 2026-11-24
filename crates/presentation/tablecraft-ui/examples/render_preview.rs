@@ -27,6 +27,8 @@ mod query_delete;
 mod query_limits;
 #[path = "render_preview/query_predicate.rs"]
 mod query_predicate;
+#[path = "render_preview/query_sources.rs"]
+mod query_sources;
 #[path = "render_preview/saved_sql.rs"]
 mod saved_sql;
 #[path = "render_preview/table_creation.rs"]
@@ -91,6 +93,18 @@ fn main() -> Result<(), Box<dyn Error>> {
         String::new()
     } else {
         format!("-query-collections-{query_collection_mode}")
+    };
+    let query_sources = setting("TABLECRAFT_PREVIEW_QUERY_SOURCES", "none")?;
+    if !query_sources::is_mode(&query_sources) {
+        return Err(io::Error::other("unknown query source preview tab").into());
+    }
+    if query_sources != "none" && scenes != [Scene::QueryDesignTables] {
+        return Err(io::Error::other("query source tabs require query-design-tables").into());
+    }
+    let sources_suffix = if query_sources == "none" {
+        String::new()
+    } else {
+        format!("-sources-{query_sources}")
     };
     let query_declarations = setting("TABLECRAFT_PREVIEW_QUERY_PARAMETERS", "none")?;
     if !query_declarations::is_mode(&query_declarations) {
@@ -555,9 +569,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         if query_collection_mode != "none" {
             query_collections::prepare(&mut harness, &query_collection_mode);
         }
+        if query_sources != "none" {
+            query_sources::prepare(&mut harness, &query_sources);
+        }
         let image = harness.render().map_err(io::Error::other)?;
         let path = directory.join(format!(
-            "{}-{}-{}{}{}{ribbon_suffix}{gallery_suffix}{initial_suffix}{table_suffix}{navigation_suffix}{date_suffix}{rename_suffix}{saved_sql_suffix}{field_addition_suffix}{field_drop_suffix}{field_rename_suffix}{database_options_suffix}{query_limits_suffix}{delete_suffix}{predicate_suffix}{declarations_suffix}{query_collection_suffix}{update_suffix}{}.png",
+            "{}-{}-{}{}{}{ribbon_suffix}{gallery_suffix}{initial_suffix}{table_suffix}{navigation_suffix}{date_suffix}{rename_suffix}{saved_sql_suffix}{field_addition_suffix}{field_drop_suffix}{field_rename_suffix}{database_options_suffix}{query_limits_suffix}{delete_suffix}{predicate_suffix}{declarations_suffix}{sources_suffix}{query_collection_suffix}{update_suffix}{}.png",
             locale.as_str(),
             theme_name,
             scene.as_str(),
