@@ -31,6 +31,8 @@ mod plan;
 #[cfg(feature = "ace16-create")]
 mod populated_table;
 #[cfg(feature = "ace16-create")]
+mod query_body_replacement;
+#[cfg(feature = "ace16-create")]
 mod query_creation;
 #[cfg(feature = "ace16-create")]
 mod query_definition_replacement;
@@ -80,6 +82,8 @@ pub use insert::{OfflineTableInserter, StagedInsert};
 pub use local_select_query_creation::StagedLocalSelectQueryCreation;
 #[cfg(feature = "ace16-create")]
 pub use populated_table::StagedPopulatedAddTable;
+#[cfg(feature = "ace16-create")]
+pub use query_body_replacement::StagedQueryBodyReplacement;
 #[cfg(feature = "ace16-create")]
 pub use query_creation::StagedQueryCreation;
 #[cfg(feature = "ace16-create")]

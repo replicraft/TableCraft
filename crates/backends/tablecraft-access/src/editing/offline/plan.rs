@@ -30,13 +30,14 @@ use tablecraft_ace::{
 };
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
-    DeleteQueryCreationIntentError, LocalSelectQueryCreationIntentError, QueryCreationIntentError,
+    DeleteQueryCreationIntentError, LocalSelectQueryCreationIntentError,
+    QueryBodyReplacementIntentError, QueryCreationIntentError,
     QueryDefinitionReplacementIntentError, RecoverableNativeDeleteQueryCreationPlan,
-    RecoverableNativeLocalSelectQueryCreationPlan, RecoverableNativeQueryCreationPlan,
-    RecoverableNativeQueryDefinitionReplacementPlan, RecoverableNativeSelectQueryCreationPlan,
-    RecoverableNativeSelectQueryReplacementPlan, RecoverableNativeUpdateQueryCreationPlan,
-    SelectQueryCreationIntentError, SelectQueryReplacementIntentError,
-    UpdateQueryCreationIntentError,
+    RecoverableNativeLocalSelectQueryCreationPlan, RecoverableNativeQueryBodyReplacementPlan,
+    RecoverableNativeQueryCreationPlan, RecoverableNativeQueryDefinitionReplacementPlan,
+    RecoverableNativeSelectQueryCreationPlan, RecoverableNativeSelectQueryReplacementPlan,
+    RecoverableNativeUpdateQueryCreationPlan, SelectQueryCreationIntentError,
+    SelectQueryReplacementIntentError, UpdateQueryCreationIntentError,
 };
 use tablecraft_ace::{
     NativeClockInsertIntent, NativeCompleteInsertIntent, NativeCurrentFieldAdditionIntent,
@@ -49,9 +50,9 @@ use tablecraft_ace::{
 };
 use tablecraft_ace::{
     NativeDeleteQueryCreationIntent, NativeLocalSelectQueryCreationIntent,
-    NativeQueryCreationIntent, NativeQueryDefinitionReplacementIntent,
-    NativeSelectQueryCreationIntent, NativeSelectQueryReplacementIntent,
-    NativeUpdateQueryCreationIntent,
+    NativeQueryBodyReplacementIntent, NativeQueryCreationIntent,
+    NativeQueryDefinitionReplacementIntent, NativeSelectQueryCreationIntent,
+    NativeSelectQueryReplacementIntent, NativeUpdateQueryCreationIntent,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
@@ -60,6 +61,7 @@ use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
 const FIELD_RENAME_FAMILY: &[u8; 4] = b"TCFR";
 #[cfg(feature = "ace16-create")]
 const FIELD_DROP_FAMILY: &[u8; 4] = b"TCFD";
+const QUERY_BODY_REPLACEMENT_TAG: &[u8] = b"TCQR0003";
 const QUERY_DEFINITION_REPLACEMENT_TAG: &[u8] = b"TCQR0002";
 const QUERY_REPLACEMENT_FAMILY: &[u8; 4] = b"TCQR";
 const UPDATE_QUERY_CREATION_TAG: &[u8] = b"TCQC0004";
@@ -107,6 +109,8 @@ pub(super) enum MutationPlan {
     DeleteQueryCreation(RecoverableNativeDeleteQueryCreationPlan),
     #[cfg(feature = "ace16-create")]
     SelectQueryReplacement(RecoverableNativeSelectQueryReplacementPlan),
+    #[cfg(feature = "ace16-create")]
+    QueryBodyReplacement(RecoverableNativeQueryBodyReplacementPlan),
     #[cfg(feature = "ace16-create")]
     QueryDefinitionReplacement(RecoverableNativeQueryDefinitionReplacementPlan),
     #[cfg(feature = "ace16-create")]
@@ -205,6 +209,15 @@ impl MutationPlan {
                 Ok(Some(u64::from(length)))
             }
             #[cfg(feature = "ace16-create")]
+            Self::QueryBodyReplacement(_) => {
+                let length = u32::try_from(encoded_length).map_err(|_| {
+                    Cause::QueryBodyReplacementIntent(
+                        QueryBodyReplacementIntentError::InvalidRecord,
+                    )
+                })?;
+                Ok(Some(u64::from(length)))
+            }
+            #[cfg(feature = "ace16-create")]
             Self::QueryDefinitionReplacement(_) => {
                 let length = u32::try_from(encoded_length).map_err(|_| {
                     Cause::QueryDefinitionReplacementIntent(
@@ -261,6 +274,11 @@ impl MutationPlan {
                 .intent()
                 .encode(budget, cancelled)
                 .map_err(Cause::DeleteQueryCreationIntent),
+            #[cfg(feature = "ace16-create")]
+            Self::QueryBodyReplacement(plan) => plan
+                .intent()
+                .encode(budget, cancelled)
+                .map_err(Cause::QueryBodyReplacementIntent),
             #[cfg(feature = "ace16-create")]
             Self::QueryDefinitionReplacement(plan) => plan
                 .intent()
@@ -369,6 +387,14 @@ impl MutationPlan {
             }
             #[cfg(feature = "ace16-create")]
             Self::DeleteQueryCreation(plan) => {
+                return plan
+                    .prepare_retained(target, journal, budget, cancelled)
+                    .map_err(Cause::Prepare)?
+                    .commit(budget, cancelled)
+                    .map_err(Cause::Commit);
+            }
+            #[cfg(feature = "ace16-create")]
+            Self::QueryBodyReplacement(plan) => {
                 return plan
                     .prepare_retained(target, journal, budget, cancelled)
                     .map_err(Cause::Prepare)?
@@ -543,6 +569,7 @@ pub(super) enum MutationIntent {
     UpdateQueryCreation(NativeUpdateQueryCreationIntent),
     DeleteQueryCreation(NativeDeleteQueryCreationIntent),
     SelectQueryReplacement(NativeSelectQueryReplacementIntent),
+    QueryBodyReplacement(NativeQueryBodyReplacementIntent),
     QueryDefinitionReplacement(NativeQueryDefinitionReplacementIntent),
     #[cfg(feature = "ace16-create")]
     IndexCreation(NativeIndexCreateIntent),
@@ -678,9 +705,9 @@ impl MutationIntent {
             | Self::SelectQueryCreation(_)
             | Self::UpdateQueryCreation(_)
             | Self::DeleteQueryCreation(_) => Some(QueryChange::Created),
-            Self::SelectQueryReplacement(_) | Self::QueryDefinitionReplacement(_) => {
-                Some(QueryChange::ExpressionSaved)
-            }
+            Self::SelectQueryReplacement(_)
+            | Self::QueryDefinitionReplacement(_)
+            | Self::QueryBodyReplacement(_) => Some(QueryChange::ExpressionSaved),
             Self::QueryExpressionEdits(intent) => intent
                 .edits()
                 .iter()
@@ -701,6 +728,11 @@ impl MutationIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, Cause> {
+        if raw.starts_with(QUERY_BODY_REPLACEMENT_TAG) {
+            return NativeQueryBodyReplacementIntent::decode(raw, budget, cancelled)
+                .map(Self::QueryBodyReplacement)
+                .map_err(Cause::QueryBodyReplacementIntent);
+        }
         if raw.starts_with(QUERY_DEFINITION_REPLACEMENT_TAG) {
             return NativeQueryDefinitionReplacementIntent::decode(raw, budget, cancelled)
                 .map(Self::QueryDefinitionReplacement)
@@ -1128,3 +1160,6 @@ mod query_definition_replacement_tests;
 
 #[cfg(all(test, any(target_os = "macos", target_os = "linux", windows)))]
 mod delete_query_creation_tests;
+
+#[cfg(test)]
+mod query_body_replacement_tests;
