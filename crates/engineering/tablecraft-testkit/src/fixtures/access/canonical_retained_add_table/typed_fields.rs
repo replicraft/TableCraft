@@ -24,6 +24,13 @@ pub enum Kind {
     ShortText { units: u16, compression: bool },
 }
 
+/// Raw descriptor scope is independent of the gallery's property/default law.
+#[derive(Clone, Copy)]
+pub(super) enum DescriptorKind {
+    Scalar(Kind),
+    Binary { bytes: u16 },
+}
+
 pub const KINDS: [Kind; 12] = [
     Kind::Boolean,
     Kind::Byte,
@@ -167,7 +174,13 @@ pub fn after(
     name: &str,
     kind: Kind,
 ) -> Vec<u8> {
-    let result = descriptor_after(before, definition, name, kind, [9, 4, 0, 1]);
+    let result = descriptor_after(
+        before,
+        definition,
+        name,
+        DescriptorKind::Scalar(kind),
+        [9, 4, 0, 1],
+    );
     let body = properties(
         &raw_catalog_properties::body(before, catalog_root),
         name,
@@ -183,7 +196,7 @@ pub(super) fn descriptor_after(
     before: &[u8],
     definition: u32,
     name: &str,
-    kind: Kind,
+    kind: DescriptorKind,
     text_order: [u8; 4],
 ) -> Vec<u8> {
     assert!(name.is_ascii() && !name.is_empty() && name.len() <= 64);
@@ -213,7 +226,10 @@ pub(super) fn descriptor_after(
             variable = variable.max(word(original, at + 7) + 1);
         }
     }
-    let (native, width) = kind.storage();
+    let (native, width) = match kind {
+        DescriptorKind::Scalar(kind) => kind.storage(),
+        DescriptorKind::Binary { .. } => (9, None),
+    };
     let mut descriptor = [0_u8; FIELD_BYTES];
     descriptor[0] = native;
     put32(&mut descriptor, 1, 1625);
@@ -222,16 +238,20 @@ pub(super) fn descriptor_after(
     put16(&mut descriptor, 9, stored_id as u16);
     descriptor[15] = if width.is_some() { 3 } else { 2 };
     match kind {
-        Kind::Decimal { precision, scale } => {
+        DescriptorKind::Scalar(Kind::Decimal { precision, scale }) => {
             descriptor[11] = precision;
             descriptor[12] = scale;
             put16(&mut descriptor, 23, 17);
         }
-        Kind::ShortText { units, compression } => {
+        DescriptorKind::Scalar(Kind::ShortText { units, compression }) => {
             assert!((1..=255).contains(&units));
             descriptor[11..15].copy_from_slice(&text_order);
             descriptor[16] = u8::from(compression);
             put16(&mut descriptor, 23, units * 2);
+        }
+        DescriptorKind::Binary { bytes } => {
+            assert!((1..=255).contains(&bytes));
+            put16(&mut descriptor, 23, bytes);
         }
         _ => {
             let width = width.unwrap();

@@ -247,6 +247,9 @@ mod current;
 mod tests;
 
 #[cfg(test)]
+mod binary_tests;
+
+#[cfg(test)]
 mod declared_tests;
 
 #[cfg(test)]

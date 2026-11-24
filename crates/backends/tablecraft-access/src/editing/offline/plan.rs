@@ -1185,6 +1185,9 @@ impl MutationIntent {
     }
 }
 
+#[cfg(test)]
+mod binary_addition_tests;
+
 #[cfg(all(test, not(feature = "ace16-create")))]
 mod unadorned_addition_tests;
 
