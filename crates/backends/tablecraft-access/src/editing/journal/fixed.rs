@@ -175,6 +175,10 @@ impl NativeJournalEditor {
         if self.retained_empty_long_columns(columns, budget, cancelled)? {
             return self.plan_empty_long_columns(columns, budget, cancelled);
         }
+        #[cfg(feature = "ace16-create")]
+        if self.route == JournalRoute::RetainedRows && columns.len() >= 2 {
+            return self.plan_retained_multi_columns(columns, budget, cancelled);
+        }
         if self.route.row_updates()
             || ((self.route == JournalRoute::Ordinary || self.route.historical_rows())
                 && self.variable_columns_requested(columns, budget, cancelled)?)

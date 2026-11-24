@@ -77,7 +77,7 @@ fn retained_scalar(value: &Value, kind: ScalarType) -> Result<Value, NativeEditE
     })
 }
 
-fn exact_request(
+pub(super) fn exact_request(
     value: &Value,
     kind: ScalarType,
     route: JournalRoute,

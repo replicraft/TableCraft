@@ -107,9 +107,8 @@ pub(super) fn capture<'a>(
             }
         }
         qualify_all_records |= updates.is_empty();
-        for index in 0..updates.len() {
+        for update in *updates {
             check(budget, cancelled)?;
-            let update = &updates[index];
             if !kind.accepts(update.expected()) || !kind.accepts(update.value()) {
                 return Err(EditError::Unsupported(WriteBlocker::Column));
             }

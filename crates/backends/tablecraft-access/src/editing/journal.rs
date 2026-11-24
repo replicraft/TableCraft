@@ -8,6 +8,8 @@ pub(in crate::editing) mod inserting;
 
 pub use inserting::{NativeJournalInsertPlan, NativeJournalInserter};
 mod fixed;
+#[cfg(feature = "ace16-create")]
+mod multiple;
 
 use super::{NativeEditError, NativeEditor};
 use tablecraft_ace::{NativeImage, RecoverableEditError, RecoverableNativeEditPlan};

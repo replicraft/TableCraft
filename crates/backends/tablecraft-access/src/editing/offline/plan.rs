@@ -910,7 +910,8 @@ impl MutationIntent {
                 .map(Self::RetainedDelete)
                 .map_err(Cause::Intent);
         }
-        if raw.starts_with(b"TCNI0028")
+        if raw.starts_with(b"TCNI0029")
+            || raw.starts_with(b"TCNI0028")
             || raw.starts_with(b"TCNI0027")
             || raw.starts_with(b"TCNI0026")
             || raw.starts_with(b"TCNI0025")
