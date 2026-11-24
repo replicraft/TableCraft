@@ -39,8 +39,9 @@ separate indexed-system source is Constant-only; its protected native tables do
 not qualify wider serializers. Missing system storage retains its distinct native
 initializer and exact publication witness.
 
-Ordinary existing SELECT Save uses `ReviewQuerySql` and the same consuming worker,
-positively selecting its expression-edit or full-definition TCQR native plan.
+Qualified existing-query Save uses `ReviewQuerySql` and the same consuming worker.
+Genuine SELECT expression edits keep their route; complete source-free signed-LONG
+SELECT, local SELECT, UPDATE and DELETE definitions use the TCQR3 native plan.
 Complete source requalification and full-image guarded reopen precede publication
 of the existing identity. The injected clock is sampled once for a selected TCQR
 review; recovery does not resample it. Saved Design and SQL View share this service.

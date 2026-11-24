@@ -1,114 +1,86 @@
-# Native SELECT definition replacement
+# Native query definition replacement
 
-The native ACE 16 constructor can replace a qualified existing local-table SELECT
-without allocating a new QueryDef. It retains the name, native ID, DateCreate,
-properties and unrelated records, and writes the caller's explicit DateUpdate.
-Ordered declarations, projections, predicates, grouping/HAVING, sorting and
-selection modifiers remain inert native metadata. The engine does not parse or
-evaluate SQL.
+Qualified ACE 16 replacement retains an existing QueryDef's name, signed native
+ID, DateCreate, properties and unrelated records. The caller supplies DateUpdate
+once. Query declarations remain inert metadata: native replacement neither parses
+SQL nor runs the query.
 
 ## Candidate and recoverable plan
 
-`SelectQueryReplacementDefinition::capture` and
-`NativeImage::prepare_select_query_replacement` produce a separate immutable
-candidate with complete BEFORE/AFTER bytes and actual source identities.
-The private consuming replacement effect cannot be constructed from arbitrary
-bytes or converted from a creation capability.
+`QueryDefinitionReplacementDefinition` owns a source-free signed-LONG constant,
+local SELECT, UPDATE or DELETE declaration. `prepare_query_body_replacement`
+returns the distinct non-journalable `NativeQueryBodyReplacementCandidate` with
+complete BEFORE/candidate bytes. Constant bodies retain genuine absence of a
+source ID/TDEF; table bodies retain their actual metadata-bound source and field
+identities. No creation capability or arbitrary AFTER bytes can construct a save.
 
-`NativeImage::plan_recoverable_select_query_replacement` returns a distinct
-`RecoverableNativeSelectQueryReplacementPlan`. Its TCQR0001/profile-1 semantic
-original binds the full BEFORE digest, retained query identity, actual source
-TDEF/field identities, complete declaration and explicit update DATE. A shared
-data codec preserves the existing TCQC3 wire format and creation identity rules;
-the two operations retain nominal originals, errors and reconstruction paths.
+`plan_recoverable_query_body_replacement` returns the nominal
+`RecoverableNativeQueryBodyReplacementPlan`. Its TCQR0003/profile-3 original binds
+the complete BEFORE digest, retained query identity, actual optional source facts,
+complete declaration and captured DATE. Borrowed whole-frame validation precedes
+owned allocation. Shared SELECT/UPDATE/DELETE payload codecs retain their distinct
+framing and identity rules; the constant declaration uses its real owned data.
 
-Decoded originals are data. Full borrowed frame validation precedes owned
-allocation. Requalification reconstructs through the actual native replacement
-factory and compares complete expected images under separate native/proof pools.
-No failed TCQE/TCQC decoder or native plan is retried as another family.
+The original SELECT-only TCQR1 and SELECT/UPDATE TCQR2 factories, originals and
+recovery remain separate closed contracts. Their decoders do not acquire the new
+body language. Exact TCQR3 decoding is terminal before older generic TCQR
+handling; malformed data never retries another decoder or native writer.
 
 ## Checked recovery
 
 The consuming plan prepares the checked V3 expected-image protocol on explicit
-caller-owned durable resources. The caller must pair the encoded semantic
-original with that journal through the actual opaque-intent envelope; a raw V3
-journal does not persist TCQR by itself.
+caller-owned durable resources. The encoded original belongs in the actual
+opaque-intent envelope; a raw V3 journal does not persist it by itself.
 
-Cold qualification checks complete BEFORE binding, freshly reconstructs the same
-query/source/field identities and whole AFTER, then retains the same CheckedV3
-owner for recovery or settled confirmation. Journal-only builds decode the data
-but refuse native reconstruction before target or journal effects. These are
-native capabilities. Normal adapter/Runtime/GUI existing-query Save now consumes
-them through the separate service below.
+Cold qualification verifies complete BEFORE binding, reconstructs through the
+real native replacement factory and compares the complete expected AFTER under
+separate native/proof pools. It retains the same CheckedV3 owner for recovery or
+settled confirmation. Pending, grown mixed, committed and settled states have
+independent observations. Journal-only builds decode data and refuse native
+reconstruction before target or namespace effects.
 
 ## Normal Save services
 
-`ReviewQuerySql` and the existing consuming save worker now positively select
-TCQE expression replacement or a distinct TCQR full-definition plan. No failed
-native plan or original decoder is retried as the other family. The wider route
-can retain changed declarations, aliases, projections, predicates, grouping,
-ordering and SELECT modifiers within its actual source/serializer profile.
-It captures DateUpdate once through the injected clock; native reconstruction
-and recovery retain that exact fact.
+The Access adapter compares the supplied original model with fresh native metadata,
+lowers the proposed declaration through shared syntax owners, prepares the actual
+recoverable plan, then reconstructs and compares the complete AFTER model and
+identity. Unknown functions and assignment expressions remain inert syntax.
 
-Offline staging requalifies the immutable source under separate native/proof
-allowances. ACK and complete-image guarded reopen retain the actual existing
-query identity before publication, with no Created receipt or new UI tab.
-Source changes, failed saves and failed reopen preserve authoring input and
-terminal worker custody. SQL and saved Design use the same service; they do not
-encode native fragments. Canonical restored observations remain separate from
-exact authored original/proposed SQL and its revision.
+`ReviewQuerySql` retains the genuine expression-only route first. Other admitted
+full-definition edits use one TCQR3 route, selected positively rather than by
+retrying failed plans. Metadata-only eligibility captures no DATE or capability;
+the real full-definition review captures DateUpdate once. Stage, recovery and
+reopen reuse that fact.
 
-The [combined checkpoint](../../../tests/results/queries/query-save-update-protected-native-2026-11-15.json)
-records actual Runtime and headless Desktop full-definition Save/reopen/Run,
-strict checks and feature combinations. It retains the initial fixture-only
-Runtime failure and the separate passing corrective run; the earlier native
-checkpoint below remains evidence for its captured scope.
+Offline staging requalifies the immutable source under exclusive ownership and
+separate cumulative native/proof allowances. The existing consuming save worker
+returns a query-only receipt, with no table schema or affected-row counts.
+Acknowledgement and complete-image guarded reopen precede publication of the
+actual existing identity and body kind. Failed saves and reopens retain authored
+text, epoch, parked owners and terminal worker custody. SQL View and saved Design
+share this service; hosts do not encode native fragments. Saving never runs an
+action or grants row-write permission.
 
 ## Source and verification scope
 
-Admission retains the qualified unencoded ACE 16 source certificate: direct
-unindexed system DATA, known target SELECT roles and applicable property/program
-checks. Unsupported indexes, opaque query properties, broader stored shapes and
-older profiles remain refused. External Memo storage uses the shared native
-placement/ownership proof; general map-window/global allocation growth remains
-unfinished.
+Current admission is retained, unencoded ACE 16/subversion 0 with qualified direct
+unindexed system storage and applicable property/program checks. Selected roles,
+parameters, flags and payloads must be recognized; unknown unrelated metadata
+remains protected literally. The shared dense/Memo placement and complete-image
+proof preserve query ID/name/DateCreate and the entire protected complement.
+Older, encoded and indexed write profiles, broader serializers and QueryDef
+rename/drop remain unfinished. No native Windows/Access parity is inferred.
 
-The [15 November recovery checkpoint](../../../tests/results/queries/querydef-select-replacement-recovery-2026-11-15.json)
-records 2,290 native and 361 adapter passes, with 263 native and one adapter existing
-ignores. Seven new constructive/data cases cover independent literal framing,
-complete raw images, DateCreate/native-ID preservation, real pending/mixed grown
-EOF, committed and settled V3 states, invalid originals/foreign AFTERs and resource
-failures. Four cases run in the actual journal-only configuration, including
-UnsupportedSource without effects. Strict lint, minimal/creation/journal/combined
-builds and Rustdoc pass.
+The [candidate checkpoint](../../../tests/results/queries/query-body-replacement-candidates-2026-11-24.json)
+records separate native/adapter candidate acceptance. The
+[normal Save checkpoint](../../../tests/results/queries/query-body-save-workflows-2026-11-24.json)
+records all sixteen Runtime transitions, actual Desktop/MCP Save and guarded
+publication, complete independent images, typed source refusal, recovery and
+journal/minimal feature checks. Full batches, targeted corrections and failed
+attempts retain their exact sources; filtered targets are not new test passes.
 
-This checkpoint starts from short existing expressions, including a genuine
-chained replacement. Its captured scope does not establish cumulative external
-history, the later host Save workflow, filesystem power-loss behavior or
-Windows/Access interaction. Those remain separate qualification obligations.
-
-## Complete SELECT/UPDATE candidates
-
-`QueryDefinitionReplacementDefinition` captures either a complete SELECT or UPDATE
-body with explicit DateUpdate. The separate native candidate factory binds the
-existing target and preserves its signed native ID, name, DateCreate, properties
-and unrelated bytes. Only the exact body/family and modification-date scope may
-change. Its target parameter guard shares native tag interpretation with original
-decoding; unknown selected metadata refuses without tightening unrelated stored
-UPDATE preservation. The existing SELECT-only operation remains separate.
-
-The adapter's `prepare_saved_query_definition_replacement_candidate` compares the
-authored original with actual native metadata, uses shared paid declaration lowering,
-then reconstructs the complete AFTER model and verifies identity and semantic
-parameters. Unknown functions and unresolved assignment targets remain inert
-syntax. No query input is bound or executed. The source observer is metadata only
-and captures neither DateUpdate nor a plan.
-
-The [candidate checkpoint](../../../tests/results/queries/query-definition-replacement-candidate-2026-11-15.json)
-retains full raw-image comparisons for all three family transitions, cumulative
-Memo history and independent proof controls. It records the failed baseline,
-focused assertion corrections, passing replacement regressions and full UI checks,
-and separate actual SELECT Save refresh tests. Candidates are non-journalable;
-TCQR2 recovery and normal existing-UPDATE Save remain unfinished. Indexed sources,
-older native profiles and Windows/Access interaction parity remain separate work.
+Earlier [SELECT recovery](../../../tests/results/queries/querydef-select-replacement-recovery-2026-11-15.json),
+[full SELECT Save](../../../tests/results/queries/query-save-update-protected-native-2026-11-15.json)
+and [SELECT/UPDATE Save](../../../tests/results/queries/query-definition-save-workflows-2026-11-23.json)
+records remain evidence for their captured operations and sources. Headless tests
+do not establish native Access interaction or filesystem power-loss behavior.

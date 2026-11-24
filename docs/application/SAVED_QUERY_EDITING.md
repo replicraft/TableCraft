@@ -1,5 +1,23 @@
 # Saved-query authoring and guarded persistence
 
+## Four-body existing-query Save — 24 November 2026
+
+Qualified source-free signed-LONG SELECT, local SELECT, UPDATE and DELETE
+QueryDefs now save at their existing identity through TCQR3, exclusive offline
+staging and the shared consuming Runtime worker. Genuine expression-only edits
+retain their separate route. The actual native witness supplies the resulting
+body kind; acknowledgement and full-image guarded reopen precede publication.
+Saving a definition never executes it or acquires row-action parameters.
+
+The [workflow checkpoint](../../tests/results/queries/query-body-save-workflows-2026-11-24.json)
+records all sixteen Runtime transitions, real headless Desktop/MCP saves,
+complete independent images, pending/committed/settled recovery, typed source
+refusals and journal-only no-write controls. Full host/unit results and targeted
+Runtime assertion corrections retain separate source pins and failed attempts.
+Strict Clippy, MCP stdio and minimal feature compilation pass. Native
+Windows/Access comparison, older/indexed write profiles, broader serializers,
+visual DELETE design and QueryDef rename/drop remain unfinished.
+
 ## Native DELETE QueryDef Save and explicit Run — 24 November 2026
 
 Scratch SQL Save and Save As now create qualified one-local-source DELETE
@@ -14,8 +32,7 @@ passes strict linting, all six unit targets, MCP stdio and journal/minimal featu
 checks. Actual headless Save/Save As, Run Cancel/No, stale-review refusal, complete
 raw images and parked-owner retention are checked separately. The follow-up
 also verifies actual MCP DELETE creation/copy and the separate data-write
-permission refusal, plus native selected-Read metadata safeguards. Existing DELETE
-definition edits, QueryDef rename/drop, older/indexed write profiles and native
+permission refusal, plus native selected-Read metadata safeguards. QueryDef rename/drop, broader definition serializers, older/indexed write profiles and native
 Windows/Access comparison remain unfinished.
 
 
@@ -215,8 +232,8 @@ Reviewed UPDATE Run is a row action rather than QueryDef persistence. After its
 native ACK and fresh Open, the shared authoring source can retain a dirty UPDATE
 Design over the original stored SELECT. The [combined checkpoint](../../tests/results/queries/query-save-update-protected-native-2026-11-15.json)
 records actual saved-authoring prompt Cancel/No/Yes restoration and the passing
-Runtime observation rerun, while retaining the initial fixture-only failure. UPDATE definition
-Save/Save As remains unfinished.
+Runtime observation rerun, while retaining the initial fixture-only failure. Qualified
+UPDATE definition Save and Save As use the creation/replacement services above.
 
 Ordinary SELECT Save uses a positively selected expression-edit or full-definition
 replacement plan. The [TCQR route](../access/queries/NATIVE_QUERY_REPLACEMENT.md#normal-save-services)
