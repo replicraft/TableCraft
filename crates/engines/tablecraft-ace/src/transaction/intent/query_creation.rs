@@ -263,3 +263,10 @@ pub use delete::{
     DeleteQueryCreationIntentError, NativeDeleteQueryCreationIntent,
     QualifiedNativeDeleteQueryCreationRecovery,
 };
+
+mod relational_select;
+#[cfg(feature = "ace16-create")]
+pub use relational_select::RecoverableNativeRelationalSelectQueryCreationPlan;
+pub use relational_select::{
+    NativeRelationalSelectQueryCreationIntent, RelationalSelectQueryCreationIntentError,
+};

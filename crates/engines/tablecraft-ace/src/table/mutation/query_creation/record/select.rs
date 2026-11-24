@@ -241,10 +241,6 @@ fn expression_row(
     )
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "The existing row owner keeps schema, source roles and cumulative pools explicit."
-)]
 fn append_relations(
     schema: &TableSchema,
     native_id: i32,

@@ -636,3 +636,10 @@ pub use transaction::{
     NativeQueryBodyReplacementIntent, QualifiedNativeQueryBodyReplacementRecovery,
     QueryBodyReplacementIntentError,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::RecoverableNativeRelationalSelectQueryCreationPlan;
+#[cfg(feature = "journal")]
+pub use transaction::{
+    NativeRelationalSelectQueryCreationIntent, RelationalSelectQueryCreationIntentError,
+};

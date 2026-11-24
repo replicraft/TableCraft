@@ -400,3 +400,10 @@ pub use intent::{
     NativeQueryBodyReplacementIntent, QualifiedNativeQueryBodyReplacementRecovery,
     QueryBodyReplacementIntentError,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use intent::RecoverableNativeRelationalSelectQueryCreationPlan;
+#[cfg(feature = "journal")]
+pub use intent::{
+    NativeRelationalSelectQueryCreationIntent, RelationalSelectQueryCreationIntentError,
+};

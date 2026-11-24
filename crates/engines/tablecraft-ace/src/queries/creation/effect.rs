@@ -1,4 +1,5 @@
 //! Move-only names and independently proved QueryDef images.
+pub(crate) mod relational_select;
 use super::delete::DeleteQueryCreationDefinition;
 use super::local_select::LocalSelectQueryCreationDefinition;
 use super::select::SelectQueryCreationDefinition;
@@ -21,6 +22,7 @@ enum Family {
     Constant,
     LocalSelect,
     Select,
+    RelationalSelect,
     Update,
     Delete,
 }
@@ -45,6 +47,10 @@ impl NativeQueryCreationEffect {
 
     pub(crate) const fn is_select(&self) -> bool {
         matches!(self.family, Family::Select)
+    }
+
+    pub(crate) const fn is_relational_select(&self) -> bool {
+        matches!(self.family, Family::RelationalSelect)
     }
 
     pub(crate) const fn is_update(&self) -> bool {

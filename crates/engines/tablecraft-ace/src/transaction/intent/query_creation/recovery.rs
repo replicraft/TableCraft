@@ -58,13 +58,23 @@ impl Intent {
                 cancelled,
             )?;
             check(budget, cancelled)?;
-            Ok(QualifiedNativeQueryCreationRecovery { checked })
+            Ok(QualifiedNativeQueryCreationRecovery::from_native_qualification(checked))
         }
         #[cfg(not(feature = "ace16-create"))]
         {
             let _ = (checked, scope);
             Err(Error::UnsupportedSource)
         }
+    }
+}
+
+#[cfg(feature = "ace16-create")]
+impl<'a, J: DurableStorage> QualifiedNativeQueryCreationRecovery<'a, J> {
+    /// Only native semantic qualifiers may construct this common checked session.
+    pub(in crate::transaction::intent) fn from_native_qualification(
+        checked: CheckedV3<'a, J>,
+    ) -> Self {
+        Self { checked }
     }
 }
 
