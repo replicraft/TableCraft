@@ -8,6 +8,7 @@ mod model;
 mod operation;
 mod parameters;
 mod predicate;
+mod sort;
 mod totals;
 mod update;
 

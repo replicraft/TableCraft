@@ -488,6 +488,13 @@ pub fn build_ast(
     let mut projection = Vec::new();
     let mut order = Vec::new();
     for column in &draft.columns {
+        if let Some(value) = super::sort::hidden_key(draft, column)? {
+            order.push(SortKey {
+                expression: value,
+                descending: column.sort == Some(DesignSort::Descending),
+            });
+            continue;
+        }
         let value = match &column.expression {
             DesignExpression::AllFields(source) => {
                 if column.alias.is_some()
@@ -549,6 +556,7 @@ pub fn build_ast(
     if projection.is_empty() {
         return Err(QueryDesignError::NoProjection);
     }
+    super::sort::validate(draft, metadata, &projection, &order)?;
     let mut select = Select::from_projection(projection, relations(draft, metadata)?);
     select.predicate = draft.predicate;
     select.order_by = order;

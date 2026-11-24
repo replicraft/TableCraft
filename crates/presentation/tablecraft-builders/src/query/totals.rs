@@ -96,6 +96,13 @@ pub(super) fn build_ast(
         if column.total == DesignTotal::Where && (column.show || column.sort.is_some()) {
             return Err(QueryDesignError::Unsupported);
         }
+        if let Some(value) = super::sort::hidden_key(draft, column)? {
+            order_by.push(SortKey {
+                expression: value,
+                descending: column.sort == Some(DesignSort::Descending),
+            });
+            continue;
+        }
         let value = operand(draft, metadata, column)?;
         let target = if column.total == DesignTotal::Where {
             &mut before
@@ -155,6 +162,7 @@ pub(super) fn build_ast(
         return Err(QueryDesignError::NoProjection);
     }
     headings::validate_collisions(&projection, &generated_headings)?;
+    super::sort::validate(draft, metadata, &projection, &order_by)?;
     let mixed = before.iter().any(|row| !row.is_empty()) && after.iter().any(|row| !row.is_empty());
     if mixed
         && before
