@@ -1,13 +1,14 @@
 use crate::preview::{Preview, Scene};
-use crate::workspace::{Action, State};
+use crate::workspace::{Action, QueryDesignSource, State};
 use egui::accesskit::Role;
 use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
 };
+use std::sync::Arc;
 
 #[test]
-fn unsupported_source_tabs_stay_disabled_and_close_keeps_the_existing_design() {
+fn source_tabs_are_inert_until_add_and_close_keeps_the_existing_design() {
     let mut preview = Preview::new(Scene::QueryDesign);
     let mut state = std::mem::take(preview.state_mut());
     let original = state.query_design_draft().unwrap().clone();
@@ -29,7 +30,9 @@ fn unsupported_source_tabs_stay_disabled_and_close_keeps_the_existing_design() {
             .get_all_by_role_and_label(Role::Button, label)
             .find(|node| node.accesskit_node().toggled().is_some())
             .expect("selectable source-kind tab");
-        assert!(source_tab.accesskit_node().is_disabled());
+        assert!(!source_tab.accesskit_node().is_disabled());
+        source_tab.click_accesskit();
+        harness.run_steps(1);
     }
     assert!(harness.state().1.is_empty());
     assert_eq!(harness.state().0.query_design_draft(), Some(&original));
@@ -72,7 +75,8 @@ fn borrowed_table_list_keeps_selection_and_rechecks_removed_or_unavailable_sourc
         },
     ];
     state.show_query_design_tables();
-    state.query_design.session.as_mut().unwrap().selected_table = Some("Beta".into());
+    state.query_design.session.as_mut().unwrap().picker.selected =
+        Some(Arc::new(QueryDesignSource::TableName("Beta".into())));
 
     let mut harness = Harness::builder()
         .with_size(egui::vec2(900.0, 580.0))
@@ -91,15 +95,17 @@ fn borrowed_table_list_keeps_selection_and_rechecks_removed_or_unavailable_sourc
             .session
             .as_ref()
             .unwrap()
-            .selected_table
-            .as_deref(),
+            .picker
+            .selected
+            .as_deref()
+            .map(QueryDesignSource::name),
         Some("Beta")
     );
     harness.get_by_role_and_label(Role::Button, "Add").click();
     harness.run_steps(1);
     assert!(matches!(
         harness.state().1.as_slice(),
-        [Action::DescribeQueryDesign { table, .. }] if table == "Beta"
+        [Action::DescribeQueryDesign { source, .. }] if source.name() == "Beta"
     ));
 
     harness.state_mut().1.clear();
@@ -117,7 +123,7 @@ fn borrowed_table_list_keeps_selection_and_rechecks_removed_or_unavailable_sourc
     harness.run_steps(1);
     assert!(matches!(
         harness.state().1.as_slice(),
-        [Action::DescribeQueryDesign { table, .. }] if table == "Alpha"
+        [Action::DescribeQueryDesign { source, .. }] if source.name() == "Alpha"
     ));
 
     harness.state_mut().1.clear();
@@ -145,7 +151,8 @@ fn borrowed_table_list_keeps_selection_and_rechecks_removed_or_unavailable_sourc
             .session
             .as_ref()
             .unwrap()
-            .selected_table
+            .picker
+            .selected
             .is_none()
     );
 }

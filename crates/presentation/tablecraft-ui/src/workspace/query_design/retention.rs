@@ -25,7 +25,7 @@ impl QueryDesign {
             }
             count_metadata(&mut count, &session.metadata);
             count.optional(&session.error);
-            count.optional(&session.selected_table);
+            session.picker.count(&mut count);
             if let Some(pending) = &session.pending {
                 if let crate::workspace::ObjectKind::SavedQuery { name, .. } =
                     &pending.request.tab.target.kind
@@ -33,7 +33,9 @@ impl QueryDesign {
                     count.string(name);
                 }
                 match &pending.kind {
-                    PendingKind::Describe { table } => count.string(table),
+                    PendingKind::Describe { source } => {
+                        super::source::count_pending(source, &session.picker, &mut count)
+                    }
                     PendingKind::Build { .. } => {}
                     PendingKind::Import { sql } | PendingKind::Run { sql } => count.string(sql),
                 }
@@ -146,7 +148,7 @@ pub(super) fn completion_bytes(
     count_snapshot_set(&mut count, baseline, submitted, None);
     session.field_inputs.count_cleared(&mut count);
     count_metadata(&mut count, metadata);
-    count.optional(&session.selected_table);
+    session.picker.count(&mut count);
     count.finish()
 }
 

@@ -101,7 +101,10 @@ pub use query_creation::{
     QueryCreationCatalogChange, QueryCreationRequest, QueryCreationSaveCommand,
     QueryCreationSaveIdentity, QueryCreationSaveOperation,
 };
-pub use query_design::{QueryDesignCompletion, QueryDesignRequest, QueryDesignTarget};
+pub use query_design::{
+    QueryDesignCompletion, QueryDesignRequest, QueryDesignSource, QueryDesignSourceAvailability,
+    QueryDesignSourceUnavailable, QueryDesignTarget,
+};
 pub use query_design_close::{
     QueryDesignCloseDecision, QueryDesignCloseRequest, QueryDesignCloseResult, QueryDesignCloseSave,
 };
@@ -500,7 +503,7 @@ pub enum Action {
     },
     DescribeQueryDesign {
         request: QueryDesignRequest,
-        table: String,
+        source: Arc<QueryDesignSource>,
     },
     BuildQueryDesign {
         request: QueryDesignRequest,

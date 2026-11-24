@@ -12,6 +12,8 @@ mod preferences;
 mod rebind_memory;
 mod render;
 mod retention;
+mod source;
+pub use source::{QueryDesignSource, QueryDesignSourceAvailability, QueryDesignSourceUnavailable};
 mod return_values;
 mod ribbon;
 mod sources;
@@ -70,7 +72,7 @@ struct Session {
     pending: Option<Pending>,
     error: Option<String>,
     add_tables: bool,
-    selected_table: Option<String>,
+    picker: source::Picker,
     click_pair: Option<click::Pair>,
 }
 
@@ -105,7 +107,7 @@ struct Pending {
 
 enum PendingKind {
     Describe {
-        table: String,
+        source: Arc<QueryDesignSource>,
     },
     Build {
         draft: Arc<QueryDesignDraft>,
@@ -276,66 +278,127 @@ impl State {
                 .is_some_and(|s| s.add_tables)
     }
 
-    pub fn can_describe_query_design(&self, request: &QueryDesignRequest, table: &str) -> bool {
+    pub fn can_describe_query_design(
+        &self,
+        request: &QueryDesignRequest,
+        source: &QueryDesignSource,
+    ) -> bool {
         !self.query_design.has_unresolved_field_inputs()
             && self.query_design_ready()
             && self.query_design_request().as_ref() == Some(request)
-            && self.database.as_ref().is_some_and(|database| {
-                database
-                    .tables
-                    .iter()
-                    .any(|entry| entry.local && !entry.system && entry.name == table)
-            })
-            && self.query_design.session.as_ref().is_none_or(|session| {
+            && self
+                .database
+                .as_ref()
+                .is_some_and(|database| source.current(database))
+            && self.query_design.session.as_ref().is_some_and(|session| {
                 session
-                    .draft
-                    .sources
-                    .iter()
-                    .any(|source| source.table == table)
-                    || session.draft.sources.len() < MAX_DESIGN_SOURCES
+                    .picker
+                    .reason(source, request.target.document_revision)
+                    .is_none()
+                    && (session
+                        .draft
+                        .sources
+                        .iter()
+                        .any(|entry| entry.table == source.name())
+                        || session.draft.sources.len() < MAX_DESIGN_SOURCES)
             })
     }
 
     pub fn begin_query_design_description(
         &mut self,
         request: QueryDesignRequest,
-        table: String,
+        source: Arc<QueryDesignSource>,
         request_id: u64,
     ) -> bool {
-        if request_id == 0 || !self.can_describe_query_design(&request, &table) {
+        if request_id == 0 || !self.can_describe_query_design(&request, &source) {
             return false;
         }
-        self.begin_design_pending(request, request_id, PendingKind::Describe { table });
+        self.begin_design_pending(request, request_id, PendingKind::Describe { source });
         true
     }
 
-    pub fn set_query_design_table(
+    pub fn set_query_design_source(
         &mut self,
         request_id: u64,
-        metadata: DesignTableMetadata,
+        source: &QueryDesignSource,
+        availability: QueryDesignSourceAvailability,
     ) -> bool {
-        if !self.design_reply_current(request_id) {
+        if !self.design_reply_current(request_id)
+            || self
+                .database
+                .as_ref()
+                .is_none_or(|database| !source.current(database))
+        {
             return false;
         }
         let session = self
             .query_design
             .session
-            .as_mut()
+            .as_ref()
             .expect("current Design reply");
         let Some(Pending {
-            kind: PendingKind::Describe { table },
+            kind: PendingKind::Describe { source: expected },
+            request,
             ..
         }) = &session.pending
         else {
             return false;
         };
-        if metadata.table != *table
+        if expected.as_ref() != source {
+            return false;
+        }
+        let document_revision = request.target.document_revision;
+        let metadata = match availability {
+            QueryDesignSourceAvailability::Available(metadata) => metadata,
+            QueryDesignSourceAvailability::Unavailable(reason) => {
+                if !self.admit_object_bytes(Some(size_of::<source::Unavailable>())) {
+                    let session = self
+                        .query_design
+                        .session
+                        .as_mut()
+                        .expect("retained source reply");
+                    session.pending = None;
+                    session.error = Some(self.localizer.text("qbe-limit"));
+                    return false;
+                }
+                let session = self
+                    .query_design
+                    .session
+                    .as_mut()
+                    .expect("retained source reply");
+                if session.picker.unavailable.try_reserve_exact(1).is_err() {
+                    session.pending = None;
+                    session.error = Some(self.localizer.text("qbe-limit"));
+                    return false;
+                }
+                let Some(Pending {
+                    kind: PendingKind::Describe { source },
+                    ..
+                }) = session.pending.take()
+                else {
+                    return false;
+                };
+                session.picker.unavailable.push(source::Unavailable {
+                    document_revision,
+                    source,
+                    reason,
+                });
+                session.error = None;
+                return true;
+            }
+        };
+        if metadata.table != source.name()
             || tablecraft_builders::query::validate_metadata(std::slice::from_ref(&metadata))
                 .is_err()
         {
             return false;
         }
-        let table = table.as_str();
+        let table = source.name();
+        let session = self
+            .query_design
+            .session
+            .as_mut()
+            .expect("current source reply");
         // NO_CLONE: Mutate and validate a candidate before replacing the editor: failed metadata
         // must preserve the original draft. Arc/Cow would detach on this first mutation,
         // so they cannot remove this rollback copy; no worker needs to share it.

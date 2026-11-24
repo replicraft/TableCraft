@@ -38,8 +38,8 @@ use tablecraft_runtime::{
 };
 use tablecraft_ui::{
     Action, ContentsTarget, Data, Database, FieldFilterTarget, FindPosition, FindRequest,
-    ObjectKind, ObjectTarget, QueryDesignRequest, RecordTarget, SavedQuery, SavedQuerySqlRequest,
-    SavedQueryTarget, Schema, State, Table, TotalSpec, TotalsTarget,
+    ObjectKind, ObjectTarget, QueryDesignRequest, QueryDesignSource, RecordTarget, SavedQuery,
+    SavedQuerySqlRequest, SavedQueryTarget, Schema, State, Table, TotalSpec, TotalsTarget,
 };
 use tablecraft_update::session::UpdateCommand;
 use zeroize::Zeroize;
@@ -143,7 +143,7 @@ enum PendingOperation {
     QueryDesignDescribe {
         request_id: u64,
         request: QueryDesignRequest,
-        table: String,
+        source: Arc<QueryDesignSource>,
     },
     QueryDesignBuild {
         request_id: u64,
@@ -680,8 +680,12 @@ impl Desktop {
                         self.start_reviewed_table_creation(generation, capability);
                     }
                 }
-                Ok(Response::QueryDesignTable { target, metadata }) => {
-                    self.publish_query_design_table(generation, target, metadata);
+                Ok(Response::QueryDesignSource {
+                    target,
+                    source,
+                    availability,
+                }) => {
+                    self.publish_query_design_source(generation, target, source, availability);
                 }
                 Ok(Response::QueryDesignBuilt {
                     target,
@@ -1162,8 +1166,8 @@ impl eframe::App for Desktop {
                 }
                 Action::TableDraftsDiscarded => self.resume_table_draft_action(ui.ctx()),
                 Action::TableDraftDiscardCancelled => self.cancel_table_draft_action(),
-                Action::DescribeQueryDesign { request, table } => {
-                    self.describe_query_design(request, table);
+                Action::DescribeQueryDesign { request, source } => {
+                    self.describe_query_design(request, source);
                 }
                 Action::BuildQueryDesign {
                     request,

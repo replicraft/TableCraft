@@ -37,7 +37,6 @@ qbe-setup-group = Query Setup
 
 qbe-queries = Queries
 qbe-both = Both
-qbe-query-sources-unavailable = Query sources are not supported in this query designer yet.
 qbe-resize-panes = Resize source panes and query grid
 
 qbe-builder = Builder
@@ -103,3 +102,7 @@ qbe-delete = Delete:
 qbe-delete-from = From
 qbe-delete-where = Where
 qbe-delete-role-invalid = This delete role conflicts with the field or other targets.
+
+qbe-source-unsupported = Not available for this source yet.
+qbe-source-parameters = Queries with parameters are not available as sources yet.
+qbe-source-needs-schema = This source requires data-dependent schema discovery.

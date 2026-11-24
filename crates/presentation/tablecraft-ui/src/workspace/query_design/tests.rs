@@ -1,5 +1,6 @@
 mod action_review;
 mod delete;
+mod named_sources;
 mod saved_error;
 use super::*;
 use crate::preview::{Preview, Scene};
@@ -198,7 +199,10 @@ fn build_failure_preserves_draft_and_run_requires_exact_instance_receipt() {
     });
     state.show_query_design_tables();
     let request = state.query_design_request().unwrap();
-    assert!(!state.can_describe_query_design(&request, "External"));
+    assert!(
+        !state
+            .can_describe_query_design(&request, &QueryDesignSource::TableName("External".into()))
+    );
     // Kittest defaults to 250 ms per pointer event. A click has three events,
     // so use a normal frame interval to exercise an actual double-click.
     let mut harness = Harness::builder()
@@ -228,7 +232,7 @@ fn build_failure_preserves_draft_and_run_requires_exact_instance_receipt() {
     harness.get_by_role_and_label(Role::Button, "Add").click();
     harness.run_steps(1);
     assert!(
-        matches!(harness.state().1.as_slice(), [Action::DescribeQueryDesign { table, .. }] if table == "Customers")
+        matches!(harness.state().1.as_slice(), [Action::DescribeQueryDesign { source, .. }] if matches!(source.as_ref(), QueryDesignSource::TableName(name) if name == "Customers"))
     );
 
     harness.state_mut().1.clear();
@@ -246,7 +250,7 @@ fn build_failure_preserves_draft_and_run_requires_exact_instance_receipt() {
         .click();
     harness.run_steps(1);
     assert!(
-        matches!(harness.state().1.as_slice(), [Action::DescribeQueryDesign { table, .. }] if table == "Customers")
+        matches!(harness.state().1.as_slice(), [Action::DescribeQueryDesign { source, .. }] if matches!(source.as_ref(), QueryDesignSource::TableName(name) if name == "Customers"))
     );
     harness
         .get_all_by_role_and_label(Role::Button, "Customers")
@@ -255,7 +259,7 @@ fn build_failure_preserves_draft_and_run_requires_exact_instance_receipt() {
         .click();
     harness.run_steps(1);
     assert!(
-        matches!(harness.state().1.as_slice(), [Action::DescribeQueryDesign { table, .. }] if table == "Customers"),
+        matches!(harness.state().1.as_slice(), [Action::DescribeQueryDesign { source, .. }] if matches!(source.as_ref(), QueryDesignSource::TableName(name) if name == "Customers")),
         "three row clicks activate only once"
     );
 }

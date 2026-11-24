@@ -37,7 +37,6 @@ qbe-setup-group = 查询设置
 
 qbe-queries = 查询
 qbe-both = 两者
-qbe-query-sources-unavailable = 此查询设计器尚不支持查询源。
 qbe-resize-panes = 调整源窗格和查询网格大小
 
 qbe-builder = 生成器
@@ -103,3 +102,7 @@ qbe-delete = 删除:
 qbe-delete-from = 删除源
 qbe-delete-where = 条件
 qbe-delete-role-invalid = 此删除角色与字段或其他目标冲突。
+
+qbe-source-unsupported = 此数据源暂不可用。
+qbe-source-parameters = 暂不支持将带参数的查询用作数据源。
+qbe-source-needs-schema = 此数据源需要根据数据发现架构。

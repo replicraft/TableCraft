@@ -167,8 +167,8 @@ impl Preview {
                 self.state.acknowledge_table_draft_save(id);
             }
             Action::TableDraftsDiscarded | Action::TableDraftDiscardCancelled => {}
-            Action::DescribeQueryDesign { request, table } => {
-                self.mock_describe_query_design(request, table)
+            Action::DescribeQueryDesign { request, source } => {
+                self.mock_describe_query_design(request, source)
             }
             Action::BuildQueryDesign {
                 request,

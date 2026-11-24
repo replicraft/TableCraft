@@ -37,7 +37,6 @@ qbe-setup-group = Abfrageeinrichtung
 
 qbe-queries = Abfragen
 qbe-both = Beide
-qbe-query-sources-unavailable = Abfragequellen werden in diesem Abfrageentwurf noch nicht unterstützt.
 qbe-resize-panes = Quellenbereich und Abfrageraster skalieren
 
 qbe-builder = Generator
@@ -103,3 +102,7 @@ qbe-delete = Löschen:
 qbe-delete-from = Von
 qbe-delete-where = Bedingung
 qbe-delete-role-invalid = Diese Löschrolle ist mit dem Feld oder anderen Zielen nicht vereinbar.
+
+qbe-source-unsupported = Für diese Quelle noch nicht verfügbar.
+qbe-source-parameters = Abfragen mit Parametern sind als Quellen noch nicht verfügbar.
+qbe-source-needs-schema = Diese Quelle benötigt eine datenabhängige Schemaermittlung.

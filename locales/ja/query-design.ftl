@@ -37,7 +37,6 @@ qbe-setup-group = クエリ設定
 
 qbe-queries = クエリ
 qbe-both = 両方
-qbe-query-sources-unavailable = このクエリデザイナーではクエリをソースとして使用できません。
 qbe-resize-panes = ソース領域とクエリグリッドのサイズ変更
 
 qbe-builder = ビルダー
@@ -103,3 +102,7 @@ qbe-delete = 削除:
 qbe-delete-from = 削除対象
 qbe-delete-where = 条件
 qbe-delete-role-invalid = この削除の役割は、フィールドまたは他の対象と競合しています。
+
+qbe-source-unsupported = このデータ ソースではまだ利用できません。
+qbe-source-parameters = パラメーター付きクエリはまだデータ ソースにできません。
+qbe-source-needs-schema = このデータ ソースではデータに基づくスキーマの検出が必要です。

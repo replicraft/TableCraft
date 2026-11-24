@@ -37,7 +37,6 @@ qbe-setup-group = 쿼리 설정
 
 qbe-queries = 쿼리
 qbe-both = 둘 다
-qbe-query-sources-unavailable = 이 쿼리 디자이너에서는 쿼리 원본을 아직 지원하지 않습니다.
 qbe-resize-panes = 원본 창과 쿼리 그리드 크기 조정
 
 qbe-builder = 작성기
@@ -103,3 +102,7 @@ qbe-delete = 삭제:
 qbe-delete-from = 삭제 대상
 qbe-delete-where = 조건
 qbe-delete-role-invalid = 이 삭제 역할은 필드 또는 다른 대상과 충돌합니다.
+
+qbe-source-unsupported = 이 원본에서는 아직 사용할 수 없습니다.
+qbe-source-parameters = 매개 변수가 있는 쿼리는 아직 원본으로 사용할 수 없습니다.
+qbe-source-needs-schema = 이 원본은 데이터에 따른 스키마 검색이 필요합니다.

@@ -37,7 +37,6 @@ qbe-setup-group = Configuración de consulta
 
 qbe-queries = Consultas
 qbe-both = Ambas
-qbe-query-sources-unavailable = Este diseñador de consultas aún no admite consultas como origen.
 qbe-resize-panes = Ajustar paneles de origen y cuadrícula de consulta
 
 qbe-builder = Generador
@@ -103,3 +102,7 @@ qbe-delete = Eliminar:
 qbe-delete-from = Desde
 qbe-delete-where = Donde
 qbe-delete-role-invalid = Esta función de eliminación no es compatible con el campo u otros destinos.
+
+qbe-source-unsupported = Todavía no está disponible para este origen.
+qbe-source-parameters = Las consultas con parámetros aún no están disponibles como orígenes.
+qbe-source-needs-schema = Este origen requiere descubrir el esquema a partir de los datos.

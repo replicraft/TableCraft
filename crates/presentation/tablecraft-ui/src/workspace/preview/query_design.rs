@@ -2,7 +2,8 @@
 mod local_select;
 use super::{Preview, fixtures};
 use crate::{
-    ObjectKind, ObjectTarget, QueryDesignCompletion, QueryDesignRequest, SavedQuerySqlEligibility,
+    ObjectKind, ObjectTarget, QueryDesignCompletion, QueryDesignRequest, QueryDesignSource,
+    QueryDesignSourceAvailability, QueryDesignSourceUnavailable, SavedQuerySqlEligibility,
 };
 use std::sync::Arc;
 use tablecraft_builders::query::{
@@ -301,17 +302,25 @@ impl Preview {
     pub(super) fn mock_describe_query_design(
         &mut self,
         request: QueryDesignRequest,
-        table: String,
+        source: Arc<QueryDesignSource>,
     ) {
         let id = self.request();
-        // NO_CLONE: Pending table description owns table name while fixture metadata generation
-        // later reads original after admission; result owns its independent table spelling.
+        // NO_CLONE: The simulated callback and pending guard share one exact
+        // immutable source selector while the real UI retains its selection.
         if self
             .state
-            .begin_query_design_description(request, table.clone(), id)
+            .begin_query_design_description(request, Arc::clone(&source), id)
         {
+            let availability = match source.as_ref() {
+                QueryDesignSource::TableName(table) => {
+                    QueryDesignSourceAvailability::Available(table_metadata(table))
+                }
+                QueryDesignSource::SavedQuery(_) => QueryDesignSourceAvailability::Unavailable(
+                    QueryDesignSourceUnavailable::Unsupported,
+                ),
+            };
             self.state
-                .set_query_design_table(id, table_metadata(&table));
+                .set_query_design_source(id, &source, availability);
         }
     }
 }
@@ -390,14 +399,17 @@ impl Preview {
             .query_design_request()
             .expect("synthetic Design owner");
         let id = self.request();
+        let source = Arc::new(QueryDesignSource::TableName("Orders".into()));
+        // NO_CLONE: The fixture callback and pending guard share this identity.
         assert!(
             self.state
-                .begin_query_design_description(request, "Orders".into(), id)
+                .begin_query_design_description(request, Arc::clone(&source), id)
         );
-        assert!(
-            self.state
-                .set_query_design_table(id, table_metadata("Orders"))
-        );
+        assert!(self.state.set_query_design_source(
+            id,
+            &source,
+            QueryDesignSourceAvailability::Available(table_metadata("Orders"))
+        ));
         let tab = self.state.active_object().expect("same edited Design tab");
         assert!(self.state.request_query_design_close(&tab));
     }

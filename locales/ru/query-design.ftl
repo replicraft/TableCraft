@@ -37,7 +37,6 @@ qbe-setup-group = Настройка запроса
 
 qbe-queries = Запросы
 qbe-both = Все
-qbe-query-sources-unavailable = Источники-запросы пока не поддерживаются в этом конструкторе.
 qbe-resize-panes = Изменить размер области источников и сетки запроса
 
 qbe-builder = Построитель
@@ -103,3 +102,7 @@ qbe-delete = Удаление:
 qbe-delete-from = Из
 qbe-delete-where = Условие
 qbe-delete-role-invalid = Эта роль удаления несовместима с полем или другими целями.
+
+qbe-source-unsupported = Пока недоступно для этого источника.
+qbe-source-parameters = Запросы с параметрами пока недоступны как источники.
+qbe-source-needs-schema = Для этого источника нужно определить схему по данным.

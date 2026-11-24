@@ -4,19 +4,24 @@ use crate::workspace::request_read;
 use std::sync::Arc;
 use tablecraft_builders::query::{BuiltQueryDesign, DesignTableMetadata, QueryDesignDraft};
 use tablecraft_runtime::{self as runtime, Command, QueryRunOptions};
-use tablecraft_ui::{QueryDesignCompletion, QueryDesignRequest};
+use tablecraft_ui::{
+    QueryDesignCompletion, QueryDesignRequest, QueryDesignSource, QueryDesignSourceAvailability,
+    QueryDesignSourceUnavailable, SavedQueryTarget,
+};
 
 impl Desktop {
-    pub(super) fn describe_query_design(&mut self, request: QueryDesignRequest, table: String) {
-        if self.editing.has_save() || !self.state.can_describe_query_design(&request, &table) {
+    pub(super) fn describe_query_design(
+        &mut self,
+        request: QueryDesignRequest,
+        source: Arc<QueryDesignSource>,
+    ) {
+        if self.editing.has_save() || !self.state.can_describe_query_design(&request, &source) {
             return;
         }
         let Some(request_id) = request_read(
             Command::DescribeQueryDesign {
                 target: native_target(&request),
-                // NO_CLONE: Worker source metadata request owns table text while UI pending QBE
-                // description and host witness retain the source independently.
-                table: table.clone(),
+                source: runtime_source(&source),
             },
             &self.worker,
             &mut self.state,
@@ -24,12 +29,13 @@ impl Desktop {
             self.read_request_rejected();
             return;
         };
-        // NO_CLONE: The UI pending description retains request revision and table identity; the
-        // host retains its own request/table witness to validate the native reply.
-        if !self
-            .state
-            .begin_query_design_description(request.clone(), table.clone(), request_id)
-        {
+        // NO_CLONE: Shared pending and host retain the exact request while the
+        // source selector itself shares immutable identity across those owners.
+        if !self.state.begin_query_design_description(
+            request.clone(),
+            Arc::clone(&source),
+            request_id,
+        ) {
             self.worker.cancel();
             return;
         }
@@ -37,7 +43,7 @@ impl Desktop {
         self.pending = PendingOperation::QueryDesignDescribe {
             request_id,
             request,
-            table,
+            source,
         };
         self.state.busy = true;
     }
@@ -140,16 +146,17 @@ impl Desktop {
         }
     }
 
-    pub(super) fn publish_query_design_table(
+    pub(super) fn publish_query_design_source(
         &mut self,
         request_id: u64,
         target: runtime::QueryDesignTarget,
-        metadata: DesignTableMetadata,
+        source: runtime::QueryDesignSource,
+        availability: runtime::QueryDesignSourceAvailability,
     ) {
         let PendingOperation::QueryDesignDescribe {
             request_id: expected,
             request,
-            table,
+            source: expected_source,
         } = &self.pending
         else {
             return;
@@ -157,9 +164,14 @@ impl Desktop {
         if *expected != request_id {
             return;
         }
+        let source = ui_source(source);
         if target.document_revision != request.target.document_revision
-            || metadata.table != *table
-            || !self.state.set_query_design_table(request_id, metadata)
+            || expected_source.as_ref() != &source
+            || !self.state.set_query_design_source(
+                request_id,
+                &source,
+                ui_availability(availability),
+            )
         {
             self.state
                 .fail_query_design(request_id, self.state.localizer.text("qbe-invalid-result"));
@@ -218,6 +230,58 @@ impl Desktop {
         // acquisition and execution use the same issued runtime services as SQL
         // View while the shared UI retains Design result provenance.
         self.inspect_query_parameters_with_options(options);
+    }
+}
+
+fn runtime_source(source: &QueryDesignSource) -> runtime::QueryDesignSource {
+    // NO_CLONE: Runtime's worker DTO owns names independently of the UI's
+    // nominal DTO and pending selector. Borrowing cannot cross this thread/API
+    // boundary; the UI selector stays shared rather than copying its snapshots.
+    match source {
+        QueryDesignSource::TableName(name) => runtime::QueryDesignSource::TableName(name.clone()),
+        QueryDesignSource::SavedQuery(target) => {
+            runtime::QueryDesignSource::SavedQuery(runtime::SavedQueryTarget {
+                document_revision: target.document_revision,
+                object_id: target.object_id,
+                name: target.name.clone(),
+            })
+        }
+    }
+}
+
+fn ui_source(source: runtime::QueryDesignSource) -> QueryDesignSource {
+    match source {
+        runtime::QueryDesignSource::TableName(name) => QueryDesignSource::TableName(name),
+        runtime::QueryDesignSource::SavedQuery(target) => {
+            QueryDesignSource::SavedQuery(SavedQueryTarget {
+                document_revision: target.document_revision,
+                object_id: target.object_id,
+                name: target.name,
+            })
+        }
+    }
+}
+
+fn ui_availability(
+    availability: runtime::QueryDesignSourceAvailability,
+) -> QueryDesignSourceAvailability {
+    match availability {
+        runtime::QueryDesignSourceAvailability::Available(metadata) => {
+            QueryDesignSourceAvailability::Available(metadata)
+        }
+        runtime::QueryDesignSourceAvailability::Unavailable(reason) => {
+            QueryDesignSourceAvailability::Unavailable(match reason {
+                runtime::QueryDesignSourceUnavailable::Unsupported => {
+                    QueryDesignSourceUnavailable::Unsupported
+                }
+                runtime::QueryDesignSourceUnavailable::Parameters => {
+                    QueryDesignSourceUnavailable::Parameters
+                }
+                runtime::QueryDesignSourceUnavailable::NeedsSchemaDiscovery => {
+                    QueryDesignSourceUnavailable::NeedsSchemaDiscovery
+                }
+            })
+        }
     }
 }
 
