@@ -221,10 +221,11 @@ impl State {
             return false;
         }
         if (self.query_design_visible() || self.query_design_owned_results_visible())
-            && (kind != QueryActionKind::Update
-                || self
-                    .query_design_draft()
-                    .is_none_or(|draft| draft.operation != DesignOperation::Update))
+            && !matches!(
+                (kind, self.query_design_draft().map(|draft| draft.operation)),
+                (QueryActionKind::Update, Some(DesignOperation::Update))
+                    | (QueryActionKind::Delete, Some(DesignOperation::Delete))
+            )
         {
             return false;
         }
@@ -326,10 +327,10 @@ impl State {
     pub fn can_apply_query_action(&self, review_id: u64) -> bool {
         if self.native_mutation_blocked()
             || (self.has_modified_saved_query_sql()
-                && self
-                    .query_action
-                    .as_ref()
-                    .is_none_or(|session| !session.origin.owner.owns_saved_input()))
+                && self.query_action.as_ref().is_none_or(|session| {
+                    session.kind == QueryActionKind::Schema
+                        && !session.origin.owner.owns_saved_input()
+                }))
         {
             return false;
         }

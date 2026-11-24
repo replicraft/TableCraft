@@ -1,9 +1,12 @@
 //! Inert input ownership tests; Desktop supplies actual native action evidence.
 use super::{query_object, query_target, state};
-use crate::SavedQuerySqlEligibility;
 use crate::workspace::objects::MAX_RETAINED_BYTES;
 use crate::workspace::saved_query::sql::restoration::Inputs;
 use crate::workspace::{ObjectKind, ObjectTarget, State};
+use crate::{
+    QueryActionEffect, QueryActionKind, QueryActionReview, QuerySchemaEffect,
+    SavedQuerySqlEligibility,
+};
 
 fn authored() -> State {
     let mut state = state();
@@ -140,4 +143,78 @@ fn snapshot_capacity_refusal_keeps_live_input_and_exposes_a_memory_diagnosis() {
     assert_eq!(state.saved_query_sql().unwrap().2, epoch);
     assert!(state.saved_query_sql_dirty());
     assert!(state.error.is_some());
+}
+
+#[test]
+fn parked_dirty_query_inputs_allow_exact_row_reviews_while_schema_keeps_its_dirty_guard() {
+    for (kind, sql, effect) in [
+        (
+            QueryActionKind::Update,
+            "UPDATE Items SET Score=17",
+            QueryActionEffect::Update {
+                matched_rows: 1,
+                changed_rows: 1,
+            },
+        ),
+        (
+            QueryActionKind::Delete,
+            "DELETE FROM Items WHERE Id=2",
+            QueryActionEffect::Delete {
+                matched_rows: 1,
+                deleted_rows: 1,
+            },
+        ),
+        (
+            QueryActionKind::Insert,
+            "INSERT INTO Items (Id, Score) VALUES (4, 17)",
+            QueryActionEffect::Insert { inserted_rows: 1 },
+        ),
+        (
+            QueryActionKind::Schema,
+            "CREATE TABLE Created (Id LONG)",
+            QueryActionEffect::Schema(QuerySchemaEffect::CreateTable { column_count: 1 }),
+        ),
+    ] {
+        let mut state = authored();
+        let saved = state.active_object().unwrap();
+        let epoch = state.saved_query_sql().unwrap().2;
+        state
+            .prepare_object_open(ObjectTarget {
+                document_revision: 7,
+                kind: ObjectKind::Sql,
+            })
+            .unwrap();
+        assert!(state.has_modified_saved_query_sql());
+        assert!(state.replace_query_sql(sql.into()));
+        let captured = state.capture_query_parameter_draft().unwrap();
+        assert!(state.begin_query_parameter_inspection(61, captured));
+        assert!(matches!(
+            state.set_query_parameter_details(61, sql, Vec::new()),
+            Some(crate::workspace::Action::RunParameterizedQuery { inspection_id: 61, parameters })
+                if parameters.is_empty()
+        ));
+        assert!(state.begin_query_action_review(61, sql, 62, Vec::new(), kind));
+        assert!(
+            state.set_query_action_review(
+                62,
+                QueryActionReview {
+                    id: 63,
+                    document_revision: 7,
+                    table: if kind == QueryActionKind::Schema {
+                        "Created"
+                    } else {
+                        "Items"
+                    }
+                    .into(),
+                    effect,
+                }
+            )
+        );
+        assert_eq!(
+            state.can_apply_query_action(63),
+            kind != QueryActionKind::Schema
+        );
+        assert!(!state.can_apply_query_action(64));
+        assert_eq!(state.saved_query_sql_revision_for(&saved), Some(epoch));
+    }
 }
