@@ -19,7 +19,7 @@ fn draft() -> QueryDesignDraft {
     QueryDesignDraft {
         sources: vec![DesignSource {
             id: 1,
-            source: QueryDesignSource::TableName("Items".into()),
+            table: "Items".into(),
             alias: None,
         }],
         joins: Vec::new(),
@@ -45,7 +45,7 @@ fn design_metadata_build_and_import_do_not_read_user_records() {
         &worker,
         Command::DescribeQueryDesign {
             target,
-            table: "Items".into(),
+            source: QueryDesignSource::TableName("Items".into()),
         },
     )
     .unwrap()
