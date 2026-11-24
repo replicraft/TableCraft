@@ -117,11 +117,50 @@ fn append(
     })
 }
 
-/// Keep order buffers alive while a raw creation or replacement consumer encodes
-/// the same borrowed fragments; no fragment payload is copied to extend a lifetime.
+/// Shared raw scalar clauses, separate from the actual relation row recipe.
+pub(super) struct Clauses<'a> {
+    pub flags: i16,
+    pub top: Option<&'a str>,
+    pub parameters: &'a [Parameter<'a>],
+    pub projections: &'a [Projection<'a>],
+    pub selection: Option<&'a str>,
+    pub group_by: &'a [&'a str],
+    pub having: Option<&'a str>,
+    pub order_by: &'a [Sort<'a>],
+}
+
 pub(super) fn with_fragments<T>(
     native_query_id: i32,
     request: Request<'_>,
+    consume: impl FnOnce(&[Fragment<'_>]) -> T,
+) -> T {
+    with_clause_fragments(
+        native_query_id,
+        Clauses {
+            flags: request.flags,
+            top: request.top,
+            parameters: request.parameters,
+            projections: request.projections,
+            selection: request.selection,
+            group_by: request.group_by,
+            having: request.having,
+            order_by: request.order_by,
+        },
+        [Fragment {
+            name1: Some(request.table),
+            name2: request.source_alias,
+            ..group(native_query_id, 5)
+        }],
+        consume,
+    )
+}
+
+/// Keep order buffers alive while the actual raw consumer encodes every role.
+/// Relation cells move in; no borrowed payload is copied to extend its lifetime.
+pub(super) fn with_clause_fragments<'a, T>(
+    native_query_id: i32,
+    request: Clauses<'a>,
+    relations: impl IntoIterator<Item = Fragment<'a>>,
     consume: impl FnOnce(&[Fragment<'_>]) -> T,
 ) -> T {
     assert!(!request.projections.is_empty());
@@ -150,11 +189,9 @@ pub(super) fn with_fragments<T>(
         name1: request.top,
         ..group(native_query_id, 3)
     });
-    fragments.push(Fragment {
-        name1: Some(request.table),
-        name2: request.source_alias,
-        ..group(native_query_id, 5)
-    });
+    for relation in relations {
+        fragments.push(relation);
+    }
     for (projection, order) in request.projections.iter().zip(&columns) {
         fragments.push(Fragment {
             expression: Some(projection.expression),

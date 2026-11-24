@@ -4,6 +4,7 @@ pub mod initialization;
 pub mod local_select;
 pub mod local_tables;
 pub mod memo;
+pub mod relational_select;
 pub mod replacement;
 pub mod select;
 pub mod template;
