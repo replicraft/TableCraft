@@ -65,7 +65,7 @@ fn assert_inert(harness: &mut Harness<'_, Desktop>, text: &str) -> ObjectTab {
     let (original, authored, _, eligibility) = state.saved_query_sql().unwrap();
     assert_eq!(original, text);
     assert_eq!(authored, text);
-    assert_eq!(eligibility, SavedQuerySqlEligibility::QualifiedDefinition);
+    assert_eq!(eligibility, SavedQuerySqlEligibility::QualifiedQueryBody);
     let target = state.selected_saved_target().unwrap();
     assert!(state.saved_query_uses_inert_sql_view(target));
     assert!(!state.can_run_saved_query(target, &[]));

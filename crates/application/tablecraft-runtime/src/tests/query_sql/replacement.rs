@@ -223,7 +223,7 @@ fn real_existing_select_save_preserves_identity_and_reopens_complete_raw_after_b
         };
         assert_eq!(
             inspect(&worker, &fresh).eligibility,
-            QuerySqlEligibility::QualifiedSelect
+            QuerySqlEligibility::QualifiedQueryBody
         );
         assert_eq!(clock.0.load(Ordering::SeqCst), 1);
         let (name, input) = if unicode {

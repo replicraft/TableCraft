@@ -171,7 +171,7 @@ fn readonly_stdio_then_application_only_update_creation_copy_ack_and_inert_inspe
             .unwrap()
             .contains("UPDATE [Items]")
     );
-    assert_eq!(inspected["eligibility"], "QualifiedDefinition");
+    assert_eq!(inspected["eligibility"], "QualifiedQueryBody");
     assert_eq!(peer.tool("run_saved_query", args.clone())["isError"], true);
     assert_eq!(
         peer.tool(

@@ -15,10 +15,8 @@ use std::sync::{
 };
 #[cfg(feature = "ace16-create")]
 use tablecraft_access::{
-    SavedQueryDefinitionReplacementError, SavedSelectQueryDeclarationError,
-    SavedSelectQueryReplacementError, inspect_saved_query_definition_replacement_source,
-    inspect_saved_select_query_replacement_source, prepare_saved_query_definition_replacement,
-    prepare_saved_select_query_replacement,
+    SavedQueryDefinitionReplacementError, inspect_saved_query_body_replacement_source,
+    prepare_saved_query_body_replacement,
 };
 use tablecraft_access::{
     SavedQuerySqlEditError, SavedReadError, is_saved_query_expression_edit,
@@ -29,8 +27,8 @@ use tablecraft_ace::{
 };
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
-    QueryDefinitionReplacementError, QueryDefinitionReplacementIntentError, QueryReplacementError,
-    SelectQueryReplacementIntentError,
+    QueryBodyReplacementIntentError, QueryDefinitionReplacementError,
+    QueryDefinitionReplacementIntentError,
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
 #[cfg(feature = "ace16-create")]
@@ -39,7 +37,7 @@ use tablecraft_expressions::functions::dates::clock::Clock;
 #[cfg(feature = "ace16-create")]
 use tablecraft_expressions::functions::dates::clock::ClockFunction;
 use tablecraft_model::ObjectKind;
-use tablecraft_sql::{ParseLimits, query::Statement};
+use tablecraft_sql::ParseLimits;
 
 pub(in crate::editing) struct State {
     pub(in crate::editing) reopen: Arc<QueryExpressionReopen>,
@@ -167,41 +165,22 @@ pub(in crate::editing) fn review(
             let Value::DateTime(captured_update) = ClockFunction::Now.apply(Some(clock))? else {
                 return Err(Error::ParameterInput);
             };
-            // Select the nominal protocol from the actual original and proposed
-            // model families before construction; refusal never retries another writer.
-            if matches!(original.query().statement, Statement::Read(_))
-                && matches!(proposed.query().statement, Statement::Read(_))
-            {
-                Plan::Select(
-                    prepare_saved_select_query_replacement(
-                        image,
-                        &target.name,
-                        &original,
-                        &proposed,
-                        captured_update,
-                        ParseLimits::default(),
-                        &mut native,
-                        &mut syntax,
-                        cancelled,
-                    )
-                    .map_err(QuerySqlEditError::from)?,
+            // Native qualification selects one complete-body profile. A failed
+            // construction is terminal; SQL families do not select a retry path.
+            Plan::Body(
+                prepare_saved_query_body_replacement(
+                    image,
+                    &target.name,
+                    &original,
+                    &proposed,
+                    captured_update,
+                    ParseLimits::default(),
+                    &mut native,
+                    &mut syntax,
+                    cancelled,
                 )
-            } else {
-                Plan::Definition(
-                    prepare_saved_query_definition_replacement(
-                        image,
-                        &target.name,
-                        &original,
-                        &proposed,
-                        captured_update,
-                        ParseLimits::default(),
-                        &mut native,
-                        &mut syntax,
-                        cancelled,
-                    )
-                    .map_err(QuerySqlEditError::from)?,
-                )
-            }
+                .map_err(QuerySqlEditError::from)?,
+            )
         }
         #[cfg(not(feature = "ace16-create"))]
         {
@@ -261,9 +240,6 @@ pub(in crate::editing) fn eligibility(
     let mut native = action_review_budget(document.edits.original.len())?;
     let mut syntax = syntax_budget();
     let original = parsed(sql, &mut syntax, cancelled)?;
-    if matches!(original.query().statement, Statement::Delete(_)) {
-        return Ok(QuerySqlEligibility::Unavailable);
-    }
     let expression = document.source.editable_native()
         && is_saved_query_expression_edit(
             &original,
@@ -287,24 +263,8 @@ pub(in crate::editing) fn eligibility(
     }
     let image = capture(document, target, expression, &mut native, cancelled)?;
     #[cfg(feature = "ace16-create")]
-    if !expression && matches!(original.query().statement, Statement::Update(_)) {
-        return match inspect_saved_query_definition_replacement_source(
-            &image,
-            &target.name,
-            original.query(),
-            ParseLimits::default(),
-            &mut native,
-            &mut syntax,
-            cancelled,
-        ) {
-            Ok(_) => Ok(QuerySqlEligibility::QualifiedDefinition),
-            Err(error) if unsupported_definition(&error) => Ok(QuerySqlEligibility::Unavailable),
-            Err(error) => Err(QuerySqlEditError::from(error).into()),
-        };
-    }
-    #[cfg(feature = "ace16-create")]
     if !expression {
-        return match inspect_saved_select_query_replacement_source(
+        return match inspect_saved_query_body_replacement_source(
             &image,
             &target.name,
             original.query(),
@@ -313,8 +273,8 @@ pub(in crate::editing) fn eligibility(
             &mut syntax,
             cancelled,
         ) {
-            Ok(_) => Ok(QuerySqlEligibility::QualifiedSelect),
-            Err(error) if unsupported_select(&error) => Ok(QuerySqlEligibility::Unavailable),
+            Ok(_) => Ok(QuerySqlEligibility::QualifiedQueryBody),
+            Err(error) if unsupported_definition(&error) => Ok(QuerySqlEligibility::Unavailable),
             Err(error) => Err(QuerySqlEditError::from(error).into()),
         };
     }
@@ -353,26 +313,6 @@ fn unsupported(error: &SavedQuerySqlEditError) -> bool {
 }
 
 #[cfg(feature = "ace16-create")]
-fn unsupported_select(error: &SavedSelectQueryReplacementError) -> bool {
-    matches!(
-        error,
-        SavedSelectQueryReplacementError::Declaration(
-            SavedSelectQueryDeclarationError::Unsupported
-                | SavedSelectQueryDeclarationError::Roundtrip
-        ) | SavedSelectQueryReplacementError::Native(InspectError::Unsupported)
-            | SavedSelectQueryReplacementError::Metadata(SavedReadError::Unsupported)
-            | SavedSelectQueryReplacementError::Intent(
-                SelectQueryReplacementIntentError::UnsupportedSource
-                    | SelectQueryReplacementIntentError::Native(
-                        QueryReplacementError::Source
-                            | QueryReplacementError::Definition
-                            | QueryReplacementError::Inspect(InspectError::Unsupported)
-                    )
-            )
-    )
-}
-
-#[cfg(feature = "ace16-create")]
 fn unsupported_definition(error: &SavedQueryDefinitionReplacementError) -> bool {
     matches!(
         error,
@@ -387,6 +327,9 @@ fn unsupported_definition(error: &SavedQueryDefinitionReplacementError) -> bool 
             )
             | SavedQueryDefinitionReplacementError::Intent(
                 QueryDefinitionReplacementIntentError::UnsupportedSource
+            )
+            | SavedQueryDefinitionReplacementError::BodyIntent(
+                QueryBodyReplacementIntentError::UnsupportedSource
             )
     )
 }

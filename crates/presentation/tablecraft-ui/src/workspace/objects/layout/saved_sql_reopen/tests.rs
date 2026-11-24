@@ -710,7 +710,7 @@ fn resulting_kind_changes_only_with_the_exact_accepted_publication() {
         9,
         &request,
         Some("SELECT 42 AS Answer".into()),
-        SavedQuerySqlEligibility::QualifiedDefinition,
+        SavedQuerySqlEligibility::QualifiedQueryBody,
         Some(crate::SavedQueryBodyKind::Read),
     ));
     assert!(state.set_saved_query_sql_text("UPDATE Items SET Id=77".into()));
@@ -748,7 +748,7 @@ fn resulting_kind_changes_only_with_the_exact_accepted_publication() {
         10,
         &refresh,
         Some("UPDATE Items SET Id=77".into()),
-        SavedQuerySqlEligibility::QualifiedDefinition,
+        SavedQuerySqlEligibility::QualifiedQueryBody,
         Some(crate::SavedQueryBodyKind::Update),
     ));
     assert!(state.can_edit_saved_query_sql());

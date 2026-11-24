@@ -1,8 +1,11 @@
 //! TCQR retains nested native resource and cancellation diagnostics.
 use super::{SaveFailureKind, inspection_failure, intent_failure, qualification_failure};
+use tablecraft_ace::{
+    QueryBodyReplacementIntentError, QueryDefinitionReplacementIntentError,
+    SelectQueryReplacementIntentError,
+};
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{QueryDefinitionReplacementError, QueryReplacementError};
-use tablecraft_ace::{QueryDefinitionReplacementIntentError, SelectQueryReplacementIntentError};
 
 pub(super) fn intent(error: &SelectQueryReplacementIntentError) -> Option<SaveFailureKind> {
     match error {
@@ -34,6 +37,19 @@ pub(super) fn definition_intent(
         QueryDefinitionReplacementIntentError::Native(
             QueryDefinitionReplacementError::Inspect(error),
         ) => inspection_failure(error),
+        _ => None,
+    }
+}
+
+pub(super) fn body_intent(error: &QueryBodyReplacementIntentError) -> Option<SaveFailureKind> {
+    match error {
+        QueryBodyReplacementIntentError::Inspect(error) => inspection_failure(error),
+        QueryBodyReplacementIntentError::Binding(error) => intent_failure(error),
+        QueryBodyReplacementIntentError::Proof(error) => qualification_failure(error),
+        #[cfg(feature = "ace16-create")]
+        QueryBodyReplacementIntentError::Native(QueryDefinitionReplacementError::Inspect(
+            error,
+        )) => inspection_failure(error),
         _ => None,
     }
 }

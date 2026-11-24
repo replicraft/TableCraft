@@ -64,7 +64,7 @@ fn actual_saved_update_navigation_sql_view_displays_inert_name2_and_parameter_sy
     );
     let (original, proposed, _, eligibility) = state.saved_query_sql().unwrap();
     assert_eq!(original, proposed);
-    assert_eq!(eligibility, SavedQuerySqlEligibility::QualifiedDefinition);
+    assert_eq!(eligibility, SavedQuerySqlEligibility::QualifiedQueryBody);
     assert!(state.can_edit_saved_query_sql());
     assert!(!state.can_review_saved_query_sql());
     assert!(!state.has_modified_saved_query_sql());

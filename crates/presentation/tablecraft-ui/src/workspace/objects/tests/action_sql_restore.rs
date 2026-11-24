@@ -18,7 +18,7 @@ fn authored() -> State {
         10,
         &request,
         Some("SELECT 42 AS Answer".into()),
-        SavedQuerySqlEligibility::QualifiedSelect,
+        SavedQuerySqlEligibility::QualifiedQueryBody,
         None,
     ));
     assert!(state.set_saved_query_sql_text("UPDATE Items SET Score=Score+7".into()));

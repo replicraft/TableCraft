@@ -63,10 +63,10 @@ fn assert_saved_delete(harness: &Harness<'_, Desktop>, authored: &str) {
     assert_eq!(target.name, "Created");
     let (baseline, proposed, _, eligibility) = state.saved_query_sql().unwrap();
     assert_eq!((baseline, proposed), (authored, authored));
-    assert_eq!(eligibility, SavedQuerySqlEligibility::Unavailable);
+    assert_eq!(eligibility, SavedQuerySqlEligibility::QualifiedQueryBody);
     assert!(state.saved_query_uses_inert_sql_view(target));
     assert!(!state.can_run_saved_query(target, &[]));
-    assert!(!state.can_edit_saved_query_sql());
+    assert!(state.can_edit_saved_query_sql());
     assert!(!state.saved_query_sql_dirty());
     assert!(!state.query_action_dialog_open());
     assert!(!state.parameter_prompt_open());

@@ -129,10 +129,7 @@ impl Desktop {
             QuerySqlEligibility::QualifiedExpressionSelect => {
                 SavedQuerySqlEligibility::QualifiedExpressionSelect
             }
-            QuerySqlEligibility::QualifiedSelect => SavedQuerySqlEligibility::QualifiedSelect,
-            QuerySqlEligibility::QualifiedDefinition => {
-                SavedQuerySqlEligibility::QualifiedDefinition
-            }
+            QuerySqlEligibility::QualifiedQueryBody => SavedQuerySqlEligibility::QualifiedQueryBody,
             QuerySqlEligibility::Unavailable => SavedQuerySqlEligibility::Unavailable,
         };
         let body_kind = Some(match draft.body_kind {
@@ -170,10 +167,7 @@ impl Desktop {
             QuerySqlEligibility::QualifiedExpressionSelect => {
                 SavedQuerySqlEligibility::QualifiedExpressionSelect
             }
-            QuerySqlEligibility::QualifiedSelect => SavedQuerySqlEligibility::QualifiedSelect,
-            QuerySqlEligibility::QualifiedDefinition => {
-                SavedQuerySqlEligibility::QualifiedDefinition
-            }
+            QuerySqlEligibility::QualifiedQueryBody => SavedQuerySqlEligibility::QualifiedQueryBody,
             QuerySqlEligibility::Unavailable => SavedQuerySqlEligibility::Unavailable,
         };
         let body_kind = Some(match draft.body_kind {

@@ -172,7 +172,7 @@ fn journey(old_update: bool, new_update: bool) {
     );
     assert!(matches!(
         eligibility,
-        SavedQuerySqlEligibility::QualifiedDefinition
+        SavedQuerySqlEligibility::QualifiedQueryBody
             | SavedQuerySqlEligibility::QualifiedExpressionSelect
     ));
     assert!(harness.state().state.can_edit_saved_query_sql());

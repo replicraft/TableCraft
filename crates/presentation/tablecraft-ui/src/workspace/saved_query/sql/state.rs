@@ -51,7 +51,7 @@ impl State {
                 self.saved_sql_target_active(&draft.target)
                     && draft.original.is_some()
                     && (!draft.is_action()
-                        || draft.eligibility == SavedQuerySqlEligibility::QualifiedDefinition)
+                        || draft.eligibility == SavedQuerySqlEligibility::QualifiedQueryBody)
                     && draft.eligibility.is_qualified()
             })
     }

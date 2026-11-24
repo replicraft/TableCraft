@@ -90,7 +90,7 @@ fn full_saved_sql_shortcut_replaces_modifiers_aliases_and_filter_then_runs_typed
     assert_eq!(clock.calls(), 0, "inspection must not acquire DateUpdate");
     assert_eq!(
         harness.state().state.saved_query_sql_eligibility(),
-        Some(SavedQuerySqlEligibility::QualifiedSelect)
+        Some(SavedQuerySqlEligibility::QualifiedQueryBody)
     );
     assert!(harness.state().state.can_edit_saved_query_sql());
     assert!(!harness.state().state.has_modified_saved_query_sql());

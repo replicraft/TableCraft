@@ -29,12 +29,10 @@ use thiserror::Error;
 pub enum QuerySqlEligibility {
     /// Fresh native physical qualification admits existing SELECT expression edits.
     QualifiedExpressionSelect,
-    /// Fresh metadata admits the native full-definition one-table SELECT source.
-    /// Future proposed text and placement still require a complete fresh review.
-    QualifiedSelect,
-    /// Fresh native metadata admits same-ID SELECT/UPDATE definition replacement.
-    /// Actual proposed syntax, storage and preservation require a consuming review.
-    QualifiedDefinition,
+    /// Fresh metadata admits full native query-body replacement, including
+    /// source-free signed-LONG SELECT, local SELECT, UPDATE and DELETE.
+    /// Proposed syntax, placement and preservation still need a consuming review.
+    QualifiedQueryBody,
     /// The definition, storage, source or host is outside the current writer.
     Unavailable,
 }

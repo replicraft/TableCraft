@@ -107,11 +107,11 @@ fn saved_delete_creation_and_stored_copy_preserve_inert_images_clock_and_guarded
             .execute("inspect_query_sql", arguments.clone())
             .unwrap();
         assert!(inspected["sql"].as_str().unwrap().contains("DELETE"));
-        assert_eq!(inspected["eligibility"], "Unavailable");
+        assert_eq!(inspected["eligibility"], "QualifiedQueryBody");
         assert_eq!(clock.calls(), 1);
         let mut edit = arguments.clone();
         edit["original_sql"] = inspected["sql"].clone();
-        edit["proposed_sql"] = json!("DELETE FROM Items");
+        edit["proposed_sql"] = json!("DELETE FROM [unauthorized.accdb].Items");
         assert!(session.execute("review_query_sql", edit).is_err());
         assert!(session.execute("run_saved_query", arguments).is_err());
         assert_eq!(std::fs::read(&path).unwrap(), source.expected);
@@ -138,7 +138,7 @@ fn saved_delete_creation_and_stored_copy_preserve_inert_images_clock_and_guarded
             let arguments = saved_arguments(&session, name);
             let inspected = session.execute("inspect_query_sql", arguments).unwrap();
             assert!(inspected["sql"].as_str().unwrap().contains("DELETE"));
-            assert_eq!(inspected["eligibility"], "Unavailable");
+            assert_eq!(inspected["eligibility"], "QualifiedQueryBody");
         }
         assert!(session.query.is_none());
         assert_eq!(clock.calls(), 3);
