@@ -88,18 +88,18 @@ fn static_schema(result: Result<NamedQuerySchema, QueryError>) -> StaticQuerySch
 #[test]
 fn actual_named_select_union_and_fixed_crosstab_keep_ordered_static_outputs_without_scans() {
     let source = Definitions::new(&[
-        ("Base", "SELECT Id AS SavedId, Value FROM Data"),
+        ("Base", "SELECT [Id] AS [SavedId], [Value] FROM [Data]"),
         (
             "Outer",
-            "SELECT SavedId AS Renamed, Value, NULL AS Missing FROM Base",
+            "SELECT [SavedId] AS [Renamed], [Value], NULL AS [Missing] FROM [Base]",
         ),
         (
             "Combined",
-            "SELECT Id AS First FROM Data UNION ALL SELECT Value FROM Data",
+            "SELECT [Id] AS [First] FROM [Data] UNION ALL SELECT [Value] FROM [Data]",
         ),
         (
             "Pivot",
-            "TRANSFORM Count(*) SELECT Id FROM Data GROUP BY Id PIVOT Value IN (2,1)",
+            "TRANSFORM Count(*) SELECT [Id] FROM [Data] GROUP BY [Id] PIVOT [Value] IN (2,1)",
         ),
     ]);
     let schema = static_schema(source.describe("oUtEr"));
@@ -123,7 +123,10 @@ fn actual_named_select_union_and_fixed_crosstab_keep_ordered_static_outputs_with
 
 #[test]
 fn duplicate_aliases_are_preserved_in_metadata_for_the_consumer_to_validate() {
-    let source = Definitions::new(&[("Duplicate", "SELECT Id AS Same, Value AS Same FROM Data")]);
+    let source = Definitions::new(&[(
+        "Duplicate",
+        "SELECT [Id] AS [Same], [Value] AS [Same] FROM [Data]",
+    )]);
     let schema = static_schema(source.describe("Duplicate"));
     assert_eq!(schema.names(), ["Same", "Same"]);
     assert_eq!(schema.types().len(), 2);
@@ -134,9 +137,9 @@ fn dynamic_root_and_transitive_schema_needs_are_reported_without_discovery() {
     let source = Definitions::new(&[
         (
             "Dynamic",
-            "TRANSFORM Count(*) SELECT Id FROM Data GROUP BY Id PIVOT Value",
+            "TRANSFORM Count(*) SELECT [Id] FROM [Data] GROUP BY [Id] PIVOT [Value]",
         ),
-        ("Outer", "SELECT * FROM Dynamic"),
+        ("Outer", "SELECT * FROM [Dynamic]"),
     ]);
     for name in ["Dynamic", "Outer"] {
         assert!(matches!(
@@ -149,11 +152,11 @@ fn dynamic_root_and_transitive_schema_needs_are_reported_without_discovery() {
 #[test]
 fn declared_transitive_and_dynamic_parameters_refuse_without_sampling_or_prompts() {
     let source = Definitions::new(&[
-        ("Direct", "PARAMETERS P LONG; SELECT P AS Answer"),
+        ("Direct", "PARAMETERS P LONG; SELECT P AS [Answer]"),
         ("Outer", "SELECT * FROM Direct"),
         (
             "Dynamic",
-            "PARAMETERS P LONG; TRANSFORM Count(*) SELECT Id FROM Data WHERE Id=P GROUP BY Id PIVOT Value",
+            "PARAMETERS P LONG; TRANSFORM Count(*) SELECT [Id] FROM [Data] WHERE [Id]=P GROUP BY [Id] PIVOT [Value]",
         ),
     ]);
     for name in ["Direct", "Outer", "Dynamic"] {
@@ -164,11 +167,11 @@ fn declared_transitive_and_dynamic_parameters_refuse_without_sampling_or_prompts
 #[test]
 fn dependency_cycles_unknown_sources_actions_and_unbound_external_tokens_stay_typed() {
     let source = Definitions::new(&[
-        ("CycleA", "SELECT * FROM CycleB"),
-        ("CycleB", "SELECT * FROM CycleA"),
-        ("Unknown", "SELECT * FROM Absent"),
-        ("Action", "DELETE FROM Data"),
-        ("External", "SELECT * FROM Data IN 'never-open.accdb'"),
+        ("CycleA", "SELECT * FROM [CycleB]"),
+        ("CycleB", "SELECT * FROM [CycleA]"),
+        ("Unknown", "SELECT * FROM [Absent]"),
+        ("Action", "DELETE FROM [Data]"),
+        ("External", "SELECT * FROM [Data] IN 'never-open.accdb'"),
     ]);
     assert!(matches!(
         source.describe("CycleA"),
@@ -204,7 +207,7 @@ fn collected_parameters_do_not_replace_operational_metadata_failures() {
     ] {
         let mut source = Definitions::new(&[(
             "Parameterized",
-            "PARAMETERS P LONG; SELECT Id FROM Data WHERE Id=P",
+            "PARAMETERS P LONG; SELECT [Id] FROM [Data] WHERE [Id]=P",
         )]);
         source.failure = Some(error);
         assert!(matches!(source.describe("Parameterized"), Err(actual) if actual == error));
@@ -214,7 +217,7 @@ fn collected_parameters_do_not_replace_operational_metadata_failures() {
 
 #[test]
 fn caller_cancellation_and_independent_work_allocation_pools_fail_before_metadata() {
-    let source = Definitions::new(&[("Base", "SELECT Id FROM Data")]);
+    let source = Definitions::new(&[("Base", "SELECT [Id] FROM [Data]")]);
     assert!(matches!(
         describe_named_query("Base", &source, Default::default(), &mut budget(), &|| true),
         Err(QueryError::Cancelled)

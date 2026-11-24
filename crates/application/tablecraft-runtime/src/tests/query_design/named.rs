@@ -332,7 +332,20 @@ fn selected_identity_is_checked_before_parameter_dynamic_or_duplicate_unavailabi
 fn corrupted_query_metadata_and_cancelled_service_are_errors_not_shape_availability() {
     let mut bytes = source();
     let fragment = bystanders::row_range(&bytes, FIRST_ID, 1);
-    bytes[fragment.start..fragment.start + 2].copy_from_slice(&u16::MAX.to_le_bytes());
+    // Keep the known eight-column/four-variable row grammar intact. An
+    // offset past the complete record is impossible native geometry, unlike
+    // an unsupported historical column-count profile.
+    assert_eq!(
+        &bytes[fragment.start..fragment.start + 2],
+        &8_u16.to_le_bytes()
+    );
+    assert_eq!(
+        &bytes[fragment.end - 3..fragment.end - 1],
+        &4_u16.to_le_bytes()
+    );
+    let first_variable_offset = fragment.end - 5;
+    bytes[first_variable_offset..first_variable_offset + 2]
+        .copy_from_slice(&u16::MAX.to_le_bytes());
     let (_directory, path, worker, _) = opened(&bytes);
     let Response::Opened {
         document_revision: revision,

@@ -144,11 +144,14 @@ fn draft_or_document_changes_reject_late_named_metadata_without_publishing_a_sou
     assert!(state.begin_query_design_description(request, Arc::clone(&source), 702));
     state.database.as_mut().unwrap().document_revision += 1;
     assert!(!state.set_query_design_source(702, &source, available()));
-    assert_eq!(state.query_design_draft(), Some(&original));
-    assert_eq!(
-        state.query_design.session.as_ref().unwrap().metadata,
-        original_metadata
-    );
+    // The stale tab must not expose a current draft. Its retained owner still
+    // preserves the unpublished payload for the proper lifecycle to resolve.
+    assert!(state.query_design_draft().is_none());
+    assert!(state.query_design_request().is_none());
+    let session = state.query_design.session.as_ref().unwrap();
+    assert_eq!(session.draft, original);
+    assert_eq!(session.metadata, original_metadata);
+    assert_eq!(state.query_design_request_id(), Some(702));
 }
 
 #[test]

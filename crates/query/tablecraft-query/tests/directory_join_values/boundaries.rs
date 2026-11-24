@@ -85,9 +85,9 @@ fn unqualified_compound_and_mixed_keys_retain_eager_general_semantics() {
     }
 
     let mut text = Inputs::new(ScalarType::Int32, &[Some(1)], &[Some(1)]);
-    for side in 0..2 {
-        text.tables[side].columns[1] = Column::new("K".into(), ScalarType::Text, true).unwrap();
-        text.tables[side].rows[0][1] = Value::Text("01".into());
+    for table in &mut text.tables {
+        table.columns[1] = Column::new("K".into(), ScalarType::Text, true).unwrap();
+        table.rows[0][1] = Value::Text("01".into());
     }
     let result = execute(
         "SELECT L.Id FROM L INNER JOIN R ON L.K=R.K",
