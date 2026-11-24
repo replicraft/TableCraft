@@ -97,9 +97,9 @@ retains its own authoring SQL, Design draft and revision; changing views or
 building SQL does not itself change a stored definition.
 The headless `tablecraft-builders::query` module owns the design model, expression
 parsing, criteria composition, SQL import and canonical SQL generation. The
-shared UI renders that model directly. Runtime services qualify native table
-metadata; the desktop host dispatches those services and the existing query
-executor.
+shared UI renders that model directly. Runtime services qualify current native
+table or static named-query metadata; the desktop host dispatches those services
+and the existing query executor.
 
 ## Working flow
 
@@ -109,10 +109,30 @@ cached result does not rerun SQL. The contextual tab remains available across
 these views; Run appears once in each layout. Add Tables belongs to the Design
 Ribbon rather than a second toolbar above the canvas.
 
-Switching an empty SQL object to Design opens Add Tables. Selecting a table is
-inert; Add explicitly requests its field metadata. Double-clicking an upper
-source field adds a typed projection to the lower QBE grid. A source's `*` adds
-its fields without inventing expanded field declarations.
+Switching an empty SQL object to Design opens Add Tables. Its Tables, Queries
+and Both tabs select inventoried local tables and saved queries. Selecting an
+entry is inert; Add or an actual double click explicitly requests its metadata.
+Parameterless named SELECT, UNION and fixed-heading crosstab sources can supply
+ordered static output fields without reading user records. Direct or transitive
+parameters, data-dependent headings and unsupported source shapes return distinct
+unavailable reasons. Their exact entries and Add are disabled with translated
+tooltips; other entries remain usable. Operational failures remain retryable
+errors, not cached shape restrictions.
+
+Metadata replies require the same document, source identity, object tab and draft
+revision. An unavailable result is retained only for that exact inventoried
+source and document revision. A removed or renamed source, cancelled request or
+stale response cannot publish fields. Query outputs retain their logical saved
+name, field order and unknown scalar types. Source-card occurrence IDs remain
+local to the design graph; static query metadata grants no physical table or
+native Save/action capability.
+
+Double-clicking an upper source field adds a typed projection to the lower QBE
+grid. A source's `*` retains a dynamic wildcard rather than inventing expanded
+field declarations. Build and Import obtain fresh metadata through the same
+Runtime service; Run remains an explicit, separate query operation. Named-source
+read support does not widen the selected native QueryDef serializer or writer
+profile used by Save.
 
 The grid exposes Field, Table, Sort, Show, Criteria and OR rows, with a Total row
 when query-design Totals is enabled. Field expressions
@@ -157,9 +177,10 @@ execute the query. Inspecting a saved query remains inert and separate.
 
 ## UPDATE design and reviewed execution
 
-The Query Type group switches the current editor between Select and Update.
-UPDATE shows Field, Table, Update To, Criteria and OR rows; Sort and Show remain
-dormant SELECT choices. Assignment text also survives a switch back to SELECT.
+The Query Type group switches the current editor between Select, Update and
+Delete under their shared model guards. UPDATE shows Field, Table, Update To,
+Criteria and OR rows; Sort and Show remain dormant SELECT choices. Assignment
+text also survives a switch back to SELECT.
 An empty Update To cell supplies no assignment; `NULL` is an explicit expression.
 Targets resolve against actual source metadata, and duplicate, ambiguous or
 non-field targets refuse. Assignment expressions, parameters, joins and criteria
@@ -181,9 +202,9 @@ source without replaying the action or marking its definition saved. This is not
 the sealed full-AFTER QueryDef reopen API.
 
 Native profile, program, constraint and resource admission remains authoritative.
-Persisting UPDATE QueryDefs, other action-query designers and Windows interaction
-parity remain gaps. The UPDATE functional and offscreen render qualification is
-pending for the current source; no earlier SELECT checkpoint establishes it.
+Qualified UPDATE QueryDefs use the separate shared definition Save services.
+Other action-query designers and native Windows interaction parity remain gaps;
+a SELECT or metadata-only checkpoint does not establish their behavior.
 
 ## Return and uniqueness properties
 
@@ -418,11 +439,13 @@ Join controls show source-qualified field endpoints and expose distinct localize
 names for their kind and removal controls. Identical field names in different
 sources therefore remain distinguishable; these labels are presentation text,
 never SQL input. Missing source metadata remains visible rather than renamed.
-The Add Tables surface exposes the implemented native-table source profile;
-Queries/Both tabs remain visible but disabled. Field aliases use the visible prefix
-or the separate context control when no retained Field input owns the edit.
-These distinctions remain visual and interaction approximations, not verified
-Access behavior.
+The Add Tables surface exposes local tables and qualified static named-query
+metadata through Tables/Queries/Both. Field aliases use the visible prefix or the
+separate context control when no retained Field input owns the edit. The actual
+retained Show Table image shows Tables only; its DPI/scale is unknown. Combined
+list ordering and unavailable-query tooltip styling have no corresponding Access
+capture. These distinctions remain visual and interaction approximations, not
+verified native Access behavior.
 
 The `query-design`, `query-design-tables`, `query-design-totals` and
 `query-design-error` preview scenes

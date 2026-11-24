@@ -1,0 +1,346 @@
+{
+  "date": "2026-11-24",
+  "scope": "Static named-query metadata for the QBE source picker, Build/Import and MCP; operational domain error preservation; feature-independent read-only artifact checks.",
+  "source": "8caf5d51c4c3e44f9dc9131a59225018133c193b",
+  "profile": "release",
+  "target_directory": "target/",
+  "verification": [
+    {
+      "name": "unit",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--lib",
+        "--bins",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 588.5819227695465,
+      "log": ".cache/named-query-design-sources-final-20261124-unit.log",
+      "log_sha256": "fa5fb66648d48a28f57dadbacececf272aeecb72db65360a03724ca5b461d51d",
+      "test_totals": {
+        "passed": 5023,
+        "failed": 0,
+        "ignored": 279
+      }
+    },
+    {
+      "name": "domain",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--test",
+        "domain",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 2.4952409267425537,
+      "log": ".cache/named-query-design-sources-final-20261124-domain.log",
+      "log_sha256": "8a07c55feec3ed7bd2a01e099df82db36ad933df7b7bd91a3f29e282a1dc6115",
+      "test_totals": {
+        "passed": 10,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    {
+      "name": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--all-targets",
+        "--keep-going",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 91.94300508499146,
+      "log": ".cache/named-query-design-sources-final-20261124-strict.log",
+      "log_sha256": "68c7e69ab699e08491cd7737594b54b175ee3ad15b28022f971dab0323dae92b"
+    },
+    {
+      "name": "mcp-stdio",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--test",
+        "stdio",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 11.375860929489136,
+      "log": ".cache/named-query-design-sources-final-20261124-mcp-stdio.log",
+      "log_sha256": "1e7bd88400e16c5ad70f14b68f2bd5955a6da49f82a1bd6c2bb8fc6f2ab4545c",
+      "test_totals": {
+        "passed": 3,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    {
+      "name": "library-docs",
+      "command": [
+        "cargo",
+        "doc",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "--all-features",
+        "--no-deps"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 27.040878772735596,
+      "log": ".cache/named-query-design-sources-final-20261124-library-docs.log",
+      "log_sha256": "af117400702f9fc9e790dab4f6b4cf7acf512cc69ef5d1a573357e0a1aa27009"
+    },
+    {
+      "name": "minimal-runtime",
+      "command": [
+        "cargo",
+        "check",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--all-targets"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 25.68449306488037,
+      "log": ".cache/named-query-design-sources-final-20261124-minimal-runtime.log",
+      "log_sha256": "4057a7911db05a4b3783f41f4cec2c06bb03c10d9ad7d792bf58e07976d938f0"
+    },
+    {
+      "name": "render-build",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-query",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--example",
+        "render_preview"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 3.9047858715057373,
+      "log": ".cache/named-query-design-sources-final-20261124-render-build.log",
+      "log_sha256": "840bc573276913c5a0f3510389ded1088f73afd9c6576a3f87b1a3446f0d5c02"
+    }
+  ],
+  "presentation": {
+    "source": "8caf5d51c4c3e44f9dc9131a59225018133c193b",
+    "platform": "macOS-14.7.2-arm64-arm-64bit-Mach-O",
+    "window_mode": "offscreen only",
+    "logical_size": [
+      1280,
+      820
+    ],
+    "scale": 1,
+    "jobs": [
+      {
+        "mode": "queries",
+        "theme": "light",
+        "exit_code": 0,
+        "elapsed_seconds": 0.13412189483642578,
+        "log": ".cache/named-query-source-previews/queries-light/render.log",
+        "images": [
+          ".cache/named-query-source-previews/queries-light/en-US-light-query-design-tables-sources-queries.png"
+        ],
+        "image_sha256": "f2c9e7463aa982b2f3bb02b6d33338bf1421fac040134798d0d7768842f82d09",
+        "log_sha256": "ebe6a23d053f2347f926ee174d4fcfe370423351de7ca2bf41384f99619aeda4"
+      },
+      {
+        "mode": "queries",
+        "theme": "dark",
+        "exit_code": 0,
+        "elapsed_seconds": 0.06009674072265625,
+        "log": ".cache/named-query-source-previews/queries-dark/render.log",
+        "images": [
+          ".cache/named-query-source-previews/queries-dark/en-US-dark-query-design-tables-sources-queries.png"
+        ],
+        "image_sha256": "e9f8b72dff158603ec884ec4b1c875ec0ae535f18f7c93169f3f50c4d18fda30",
+        "log_sha256": "c599e311ae595f76d057c88a1477cd2c0999b1ebfffdd721c995267e5f614988"
+      },
+      {
+        "mode": "both",
+        "theme": "light",
+        "exit_code": 0,
+        "elapsed_seconds": 0.060347795486450195,
+        "log": ".cache/named-query-source-previews/both-light/render.log",
+        "images": [
+          ".cache/named-query-source-previews/both-light/en-US-light-query-design-tables-sources-both.png"
+        ],
+        "image_sha256": "86f93e8870ec9771fae79fb16cd3682285f8dd18c19bc8489c9b67817fc3bce3",
+        "log_sha256": "5f12778cd4679f6bc3bfcf571242b80fae53c91c83cabbfaa29a9e5cc2a027f2"
+      },
+      {
+        "mode": "both",
+        "theme": "dark",
+        "exit_code": 0,
+        "elapsed_seconds": 0.05780601501464844,
+        "log": ".cache/named-query-source-previews/both-dark/render.log",
+        "images": [
+          ".cache/named-query-source-previews/both-dark/en-US-dark-query-design-tables-sources-both.png"
+        ],
+        "image_sha256": "4f979ea6f26beda60333a1f2fc554d4c601e4a6ef084ea69de765e6fb4b9ce51",
+        "log_sha256": "298aaf9559c5f43dc8e64c8747fa3885bda0231351c6a256ad8ee26b6950180b"
+      }
+    ],
+    "review": {
+      "method": "Opened and inspected all four PNGs and the actual retained Access Show Table reference.",
+      "observations": [
+        "Queries and Both selected tabs, list contents and selection are visible in light and dark themes.",
+        "Add and Close labels fit, with the complete normal-host Ribbon retained beneath the modal."
+      ],
+      "boundaries": [
+        "Offscreen macOS rendering, not a native window interaction or Windows/Access execution.",
+        "Retained Access reference shows Tables only; DPI and display scale unknown. Combined list ordering and unavailable tooltip appearance have no matching capture."
+      ]
+    },
+    "sandbox_attempt": {
+      "exit_code": 101,
+      "reason": "No GPU adapter found",
+      "record": ".cache/named-query-source-previews/execution-sandbox.json",
+      "log": ".cache/named-query-source-previews/queries-light/render-sandbox.log",
+      "log_sha256": "3b948abd58f672830a70d61137e4812f812cb8ef9da231740e0fcbcbe9fb0dcb",
+      "resolution": "Same offscreen-only renderer succeeded with GPU access; no application window opened."
+    }
+  },
+  "superseded_executions": [
+    {
+      "source": "3951476cab84b57038ded86e5d04e455b9be2807",
+      "unit": {
+        "passed": 5017,
+        "failed": 6,
+        "ignored": 279
+      },
+      "failures": [
+        "Four named-schema fixtures used unquoted reserved identifiers.",
+        "One runtime corruption fixture chose unsupported metadata rather than malformed geometry.",
+        "One UI test expected a published getter after invalidating the document revision.",
+        "Strict Clippy found a test-only range loop."
+      ],
+      "results": ".cache/named-query-design-sources-20261124-results.json",
+      "results_sha256": "61f363490034fde156eb4ab9be19a322fd2ab7b51b8e071337e6b47e70e6bcfb"
+    },
+    {
+      "source": "b1b324cef25a0875b6b3765fc97232cadf73d8f8",
+      "status": "Focused schema/designer tests, strict Clippy, MCP stdio and library docs passed. Minimal runtime failed on six editing-gated test helper references; render build skipped.",
+      "results": ".cache/named-query-design-sources-correction-20261124-results.json",
+      "results_sha256": "da30d1c0c20097c76a49dffe29585c1b0eacc74370c05a3454dddafc727b66c7"
+    }
+  ],
+  "limitations": [
+    "279 ignored unit tests are not qualified by this batch.",
+    "Static metadata never scans user records or performs execution-phase schema discovery. Parameters and dynamic schemas remain explicit unavailable states.",
+    "Named metadata and graph-local source IDs grant no native row action or broader QueryDef Save authority.",
+    "Joined or named selected QueryDef serialization and native Windows/Access parity remain unfinished."
+  ]
+}

@@ -132,6 +132,23 @@ desktop. Build/import do not run SQL, change a saved QueryDef or acquire a nativ
 save capability. Execute the resulting SQL through the separate inspected read
 workflow with its actual document revision and typed inputs.
 
+`describe_query_design` accepts exactly one source selector: the existing `table`
+name, or saved `object_id` (decimal string) plus exact `name`, under the current
+`document_revision`. It echoes the verified `source` with `kind: table` or
+`kind: saved_query`. `available: true` carries complete ordered `metadata`;
+`available: false` carries `reason: unsupported`, `parameters` or
+`needs_schema_discovery`. These are source-bound shape restrictions, not success
+with empty fields. Operational failures remain tool errors. Description neither
+executes a query nor replaces an existing design handle.
+
+Saved sources use the actual static read contracts, including qualified SELECT,
+UNION and fixed-heading crosstabs. Direct/transitive parameters and headings that
+need execution-phase discovery stay unavailable. Build/import resolve the same
+logical saved names and preserve output spelling/order without opening stored
+providers or scanning records. A metadata result does not authorize native
+QueryDef Save or data writes; those keep their separate permission, source and
+consuming review requirements.
+
 Column `alias` remains separate output-name data in the returned/supplied draft.
 Import → change that field → Build → explicit inspected Run uses the same checked
 builder and native metadata as the desktop Field row. The protocol does not parse

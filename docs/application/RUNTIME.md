@@ -1746,7 +1746,7 @@ and lookup restrictions. Current wildcard match-span selection and native
 case-sensitive parity retain the Find qualification limits; successful headless
 review is not a Windows Access replacement comparison.
 
-## Visual SELECT design services
+## Visual query-design services
 
 `tablecraft-builders::query` owns the working headless visual draft, native QBE
 criteria composition, typed owned-AST construction and conservative SQL import.
@@ -1755,15 +1755,34 @@ file dependencies. Runtime commands only qualify current-document metadata and
 compose this service. Shared UI imports that actual model rather than defining
 a second draft or interpolating source identifiers into SQL.
 
-`DescribeQueryDesign` returns exact native table/field names and independently
-qualified scalar-reader facts. It reads metadata without fetching user records;
-unknown/complex declarations remain visible without acquiring execution rights.
-`BuildQueryDesign` and `ImportQueryDesign` check the document revision, capture
-fresh source descriptors under one cumulative native allowance and return both
-the owned draft/canonical SQL and those descriptors. Build and import do not
-execute SQL, open stored linked targets or modify saved queries or the database.
-A successful design is syntax and source metadata, not a promise that every
-expression or source is executable by the current query profile.
+`DescribeQueryDesign` accepts a table-name selector or an existing
+`SavedQueryTarget` containing the document revision, actual object ID and exact
+name. Its response echoes the verified selector and returns either complete
+ordered `DesignTableMetadata` or typed `Unsupported`, `Parameters` or
+`NeedsSchemaDiscovery` availability. Catalog identity is verified even when
+retrieval reconstruction is unsupported. Cancellation, allocation, source,
+corruption and resource failures remain errors, not cached unavailable results.
+
+Physical table descriptions retain native scalar-reader facts and unknown or
+complex declarations. Named descriptions reuse the Access source's completed
+inert `SavedRead` and the query owner's metadata-only `describe_named_query`
+contract. Static SELECT, UNION and fixed-heading crosstab outputs retain their
+names/order; NULL, dynamic and structured output types retain unknown scalar
+metadata.
+Duplicate names that cannot identify QBE fields refuse without renaming them.
+Direct/transitive parameters and execution-phase schema discovery do not run
+while adding a source. This reads no user records, opens no stored linked target
+or provider, and never invents headings.
+
+`BuildQueryDesign` and `ImportQueryDesign` check the document revision and resolve
+logical table/query names through the same metadata owner. One NativeSource and
+cumulative native allowance cover the whole operation and its dependencies;
+fresh descriptors accompany the owned draft/canonical SQL. Build/import neither
+execute SQL nor modify saved queries or the database. A successful design is
+syntax and static source metadata, not a native table-write, action or definition
+Save capability. Query graph occurrence IDs never substitute for native source
+identity. Explicit execution and native Save retain their independent services
+and qualification.
 
 `BuildQueryDesign` owns an immutable `Arc<QueryDesignDraft>` shared with the
 submitted UI witness. The worker borrows that payload while building; it does

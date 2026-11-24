@@ -1,5 +1,25 @@
 # Implementation status
 
+## Static named query sources in QBE — 24 November 2026
+
+The shared Add Tables picker now exposes Tables/Queries/Both. Explicit Add obtains
+identity-bound metadata for local tables or qualified parameterless named SELECT,
+UNION and fixed-heading crosstab outputs. Selection is inert; metadata preparation
+reads no user records and does not execute schema discovery. Typed unsupported,
+parameter and dynamic-schema restrictions remain distinct from retryable
+operational errors. Desktop and MCP consume the same Runtime source selectors,
+availability and Build/Import services.
+
+Exact document/object/draft guards preserve unpublished and parked owners. Static
+query metadata grants no native table-write, action or broader QueryDef Save
+capability; execution and persistence keep their independent qualification.
+The [checkpoint](../tests/results/queries/named-query-design-sources-2026-11-24.json)
+records 5,023 passing eight-package unit tests, ten domain integration tests,
+strict Clippy, MCP stdio, library docs and the minimal-feature Runtime check.
+All four Queries/Both light/dark normal-host offscreen renders were inspected.
+The 279 ignored tests remain unqualified; the retained Access reference shows
+only Tables with unknown DPI. Native Windows/Access parity remains open.
+
 ## Mixed-QueryDef New Save and Save As — 24 November 2026
 
 All five existing normal creation routes now preserve qualified mixed QueryDefs

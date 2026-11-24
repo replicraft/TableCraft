@@ -69,6 +69,24 @@ Expression, comparison, parameter, saved-definition and security gaps in the
 matrix remain in scope after these statement-level boundaries. These priorities
 do not expand SQLite, project scripting or deferred VBA execution.
 
+## Static named sources in visual query design
+
+The [query designer](../ui/QUERY_DESIGN.md) exposes Tables/Queries/Both through
+the shared metadata service. Qualified parameterless named SELECT, UNION and
+fixed-heading crosstab sources provide ordered static fields without scanning
+user records. The query owner's `describe_named_query` uses the existing named
+binding contract; it does not execute data-dependent schema discovery.
+Unsupported shapes, required parameters and dynamic headings remain distinct
+source-bound unavailable results. Operational failures preserve their error
+category. Build/Import refresh those same logical source descriptors; explicit
+Run remains separate.
+
+Static source metadata and graph-local IDs do not qualify native action targets
+or broader QueryDef serialization. In particular, named-source read/Design
+support does not establish that native Save can persist a selected named or
+joined source body. Those remain separately admitted writer services. Native
+Windows behavior and uncaptured Queries/Both presentation remain unverified.
+
 ## Visual grouping workflow
 
 The shared [query designer](../ui/QUERY_DESIGN.md) now retains qualified Totals
