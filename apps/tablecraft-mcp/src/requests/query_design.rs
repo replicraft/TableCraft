@@ -35,6 +35,9 @@ struct Build<'a> {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct Draft<'a> {
+    operation: Option<Operation>,
+    delete_target_mode: Option<DeleteTargetMode>,
+    delete_distinct_row: Option<bool>,
     predicate_sql: Option<&'a str>,
     totals: Option<bool>,
     parameters_sql: Option<&'a str>,
@@ -44,6 +47,28 @@ struct Draft<'a> {
     joins: Vec<Join<'a>>,
     #[serde(borrow)]
     columns: Vec<Column<'a>>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+enum Operation {
+    Select,
+    Update,
+    Delete,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+enum DeleteTargetMode {
+    Global,
+    Explicit,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+enum DeleteRole {
+    From,
+    Where,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -82,6 +107,8 @@ struct Field<'a> {
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 struct Column<'a> {
+    delete_role: Option<DeleteRole>,
+    update_to: Option<&'a str>,
     total: Option<Total>,
     #[serde(borrow)]
     expression: Operand<'a>,

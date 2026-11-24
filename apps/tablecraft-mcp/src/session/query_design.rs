@@ -3,10 +3,11 @@ use super::{Session, arguments as arg};
 use serde_json::{Value, json};
 use std::sync::Arc;
 use tablecraft_builders::query::{
-    DesignColumn, DesignExpression, DesignField, DesignJoin, DesignJoinKind, DesignOperation,
-    DesignSort, DesignSource, DesignTableMetadata, DesignTotal, MAX_DESIGN_COLUMNS,
-    MAX_DESIGN_CRITERIA_ROWS, MAX_DESIGN_JOINS, MAX_DESIGN_SOURCES, QueryDesignDraft,
-    parse_parameters, parse_select_predicate, render_parameters, render_select_predicate,
+    DesignColumn, DesignDeleteRole, DesignDeleteTargetMode, DesignExpression, DesignField,
+    DesignJoin, DesignJoinKind, DesignOperation, DesignSort, DesignSource, DesignTableMetadata,
+    DesignTotal, MAX_DESIGN_COLUMNS, MAX_DESIGN_CRITERIA_ROWS, MAX_DESIGN_JOINS,
+    MAX_DESIGN_SOURCES, QueryDesignDraft, parse_parameters, parse_select_predicate,
+    render_parameters, render_select_predicate,
 };
 use tablecraft_runtime::{Command, QueryDesignTarget, Response};
 
@@ -149,6 +150,10 @@ fn draft_json(draft: &QueryDesignDraft) -> Result<Value, String> {
             json!({
                 "expression": expression,
                 "update_to": column.update_to,
+                "delete_role": match column.delete_role {
+                    DesignDeleteRole::From => "from",
+                    DesignDeleteRole::Where => "where",
+                },
                 "total": total_name(column.total),
                 "alias": column.alias,
                 "show": column.show,
@@ -165,7 +170,13 @@ fn draft_json(draft: &QueryDesignDraft) -> Result<Value, String> {
         "operation": match draft.operation {
             DesignOperation::Select => "select",
             DesignOperation::Update => "update",
+            DesignOperation::Delete => "delete",
         },
+        "delete_target_mode": match draft.delete_target_mode {
+            DesignDeleteTargetMode::Global => "global",
+            DesignDeleteTargetMode::Explicit => "explicit",
+        },
+        "delete_distinct_row": draft.delete_distinct_row,
         "predicate_sql": predicate_sql,
         "totals": draft.totals,
         "parameters_sql": parameters_sql,
@@ -298,6 +309,14 @@ fn parse_draft(args: &Value) -> Result<QueryDesignDraft, String> {
                     .collect::<Result<Vec<_>, String>>()?,
             };
             Ok(DesignColumn {
+                delete_role: match arg::optional(column, "delete_role") {
+                    None => DesignDeleteRole::Where,
+                    Some(_) => match arg::text(column, "delete_role")? {
+                        "from" => DesignDeleteRole::From,
+                        "where" => DesignDeleteRole::Where,
+                        _ => return Err("Unsupported delete role".into()),
+                    },
+                },
                 update_to: optional_text(column, "update_to")?.unwrap_or_default(),
                 expression,
                 total: parse_total(column)?,
@@ -328,9 +347,19 @@ fn parse_draft(args: &Value) -> Result<QueryDesignDraft, String> {
             Some(_) => match arg::text(args, "operation")? {
                 "select" => DesignOperation::Select,
                 "update" => DesignOperation::Update,
+                "delete" => DesignOperation::Delete,
                 _ => return Err("Unsupported design operation".into()),
             },
         },
+        delete_target_mode: match arg::optional(args, "delete_target_mode") {
+            None => DesignDeleteTargetMode::Global,
+            Some(_) => match arg::text(args, "delete_target_mode")? {
+                "global" => DesignDeleteTargetMode::Global,
+                "explicit" => DesignDeleteTargetMode::Explicit,
+                _ => return Err("Unsupported delete target mode".into()),
+            },
+        },
+        delete_distinct_row: arg::boolean(args, "delete_distinct_row", false)?,
         predicate,
         totals: arg::boolean(args, "totals", false)?,
         parameters,
@@ -470,3 +499,6 @@ mod alias_tests;
 
 #[cfg(test)]
 mod predicate_tests;
+
+#[cfg(test)]
+mod delete_tests;
