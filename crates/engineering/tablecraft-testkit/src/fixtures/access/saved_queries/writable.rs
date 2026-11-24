@@ -124,7 +124,7 @@ pub fn replace_rows(mut bytes: Vec<u8>, values: &[(i32, i32)]) -> Vec<u8> {
 
 /// Independent saved-query storage appended to an authored native17 source.
 /// Actual EOF and map directory select roles; no production codec is consulted.
-pub(super) fn append_to(mut bytes: Vec<u8>) -> (Vec<u8>, usize, usize) {
+pub fn append_to(mut bytes: Vec<u8>) -> (Vec<u8>, usize, usize) {
     assert_eq!(bytes.len() % PAGE, 0);
     let query_definition = bytes.len() / PAGE;
     let query_data = query_definition + 1;
