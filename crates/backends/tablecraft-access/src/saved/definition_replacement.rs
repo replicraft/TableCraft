@@ -12,8 +12,9 @@ use super::{
 use std::io::Cursor;
 use tablecraft_ace::{
     InspectError, NativeImage, NativeQueryBodyReplacementCandidate,
-    NativeQueryDefinitionReplacementCandidate, QueryDefinitionReplacementDefinition,
-    QueryDefinitionReplacementError, QueryDefinitionReplacementIntentError,
+    NativeQueryDefinitionReplacementCandidate, QueryBodyReplacementIntentError,
+    QueryDefinitionReplacementDefinition, QueryDefinitionReplacementError,
+    QueryDefinitionReplacementIntentError, RecoverableNativeQueryBodyReplacementPlan,
     RecoverableNativeQueryDefinitionReplacementPlan, read_saved_query_definition,
 };
 use tablecraft_core::{
@@ -41,6 +42,9 @@ pub enum SavedQueryDefinitionReplacementError {
     /// Actual retained-original construction or identity qualification failed.
     #[error(transparent)]
     Intent(#[from] QueryDefinitionReplacementIntentError),
+    /// Four-body semantic original or native identity qualification failed.
+    #[error(transparent)]
+    BodyIntent(#[from] QueryBodyReplacementIntentError),
     /// Paid full-model comparison could not be completed.
     #[error(transparent)]
     Observation(#[from] SavedQueryObservationError),
@@ -311,6 +315,63 @@ pub fn prepare_saved_query_definition_replacement(
     )?;
     if plan.native_query_id() != native_id {
         return Err(QueryDefinitionReplacementIntentError::IdentityMismatch.into());
+    }
+    verify(
+        plan.after_bytes(),
+        native_id,
+        scope,
+        name,
+        proposed,
+        limits,
+        native,
+        syntax,
+        cancelled,
+    )?;
+    Ok(plan)
+}
+
+/// Prepare a four-body identity-preserving Save through its distinct TCQR3
+/// original and native recoverable plan. This never promotes candidate bytes,
+/// retries another operation, evaluates query inputs or samples a clock.
+///
+/// # Errors
+/// Refuses a changed original, unsupported declaration/source, placement/proof
+/// failure, incomplete full-model readback, cancellation or either caller pool.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Retain source, original/proposed models, captured DATE and both cumulative pools."
+)]
+pub fn prepare_saved_query_body_replacement(
+    image: NativeImage,
+    name: &str,
+    original: &ParsedQuery,
+    proposed: &ParsedQuery,
+    captured_update: LegacyDateTime,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<RecoverableNativeQueryBodyReplacementPlan, SavedQueryDefinitionReplacementError> {
+    let _span = tracing::debug_span!("access.saved_query.prepare_body_replacement").entered();
+    let scope = image.catalog().catalog().scope();
+    let before_length = image.as_bytes().len();
+    let captured = capture(
+        &image,
+        name,
+        original,
+        proposed,
+        captured_update,
+        limits,
+        native,
+        syntax,
+        cancelled,
+        Profile::QueryBody,
+    )?;
+    let native_id = captured.native_id;
+    let plan =
+        image.plan_recoverable_query_body_replacement(captured.definition, native, cancelled)?;
+    if plan.native_query_id() != native_id || plan.before_bytes().len() != before_length {
+        return Err(QueryBodyReplacementIntentError::IdentityMismatch.into());
     }
     verify(
         plan.after_bytes(),

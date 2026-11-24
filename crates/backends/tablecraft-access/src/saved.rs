@@ -105,7 +105,7 @@ mod definition_replacement;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use definition_replacement::{
     SavedQueryDefinitionReplacementError, inspect_saved_query_body_replacement_source,
-    inspect_saved_query_definition_replacement_source,
+    inspect_saved_query_definition_replacement_source, prepare_saved_query_body_replacement,
     prepare_saved_query_body_replacement_candidate, prepare_saved_query_definition_replacement,
     prepare_saved_query_definition_replacement_candidate,
 };
