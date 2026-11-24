@@ -15,9 +15,10 @@ use std::time::{Duration, Instant};
 use tablecraft_core::values::LegacyDateTime;
 use tablecraft_runtime::{SavedQueryBodyKind, journal_path};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
-    delete as raw, local_select::Case, select::Parameter,
+    delete as raw, local_select::Case, replacement::bystanders, select::Parameter,
 };
 
+const BYSTANDER_QUERY_COUNT: i32 = 7;
 const SQL: &str = "PARAMETERS Floor LONG; DELETE FROM Items WHERE Id>=Floor";
 const PARAMETERS: [Parameter<'static>; 1] = [Parameter {
     name: "Floor",
@@ -52,8 +53,26 @@ fn created_witness(session: &Session, native_id: i32) {
 
 #[test]
 fn saved_delete_creation_and_stored_copy_preserve_inert_images_clock_and_guarded_reopen() {
-    for case in [Case::Ordinary, Case::MissingStorage] {
-        let source = raw::source(case, body("CreatedDelete", at()));
+    for (case, mixed) in [
+        (Case::Ordinary, false),
+        (Case::MissingStorage, false),
+        (Case::Ordinary, true),
+    ] {
+        let mut source = raw::source(case, body("CreatedDelete", at()));
+        if mixed {
+            let before = bystanders::known_cohort(
+                &source.before,
+                source.native_query_id,
+                &"Literal stored bystander SQL; never execute it. ".repeat(130),
+            );
+            source.native_query_id = source
+                .native_query_id
+                .checked_add(BYSTANDER_QUERY_COUNT)
+                .unwrap();
+            source.expected =
+                raw::after(&before, source.native_query_id, body("CreatedDelete", at()));
+            source.before = before;
+        }
         let (_directory, path, mut session, clock) = opened_with_clock(&source.before);
         let revision = session.revision.unwrap();
         let review = session
