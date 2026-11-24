@@ -1,14 +1,15 @@
 //! Shared SELECT clause capture, independent of the source relation geometry.
 use crate::{
-    LocalSelectField, NativeLocalSelectProjection, NativeSelectQueryParameter,
-    NativeSelectQueryProjection, NativeSelectQuerySort, QueryCreationError, SelectQueryParameter,
-    SelectQueryPredicate, SelectQueryProjection, SelectQuerySort,
+    LocalSelectField, NativeLocalSelectProjection, NativeSelectQueryProjection,
+    NativeSelectQuerySort, QueryCreationError, SelectQueryParameter, SelectQueryPredicate,
+    SelectQueryProjection, SelectQuerySort,
     header::check,
     queries::creation::{
         declaration::{copy_optional, expression_leaf, name, optional_name, vector},
         parameters,
         text::copy_text,
     },
+    queries::select::clauses::Clauses,
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_schema::NameComparison;
@@ -23,17 +24,6 @@ pub(crate) struct Input<'a> {
     pub group_by: &'a [&'a str],
     pub having: Option<&'a str>,
     pub order_by: &'a [SelectQuerySort<'a>],
-}
-
-/// Owned role payloads without a table identity, destination or save capability.
-pub(crate) struct Clauses {
-    pub predicate: SelectQueryPredicate,
-    pub parameters: Vec<NativeSelectQueryParameter>,
-    pub projections: Vec<NativeSelectQueryProjection>,
-    pub selection: Option<String>,
-    pub group_by: Vec<String>,
-    pub having: Option<String>,
-    pub order_by: Vec<NativeSelectQuerySort>,
 }
 
 pub(crate) struct Captured<'a> {

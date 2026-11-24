@@ -5,10 +5,11 @@ use super::SourcePolicy;
 use super::{append, initialize, local_source, memo::Memo, record, source};
 use crate::{
     NativeImage, NativeImageSource, NativeQueryStorageChange, QueryCreationError,
-    SelectQueryCreationDefinition, header::check,
-    queries::creation::source_identity::QuerySourceIdentity,
+    SelectQueryCreationDefinition,
+    header::check,
+    queries::{creation::source_identity::QuerySourceIdentity, select::view::SelectView},
 };
-use tablecraft_core::limits::ResourceBudget;
+use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 
 pub(crate) struct Built {
     pub after: NativeImage,
@@ -54,9 +55,58 @@ fn build_existing(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {
-    let source = source::capture_for_policy(
+    let (after, native_id) = append_definition(
         image,
         definition.name(),
+        definition.captured_at(),
+        definition.declaration().into(),
+        policy,
+        budget,
+        cancelled,
+    )?;
+    proof::verify(
+        image, &after, native_id, definition, &selected, policy, budget, cancelled,
+    )?;
+    check(budget, cancelled)?;
+    Ok(Built {
+        after,
+        native_id,
+        storage_change: NativeQueryStorageChange::Existing,
+        source: selected,
+    })
+}
+
+pub(super) fn capture_source(
+    image: &NativeImage,
+    definition: &SelectQueryCreationDefinition,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<QuerySourceIdentity, QueryCreationError> {
+    local_source::capture(
+        image,
+        definition.table(),
+        local_source::ProjectionPolicy::StoredMetadata,
+        definition
+            .projections()
+            .iter()
+            .map(crate::NativeSelectQueryProjection::source),
+        budget,
+        cancelled,
+    )
+}
+
+pub(super) fn append_definition(
+    image: &NativeImage,
+    name: &str,
+    captured_at: LegacyDateTime,
+    definition: SelectView<'_>,
+    policy: SourcePolicy,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(NativeImage, i32), QueryCreationError> {
+    let source = source::capture_for_policy(
+        image,
+        name,
         crate::queries::creation::kind::QueryFamily::Select,
         policy,
         budget,
@@ -67,8 +117,8 @@ fn build_existing(
         record::CatalogQuery {
             parent: source.storage.parent,
             native_id: source.native_id,
-            name: definition.name(),
-            captured_at: definition.captured_at(),
+            name,
+            captured_at,
             family: crate::queries::creation::kind::QueryFamily::Select,
         },
         budget,
@@ -78,7 +128,7 @@ fn build_existing(
     let fragments = record::select::fragments(
         &source.storage.queries,
         source.native_id,
-        definition.declaration(),
+        definition,
         &mut memo,
         budget,
         cancelled,
@@ -102,40 +152,5 @@ fn build_existing(
         budget,
         cancelled,
     )?;
-    proof::verify(
-        image,
-        &after,
-        source.native_id,
-        definition,
-        &selected,
-        policy,
-        budget,
-        cancelled,
-    )?;
-    check(budget, cancelled)?;
-    Ok(Built {
-        after,
-        native_id: source.native_id,
-        storage_change: NativeQueryStorageChange::Existing,
-        source: selected,
-    })
-}
-
-pub(super) fn capture_source(
-    image: &NativeImage,
-    definition: &SelectQueryCreationDefinition,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<QuerySourceIdentity, QueryCreationError> {
-    local_source::capture(
-        image,
-        definition.table(),
-        local_source::ProjectionPolicy::StoredMetadata,
-        definition
-            .projections()
-            .iter()
-            .map(crate::NativeSelectQueryProjection::source),
-        budget,
-        cancelled,
-    )
+    Ok((after, source.native_id))
 }

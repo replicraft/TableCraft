@@ -102,6 +102,7 @@ pub(in crate::table::mutation::query_creation) fn expected_at<'a>(
             native_id,
             table: definition.table(),
             alias: definition.source_alias(),
+            ordinal: 1,
         });
     }
     position -= 1;

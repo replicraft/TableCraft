@@ -539,6 +539,16 @@ pub use transaction::{
 pub use queries::encode_query_parameter_prompt;
 pub use queries::{QueryParameterPromptError, decode_query_parameter_prompt};
 
+#[cfg(feature = "journal")]
+pub use queries::{
+    NativeRelationalProjectionBinding, NativeRelationalSelectDeclaration,
+    NativeRelationalSelectNode, NativeRelationalSelectSource, NativeRelationalSourceObservation,
+    RelationalSelectJoinKind, RelationalSelectQueryNode, RelationalSelectQuerySpec,
+};
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::{
+    NativeRelationalSelectQueryCreationCandidate, RelationalSelectQueryCreationDefinition,
+};
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use queries::{NativeSelectQueryCreationCandidate, SelectQueryCreationDefinition};
 #[cfg(feature = "journal")]

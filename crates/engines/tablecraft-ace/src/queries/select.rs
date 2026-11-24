@@ -1,7 +1,10 @@
 //! Inert one-source SELECT declaration leaves; no SQL parser or executable AST.
+pub(crate) mod clauses;
 mod declaration;
 mod parameter;
 pub(crate) mod validation;
+#[cfg(feature = "ace16-create")]
+pub(crate) mod view;
 pub use declaration::NativeSelectQueryDeclaration;
 
 use crate::{LocalSelectField, NativeLocalSelectProjection};

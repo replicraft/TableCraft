@@ -45,6 +45,19 @@ pub use local_select::{
 };
 
 #[cfg(feature = "journal")]
+pub(crate) mod relational_select;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use creation::relational_select::{
+    NativeRelationalSelectQueryCreationCandidate, RelationalSelectQueryCreationDefinition,
+};
+#[cfg(feature = "journal")]
+pub use relational_select::{
+    NativeRelationalProjectionBinding, NativeRelationalSelectDeclaration,
+    NativeRelationalSelectNode, NativeRelationalSelectSource, NativeRelationalSourceObservation,
+    RelationalSelectJoinKind, RelationalSelectQueryNode, RelationalSelectQuerySpec,
+};
+
+#[cfg(feature = "journal")]
 pub(crate) mod select;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use creation::select::{NativeSelectQueryCreationCandidate, SelectQueryCreationDefinition};

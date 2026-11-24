@@ -2,10 +2,13 @@
 use super::super::memo::Memo;
 use super::{Cell, ORDER, boundary, encode, ordinal};
 use crate::{
-    InspectError, NativeSelectQueryDeclaration, NativeSelectQueryProjection, QueryAttribute,
+    InspectError, NativeRelationalSelectNode, NativeSelectQueryProjection, QueryAttribute,
     QueryCreationError, SelectQueryDistinct, TableSchema,
     header::check,
-    queries::select_flags::{DISTINCT, DISTINCT_ROW, PERCENT, TOP},
+    queries::{
+        select::view::{Relations, SelectView},
+        select_flags::{DISTINCT, DISTINCT_ROW, PERCENT, TOP},
+    },
 };
 use arrayvec::ArrayString;
 use std::fmt::Write;
@@ -13,14 +16,15 @@ use tablecraft_core::limits::ResourceBudget;
 
 const TOP_TEXT_BYTES: usize = u32::MAX.ilog10() as usize + 1;
 
-pub(in crate::table::mutation::query_creation) fn fragments(
+pub(in crate::table::mutation::query_creation) fn fragments<'a>(
     schema: &TableSchema,
     native_id: i32,
-    definition: &NativeSelectQueryDeclaration,
+    definition: impl Into<SelectView<'a>>,
     memo: &mut Memo<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<Vec<u8>>, QueryCreationError> {
+    let definition = definition.into();
     let count = definition
         .fragment_count()
         .ok_or(QueryCreationError::Definition)?;
@@ -80,20 +84,15 @@ pub(in crate::table::mutation::query_creation) fn fragments(
         budget,
         cancelled,
     )?);
-    rows.push(encode(
+    append_relations(
         schema,
-        Some(memo),
-        |name| match name {
-            "ObjectId" => Cell::Long(native_id),
-            "Attribute" => Cell::Byte(QueryAttribute::Table.code()),
-            "Order" => Cell::Binary(&ORDER),
-            "Name1" => Cell::Text(definition.table()),
-            "Name2" => definition.source_alias().map_or(Cell::Null, Cell::Text),
-            _ => Cell::Null,
-        },
+        native_id,
+        definition.relations,
+        memo,
+        &mut rows,
         budget,
         cancelled,
-    )?);
+    )?;
     for (position, projection) in definition.projections().iter().enumerate() {
         check(budget, cancelled)?;
         let order = ordinal(position)?;
@@ -235,6 +234,113 @@ fn expression_row(
             "Order" => Cell::Binary(row.order),
             "Expression" => Cell::Text(row.expression),
             "Name1" => row.name.map_or(Cell::Null, Cell::Text),
+            _ => Cell::Null,
+        },
+        budget,
+        cancelled,
+    )
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "The existing row owner keeps schema, source roles and cumulative pools explicit."
+)]
+fn append_relations(
+    schema: &TableSchema,
+    native_id: i32,
+    relations: Relations<'_>,
+    memo: &mut Memo<'_>,
+    rows: &mut Vec<Vec<u8>>,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    match relations {
+        Relations::Single { table, alias } => {
+            rows.push(table_row(
+                schema, native_id, table, alias, &ORDER, memo, budget, cancelled,
+            )?);
+        }
+        Relations::Forest { sources, nodes, .. } => {
+            for (position, source) in sources.iter().enumerate() {
+                check(budget, cancelled)?;
+                let order = ordinal(position)?;
+                rows.push(table_row(
+                    schema,
+                    native_id,
+                    source.table(),
+                    source.alias(),
+                    &order,
+                    memo,
+                    budget,
+                    cancelled,
+                )?);
+            }
+            let mut position = 0;
+            for node in nodes {
+                check(budget, cancelled)?;
+                let NativeRelationalSelectNode::Join {
+                    left_endpoint_occurrence,
+                    right_endpoint_occurrence,
+                    kind,
+                    condition,
+                    ..
+                } = node
+                else {
+                    continue;
+                };
+                let left = sources
+                    .get(*left_endpoint_occurrence as usize)
+                    .ok_or(QueryCreationError::Definition)?;
+                let right = sources
+                    .get(*right_endpoint_occurrence as usize)
+                    .ok_or(QueryCreationError::Definition)?;
+                let order = ordinal(position)?;
+                position += 1;
+                rows.push(encode(
+                    schema,
+                    Some(memo),
+                    |name| match name {
+                        "ObjectId" => Cell::Long(native_id),
+                        "Attribute" => Cell::Byte(QueryAttribute::Join.code()),
+                        "Order" => Cell::Binary(&order),
+                        "Flag" => Cell::Short(kind.native_flag()),
+                        "Name1" => Cell::Text(left.label()),
+                        "Name2" => Cell::Text(right.label()),
+                        "Expression" => Cell::Text(condition),
+                        _ => Cell::Null,
+                    },
+                    budget,
+                    cancelled,
+                )?);
+            }
+        }
+    }
+    Ok(())
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Typed native cell encoding keeps each table-role fact explicit."
+)]
+fn table_row(
+    schema: &TableSchema,
+    native_id: i32,
+    table: &str,
+    alias: Option<&str>,
+    order: &[u8; 4],
+    memo: &mut Memo<'_>,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Vec<u8>, QueryCreationError> {
+    encode(
+        schema,
+        Some(memo),
+        |name| match name {
+            "ObjectId" => Cell::Long(native_id),
+            "Attribute" => Cell::Byte(QueryAttribute::Table.code()),
+            "Order" => Cell::Binary(order),
+            "Name1" => Cell::Text(table),
+            "Name2" => alias.map_or(Cell::Null, Cell::Text),
             _ => Cell::Null,
         },
         budget,

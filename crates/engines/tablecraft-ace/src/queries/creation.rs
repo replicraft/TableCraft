@@ -6,6 +6,7 @@ pub(crate) mod effect;
 pub(crate) mod kind;
 pub(crate) mod local_select;
 mod parameters;
+pub(crate) mod relational_select;
 pub(crate) mod select;
 pub(crate) mod source_identity;
 #[cfg(test)]

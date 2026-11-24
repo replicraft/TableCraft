@@ -23,35 +23,7 @@ pub(super) fn capture<'a>(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<QuerySourceIdentity, QueryCreationError> {
-    check(budget, cancelled)?;
-    let schema = inspect_table_schema(
-        &mut image.reader(),
-        image.catalog().catalog().scope(),
-        table,
-        budget,
-        cancelled,
-    )?;
-    let parent = schema_source::find_role(image, "Tables", budget, cancelled)
-        .map_err(|error| match error {
-            schema_source::Error::Inspect(error) => QueryCreationError::Inspect(error),
-            _ => QueryCreationError::Source,
-        })?
-        .native_id();
-    budget.charge(Resource::Steps, image.catalog().origins().len() as u64)?;
-    let origin = image
-        .catalog()
-        .origins()
-        .iter()
-        .find(|origin| origin.object_id() == schema.object_id())
-        .ok_or(QueryCreationError::Source)?;
-    if origin.is_system()
-        || origin.type_code() != TABLE_TYPE
-        || origin.flags() != 0
-        || origin.parent_id() != parent
-        || origin.table_storage() != Some(NativeTableStorage::Local)
-    {
-        return Err(QueryCreationError::Source);
-    }
+    let (schema, native_id) = inspect(image, table, budget, cancelled)?;
 
     budget.charge_allocation(projections.len() as u64, size_of::<Option<u16>>() as u64)?;
     let mut numbers = Vec::new();
@@ -106,10 +78,50 @@ pub(super) fn capture<'a>(
         }
     }
     Ok(QuerySourceIdentity {
-        native_id: origin.native_id(),
+        native_id,
         definition: schema.definition_page(),
         numbers,
     })
+}
+
+pub(super) fn inspect(
+    image: &NativeImage,
+    table: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(crate::TableSchema, i32), QueryCreationError> {
+    check(budget, cancelled)?;
+    let schema = inspect_table_schema(
+        &mut image.reader(),
+        image.catalog().catalog().scope(),
+        table,
+        budget,
+        cancelled,
+    )?;
+    let parent = schema_source::find_role(image, "Tables", budget, cancelled)
+        .map_err(|error| match error {
+            schema_source::Error::Inspect(error) => QueryCreationError::Inspect(error),
+            _ => QueryCreationError::Source,
+        })?
+        .native_id();
+    budget.charge(Resource::Steps, image.catalog().origins().len() as u64)?;
+    let origin = image
+        .catalog()
+        .origins()
+        .iter()
+        .find(|origin| origin.object_id() == schema.object_id())
+        .ok_or(QueryCreationError::Source)?;
+    if origin.is_system()
+        || origin.type_code() != TABLE_TYPE
+        || origin.flags() != 0
+        || origin.parent_id() != parent
+        || origin.table_storage() != Some(NativeTableStorage::Local)
+    {
+        return Err(QueryCreationError::Source);
+    }
+
+    let native_id = origin.native_id();
+    Ok((schema, native_id))
 }
 
 pub(super) fn equal(

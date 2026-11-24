@@ -8,6 +8,7 @@ mod local_source;
 mod memo;
 mod proof;
 mod record;
+pub(crate) mod relational_select;
 pub(crate) mod replacement;
 pub(crate) mod select;
 mod source;

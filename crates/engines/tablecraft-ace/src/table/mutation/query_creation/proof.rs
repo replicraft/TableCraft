@@ -299,6 +299,15 @@ pub(super) enum Expected<'a> {
         native_id: i32,
         table: &'a str,
         alias: Option<&'a str>,
+        ordinal: u32,
+    },
+    LocalJoin {
+        native_id: i32,
+        left: &'a str,
+        right: &'a str,
+        expression: &'a str,
+        flag: i16,
+        ordinal: u32,
     },
     LocalColumn {
         native_id: i32,
@@ -319,6 +328,7 @@ impl<'a> Expected<'a> {
             | Self::UpdateAssignment { native_id, .. }
             | Self::ConstantFragment { native_id, .. }
             | Self::LocalTable { native_id, .. }
+            | Self::LocalJoin { native_id, .. }
             | Self::LocalColumn { native_id, .. }
             | Self::SelectFlags { native_id, .. }
             | Self::SelectParameter { native_id, .. }
@@ -339,6 +349,7 @@ impl<'a> Expected<'a> {
             Self::SelectParameter { .. } => Some(QueryAttribute::Parameter),
             Self::SelectExpression { attribute, .. } => Some(attribute),
             Self::LocalTable { .. } => Some(QueryAttribute::Table),
+            Self::LocalJoin { .. } => Some(QueryAttribute::Join),
             Self::LocalColumn { .. } => Some(QueryAttribute::Column),
         }
     }
@@ -352,7 +363,9 @@ impl<'a> Expected<'a> {
 
     fn order(self) -> [u8; 4] {
         match self {
-            Self::DeleteTarget { ordinal, .. }
+            Self::LocalTable { ordinal, .. }
+            | Self::LocalJoin { ordinal, .. }
+            | Self::DeleteTarget { ordinal, .. }
             | Self::UpdateAssignment { ordinal, .. }
             | Self::LocalColumn { ordinal, .. }
             | Self::SelectParameter { ordinal, .. }
@@ -386,6 +399,9 @@ impl<'a> Expected<'a> {
             (Self::DeleteTarget { expression, .. }, "Expression") => Some(expression),
             (Self::UpdateAssignment { target, .. }, "Name2") => Some(target),
             (Self::UpdateAssignment { expression, .. }, "Expression") => Some(expression),
+            (Self::LocalJoin { left, .. }, "Name1") => Some(left),
+            (Self::LocalJoin { right, .. }, "Name2") => Some(right),
+            (Self::LocalJoin { expression, .. }, "Expression") => Some(expression),
             (Self::LocalTable { table, .. }, "Name1") => Some(table),
             (Self::LocalTable { alias, .. }, "Name2") => alias,
             (Self::LocalColumn { field, .. }, "Name1") => field.alias(),
@@ -415,6 +431,7 @@ impl<'a> Expected<'a> {
             return true;
         }
         match (self, name) {
+            (Self::LocalJoin { .. }, "Flag" | "Name1" | "Name2" | "Expression") => true,
             (Self::DeleteTarget { .. }, "Flag" | "Expression") => true,
             (
                 Self::DeleteBoundary {
@@ -507,6 +524,7 @@ impl<'a> Expected<'a> {
                     }
                     _ => false,
                 },
+                Self::LocalJoin { flag, .. } => *value == flag,
                 Self::DeleteTarget { .. } => *value == 0,
                 Self::UpdateBoundary { attribute, .. } => match attribute {
                     QueryAttribute::Type => *value == UPDATE_TYPE_FLAG,

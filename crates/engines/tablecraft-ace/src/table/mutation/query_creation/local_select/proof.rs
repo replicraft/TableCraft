@@ -63,6 +63,7 @@ pub(super) fn verify(
                     native_id,
                     table: definition.table(),
                     alias: definition.source_alias(),
+                    ordinal: 1,
                 },
                 value if value == added - 1 => Expected::SelectBoundary {
                     native_id,

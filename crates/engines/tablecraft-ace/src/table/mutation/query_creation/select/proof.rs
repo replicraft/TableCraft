@@ -2,12 +2,13 @@
 use super::super::SourcePolicy;
 use super::capture_source;
 use crate::{
-    NativeImage, NativeSelectQueryDeclaration, NativeSelectQueryProjection, QueryAttribute,
-    QueryCreationError, SelectQueryCreationDefinition,
+    NativeImage, NativeSelectQueryProjection, QueryAttribute, QueryCreationError,
+    SelectQueryCreationDefinition,
     header::check,
     queries::{
         creation::{declaration::prompt_error, source_identity::QuerySourceIdentity},
         parameter_prompt::requires_brackets,
+        select::view::{Relations, SelectView},
     },
     table::mutation::query_creation::{
         local_source,
@@ -60,13 +61,14 @@ pub(super) fn verify(
 }
 
 pub(in crate::table::mutation::query_creation) fn expected_at<'a>(
-    definition: &'a NativeSelectQueryDeclaration,
+    definition: impl Into<SelectView<'a>>,
     native_id: i32,
     mut position: usize,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Expected<'a>, QueryCreationError> {
     check(budget, cancelled)?;
+    let definition = definition.into();
     match position {
         0 => {
             return Ok(Expected::SelectBoundary {
@@ -100,14 +102,13 @@ pub(in crate::table::mutation::query_creation) fn expected_at<'a>(
         });
     }
     position -= 1;
-    if position == 0 {
-        return Ok(Expected::LocalTable {
-            native_id,
-            table: definition.table(),
-            alias: definition.source_alias(),
-        });
+    let relations = definition
+        .relation_count()
+        .ok_or(QueryCreationError::Preservation)?;
+    if position < relations {
+        return expected_relation(definition.relations, native_id, position, budget, cancelled);
     }
-    position -= 1;
+    position -= relations;
     if let Some(projection) = definition.projections().get(position) {
         return Ok(match projection {
             NativeSelectQueryProjection::Source(field) => Expected::LocalColumn {
@@ -186,4 +187,67 @@ fn ordinal(position: usize) -> Result<u32, QueryCreationError> {
         .ok()
         .and_then(|value| value.checked_add(1))
         .ok_or(QueryCreationError::Preservation)
+}
+
+fn expected_relation<'a>(
+    relations: Relations<'a>,
+    native_id: i32,
+    position: usize,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Expected<'a>, QueryCreationError> {
+    check(budget, cancelled)?;
+    match relations {
+        Relations::Single { table, alias } if position == 0 => Ok(Expected::LocalTable {
+            native_id,
+            table,
+            alias,
+            ordinal: 1,
+        }),
+        Relations::Forest { sources, nodes, .. } => {
+            if let Some(source) = sources.get(position) {
+                return Ok(Expected::LocalTable {
+                    native_id,
+                    table: source.table(),
+                    alias: source.alias(),
+                    ordinal: ordinal(position)?,
+                });
+            }
+            let selected = position - sources.len();
+            let mut joins = 0;
+            for node in nodes {
+                check(budget, cancelled)?;
+                let crate::NativeRelationalSelectNode::Join {
+                    left_endpoint_occurrence,
+                    right_endpoint_occurrence,
+                    kind,
+                    condition,
+                    ..
+                } = node
+                else {
+                    continue;
+                };
+                if joins != selected {
+                    joins += 1;
+                    continue;
+                }
+                let left = sources
+                    .get(*left_endpoint_occurrence as usize)
+                    .ok_or(QueryCreationError::Preservation)?;
+                let right = sources
+                    .get(*right_endpoint_occurrence as usize)
+                    .ok_or(QueryCreationError::Preservation)?;
+                return Ok(Expected::LocalJoin {
+                    native_id,
+                    left: left.label(),
+                    right: right.label(),
+                    expression: condition,
+                    flag: kind.native_flag(),
+                    ordinal: ordinal(selected)?,
+                });
+            }
+            Err(QueryCreationError::Preservation)
+        }
+        _ => Err(QueryCreationError::Preservation),
+    }
 }
