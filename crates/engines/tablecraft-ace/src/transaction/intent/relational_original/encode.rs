@@ -3,7 +3,7 @@ use super::{
     Error, Original, View,
     layout::{
         ALIAS, BINDING_HEADER, FIELD_BINDING, HAVING, HEADER, JOIN_NODE, NO_BINDING, NODE_HEADER,
-        PROFILE, SOURCE_HEADER, SOURCE_NODE, WHERE,
+        SOURCE_HEADER, SOURCE_NODE, WHERE,
     },
     validate,
 };

@@ -18,33 +18,34 @@ pub(super) fn validate<'a>(
     for index in 0..frame.nodes {
         check(budget, cancelled)?;
         parent(bytes, frame, index, frame.nodes, budget, cancelled)?;
-        if let Node::Join {
+        let Node::Join {
             left,
             right,
             left_endpoint,
             right_endpoint,
             ..
         } = frame.node(bytes, index, budget, cancelled)?
-        {
-            if endpoint_root(
+        else {
+            continue;
+        };
+        if endpoint_root(
+            bytes,
+            frame,
+            left_endpoint as usize,
+            index,
+            budget,
+            cancelled,
+        )? != left as usize
+            || endpoint_root(
                 bytes,
                 frame,
-                left_endpoint as usize,
+                right_endpoint as usize,
                 index,
                 budget,
                 cancelled,
-            )? != left as usize
-                || endpoint_root(
-                    bytes,
-                    frame,
-                    right_endpoint as usize,
-                    index,
-                    budget,
-                    cancelled,
-                )? != right as usize
-            {
-                return Err(Error::InvalidRecord);
-            }
+            )? != right as usize
+        {
+            return Err(Error::InvalidRecord);
         }
     }
 
