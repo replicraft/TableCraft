@@ -132,7 +132,7 @@ fn actual_session_update_creation_and_stored_copy_keep_clock_and_native_owners()
                 .unwrap()
                 .contains("UPDATE [Items]")
         );
-        assert_eq!(inspected["eligibility"], "Unavailable");
+        assert_eq!(inspected["eligibility"], "QualifiedDefinition");
         assert!(session.execute("run_saved_query", args).is_err());
         assert!(session.active_save.is_none());
         assert_eq!(clock.calls(), 1);
