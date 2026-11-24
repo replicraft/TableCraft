@@ -16,13 +16,14 @@ pub(super) fn finish(
     value: Option<&Expression>,
     filter: Option<&Expression>,
 ) -> Result<DomainPreparation, QueryError> {
-    // Declarations observed before a schema request must fail before discovery.
-    if !binder.parameters.is_empty() {
-        return Err(QueryError::Parameter);
-    }
     let relation = match relation {
         Ok(relation) => relation,
         Err(QueryError::Unsupported) if binder.pending_schema.is_some() => {
+            // A successful schema request must reject declarations before any
+            // discovery; failed relation errors retain their original category.
+            if !binder.parameters.is_empty() {
+                return Err(QueryError::Parameter);
+            }
             return Ok(Err(crate::named_identity::SchemaRequest {
                 identity: binder
                     .pending_schema

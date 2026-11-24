@@ -1,6 +1,7 @@
 use super::*;
 use std::cell::Cell;
-use tablecraft_query::QueryLimits;
+use tablecraft_core::limits::{LimitError, Resource};
+use tablecraft_query::{QueryLimits, SourceFailure};
 use tablecraft_sql::query::Query;
 
 struct Host {
@@ -8,6 +9,8 @@ struct Host {
     named: Query,
     scans: Cell<usize>,
     failures: bool,
+    metadata_failure: Option<QueryError>,
+    metadata_lookups: Cell<usize>,
 }
 impl Source for Host {
     fn query(&self, name: &str) -> Result<Option<&Query>, QueryError> {
@@ -17,6 +20,10 @@ impl Source for Host {
         Ok((name == "Q").then_some(&self.named))
     }
     fn columns(&self, name: &str) -> Result<&[Column], QueryError> {
+        self.metadata_lookups.set(self.metadata_lookups.get() + 1);
+        if let Some(error) = self.metadata_failure {
+            return Err(error);
+        }
         self.data.columns(name)
     }
     fn scan(
@@ -36,6 +43,8 @@ fn host(sql: &str) -> Host {
             .into_query(),
         scans: Cell::new(0),
         failures: false,
+        metadata_failure: None,
+        metadata_lookups: Cell::new(0),
     }
 }
 #[test]
@@ -158,4 +167,30 @@ fn every_domain_checkpoint_cancels_and_repeated_calls_share_quotas() {
             .is_err()
         );
     }
+}
+
+#[test]
+fn domain_declarations_do_not_replace_failed_relation_metadata_errors() {
+    for error in [
+        QueryError::Cancelled,
+        QueryError::Limit(LimitError {
+            resource: Resource::Steps,
+            remaining: 0,
+        }),
+        QueryError::SourceFailure(SourceFailure::InvalidData),
+    ] {
+        let mut source = host("PARAMETERS P LONG; SELECT X+P AS X FROM Données");
+        source.metadata_failure = Some(error);
+        assert_eq!(run("SELECT DCount('*','Q')", &source).err(), Some(error));
+        assert_eq!(source.metadata_lookups.get(), 1);
+        assert_eq!(source.scans.get(), 0);
+    }
+
+    let source = host("PARAMETERS P LONG; SELECT X+P AS X FROM Données");
+    assert_eq!(
+        run("SELECT DCount('*','Q')", &source).err(),
+        Some(QueryError::Parameter)
+    );
+    assert!(source.metadata_lookups.get() > 0);
+    assert_eq!(source.scans.get(), 0);
 }
