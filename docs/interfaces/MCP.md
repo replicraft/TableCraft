@@ -16,7 +16,7 @@ local client at process startup:
 | Flag | New authority |
 | --- | --- |
 | `--allow-data-write` | Apply reviewed row edits and INSERT/UPDATE/DELETE queries |
-| `--allow-schema-write` | Create a database; apply reviewed table, field and database-option edits |
+| `--allow-schema-write` | Create a database; apply reviewed table, field, index, schema-SQL and database-option edits |
 | `--allow-application-write` | Apply reviewed QueryDef creation/copies, saved-query SQL or literal-expression edits |
 | `--allow-maintenance` | Start checked recovery from a reserved native journal |
 
@@ -51,7 +51,7 @@ Each process owns one document session.
 1. `open_database` takes `path` and optional `password`. Its catalog contains the
    actual document revision, local/system table facts and saved-query identities.
 2. `read_rows`/`describe_table` use that revision. `inspect_query` returns an opaque
-   inspected query ID for read execution or reviewed INSERT/UPDATE/DELETE.
+   inspected query ID for read execution, reviewed INSERT/UPDATE/DELETE or schema SQL.
 3. `begin_edit`/`begin_insert` return native drafts. Review literal inputs with
    `review_edit`/`review_insert`; deletion uses `review_delete`. NULL and omitted
    insertion fields remain distinct. Display text never becomes automatic input.
@@ -80,6 +80,59 @@ infer query collation or edit syntax from display preferences. Filter, sort and
 totals tools use actual runtime handles. Visual query tools import/build/rebuild
 the shared checked model against native metadata; execution remains explicit.
 
+### Reviewed schema SQL and indexes
+
+`review_schema_sql` takes the current `document_revision`, an actual inspected
+`query_id` and optional typed `parameters`. It invokes Runtime's existing
+`ReviewParameterizedSchemaSql`: empty-input DDL and explicitly parameterized
+SELECT INTO retain their own operation/source/type guards. Reviews may be
+prepared without a write grant; inspection and review do not start a native save.
+
+The operation-specific result contains an inert `review_id`, `apply_operation`
+and actual native facts. Apply consumes only the session's retained capability:
+
+| Reviewed operation | Consuming tool |
+| --- | --- |
+| CREATE TABLE or populated SELECT INTO | `apply_table_creation` |
+| DROP TABLE | `apply_table_drop` |
+| ALTER TABLE ADD COLUMN | `apply_field_addition` |
+| ALTER TABLE DROP COLUMN | `apply_field_drop` |
+| CREATE INDEX | `apply_index_creation` |
+| DROP INDEX | `apply_index_drop` |
+
+Every tool in this table requires the trusted startup `--allow-schema-write`
+grant, including SELECT INTO's atomic schema-plus-selected-rows operation. The
+client cannot enable it with JSON flags. These capabilities do not authorize
+arbitrary row actions or a different apply operation. Wrong-operation requests
+preserve the issued review; a refused worker start retains its actual returned
+owner. Native constraints, required programs and current source/profile limits
+remain authoritative.
+
+SQL ADD reports `origin.kind: sql_binary` with explicit `max_binary_bytes`, or
+`sql_unadorned` with its scalar type, Text capacity or Decimal parameters.
+This does not invent a gallery declaration. The existing `review_field_addition`
+endpoint remains Gallery-only, and direct `review_table_drop` still requires its
+actual `inspect_table_drop` admission. SQL DROP uses the independently issued
+schema statement target. SQL-created tables have no Design draft revision;
+SELECT INTO reports actual inserted rows separately from field count. Index
+creation reports `indexed_rows` as source population, not a changed-row count.
+
+Poll the existing save owner and acknowledge its actual terminal outcome. Index
+apply uses the real Runtime `SaveWorker` and its index-specific receipt classifier
+and immutable reopen witness, as table/field operations use theirs. Complete
+expected AFTER verification precedes catalog publication; a failed read retains
+that acknowledged witness for explicit retry and never repeats the write. No
+native plan, expected bytes, physical scope or capability can be supplied in JSON.
+
+These tools expose the shared [schema service](../application/RUNTIME.md#reviewed-sql-schema-statements),
+not general DDL compatibility. Binary ADD and historical NULL reads do not qualify
+non-NULL Binary INSERT/UPDATE or other row profiles. Independent Session/Actor
+acceptance is recorded in the
+[schema-SQL checkpoint](../../tests/results/queries/mcp-schema-sql-workflows-2026-11-24.json):
+112 MCP tests, three real stdio tests and strict eight-package Clippy pass at the
+captured source. Backend/native admission and native Windows/Access parity remain
+separate from protocol integration.
+
 ### QueryDef creation and stored copies
 
 `review_query_creation` accepts the current `document_revision`, a caller-owned
@@ -100,12 +153,16 @@ through the normal save workflow above. A failed guarded read keeps the same
 acknowledged witness; retrying acknowledgement repeats the read, not the write.
 
 The shared [native source and declaration restrictions](../access/queries/NATIVE_QUERY_CREATION.md)
-still apply: the constant profile or one local table's direct fields/wildcards.
-Computed local projections, clauses, parameters and general QueryDef replacement
-remain unfinished. Unknown raw originals, replacement bytes, paths, journals,
-clock/identity overrides and overwrite flags are rejected. Query-design
-import/build tools remain model services; a draft handle alone does not contain
-retained SQL or authorize saving.
+still apply. Normal creation and full-definition replacement have positively
+qualified source-free signed-LONG, local field/wildcard SELECT, UPDATE, DELETE
+and direct-local relational SELECT routes. Clauses, declared parameters and join
+forms retain each serializer's exact restrictions. Qualified local computed projections use their clause-bearing SELECT serializers;
+named/external-source persistence and broader QueryDef forms remain unfinished. Existing-definition Save uses the same actual Runtime TCQR4 owner and
+full-image/native-identity guarded reopening; saving never executes the query.
+Unknown raw originals, replacement bytes, paths, journals, clock/identity
+overrides and overwrite flags are rejected. Query-design import/build tools
+remain model services; a draft handle alone does not contain retained SQL or
+authorize saving.
 
 The [MCP creation checkpoint](../../tests/results/queries/mcp-query-creation-workflows-2026-11-14.json)
 records strict checks and 86 unit/acceptance plus two stdio passes at `910df7746`.

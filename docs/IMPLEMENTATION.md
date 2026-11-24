@@ -1,5 +1,20 @@
 # Implementation status
 
+## MCP schema-SQL workflow parity — 24 November 2026
+
+MCP now adapts the same issued Runtime schema-SQL reviews as Desktop. CREATE and
+SELECT INTO, table/column DROP, scalar/Binary ADD and qualified index create/drop
+retain their actual consuming capabilities, native facts and guarded reopen
+witnesses. Trusted SchemaWrite authorizes apply; JSON flags grant nothing. Existing
+gallery ADD and directly inspected DROP gates remain separate and unchanged.
+
+The [checkpoint](../tests/results/queries/mcp-schema-sql-workflows-2026-11-24.json)
+records 112 passing MCP unit/acceptance cases, three real stdio cases and strict
+eight-package Clippy. Independent complete files cover Binary, parameterized
+joined make-table, indexes and DROP, including stale/wrong-operation refusal,
+foreign-AFTER retry and actual Actor grants. Native source/type/program limits,
+broader CRUD/query targets and native Windows/Access parity remain unfinished.
+
 ## Joined UPDATE predicates, make-table sources and Binary ADD — 24 November 2026
 
 Qualified joined UPDATE now shares the closed local EXISTS/IN/NOT IN predicate

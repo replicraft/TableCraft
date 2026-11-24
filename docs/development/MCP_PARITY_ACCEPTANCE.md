@@ -1,11 +1,40 @@
 # Desktop-to-MCP capability acceptance docket
 
-This inventory checks the actual current `Action` enum, all runtime `Command`
-variants, the normal desktop dispatcher and the MCP session implementation. It
-is intentionally more specific than tool counts or matching API names. There are
-101 current shared-UI actions and 60 runtime command variants; every name appears
-once in its table below. Feature-gated legacy primitives are identified rather
-than silently counted as active desktop functionality.
+This docket retains the original per-action and per-command parity inventory
+and its captured evidence. Current operation-specific extensions are listed first
+with their own execution state; the older tables are not an exhaustive current
+runtime enum listing. Feature-gated legacy primitives remain distinct from active
+normal-host services.
+
+## Current schema-SQL extension
+
+MCP's `review_schema_sql` now adapts the actual issued Runtime
+`ReviewParameterizedSchemaSql` service. It takes an inspected query handle and
+explicit typed inputs, returning only operation-specific inert facts plus the
+retained review handle. Current schema admission remains in Runtime/native owners.
+
+| Actual owner | MCP consumer |
+| --- | --- |
+| SQL CREATE TABLE / SELECT INTO review | `review_schema_sql` → `apply_table_creation` |
+| SQL DROP TABLE review | `review_schema_sql` → `apply_table_drop` |
+| SQL ADD / DROP COLUMN review | `review_schema_sql` → `apply_field_addition` / `apply_field_drop` |
+| SQL CREATE / DROP INDEX review | `review_schema_sql` → `apply_index_creation` / `apply_index_drop` |
+| Index save worker and actual outcome classifiers | Retained `ActiveSave` status/cancel/recover/release/ACK |
+| `OpenIndexCreated` / `OpenIndexDropped` | Private immutable full-AFTER witness reopen; failed reads retain retry custody |
+
+Trusted SchemaWrite authorizes consuming apply. Review remains available without
+that grant; fabricated flags and capabilities are rejected by the same strict
+Schemars/Serde request types. Existing Gallery-only ADD and explicitly inspected
+direct DROP keep their own gates. SQL Binary reports actual byte capacity rather
+than a gallery default. No row-action authority follows from those display facts.
+
+Independent cases in `session/acceptance/schema_sql.rs` cover actual Binary
+save/full-image retry, joined parameterized make-table, index create/drop,
+SQL DROP and numeric surviving-field identities, and readonly versus SchemaWrite
+Actor grants. The [source-pinned checkpoint](../../tests/results/queries/mcp-schema-sql-workflows-2026-11-24.json)
+records 112 passing MCP unit/acceptance cases, three real stdio cases and strict
+eight-package Clippy. This execution is distinct from S0/S1 evidence in the
+retained inventory; it grants no broader native operation/profile qualification.
 
 ## Evidence states
 

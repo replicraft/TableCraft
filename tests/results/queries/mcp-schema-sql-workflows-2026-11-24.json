@@ -1,0 +1,134 @@
+{
+  "scope": "MCP adapters for actual Runtime schema SQL reviews, typed schema apply and guarded index/table/field reopen.",
+  "execution": {
+    "source": "b28b12f94715a8f637f0410e1d29c7d1abc09145",
+    "root_target": "target/",
+    "profile": "release",
+    "jobs": [
+      {
+        "name": "mcp-unit",
+        "command": [
+          "cargo",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--bin",
+          "tablecraft-mcp",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 15.686626195907593,
+        "log": ".cache/mcp-schema-sql-20261124-mcp-unit.log",
+        "log_sha256": "72be29c49d06df248b557d0155472d68805d190daa4639bb173719cb6489b56c",
+        "test_totals": {
+          "passed": 112,
+          "failed": 0,
+          "ignored": 0
+        }
+      },
+      {
+        "name": "mcp-stdio",
+        "command": [
+          "cargo",
+          "test",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--test",
+          "stdio",
+          "--no-fail-fast"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 12.506901025772095,
+        "log": ".cache/mcp-schema-sql-20261124-mcp-stdio.log",
+        "log_sha256": "38fa880e4c797839b4c4d0d6342893c18f25ba968b1076e01f6f2b3a4f49ec3e",
+        "test_totals": {
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        }
+      },
+      {
+        "name": "strict",
+        "command": [
+          "cargo",
+          "clippy",
+          "--release",
+          "--offline",
+          "--locked",
+          "-p",
+          "tablecraft-query",
+          "-p",
+          "tablecraft-builders",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--all-targets",
+          "--keep-going",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 6.7577831745147705,
+        "log": ".cache/mcp-schema-sql-20261124-strict.log",
+        "log_sha256": "0c37b3414e98c1933535bb1349143aa3949fd82d25004ea70770e04a493cfdc2"
+      }
+    ]
+  },
+  "assessment": {
+    "actual_tests": "Seven new Session/Actor journeys: Binary full native file, guarded foreign-AFTER retry/stale/wrong route; parameterized joined SELECT INTO; index create/drop; readonly valid grant denial vs unknown forged argument; SchemaWrite-only Actor save/ACK; SQL table DROP with direct-inspection refusal; non-tail column DROP with original survivors.",
+    "result": "112 MCP unit/acceptance tests and 3 real stdio tests pass; strict eight-package all-target Clippy passes. Backend/native behavior is reused, not newly qualified by this adapter batch.",
+    "authority": "Actual inspected handles and Runtime-issued consuming capabilities. Old gallery/direct-DROP gates remain byte-unchanged. SchemaWrite required at apply; no JSON capability/permission construction, new native wire, parser or UI dependency.",
+    "remaining": [
+      "Runtime/native operation-specific source/type/program limits",
+      "broader Native CRUD/query and profile targets",
+      "no native Windows/Access or new visual parity qualification"
+    ]
+  }
+}

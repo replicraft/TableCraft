@@ -1112,6 +1112,15 @@ declarations and unsupported statement shapes cannot issue a save capability;
 ordinary `RunQuery` still refuses schema statements. Hosts must explicitly use
 the review route and its existing confirmation/save lifecycle.
 
+MCP `review_schema_sql` sends the same issued target to
+`ReviewParameterizedSchemaSql`, with explicit typed inputs where required.
+Operation-specific responses retain the actual table/field/index capability;
+Gallery ADD and directly inspected DROP keep their own gates. Consuming schema
+apply requires startup SchemaWrite. Existing save status/cancel/recovery/release,
+ACK and full-image guarded reopening remain the only publication lifecycle.
+The adapter implements no parser or native write policy. See the
+[MCP schema workflow](../interfaces/MCP.md#reviewed-schema-sql-and-indexes).
+
 Qualified `DROP TABLE` delegates to the existing native table-deletion service.
 With `ace16-create`, `ALTER TABLE ... DROP COLUMN` resolves the field through the
 engine's name policy and native ordinal, then delegates to the existing tail or
@@ -1193,8 +1202,9 @@ save authority. Cold and settled recovery preserve that original intent.
 `indexed_rows` describes the preserved source population only. Guarded reopen
 requires the full expected AFTER image and original target identities before
 publication. No releases the review without acquiring a save lease or changing
-bytes. MCP currently lacks the shared schema-review endpoint and explicitly
-refuses this capability; Desktop SQL Run is the implemented host consumer.
+bytes. Desktop SQL Run and MCP's operation-specific `review_schema_sql` adapt
+this shared service. MCP's consuming `apply_index_creation` requires the trusted
+SchemaWrite grant and retains the actual index witness through ACK/reopen.
 
 #### Numeric CREATE INDEX
 
@@ -2360,7 +2370,8 @@ declaration, including width and compression; SQL consumers retain the distinct
 `SqlBinary` for explicit byte capacity. All use the nonreplaceable
 `SaveWorker::start_field_addition`. Matching display facts cannot substitute for
 the capability's captured request. MCP's gallery service explicitly refuses SQL
-origins; it does not expose a schema-SQL review endpoint.
+origins. Its separate `review_schema_sql` response owner accepts only actual SQL
+origins and the matching native witness; both use the existing consuming worker.
 
 Populated current-metadata ACE16 tables now use separate TCAC0008 Number and
 TCAC0009 Short Text requests. Both retain the existing review, nonreplaceable Save
