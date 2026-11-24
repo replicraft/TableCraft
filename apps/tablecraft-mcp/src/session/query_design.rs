@@ -477,7 +477,7 @@ mod tests {
             session
                 .execute(
                     "import_query_design",
-                    json!({"document_revision": revision, "sql": "DELETE FROM [Items];"})
+                    json!({"document_revision": revision, "sql": "INSERT INTO [Items] ([Id]) VALUES (1);"})
                 )
                 .is_err()
         );

@@ -258,7 +258,6 @@ fn query_design_unavailable_commands_are_visible_in_both_hosts_and_cannot_dispat
         "Make Table",
         "Append",
         "Crosstab",
-        "Delete",
         "Union",
         "Pass-Through",
         "Data Definition",
