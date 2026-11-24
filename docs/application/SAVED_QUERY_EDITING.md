@@ -1,5 +1,22 @@
 # Saved-query authoring and guarded persistence
 
+## Native DELETE QueryDef Save and explicit Run — 24 November 2026
+
+Scratch SQL Save and Save As now create qualified one-local-source DELETE
+definitions through TCQC5, normal exclusive staging and the shared Runtime save
+worker. Dirty saved SELECT text and actual stored DELETE definitions can be
+copied into new identities. The actual native plan/witness supplies DELETE body
+metadata; acknowledgement and complete guarded AFTER reopen precede publication.
+Saving does not acquire action parameters or delete user rows.
+
+The [workflow checkpoint](../../tests/results/queries/delete-query-save-workflows-2026-11-24.json)
+passes strict linting, all six unit targets, MCP stdio and journal/minimal feature
+checks. Actual headless Save/Save As, Run Cancel/No, stale-review refusal, complete
+raw images and parked-owner retention are checked separately. Existing DELETE
+definition edits, QueryDef rename/drop, older/indexed write profiles and native
+Windows/Access comparison remain unfinished.
+
+
 ## Same-ID SELECT/UPDATE Save — 23 November 2026
 
 Qualified SELECT→UPDATE, UPDATE→UPDATE and UPDATE→SELECT replacements now retain

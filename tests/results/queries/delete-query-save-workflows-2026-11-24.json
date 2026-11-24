@@ -1,0 +1,840 @@
+{
+  "date": "2026-11-24",
+  "scope": "Normal one-local-source native DELETE QueryDef Save/Save As and explicit saved-action inspection",
+  "platform": {
+    "os": "macOS",
+    "version": "14.7.2",
+    "build": "23H311",
+    "architecture": "arm64",
+    "verification": "headless only; no native windows or Access execution"
+  },
+  "accepted_source": "75f5dd115a6455211e8cbc310d0704abda7686cf",
+  "accepted_jobs": [
+    {
+      "name": "strict",
+      "source": "75f5dd115a6455211e8cbc310d0704abda7686cf",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--all-targets",
+        "--keep-going",
+        "--release",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "log": ".cache/delete-definition-corrected5-20261124-strict.log",
+      "exit_code": 0
+    },
+    {
+      "name": "unit",
+      "source": "75f5dd115a6455211e8cbc310d0704abda7686cf",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--lib",
+        "--bins",
+        "--no-fail-fast",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/delete-definition-corrected5-20261124-unit.log",
+      "exit_code": 0
+    },
+    {
+      "name": "stdio",
+      "source": "75f5dd115a6455211e8cbc310d0704abda7686cf",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--test",
+        "stdio",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/delete-definition-corrected5-20261124-stdio.log",
+      "exit_code": 0
+    },
+    {
+      "name": "ace-journal-only",
+      "source": "75f5dd115a6455211e8cbc310d0704abda7686cf",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "--lib",
+        "query_creation::delete",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/delete-definition-corrected5-20261124-ace-journal-only.log",
+      "exit_code": 0
+    },
+    {
+      "name": "access-journal-only",
+      "source": "75f5dd115a6455211e8cbc310d0704abda7686cf",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "tablecraft-access",
+        "--no-default-features",
+        "--features",
+        "offline-write-session",
+        "--lib",
+        "delete_query_creation",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/delete-definition-corrected5-20261124-access-journal-only.log",
+      "exit_code": 0
+    },
+    {
+      "name": "runtime-minimal",
+      "source": "75f5dd115a6455211e8cbc310d0704abda7686cf",
+      "command": [
+        "cargo",
+        "check",
+        "-p",
+        "tablecraft-runtime",
+        "--no-default-features",
+        "--features",
+        "offline-edit",
+        "--all-targets",
+        "--release",
+        "--offline",
+        "--locked"
+      ],
+      "log": ".cache/delete-definition-corrected5-20261124-runtime-minimal.log",
+      "exit_code": 0
+    }
+  ],
+  "unit_results": {
+    "access": {
+      "passed": 397,
+      "ignored": 2
+    },
+    "ace": {
+      "passed": 2339,
+      "ignored": 274
+    },
+    "desktop": {
+      "passed": 505,
+      "ignored": 2
+    },
+    "mcp": {
+      "passed": 93
+    },
+    "runtime": {
+      "passed": 519,
+      "ignored": 1
+    },
+    "ui": {
+      "passed": 827
+    }
+  },
+  "additional_results": {
+    "mcp_stdio": {
+      "passed": 3
+    },
+    "ace_journal_only": {
+      "passed": 4,
+      "filtered_out": 961
+    },
+    "access_journal_only": {
+      "passed": 2,
+      "filtered_out": 140
+    }
+  },
+  "verified_workflows": [
+    "Scratch naming Cancel then actual consuming DELETE creation review, Save, acknowledgement and full-image guarded reopen; ordinary and initialized system storage.",
+    "Dirty saved SELECT Save As into a new DELETE preserves the parked authored owner and epoch; independently stored DELETE Save As reconstructs actual metadata and assigns a new native identity.",
+    "The actual runtime plan and guarded creation witness supply distinct DELETE body metadata; definitions stay inert and user rows remain byte-identical during Save.",
+    "Explicit saved DELETE Run uses exact document/query/SQL/epoch ownership, parameter acquisition and the existing separately reviewed row action. Cancel, No and a queued declined review cannot mutate rows or replay creation.",
+    "Native originals retain full BEFORE binding, fresh actual DELETE reconstruction and complete image matching through the same checked V3 owner during active and settled recovery.",
+    "Journal-only native and adapter routes inspect TCQC5 data but refuse constructive effects; minimal offline-edit Runtime compiles.",
+    "Standalone replacement APIs reject unknown selected boundary and parameter metadata; unrelated preserved definitions and all admitted parameter tags remain intact."
+  ],
+  "limits": [
+    "Bounded unencoded ACE16/subversion0 storage and one actual local source; indexed system storage, older profiles, joins and external construction are not qualified.",
+    "Owned SQL targets are global or qualified table wildcards. Native field-list DELETE metadata is retained by the engine but explicitly refused by the current owned-SQL adapter.",
+    "Existing DELETE definition editing is unavailable until a distinct qualified replacement service is connected. QueryDef rename/drop and broader native query authoring remain unfinished.",
+    "The new GUI tests verify explicit Run cancellation/refusal; they do not claim Yes-to-delete acceptance for this saved-origin context.",
+    "MCP package/stdio regression checks pass; a new DELETE-specific actor/session workflow is pending separately.",
+    "No painted layout changes or new native Access captures; this does not establish Windows/Access behavioral parity.",
+    "Baseline and corrective runs overlap and have different source pins. Their test counts must not be summed as unique coverage."
+  ],
+  "attempts": [
+    {
+      "batch": "integration-20261123",
+      "results": [
+        {
+          "name": "strict",
+          "source": "2cc9bf75d92da81ad46fc47e28c84b035de49da5",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--all-targets",
+            "--release",
+            "--offline",
+            "--locked",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "log": ".cache/delete-definition-integration-20261123-strict.log",
+          "exit_code": 101
+        },
+        {
+          "name": "libraries",
+          "source": "2cc9bf75d92da81ad46fc47e28c84b035de49da5",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "--all-features",
+            "--lib",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-integration-20261123-libraries.log",
+          "exit_code": 101
+        },
+        {
+          "name": "hosts",
+          "source": "2cc9bf75d92da81ad46fc47e28c84b035de49da5",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-integration-20261123-hosts.log",
+          "exit_code": 101
+        },
+        {
+          "name": "ace-journal-only",
+          "source": "2cc9bf75d92da81ad46fc47e28c84b035de49da5",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--features",
+            "journal",
+            "--lib",
+            "query_creation::delete",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-integration-20261123-ace-journal-only.log",
+          "exit_code": 101
+        }
+      ],
+      "status": "failed or interrupted; retained without relabeling"
+    },
+    {
+      "batch": "consolidated-20261123",
+      "results": [
+        {
+          "name": "strict",
+          "source": "cd7894b864ddf9c63e8a07381fee95e875cfa821",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--all-targets",
+            "--release",
+            "--offline",
+            "--locked",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "log": ".cache/delete-definition-consolidated-20261123-strict.log",
+          "exit_code": 101
+        },
+        {
+          "name": "unit",
+          "source": "cd7894b864ddf9c63e8a07381fee95e875cfa821",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--lib",
+            "--bins",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-consolidated-20261123-unit.log",
+          "exit_code": 101
+        }
+      ],
+      "status": "failed or interrupted; retained without relabeling"
+    },
+    {
+      "batch": "corrected2-20261123",
+      "results": [
+        {
+          "name": "strict",
+          "source": "6a87a0066a12e91a69c4b206d3ba97ba78083a95",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--all-targets",
+            "--release",
+            "--offline",
+            "--locked",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "log": ".cache/delete-definition-corrected2-20261123-strict.log",
+          "exit_code": 101
+        },
+        {
+          "name": "unit",
+          "source": "6a87a0066a12e91a69c4b206d3ba97ba78083a95",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--lib",
+            "--bins",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected2-20261123-unit.log",
+          "exit_code": 101
+        },
+        {
+          "name": "stdio",
+          "source": "6a87a0066a12e91a69c4b206d3ba97ba78083a95",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--test",
+            "stdio",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected2-20261123-stdio.log",
+          "exit_code": 101
+        },
+        {
+          "name": "ace-journal-only",
+          "source": "6a87a0066a12e91a69c4b206d3ba97ba78083a95",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--features",
+            "journal",
+            "--lib",
+            "query_creation::delete",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected2-20261123-ace-journal-only.log",
+          "exit_code": 0
+        },
+        {
+          "name": "access-journal-only",
+          "source": "6a87a0066a12e91a69c4b206d3ba97ba78083a95",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-access",
+            "--no-default-features",
+            "--features",
+            "offline-write-session",
+            "--lib",
+            "delete_query_creation",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected2-20261123-access-journal-only.log",
+          "exit_code": 0
+        },
+        {
+          "name": "runtime-minimal",
+          "source": "6a87a0066a12e91a69c4b206d3ba97ba78083a95",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-runtime",
+            "--no-default-features",
+            "--features",
+            "offline-edit",
+            "--all-targets",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected2-20261123-runtime-minimal.log",
+          "exit_code": 0
+        }
+      ],
+      "status": "failed or interrupted; retained without relabeling"
+    },
+    {
+      "batch": "corrected3-20261124",
+      "results": [
+        {
+          "name": "strict",
+          "source": "9ef3ea4778f0e6b6b1a3652efbe36276c01b27b9",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--all-targets",
+            "--release",
+            "--offline",
+            "--locked",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "log": ".cache/delete-definition-corrected3-20261124-strict.log",
+          "exit_code": 101
+        },
+        {
+          "name": "unit",
+          "source": "9ef3ea4778f0e6b6b1a3652efbe36276c01b27b9",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--lib",
+            "--bins",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected3-20261124-unit.log",
+          "exit_code": 101
+        },
+        {
+          "name": "stdio",
+          "source": "9ef3ea4778f0e6b6b1a3652efbe36276c01b27b9",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--test",
+            "stdio",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected3-20261124-stdio.log",
+          "exit_code": 0
+        },
+        {
+          "name": "ace-journal-only",
+          "source": "9ef3ea4778f0e6b6b1a3652efbe36276c01b27b9",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--features",
+            "journal",
+            "--lib",
+            "query_creation::delete",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected3-20261124-ace-journal-only.log",
+          "exit_code": 0
+        },
+        {
+          "name": "access-journal-only",
+          "source": "9ef3ea4778f0e6b6b1a3652efbe36276c01b27b9",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-access",
+            "--no-default-features",
+            "--features",
+            "offline-write-session",
+            "--lib",
+            "delete_query_creation",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected3-20261124-access-journal-only.log",
+          "exit_code": 0
+        },
+        {
+          "name": "runtime-minimal",
+          "source": "9ef3ea4778f0e6b6b1a3652efbe36276c01b27b9",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-runtime",
+            "--no-default-features",
+            "--features",
+            "offline-edit",
+            "--all-targets",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected3-20261124-runtime-minimal.log",
+          "exit_code": 0
+        }
+      ],
+      "status": "failed or interrupted; retained without relabeling"
+    },
+    {
+      "batch": "corrected4-20261124",
+      "results": [
+        {
+          "name": "strict",
+          "source": "f5b43a731dcc1eff077d079f48ca27555ba14c1b",
+          "command": [
+            "cargo",
+            "clippy",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--all-targets",
+            "--release",
+            "--offline",
+            "--locked",
+            "--",
+            "-D",
+            "warnings"
+          ],
+          "log": ".cache/delete-definition-corrected4-20261124-strict.log",
+          "exit_code": 101
+        },
+        {
+          "name": "unit",
+          "source": "f5b43a731dcc1eff077d079f48ca27555ba14c1b",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--lib",
+            "--bins",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected4-20261124-unit.log",
+          "exit_code": 101
+        },
+        {
+          "name": "stdio",
+          "source": "f5b43a731dcc1eff077d079f48ca27555ba14c1b",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "-p",
+            "tablecraft-access",
+            "-p",
+            "tablecraft-runtime",
+            "-p",
+            "tablecraft-ui",
+            "-p",
+            "tablecraft-desktop",
+            "-p",
+            "tablecraft-mcp",
+            "--all-features",
+            "--test",
+            "stdio",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected4-20261124-stdio.log",
+          "exit_code": 0
+        },
+        {
+          "name": "ace-journal-only",
+          "source": "f5b43a731dcc1eff077d079f48ca27555ba14c1b",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-ace",
+            "--no-default-features",
+            "--features",
+            "journal",
+            "--lib",
+            "query_creation::delete",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected4-20261124-ace-journal-only.log",
+          "exit_code": 0
+        },
+        {
+          "name": "access-journal-only",
+          "source": "f5b43a731dcc1eff077d079f48ca27555ba14c1b",
+          "command": [
+            "cargo",
+            "test",
+            "-p",
+            "tablecraft-access",
+            "--no-default-features",
+            "--features",
+            "offline-write-session",
+            "--lib",
+            "delete_query_creation",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected4-20261124-access-journal-only.log",
+          "exit_code": 0
+        },
+        {
+          "name": "runtime-minimal",
+          "source": "f5b43a731dcc1eff077d079f48ca27555ba14c1b",
+          "command": [
+            "cargo",
+            "check",
+            "-p",
+            "tablecraft-runtime",
+            "--no-default-features",
+            "--features",
+            "offline-edit",
+            "--all-targets",
+            "--release",
+            "--offline",
+            "--locked"
+          ],
+          "log": ".cache/delete-definition-corrected4-20261124-runtime-minimal.log",
+          "exit_code": 0
+        }
+      ],
+      "status": "failed or interrupted; retained without relabeling"
+    }
+  ],
+  "attempt_notes": [
+    "Initial integration strict checks found four older loop/boolean lints; adapter compilation found five missing public error-variant docs. Disk exhaustion prevented meaningful library/host execution; the owned verification process group was then stopped.",
+    "A broad lint edit changed a neighboring insertion-placeholder loop and caused E0425; the index was restored before tests.",
+    "The DELETE adapter refusal test initially used an unsupported global-IN statement; its valid per-table external selector now exercises the intended factory refusal.",
+    "Two MCP UPDATE eligibility expectations were updated to the real QualifiedDefinition observation while retaining retrieval/execution refusals.",
+    "The real saved DELETE Run failure was an Update-only host publication whitelist; the fix admits actual Update/Delete operations under the same source and epoch checks.",
+    "Strict-test cleanup preserved explicit required slices and all independent assertions; obsolete lint expectation and unused test assignment were removed."
+  ]
+}

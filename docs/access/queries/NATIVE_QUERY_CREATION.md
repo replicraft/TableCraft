@@ -1,7 +1,7 @@
 # Native QueryDef construction
 
-The engine can construct and independently check a new native constant SELECT
-or a clause-bearing SELECT over one qualified local table. The separate Local
+The engine can construct and independently check new native constant SELECTs,
+clause-bearing local SELECTs and one-local-source UPDATE/DELETE definitions. The separate Local
 creation route has [local workflow qualification](../../../tests/results/queries/querydef-local-select-workflows-2026-11-14.json);
 the 13 November records below retain their captured constant-query scope only.
 The Access adapter and Runtime now compose that constructor with a distinct
@@ -380,3 +380,27 @@ explicit targets, not implied by Constant-only indexed creation. Saving metadata
 never executes the UPDATE, broadens saved retrieval Run or establishes native
 Windows/Access parity. Runtime/GUI qualification remains separate from these
 library APIs and from historical SELECT checkpoints.
+
+## DELETE candidates and recoverable creation
+
+`DeleteQueryCreationDefinition` retains exact global-star or ordered native
+Column-expression target metadata, declared parameters, DISTINCTROW, source alias
+and WHERE. The engine does not bind or execute those strings. The adapter lowers
+qualified owned SQL table-wildcard targets and compares complete reconstructed
+models and ordered semantic parameter declarations. Native field-list metadata
+outside that owned syntax is refused explicitly.
+
+The normal creation factory selects a distinct TCQC5 original and actual DELETE
+candidate reconstruction. Complete BEFORE binding, real allocated/query-source
+identities and the entire reconstructed AFTER must match the same checked V3
+owner before recovery effects. Journal-only builds retain inert decoding and
+refuse constructive recovery. Old original formats remain closed.
+
+Normal staging returns a query-only Created receipt, without affected-row or
+user-schema counts. Shared Runtime and GUI Save/Save As retain the captured clock
+value, actual resulting body kind and technical system-storage witness through
+acknowledgement and full guarded reopen. Explicit Run is a separate reviewed row
+action. The [24 November checkpoint](../../../tests/results/queries/delete-query-save-workflows-2026-11-24.json)
+records full-image, recovery and headless host acceptance with failed attempts
+retained. This bounded ACE16 route does not qualify older/indexed creation,
+existing DELETE replacement, QueryDef rename/drop or native Windows behavior.
