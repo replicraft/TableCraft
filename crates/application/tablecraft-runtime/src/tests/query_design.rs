@@ -1,5 +1,6 @@
 //! Query design is source-bound metadata and syntax, never an implicit table scan.
 mod delete;
+mod named;
 use super::{request, stored::opened};
 use crate::{
     Command, Error, QueryDesignSource, QueryDesignSourceAvailability, QueryDesignTarget, Response,
