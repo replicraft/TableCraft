@@ -5,6 +5,7 @@ use serde_json::{Map, Value};
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(untagged)]
+#[schemars(extend("type" = "object"))]
 enum Describe<'a> {
     Table(#[serde(borrow)] DescribeTable<'a>),
     SavedQuery(#[serde(borrow)] DescribeSavedQuery<'a>),

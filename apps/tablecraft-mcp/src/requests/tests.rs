@@ -1,5 +1,5 @@
 use super::validate;
-use serde_json::json;
+use serde_json::{Value, json};
 
 #[test]
 fn rejects_fabricated_capability_fields_and_wrong_identity_types() {
@@ -40,12 +40,29 @@ fn every_advertised_tool_has_a_derived_object_schema() {
     assert!(tools.len() > 50);
     for tool in tools {
         assert_eq!(tool.input_schema["type"], "object", "{}", tool.name);
-        assert_eq!(
-            tool.input_schema["additionalProperties"], false,
-            "{}",
-            tool.name
-        );
+        let schema = Value::Object(tool.input_schema.as_ref().clone());
+        assert!(closed_object(&schema, &schema), "{}", tool.name);
     }
+}
+
+fn closed_object(root: &Value, schema: &Value) -> bool {
+    if let Some(reference) = schema.get("$ref").and_then(Value::as_str) {
+        return reference
+            .strip_prefix('#')
+            .and_then(|pointer| root.pointer(pointer))
+            .is_some_and(|target| closed_object(root, target));
+    }
+    if schema.get("type").and_then(Value::as_str) == Some("object")
+        && schema.get("additionalProperties") == Some(&Value::Bool(false))
+    {
+        return true;
+    }
+    schema
+        .get("anyOf")
+        .and_then(Value::as_array)
+        .is_some_and(|variants| {
+            !variants.is_empty() && variants.iter().all(|variant| closed_object(root, variant))
+        })
 }
 
 #[test]
