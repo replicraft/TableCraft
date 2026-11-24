@@ -17,7 +17,7 @@ use crate::{
 use tablecraft_access::SavedQueryDefinitionReplacementError;
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
-    InspectError, QueryBodyReplacementIntentError, QueryDefinitionReplacementError,
+    InspectError, QueryDefinitionReplacementError, QueryRelationalReplacementIntentError,
 };
 use tablecraft_testkit::fixtures::access::saved_queries::{
     Fragment, QUERY_ID, database_with_query_flags, fitting_select::storage_pair,
@@ -129,10 +129,9 @@ fn unsupported_constant_shapes_sources_clauses_and_parameters_cannot_gain_author
             "unexpected qualification for {proposed}"
         );
     }
-    // The written local-table shape now selects TCQR positively. This old
-    // source-free target still cannot acquire its distinct replacement source
-    // authority; preserve the actual typed native refusal rather than relabeling
-    // it as the older adapter's topology refusal.
+    // The requested missing table reaches the actual full-body native plan.
+    // Preserve its specific source refusal instead of relabeling it as an
+    // adapter shape refusal.
     let result = request(
         &worker,
         Command::ReviewQuerySql {
@@ -149,8 +148,8 @@ fn unsupported_constant_shapes_sources_clauses_and_parameters_cannot_gain_author
         matches!(
             error,
             Some(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
-                SavedQueryDefinitionReplacementError::BodyIntent(
-                    QueryBodyReplacementIntentError::Native(
+                SavedQueryDefinitionReplacementError::RelationalIntent(
+                    QueryRelationalReplacementIntentError::Native(
                         QueryDefinitionReplacementError::Inspect(InspectError::UnknownTable)
                     )
                 )
@@ -288,8 +287,8 @@ fn readable_table_query_sql_is_visible_without_scanning_rows_or_qualifying_write
         matches!(
             error,
             Some(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
-                SavedQueryDefinitionReplacementError::BodyIntent(
-                    QueryBodyReplacementIntentError::Native(
+                SavedQueryDefinitionReplacementError::RelationalIntent(
+                    QueryRelationalReplacementIntentError::Native(
                         QueryDefinitionReplacementError::Source
                     )
                 )

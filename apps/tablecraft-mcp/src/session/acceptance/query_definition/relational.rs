@@ -237,7 +237,7 @@ async fn readonly_actor_review_cannot_grant_joined_query_writes() {
     arguments["proposed_sql"] = json!(JOINED_SQL);
     let review = call(&actor, "review_query_sql", arguments).await;
     assert_eq!(review["native_id"], source.native_query_id);
-    let denied = actor
+    let forged = actor
         .execute(
             "apply_query_sql".into(),
             json!({"review_id": review["review_id"], "allow_application_write": true}),
@@ -245,7 +245,24 @@ async fn readonly_actor_review_cannot_grant_joined_query_writes() {
         )
         .await
         .unwrap_err();
-    assert!(denied.contains("--allow-application-write"));
+    assert_eq!(
+        forged,
+        "unknown field `allow_application_write`, expected `review_id`"
+    );
+    assert_eq!(fs::read(&path).unwrap(), source.before);
+    assert!(!journal_path(&path).exists());
+    let denied = actor
+        .execute(
+            "apply_query_sql".into(),
+            json!({"review_id": review["review_id"]}),
+            std::future::pending(),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(
+        denied,
+        "This operation requires the trusted startup grant --allow-application-write; tool arguments cannot enable it"
+    );
     // This handle is an actual definition review. The wrong-route attempt tests
     // the trusted process grant before dispatch, not an issued row-deletion cap.
     let denied = actor
@@ -256,7 +273,10 @@ async fn readonly_actor_review_cannot_grant_joined_query_writes() {
         )
         .await
         .unwrap_err();
-    assert!(denied.contains("--allow-data-write"));
+    assert_eq!(
+        denied,
+        "This operation requires the trusted startup grant --allow-data-write; tool arguments cannot enable it"
+    );
     assert_eq!(fs::read(&path).unwrap(), source.before);
     assert!(!journal_path(&path).exists());
 }
