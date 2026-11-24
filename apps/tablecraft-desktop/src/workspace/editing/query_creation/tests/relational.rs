@@ -8,6 +8,7 @@ use crate::workspace::{
 use egui::accesskit::Role;
 use egui_kittest::{Harness, kittest::Queryable};
 use std::fs;
+use tablecraft_builders::query::{DesignExpression, DesignSort};
 use tablecraft_core::values::LegacyDateTime;
 use tablecraft_runtime::{QueryCreationOrigin, SavedQueryBodyKind, journal_path};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
@@ -114,6 +115,26 @@ fn assert_result(harness: &Harness<'_, Desktop>, expected: &[&[&str]]) {
     }
 }
 
+fn assert_imported_alias_sort(harness: &Harness<'_, Desktop>) {
+    let draft = harness.state().state.query_design_draft().unwrap();
+    assert_eq!(
+        draft.sources.len(),
+        2,
+        "the authored join must import before Save"
+    );
+    assert_eq!(draft.joins.len(), 1);
+    assert_eq!(draft.columns.len(), 3);
+    assert!(draft.columns[..2].iter().all(|column| column.show));
+    let key = &draft.columns[2];
+    assert!(
+        !key.show,
+        "the conservative grid retains the written output alias as a hidden sort-only row"
+    );
+    assert_eq!(key.sort, Some(DesignSort::Descending));
+    assert!(key.criteria.is_empty());
+    assert!(matches!(&key.expression, DesignExpression::Expression(value) if value == "[LeftId]"));
+}
+
 #[test]
 fn distinct_table_design_name_cancel_ok_reopens_and_runs_without_losing_parked_sql() {
     let (source, text) = fixture(raw::Case::DistinctTables);
@@ -127,6 +148,7 @@ fn distinct_table_design_name_cancel_ok_reopens_and_runs_without_losing_parked_s
     scratch(&mut harness);
     sql(&mut harness, &text);
     design(&mut harness);
+    assert_imported_alias_sort(&harness);
     let original = harness.state().state.active_object().unwrap();
     // NO_CLONE: This independent expected authoring snapshot must detect model
     // loss across naming cancellation and the real save/reopen lifecycle.
@@ -209,6 +231,7 @@ fn dirty_self_join_design_save_as_keeps_original_epoch_and_opens_a_distinct_crea
     saved(&mut harness, "Saved");
     sql(&mut harness, &text);
     design(&mut harness);
+    assert_imported_alias_sort(&harness);
     let original = harness.state().state.active_object().unwrap();
     name(&mut harness, true);
     let (_, authored, epoch, _) = harness.state().state.saved_query_sql().unwrap();
