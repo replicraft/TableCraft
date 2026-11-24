@@ -149,6 +149,37 @@ other carriers, broader native source profiles or Windows/Access parity.
 The [combined checkpoint](../../../tests/results/queries/fixed-scalar-and-grouped-workflows-2026-11-12.json)
 records complete-image, original/recovery and connected headless host acceptance.
 
+## Retained heterogeneous fixed-column updates
+
+TCNI0029/profile29 retains at least two distinct ordinary unindexed fixed target
+columns from one retained ACE 16 table. Its explicit per-column kinds are LONG,
+Currency, Byte, Int16, Int64, Single, Double, legacy DateTime and GUID. Each group
+retains zero or more original row assignments, and groups may select different or
+overlapping original rows. Exact stored carriers or NULL must agree with the
+actual source descriptors; all-NULL values and empty groups cannot invent a kind.
+
+`NativeImage::plan_recoverable_retained_multi_column_updates` binds every expected
+cell against the same immutable source, groups assignments by original root and
+rebuilds each changed physical record once. Other SET expressions never consume
+an earlier SET replacement. The native changed count and adapter matched count
+refer to original rows, not assigned fields. A historical record may materialize
+its missing declared fixed frame while preserving NULL companions and ignored
+payload bytes. Empty and unchanged groups retain source, descriptor, record,
+constraint, program and index qualification.
+
+Independent proof reconstructs complete records and placement separately, then
+compares the whole AFTER image, including stored QueryDefs and all protected
+companions. Normal save and cold V3 recovery reconstruct this exact original
+without SQL replay. The TCNI29 terminal decoder does not retry an older grammar.
+Existing single-column profiles and the qualified empty-LONG route retain their
+own selection precedence and closed originals.
+
+This profile does not qualify Boolean, Decimal, Text or Binary assignments,
+indexed or generated target fields, multiple physical target tables, required
+program bypasses or older native write profiles. Those remain separate work;
+TCNI29 does not establish full row CRUD or Windows/Access parity. Focused native,
+Runtime, Desktop and MCP acceptance is authored; execution evidence is pending.
+
 ## Retained indexed LONG updates
 
 The TCNI0026/profile26 route retains one ordinary indexed LONG column

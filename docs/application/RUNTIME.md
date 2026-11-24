@@ -1048,6 +1048,24 @@ Late conversion/overflow errors preserve the complete original source and prior
 results. Save and cold recovery reconstruct the retained originals without
 reevaluating SQL or parameter expressions.
 
+For at least two retained ordinary unindexed fixed columns, the existing action
+service selects TCNI29 from actual snapshot declarations before native planning.
+LONG, Currency, Byte, Int16, Int64, Single, Double, legacy DateTime and GUID retain
+exact heterogeneous carriers or NULL. The same original row may appear in several
+column groups; native reconstruction rewrites its physical record once, and
+matched/changed counts count original rows rather than SET fields. All SET
+expressions finish against original values before a capability is issued.
+
+The normal review, No/Yes decision, consuming save, acknowledgment and fresh
+source Open retain their existing ownership. A late evaluation failure publishes
+no successful prefix or save namespace. Authored SQL and parked dirty saved SQL
+owners survive the ordinary row-action layout restoration; the action is not
+rerun. TCNI29 separately binds complete BEFORE/AFTER bytes through checked V3
+recovery. Existing single-column and empty-LONG routes remain distinct. Empty,
+unchanged and all-NULL groups still require actual native field/source admission;
+Boolean, Decimal, Text/Binary, indexed and multi-table targets gain no new write
+capability. Connected acceptance for this extension is authored and pending.
+
 For selected retained fitted UPDATE plans, complete native original encoding
 consumes the save allowance before journal namespace setup. Setup receives the
 actual paid encoded byte length, checked against the native original's u32

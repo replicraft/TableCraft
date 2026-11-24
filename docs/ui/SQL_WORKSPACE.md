@@ -102,6 +102,17 @@ target without scanning records. It does not make a joined result cell editable
 or bypass the original target and native source proof. See
 [target selection](../query/JOINED_ACTION_QUERIES.md#metadata-target-selection).
 
+A qualified retained UPDATE can assign several ordinary unindexed fixed fields
+in one statement through TCNI29. LONG, Currency, Byte, Int16, Int64, Single,
+Double, legacy DateTime and GUID use their actual native declarations, including
+NULL and empty selections. Every SET expression sees the original row; one
+record changed through several fields is counted once in the warning and
+receipt. No/Yes, consuming save, acknowledgment and fresh source Open use the
+same action controls. Late errors preserve the whole file, authored SQL and
+parked saved drafts. This does not enable indexed, Boolean, Decimal, Text/Binary
+or multi-table target updates. Headless acceptance for this extension is authored;
+no new Access warning capture or native parity is claimed.
+
 The original scratch inspection's SQL allocation, edit revision, tab/document
 identity, publication witness and fully confirmed parameter inputs transfer into
 one shared action session. They are not recaptured from mutable UI state. An
