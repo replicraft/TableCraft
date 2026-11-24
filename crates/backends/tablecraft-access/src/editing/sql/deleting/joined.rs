@@ -5,7 +5,7 @@ use tablecraft_core::limits::{Resource, ResourceBudget};
 use tablecraft_db::DeletableTable;
 use tablecraft_query::{
     JoinedMutationOptions, MutationOptions, PreparedJoinedDelete, QueryError, Source,
-    prepare_joined_delete_with_options,
+    prepare_joined_delete_with_options, validate_joined_delete_read_syntax,
 };
 use tablecraft_sql::{
     query::{Query, Statement},
@@ -38,6 +38,7 @@ pub fn local_joined_delete_target<'a>(
         return Err(QueryError::Cancelled);
     }
     budget.charge(Resource::Steps, 1)?;
+    validate_joined_delete_read_syntax(query, budget, cancelled)?;
     let Statement::Delete(delete) = &query.statement else {
         return Err(QueryError::Unsupported);
     };

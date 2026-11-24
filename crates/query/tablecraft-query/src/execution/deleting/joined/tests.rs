@@ -225,6 +225,14 @@ fn repeated_matches_and_absent_targets_do_not_hide_late_eager_predicate_errors()
             "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE False AND 1/0=0",
             vec![(1, Some(7))],
         ),
+        (
+            "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.Id AND x.Score=c.Score) AND 1/(c.Score-8)>0",
+            vec![(1, Some(7)), (1, Some(8))],
+        ),
+        (
+            "DELETE DISTINCTROW t.* FROM Items AS t RIGHT JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=c.Id) AND 1/0=0",
+            vec![(4, Some(9))],
+        ),
     ] {
         let source = reads(&target, &changes);
         let (editor, finishes) = deleter(&target);
@@ -267,6 +275,10 @@ fn missing_affirmative_policy_cross_products_external_and_multiple_targets_refus
         "DELETE DISTINCTROW t.* FROM Items AS t,Changes AS c WHERE t.Id=c.Id",
         "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN [never-open.accdb].Changes AS c ON t.Id=c.Id",
         "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE t.Id IN (SELECT Id FROM [never-open.accdb].Other)",
+        "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=c.Id)",
+        "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE t.Id=(SELECT Id FROM Changes)",
+        "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT Id FROM Changes GROUP BY Id)",
+        "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT Id FROM Changes ORDER BY Id)",
     ] {
         let source = reads(&target, &[(1, Some(7))]);
         let (editor, finishes) = deleter(&target);
@@ -420,4 +432,75 @@ fn typed_parameters_snapshot_preconditions_and_caller_allowances_remain_explicit
         Err(DeleteError::Query(QueryError::Source))
     ));
     assert_eq!(finishes.get(), 0);
+}
+
+#[test]
+fn correlated_reads_use_both_join_occurrences_before_original_handle_deduplication() {
+    let target = [(1, Some(10)), (2, Some(20)), (3, None)];
+    for sql in [
+        "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.Id AND x.Score=c.Score) AND t.Id IN (SELECT x.Id FROM Changes AS x WHERE x.Score=7)",
+        "DELETE DISTINCTROW t.* FROM Items AS t LEFT JOIN Changes AS c ON t.Id=c.Id WHERE NOT EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.Id) AND c.Id IS NULL",
+        "DELETE DISTINCTROW t.* FROM Changes AS c RIGHT JOIN Items AS t ON t.Id=c.Id WHERE NOT EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.Id) AND c.Id IS NULL",
+    ] {
+        let source = reads(&target, &[(1, Some(7)), (1, Some(7)), (2, Some(8))]);
+        let expected = if sql.contains("NOT EXISTS") {
+            vec![2]
+        } else {
+            vec![0]
+        };
+        assert_eq!(plan(sql, &target, &source), expected);
+    }
+    let source = reads(&target, &[]);
+    assert_eq!(
+        plan(
+            "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Items AS other ON t.Id<other.Id WHERE EXISTS (SELECT x.Id FROM Items AS x WHERE x.Id=t.Id AND x.Score<other.Score)",
+            &target,
+            &source
+        ),
+        [0]
+    );
+    let source = reads(&target, &[(4, Some(9))]);
+    let selected = plan(
+        "DELETE DISTINCTROW t.* FROM Items AS t RIGHT JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=c.Id) AND t.Id IS NULL",
+        &target,
+        &source,
+    );
+    assert!(selected.is_empty());
+}
+
+#[test]
+fn correlated_parameter_and_null_not_in_keep_empty_backend_admission() {
+    let target = [(1, Some(10)), (2, None)];
+    for (operator, expected) in [("IN", vec![0]), ("NOT IN", vec![])] {
+        let source = reads(&target, &[(1, Some(7)), (1, None), (2, Some(8)), (2, None)]);
+        let sql = format!(
+            "PARAMETERS p LONG; DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE p {operator} (SELECT x.Score FROM Changes AS x WHERE x.Id=t.Id)"
+        );
+        let query = parse_query(&sql, ParseLimits::default())
+            .unwrap()
+            .into_query();
+        let (editor, finishes) = deleter(&target);
+        let id = editor.snapshot.id();
+        let parameters = [("p", Value::Int32(7))];
+        let staged = prepare_joined_delete_with_options(
+            editor,
+            &source,
+            &query,
+            &mut budget(),
+            JoinedMutationOptions {
+                target_snapshot: id,
+                target_qualifier: "t",
+                mutation: MutationOptions {
+                    parameters: Some(&parameters),
+                    ..Default::default()
+                },
+            },
+            &|| false,
+        )
+        .unwrap();
+        assert_eq!(finishes.get(), 0);
+        let result = staged.finish(&mut budget(), &|| false).unwrap();
+        assert_eq!(result.into_backend(), expected);
+        assert_eq!(finishes.get(), 1);
+    }
 }

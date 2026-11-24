@@ -24,6 +24,7 @@ mod distinctrow;
 mod domain;
 pub(crate) use domain::{DomainContext, bind_domain};
 mod deleting;
+pub use deleting::joined::validate_joined_delete_read_syntax;
 pub(crate) use deleting::joined::{admit as admit_joined_delete, bind as bind_joined_delete};
 pub(crate) use deleting::read_source::bind as bind_read_source_delete;
 pub(crate) use deleting::{BoundDelete, bind_delete};

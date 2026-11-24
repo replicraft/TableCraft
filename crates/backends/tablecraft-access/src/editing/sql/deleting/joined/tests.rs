@@ -19,6 +19,11 @@ fn explicit_distinctrow_targets_resolve_actual_tables_and_self_join_occurrences(
             "Items",
             "r",
         ),
+        (
+            "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=t.Id AND x.Score=c.Score) AND t.Id NOT IN (SELECT x.Id FROM Changes AS x WHERE x.Score IS NULL)",
+            "Items",
+            "t",
+        ),
     ] {
         let query = parse_query(sql, ParseLimits::default()).unwrap();
         let selected =
@@ -53,6 +58,22 @@ fn unsupported_or_ambiguous_syntax_cannot_select_an_editor() {
         ),
         (
             "DELETE DISTINCTROW t.* FROM [unopened.accdb].Items AS t INNER JOIN Changes AS c ON t.Id=c.Id",
+            QueryError::Unsupported,
+        ),
+        (
+            "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON EXISTS (SELECT x.Id FROM Changes AS x WHERE x.Id=c.Id)",
+            QueryError::Unsupported,
+        ),
+        (
+            "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE t.Id=(SELECT Id FROM Changes)",
+            QueryError::Unsupported,
+        ),
+        (
+            "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT Id FROM Changes GROUP BY Id)",
+            QueryError::Unsupported,
+        ),
+        (
+            "DELETE DISTINCTROW t.* FROM Items AS t INNER JOIN Changes AS c ON t.Id=c.Id WHERE EXISTS (SELECT Id FROM Changes ORDER BY Id)",
             QueryError::Unsupported,
         ),
     ] {
@@ -98,6 +119,10 @@ mod native {
     #[test]
     fn joined_native_selection_releases_shared_pool_and_preserves_complete_originals() {
         for (sql, removed) in [
+            (
+                "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=c.ID WHERE EXISTS (SELECT x.ID FROM Changes AS x WHERE x.ID=t.ID AND x.Score=c.Score) AND t.ID IN (SELECT x.ID FROM Changes AS x WHERE x.Score=5)",
+                &[0][..],
+            ),
             (
                 "DELETE DISTINCTROW t.* FROM Table1 AS t INNER JOIN Changes AS c ON t.ID=1",
                 &[0][..],

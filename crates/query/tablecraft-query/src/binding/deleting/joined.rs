@@ -2,7 +2,7 @@
 use crate::{
     QueryError, Source,
     binding::{
-        Binder, Parameter,
+        Binder, Parameter, mutation_reads,
         mutation_relation::{self, JoinedTargetSource, Target},
     },
     plan::{Expr, Relation},
@@ -26,21 +26,44 @@ pub(crate) fn admit<'a>(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<&'a Delete, QueryError> {
-    tick(budget, cancelled)?;
+    validate_joined_delete_read_syntax(query, budget, cancelled)?;
     let Statement::Delete(delete) = &query.statement else {
         return Err(QueryError::Unsupported);
     };
     let [target] = delete.targets.as_slice() else {
         return Err(QueryError::Unsupported);
     };
-    let [source] = delete.sources.as_slice() else {
-        return Err(QueryError::Unsupported);
-    };
     budget.charge(
         Resource::Steps,
         target.as_str().len().max(qualifier.len()) as u64,
     )?;
-    if !delete.distinct_row || !target.as_str().eq_ignore_ascii_case(qualifier) {
+    if !target.as_str().eq_ignore_ascii_case(qualifier) {
+        return Err(QueryError::Unsupported);
+    }
+    Ok(delete)
+}
+
+/// Check the closed local joined DELETE syntax before source metadata callbacks.
+/// WHERE admits local correlated EXISTS/IN/NOT IN through the shared predicate
+/// owner; JOIN ON remains scalar. This grants no target or write capability.
+///
+/// # Errors
+/// Refuses missing DISTINCTROW, multiple targets, unsupported sources or reads,
+/// cancellation, allocation failure and caller resource exhaustion.
+pub fn validate_joined_delete_read_syntax(
+    query: &Query,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryError> {
+    let _span = tracing::debug_span!("query.delete.joined_syntax").entered();
+    tick(budget, cancelled)?;
+    let Statement::Delete(delete) = &query.statement else {
+        return Err(QueryError::Unsupported);
+    };
+    let ([_], [source]) = (delete.targets.as_slice(), delete.sources.as_slice()) else {
+        return Err(QueryError::Unsupported);
+    };
+    if !delete.distinct_row {
         return Err(QueryError::Unsupported);
     }
     let mut pending = Vec::new();
@@ -56,7 +79,7 @@ pub(crate) fn admit<'a>(
                 condition,
                 ..
             } => {
-                crate::binding::mutation_reads::syntax::criteria(condition, budget, cancelled)?;
+                mutation_reads::syntax::criteria(condition, budget, cancelled)?;
                 joined = true;
                 push(&mut pending, right, budget, cancelled)?;
                 push(&mut pending, left, budget, cancelled)?;
@@ -72,9 +95,9 @@ pub(crate) fn admit<'a>(
         return Err(QueryError::Unsupported);
     }
     if let Some(filter) = &delete.selection {
-        crate::binding::mutation_reads::syntax::criteria(filter, budget, cancelled)?;
+        mutation_reads::syntax::predicate(filter, budget, cancelled)?;
     }
-    Ok(delete)
+    Ok(())
 }
 
 pub(crate) fn bind(
@@ -102,11 +125,8 @@ pub(crate) fn bind(
         .as_ref()
         .map(|expression| binder.expression(expression, &scopes, false, 1))
         .transpose()?;
-    if filter
-        .as_ref()
-        .is_some_and(|value| !crate::binding::mutation_scalar::predicate_admitted(value))
-    {
-        return Err(QueryError::Unsupported);
+    if let Some(filter) = &filter {
+        mutation_reads::admit(filter, &mut binder)?;
     }
     Ok(BoundJoinedDelete {
         parameters: binder.parameters,
