@@ -4,6 +4,7 @@ mod body;
 pub(crate) mod definition;
 mod page;
 mod proof;
+pub(crate) mod relational;
 
 use super::{local_source, memo::Memo, record, source};
 use crate::{

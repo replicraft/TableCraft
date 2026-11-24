@@ -8,7 +8,7 @@ use super::super::{
 use crate::{
     NativeConstantQueryDeclaration, NativeDeleteQueryDeclaration, NativeImage,
     NativeSelectQueryDeclaration, NativeSelectQueryProjection, NativeUpdateQueryDeclaration,
-    QueryCreationError, TableSchema,
+    QueryCreationError, QueryDefinitionReplacementBody, TableSchema,
     queries::creation::{kind::QueryFamily, source_identity::QuerySourceIdentity},
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
@@ -22,6 +22,15 @@ pub(super) enum Body<'a> {
 }
 
 impl<'a> Body<'a> {
+    pub(super) fn borrowed(value: &'a QueryDefinitionReplacementBody) -> Self {
+        match value {
+            QueryDefinitionReplacementBody::Constant(value) => Self::Constant(value),
+            QueryDefinitionReplacementBody::Delete(value) => Self::Delete(value),
+            QueryDefinitionReplacementBody::Select(value) => Self::Select(value),
+            QueryDefinitionReplacementBody::Update(value) => Self::Update(value),
+        }
+    }
+
     pub(super) fn name(self) -> &'a str {
         match self {
             Self::Constant(body) => body.name(),

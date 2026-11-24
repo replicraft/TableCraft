@@ -1,11 +1,11 @@
-//! Literal four-body transitions at an unchanged native query identity.
+//! Literal ordinary and relational-body transitions at an unchanged native query identity.
 #[cfg(test)]
 mod tests;
 
 use super::{Source, replace_with};
 use crate::fixtures::access::saved_queries::creation::{
     QueryIdentity, append_query, delete, encoded_query_fragments, local_select, local_select::Case,
-    select, update, with_constant_fragments,
+    relational_select, select, update, with_constant_fragments,
 };
 use tablecraft_core::values::LegacyDateTime;
 
@@ -14,6 +14,8 @@ use tablecraft_core::values::LegacyDateTime;
 #[derive(Clone, Copy)]
 pub enum Body<'a> {
     Select(select::Request<'a>),
+    /// Ordered real Table/Join roles sharing the native raw append/storage owner.
+    RelationalSelect(relational_select::Request<'a>),
     Update(update::Request<'a>),
     Delete(delete::Request<'a>),
     Constant {
@@ -28,6 +30,7 @@ impl<'a> Body<'a> {
     fn destination(self) -> &'a str {
         match self {
             Self::Select(request) => request.destination,
+            Self::RelationalSelect(request) => request.destination,
             Self::Update(request) => request.destination,
             Self::Delete(request) => request.destination,
             Self::Constant { destination, .. } => destination,
@@ -49,6 +52,25 @@ pub fn source(
         Body::Select(request) => {
             let source = select::source(case, request);
             (source.expected, source.native_query_id)
+        }
+        Body::RelationalSelect(request) => {
+            let base = local_select::base(case);
+            let (before, storage, native_query_id) =
+                local_select::query_storage(&base, case, request.captured_at);
+            let after = relational_select::with_fragments(native_query_id, request, |fragments| {
+                append_query(
+                    before,
+                    QueryIdentity {
+                        native_id: native_query_id,
+                        flags: 0,
+                    },
+                    request.destination,
+                    request.captured_at,
+                    storage,
+                    fragments,
+                )
+            });
+            (after, native_query_id)
         }
         Body::Update(request) => {
             let source = update::source(case, request);
@@ -130,6 +152,17 @@ pub fn after(
             updated,
             |bytes, definition| {
                 select::with_fragments(native_query_id, request, |fragments| {
+                    encoded_query_fragments(bytes, definition, fragments)
+                })
+            },
+        ),
+        Body::RelationalSelect(request) => replace_with(
+            before,
+            native_query_id,
+            Some(0),
+            updated,
+            |bytes, definition| {
+                relational_select::with_fragments(native_query_id, request, |fragments| {
                     encoded_query_fragments(bytes, definition, fragments)
                 })
             },

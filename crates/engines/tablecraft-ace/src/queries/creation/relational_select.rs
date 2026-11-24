@@ -1,5 +1,5 @@
 //! Distinct all-source SELECT candidate; no journal, execution or publication cap.
-mod definition;
+pub(crate) mod definition;
 use crate::{
     NativeImage, NativeQueryStorageChange, NativeRelationalProjectionBinding,
     NativeRelationalSourceObservation, QueryCreationError, header::check,

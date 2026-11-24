@@ -87,6 +87,16 @@ pub use replacement::{
 };
 
 #[cfg(feature = "journal")]
+mod relational_replacement;
+#[cfg(feature = "journal")]
+pub use relational_replacement::QueryRelationalReplacementBody;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use replacement::relational::{
+    NativeQueryRelationalReplacementCandidate, NativeQueryRelationalReplacementSources,
+    QueryRelationalReplacementDefinition,
+};
+
+#[cfg(feature = "journal")]
 pub(crate) mod update;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use creation::update::{NativeUpdateQueryCreationCandidate, UpdateQueryCreationDefinition};

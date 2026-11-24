@@ -2,6 +2,7 @@
 pub(crate) mod body;
 pub(crate) mod definition;
 pub(crate) mod preservation;
+pub(crate) mod relational;
 pub use definition::{
     NativeQueryDefinitionReplacementCandidate, QueryDefinitionReplacementDefinition,
     QueryDefinitionReplacementError,

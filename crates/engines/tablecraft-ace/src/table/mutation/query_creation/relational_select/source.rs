@@ -15,7 +15,7 @@ struct Physical {
     native_id: i32,
 }
 
-pub(super) fn capture(
+pub(in crate::table::mutation::query_creation) fn capture(
     image: &NativeImage,
     declaration: &NativeRelationalSelectDeclaration,
     budget: &mut ResourceBudget,
@@ -106,7 +106,7 @@ pub(super) fn capture(
     })
 }
 
-pub(super) fn equal(
+pub(in crate::table::mutation::query_creation) fn equal(
     left: &CapturedSources,
     right: &CapturedSources,
     budget: &mut ResourceBudget,

@@ -1,7 +1,11 @@
 //! Fresh target/source census, decoded role proof and complete literal complement.
 use super::super::memo::proof::MemoProof;
 use super::super::{append, local_source, proof::verify_record, source};
-use super::{binding, body::Body};
+use super::{
+    binding,
+    body::Body,
+    relational::{self, Proposal},
+};
 use crate::{
     NativeImage, QueryCreationError, SelectQueryReplacementDefinition,
     format::{
@@ -63,6 +67,7 @@ enum Profile {
     Complete,
     Preserved,
     Recoverable,
+    Relational,
 }
 
 impl Profile {
@@ -81,7 +86,9 @@ impl Profile {
                 source::capture_after_for_family(image, QueryFamily::Delete, budget, cancelled)
             }
             Self::Preserved => source::capture_preserved(image, budget, cancelled),
-            Self::Recoverable => source::capture_normal_definitions(image, budget, cancelled),
+            Self::Recoverable | Self::Relational => {
+                source::capture_normal_definitions(image, budget, cancelled)
+            }
         }
     }
 
@@ -98,6 +105,9 @@ impl Profile {
             Self::Definition => {
                 binding::capture_definition(image, storage, name, budget, cancelled)
             }
+            Self::Relational => {
+                binding::capture_relational(image, storage, name, budget, cancelled)
+            }
             Self::Complete | Self::Preserved | Self::Recoverable => {
                 binding::capture_complete(image, storage, name, budget, cancelled)
             }
@@ -111,6 +121,39 @@ fn verify_body(
     body: Body<'_>,
     submitted: Option<&QuerySourceIdentity>,
     profile: Profile,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    verify_requested(
+        before,
+        after,
+        body,
+        profile,
+        |image, budget, cancelled| {
+            let observed = body.capture_source(image, budget, cancelled)?;
+            match (submitted, observed.as_ref()) {
+                (Some(submitted), Some(observed)) => {
+                    local_source::equal(submitted, observed, budget, cancelled)
+                }
+                (None, None) => Ok(()),
+                _ => Err(QueryCreationError::Preservation),
+            }
+        },
+        budget,
+        cancelled,
+    )
+}
+
+fn verify_requested<'a>(
+    before: &NativeImage,
+    after: &NativeImage,
+    body: impl Requested<'a>,
+    profile: Profile,
+    mut verify_source: impl FnMut(
+        &NativeImage,
+        &mut ResourceBudget,
+        &dyn Fn() -> bool,
+    ) -> Result<(), QueryCreationError>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
@@ -134,14 +177,7 @@ fn verify_body(
         return Err(QueryCreationError::Preservation);
     }
     for image in [before, after] {
-        let observed = body.capture_source(image, budget, cancelled)?;
-        match (submitted, observed.as_ref()) {
-            (Some(submitted), Some(observed)) => {
-                local_source::equal(submitted, observed, budget, cancelled)?
-            }
-            (None, None) => {}
-            _ => return Err(QueryCreationError::Preservation),
-        }
+        verify_source(image, budget, cancelled)?;
     }
     let old_page = append::page(before.as_bytes(), old.query_page)?;
     let new_page = append::page(after.as_bytes(), new.query_page)?;
@@ -241,7 +277,11 @@ fn verify_body(
     )?;
     let flags = if matches!(
         profile,
-        Profile::Definition | Profile::Complete | Profile::Preserved | Profile::Recoverable
+        Profile::Definition
+            | Profile::Complete
+            | Profile::Preserved
+            | Profile::Recoverable
+            | Profile::Relational
     ) {
         let span = binding::flags_span(
             &old.catalog,
@@ -354,6 +394,103 @@ pub(super) fn verify_recoverable(
         body,
         submitted,
         Profile::Recoverable,
+        budget,
+        cancelled,
+    )
+}
+
+trait Requested<'a>: Copy {
+    fn name(self) -> &'a str;
+    fn captured_update(self) -> tablecraft_core::values::LegacyDateTime;
+    fn family(self) -> QueryFamily;
+    fn fragment_count(self) -> Result<usize, QueryCreationError>;
+    fn expected_at(
+        self,
+        native_id: i32,
+        position: usize,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<super::super::proof::Expected<'a>, QueryCreationError>;
+}
+
+impl<'a> Requested<'a> for Body<'a> {
+    fn name(self) -> &'a str {
+        Body::name(self)
+    }
+
+    fn captured_update(self) -> tablecraft_core::values::LegacyDateTime {
+        Body::captured_update(self)
+    }
+
+    fn family(self) -> QueryFamily {
+        Body::family(self)
+    }
+
+    fn fragment_count(self) -> Result<usize, QueryCreationError> {
+        Body::fragment_count(self)
+    }
+
+    fn expected_at(
+        self,
+        native_id: i32,
+        position: usize,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<super::super::proof::Expected<'a>, QueryCreationError> {
+        Body::expected_at(self, native_id, position, budget, cancelled)
+    }
+}
+
+impl<'a> Requested<'a> for Proposal<'a> {
+    fn name(self) -> &'a str {
+        Proposal::name(self)
+    }
+
+    fn captured_update(self) -> tablecraft_core::values::LegacyDateTime {
+        Proposal::captured_update(self)
+    }
+
+    fn family(self) -> QueryFamily {
+        Proposal::family(self)
+    }
+
+    fn fragment_count(self) -> Result<usize, QueryCreationError> {
+        Proposal::fragment_count(self)
+    }
+
+    fn expected_at(
+        self,
+        native_id: i32,
+        position: usize,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<super::super::proof::Expected<'a>, QueryCreationError> {
+        match self {
+            Proposal::Ordinary(value) => value.expected_at(native_id, position, budget, cancelled),
+            Proposal::RelationalSelect(value) => super::super::select::proof::expected_at(
+                value, native_id, position, budget, cancelled,
+            ),
+        }
+    }
+}
+
+pub(super) fn verify_relational(
+    before: &NativeImage,
+    after: &NativeImage,
+    body: Proposal<'_>,
+    submitted: &crate::queries::replacement::relational::source::SourceFacts,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    verify_requested(
+        before,
+        after,
+        body,
+        Profile::Relational,
+        |image, budget, cancelled| {
+            let observed = body.capture_source(image, budget, cancelled)?;
+            relational::equal_sources(submitted, &observed, budget, cancelled)
+        },
         budget,
         cancelled,
     )

@@ -2,19 +2,10 @@
 use super::super::{memo::Memo, source};
 use super::{Built, binding, body::Body, page, proof};
 use crate::{
-    NativeImage, NativeImageSource, QueryCreationError, QueryDefinitionReplacementBody,
-    QueryDefinitionReplacementDefinition, queries::creation::kind::QueryFamily,
+    NativeImage, NativeImageSource, QueryCreationError, QueryDefinitionReplacementDefinition,
+    queries::creation::kind::QueryFamily,
 };
 use tablecraft_core::limits::ResourceBudget;
-
-fn body(definition: &QueryDefinitionReplacementDefinition) -> Body<'_> {
-    match definition.body() {
-        QueryDefinitionReplacementBody::Constant(value) => Body::Constant(value),
-        QueryDefinitionReplacementBody::Delete(value) => Body::Delete(value),
-        QueryDefinitionReplacementBody::Select(value) => Body::Select(value),
-        QueryDefinitionReplacementBody::Update(value) => Body::Update(value),
-    }
-}
 
 pub(crate) fn inspect_source(
     image: &NativeImage,
@@ -168,7 +159,7 @@ fn build_body(
         budget,
         cancelled,
     )?;
-    let body = body(definition);
+    let body = Body::borrowed(definition.body());
     let selected = body.capture_source(image, budget, cancelled)?;
     let mut memo = Memo::new(image, &storage.queries);
     let fragments = body.fragments(

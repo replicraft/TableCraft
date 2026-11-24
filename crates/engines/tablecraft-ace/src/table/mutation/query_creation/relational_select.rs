@@ -1,5 +1,5 @@
 //! All-source relational creation reuses the existing SELECT physical append.
-mod source;
+pub(super) mod source;
 use super::{SourcePolicy, initialize, proof, select};
 use crate::{
     NativeImage, NativeQueryStorageChange, QueryCreationError,

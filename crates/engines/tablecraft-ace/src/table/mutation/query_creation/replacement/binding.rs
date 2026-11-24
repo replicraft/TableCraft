@@ -1,4 +1,5 @@
-//! Actual existing Type-5/local-SELECT target and fixed catalog modification span.
+//! Closed selected-definition profiles and fixed catalog modification spans.
+mod relations;
 use super::super::{local_source, source::CheckedStorage};
 use crate::{
     NativeImage, QueryAttribute, QueryCreationError, SavedQueryRow, SelectQueryParameterType,
@@ -31,6 +32,7 @@ enum Profile {
     Select,
     Definition,
     Complete,
+    Relational,
 }
 
 pub(super) struct Target {
@@ -70,6 +72,16 @@ pub(super) fn capture_complete(
     capture_with_profile(image, storage, name, Profile::Complete, budget, cancelled)
 }
 
+pub(super) fn capture_relational(
+    image: &NativeImage,
+    storage: &CheckedStorage,
+    name: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Target, QueryCreationError> {
+    capture_with_profile(image, storage, name, Profile::Relational, budget, cancelled)
+}
+
 fn capture_with_profile(
     image: &NativeImage,
     storage: &CheckedStorage,
@@ -93,14 +105,15 @@ fn capture_with_profile(
     if origin.type_code() != QUERY_TYPE
         || (matches!(profile, Profile::Select) && origin.flags() != 0)
         || (matches!(profile, Profile::Definition) && !QueryFamily::Update.protects(origin.flags()))
-        || (matches!(profile, Profile::Complete) && !QueryFamily::Delete.protects(origin.flags()))
+        || (matches!(profile, Profile::Complete | Profile::Relational)
+            && !QueryFamily::Delete.protects(origin.flags()))
         || origin.is_system()
         || origin.parent_id() != storage.parent
         || origin.page() != storage.catalog_page
     {
         return Err(QueryCreationError::Source);
     }
-    let family = if matches!(profile, Profile::Complete)
+    let family = if matches!(profile, Profile::Complete | Profile::Relational)
         && origin.flags() == u32::from(QueryFamily::Delete.catalog_flags())
     {
         QueryFamily::Delete
@@ -117,7 +130,12 @@ fn capture_with_profile(
     let mut target_flags = None;
     for row in saved.rows() {
         check(budget, cancelled)?;
-        if matches!(profile, Profile::Complete) {
+        if matches!(profile, Profile::Relational)
+            && family == QueryFamily::Select
+            && row.attribute() == Some(QueryAttribute::Join)
+        {
+            relations::join_row(row)?;
+        } else if matches!(profile, Profile::Complete | Profile::Relational) {
             complete_row(row, family)?;
         } else if family == QueryFamily::Select {
             read_payload(row)?;
@@ -143,6 +161,7 @@ fn capture_with_profile(
                 | QueryAttribute::Parameter
                 | QueryAttribute::Flags
                 | QueryAttribute::Table
+                | QueryAttribute::Join
                 | QueryAttribute::Column
                 | QueryAttribute::Where
                 | QueryAttribute::GroupBy
@@ -159,6 +178,12 @@ fn capture_with_profile(
                     return Err(QueryCreationError::Source);
                 }
                 match attribute {
+                    QueryAttribute::Join
+                        if !matches!(profile, Profile::Relational)
+                            || family != QueryFamily::Select =>
+                    {
+                        return Err(QueryCreationError::Source);
+                    }
                     QueryAttribute::Type
                         if row.flag()
                             != Some(match family {
@@ -180,7 +205,9 @@ fn capture_with_profile(
                     }
                     QueryAttribute::Table => {
                         if row.expression().is_some()
-                            || (family == QueryFamily::Select && row.flag().is_some())
+                            || (family == QueryFamily::Select
+                                && !matches!(profile, Profile::Relational)
+                                && row.flag().is_some())
                             || (family == QueryFamily::Update && !zero_flag(row))
                             || row.extra().is_some()
                         {
@@ -230,7 +257,12 @@ fn capture_with_profile(
         || end != 1
         || kinds[usize::from(QueryAttribute::Type.code())] != 1
         || kinds[usize::from(QueryAttribute::Flags.code())] != 1
-        || (if matches!(profile, Profile::Complete) {
+        || (if matches!(profile, Profile::Relational) && family == QueryFamily::Select {
+            let tables = kinds[usize::from(QueryAttribute::Table.code())];
+            let joins = kinds[usize::from(QueryAttribute::Join.code())];
+            let star = target_flags.is_some_and(|flags| flags & STAR != 0);
+            (tables == 0 && (joins != 0 || star)) || (columns == 0 && !star)
+        } else if matches!(profile, Profile::Complete | Profile::Relational) {
             let tables = kinds[usize::from(QueryAttribute::Table.code())];
             let star = target_flags.is_some_and(|flags| flags & STAR != 0);
             tables > 1
@@ -247,7 +279,9 @@ fn capture_with_profile(
     }
     // Old expression leaves are inert too. Observe the real one-table source;
     // do not infer field binding or reject unrelated preserved source columns.
-    if let Some(table) = table {
+    if matches!(profile, Profile::Relational) && family == QueryFamily::Select {
+        relations::qualify(image, &saved, budget, cancelled)?;
+    } else if let Some(table) = table {
         drop(local_source::capture(
             image,
             table,
@@ -256,7 +290,9 @@ fn capture_with_profile(
             budget,
             cancelled,
         )?);
-    } else if !matches!(profile, Profile::Complete) || family != QueryFamily::Select {
+    } else if !matches!(profile, Profile::Complete | Profile::Relational)
+        || family != QueryFamily::Select
+    {
         return Err(QueryCreationError::Source);
     }
     Ok(Target {

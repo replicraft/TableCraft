@@ -577,6 +577,14 @@ pub use queries::{
     SelectQueryReplacementDefinition,
 };
 
+#[cfg(feature = "journal")]
+pub use queries::QueryRelationalReplacementBody;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::{
+    NativeQueryRelationalReplacementCandidate, NativeQueryRelationalReplacementSources,
+    QueryRelationalReplacementDefinition,
+};
+
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use transaction::RecoverableNativeSelectQueryReplacementPlan;
 #[cfg(feature = "journal")]
