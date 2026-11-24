@@ -50,8 +50,10 @@ fn wildcard(source: Option<u64>) -> DesignColumn {
 }
 
 fn global() -> QueryDesignDraft {
-    let mut draft = QueryDesignDraft::default();
-    draft.operation = DesignOperation::Delete;
+    let mut draft = QueryDesignDraft {
+        operation: DesignOperation::Delete,
+        ..QueryDesignDraft::default()
+    };
     draft.sources.push(DesignSource {
         id: 1,
         table: "Customers".into(),
@@ -130,22 +132,25 @@ fn parameters() -> Vec<Parameter> {
 }
 
 fn explicit() -> QueryDesignDraft {
-    let mut draft = QueryDesignDraft::default();
-    draft.operation = DesignOperation::Delete;
-    draft.delete_distinct_row = true;
-    draft.parameters = parameters();
-    draft.sources = vec![
-        DesignSource {
-            id: 1,
-            table: "Customers".into(),
-            alias: Some("c".into()),
-        },
-        DesignSource {
-            id: 2,
-            table: "Orders".into(),
-            alias: Some("o".into()),
-        },
-    ];
+    let mut draft = QueryDesignDraft {
+        operation: DesignOperation::Delete,
+        delete_distinct_row: true,
+        parameters: parameters(),
+        sources: vec![
+            DesignSource {
+                id: 1,
+                table: "Customers".into(),
+                alias: Some("c".into()),
+            },
+            DesignSource {
+                id: 2,
+                table: "Orders".into(),
+                alias: Some("o".into()),
+            },
+        ],
+        columns: vec![wildcard(Some(2)), wildcard(Some(1))],
+        ..QueryDesignDraft::default()
+    };
     draft.joins.push(DesignJoin {
         left: DesignField {
             source_id: 1,
@@ -157,7 +162,6 @@ fn explicit() -> QueryDesignDraft {
         },
         kind: DesignJoinKind::Inner,
     });
-    draft.columns = vec![wildcard(Some(2)), wildcard(Some(1))];
     set_delete_role(&mut draft, 0, Role::From).unwrap();
     set_delete_role(&mut draft, 1, Role::From).unwrap();
     let mut text = DesignColumn::field(1, "Name".into());
