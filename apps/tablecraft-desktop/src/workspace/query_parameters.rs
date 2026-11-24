@@ -1,4 +1,4 @@
-//! Scratch prompts retain runtime-issued SQL ownership; the host only routes DTOs.
+//! Query prompts retain runtime-issued SQL ownership; the host only routes DTOs.
 use super::{Desktop, PendingOperation};
 use crate::workspace::request_read;
 use std::sync::Arc;
@@ -177,7 +177,10 @@ impl Desktop {
                     && tab.target.document_revision == origin.document_revision
                     && matches!(&tab.target.kind, ObjectKind::SavedQuery { object_id, name }
                         if *object_id == origin.object_id && name == &origin.name)
-                    && target.operation() == QueryOperation::Update
+                    && matches!(
+                        target.operation(),
+                        QueryOperation::Update | QueryOperation::Delete
+                    )
             }
             _ => false,
         };
