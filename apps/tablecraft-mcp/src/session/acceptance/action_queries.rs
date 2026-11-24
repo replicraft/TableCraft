@@ -2,7 +2,7 @@ use crate::session::tests::{acknowledge, opened, save};
 use serde_json::json;
 use tablecraft_testkit::fixtures::access::{
     canonical_creation, canonical_creation_defaults as defaults, canonical_native17_creation,
-    mutation_fixture,
+    mutation_fixture, saved_queries::writable,
 };
 
 #[test]
@@ -143,52 +143,106 @@ fn parameterized_sql_update_saves_independent_after_and_retires_inspection_handl
 }
 
 #[test]
-fn parameterized_sql_delete_reviews_actual_count_then_reopens_remaining_membership() {
-    let before = canonical_native17_creation::source(
-        canonical_creation::source(canonical_creation::Case::Boundary).bytes,
-    );
-    let (_directory, path, mut session) = opened(&before);
-    let revision = session.revision.unwrap();
-    let inspected = session
-        .execute(
-            "inspect_query",
-            json!({
-                "document_revision": revision,
-                "sql": "PARAMETERS minimum LONG; DELETE FROM Items WHERE Id>=minimum"
-            }),
-        )
-        .unwrap();
-    let review = session
-        .execute(
-            "review_query_delete",
-            json!({
-                "document_revision": revision,
-                "query_id": inspected["query_id"],
-                "parameters": [{
-                    "name": "minimum",
-                    "kind": "int32",
-                    "text": "63"
-                }]
-            }),
-        )
-        .unwrap();
-    assert_eq!(review["matched_rows"], 2);
-    assert_eq!(review["deleted_rows"], 2);
-    assert_eq!(std::fs::read(&path).unwrap(), before);
-    let id = save(&mut session, "apply_query_delete", review);
-    acknowledge(&mut session, id, &path);
-    let rows = session
-        .execute(
-            "read_rows",
-            json!({
-                "document_revision": session.revision.unwrap(),
-                "table": "Items",
-                "offset": 0
-            }),
-        )
-        .unwrap();
-    assert_eq!(rows["rows"].as_array().unwrap().len(), 62);
-    assert_eq!(rows["rows"][0][0]["text"], "1");
-    assert_eq!(rows["rows"][61][0]["text"], "62");
-    assert_eq!(rows["has_more"], false);
+fn parameterized_delete_sql_and_design_use_actual_counts_and_reopen_remaining_membership() {
+    for designed in [false, true] {
+        let before = if designed {
+            writable::source().before
+        } else {
+            canonical_native17_creation::source(
+                canonical_creation::source(canonical_creation::Case::Boundary).bytes,
+            )
+        };
+        let expected = canonical_native17_creation::deleted_items_rows(&before, &[62, 63]);
+        let (_directory, path, mut session) = opened(&before);
+        let revision = session.revision.unwrap();
+        let authored = "PARAMETERS minimum LONG; DELETE FROM Items WHERE Id>=minimum";
+        let sql = if designed {
+            let imported = session
+                .execute(
+                    "import_query_design",
+                    json!({
+                        "document_revision": revision,
+                        "sql": authored,
+                    }),
+                )
+                .unwrap();
+            assert_eq!(imported["draft"]["operation"], "delete");
+            assert_eq!(imported["draft"]["delete_target_mode"], "global");
+            assert!(
+                imported["draft"]["columns"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|column| column["delete_role"] == "where")
+            );
+            let built = session
+                .execute(
+                    "build_query_design",
+                    json!({
+                        "document_revision": revision,
+                        "draft": imported["draft"],
+                    }),
+                )
+                .unwrap();
+            assert_eq!(built["draft"], imported["draft"]);
+            assert_eq!(std::fs::read(&path).unwrap(), before);
+            assert!(!session.saves.is_busy());
+            built["sql"].as_str().unwrap().to_string()
+        } else {
+            authored.into()
+        };
+        let inspected = session
+            .execute(
+                "inspect_query",
+                json!({
+                    "document_revision": revision,
+                    "sql": sql
+                }),
+            )
+            .unwrap();
+        let review = session
+            .execute(
+                "review_query_delete",
+                json!({
+                    "document_revision": revision,
+                    "query_id": inspected["query_id"],
+                    "parameters": [{
+                        "name": "minimum",
+                        "kind": "int32",
+                        "text": "63"
+                    }]
+                }),
+            )
+            .unwrap();
+        assert_eq!(review["matched_rows"], 2);
+        assert_eq!(review["deleted_rows"], 2);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        assert!(
+            session
+                .execute(
+                    "apply_query_update",
+                    json!({
+                        "review_id": review["review_id"],
+                    })
+                )
+                .is_err()
+        );
+        let id = save(&mut session, "apply_query_delete", review);
+        assert_eq!(std::fs::read(&path).unwrap(), expected);
+        acknowledge(&mut session, id, &path);
+        let rows = session
+            .execute(
+                "read_rows",
+                json!({
+                    "document_revision": session.revision.unwrap(),
+                    "table": "Items",
+                    "offset": 0
+                }),
+            )
+            .unwrap();
+        assert_eq!(rows["rows"].as_array().unwrap().len(), 62);
+        assert_eq!(rows["rows"][0][0]["text"], "1");
+        assert_eq!(rows["rows"][61][0]["text"], "62");
+        assert_eq!(rows["has_more"], false);
+    }
 }

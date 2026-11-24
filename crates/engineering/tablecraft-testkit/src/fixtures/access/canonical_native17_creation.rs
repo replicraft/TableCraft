@@ -204,6 +204,9 @@ pub fn deleted_items_rows(before: &[u8], removed: &[usize]) -> Vec<u8> {
         );
     }
 
+    // NO_CLONE: The independent mutable AFTER oracle must coexist with the
+    // caller's immutable BEFORE for exact whole-file comparisons. Shared storage
+    // cannot receive the fixture's separate tombstone/count patches.
     let mut after = before.to_vec();
     for slot in removed {
         let at = data + RECORD_DIRECTORY + 2 * slot;
