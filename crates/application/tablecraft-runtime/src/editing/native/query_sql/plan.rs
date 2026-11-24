@@ -3,7 +3,10 @@ use crate::{Error, SavedQueryBodyKind, controls::check};
 use bytes::Bytes;
 use tablecraft_ace::RecoverableNativeQueryExpressionEditsPlan;
 #[cfg(feature = "ace16-create")]
-use tablecraft_ace::{QueryDefinitionReplacementBody, RecoverableNativeQueryBodyReplacementPlan};
+use tablecraft_ace::{
+    QueryDefinitionReplacementBody, QueryRelationalReplacementBody,
+    RecoverableNativeQueryRelationalReplacementPlan,
+};
 use tablecraft_core::limits::{Resource, ResourceBudget};
 
 #[cfg(feature = "ace16-create")]
@@ -19,7 +22,7 @@ const COMPARISON_CHUNK_BYTES: usize = 16 * 1024;
 pub(in crate::editing) enum Plan {
     Expression(RecoverableNativeQueryExpressionEditsPlan),
     #[cfg(feature = "ace16-create")]
-    Body(RecoverableNativeQueryBodyReplacementPlan),
+    Body(RecoverableNativeQueryRelationalReplacementPlan),
 }
 
 impl Plan {
@@ -60,10 +63,13 @@ impl Plan {
             Self::Expression(_) => SavedQueryBodyKind::Read,
             #[cfg(feature = "ace16-create")]
             Self::Body(plan) => match plan.intent().body() {
-                QueryDefinitionReplacementBody::Constant(_)
-                | QueryDefinitionReplacementBody::Select(_) => SavedQueryBodyKind::Read,
-                QueryDefinitionReplacementBody::Update(_) => SavedQueryBodyKind::Update,
-                QueryDefinitionReplacementBody::Delete(_) => SavedQueryBodyKind::Delete,
+                QueryRelationalReplacementBody::RelationalSelect(_) => SavedQueryBodyKind::Read,
+                QueryRelationalReplacementBody::Ordinary(body) => match body {
+                    QueryDefinitionReplacementBody::Constant(_)
+                    | QueryDefinitionReplacementBody::Select(_) => SavedQueryBodyKind::Read,
+                    QueryDefinitionReplacementBody::Update(_) => SavedQueryBodyKind::Update,
+                    QueryDefinitionReplacementBody::Delete(_) => SavedQueryBodyKind::Delete,
+                },
             },
         }
     }

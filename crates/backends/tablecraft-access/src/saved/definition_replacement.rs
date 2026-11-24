@@ -1,7 +1,10 @@
 //! Shared complete-model lowering and independent native replacement authority.
 mod relational;
 
-pub use relational::prepare_saved_query_relational_replacement_candidate;
+pub use relational::{
+    inspect_saved_query_relational_replacement_source, prepare_saved_query_relational_replacement,
+    prepare_saved_query_relational_replacement_candidate,
+};
 #[cfg(test)]
 mod tests;
 use super::{
@@ -17,8 +20,9 @@ use tablecraft_ace::{
     InspectError, NativeImage, NativeQueryBodyReplacementCandidate,
     NativeQueryDefinitionReplacementCandidate, QueryBodyReplacementIntentError,
     QueryDefinitionReplacementDefinition, QueryDefinitionReplacementError,
-    QueryDefinitionReplacementIntentError, RecoverableNativeQueryBodyReplacementPlan,
-    RecoverableNativeQueryDefinitionReplacementPlan, read_saved_query_definition,
+    QueryDefinitionReplacementIntentError, QueryRelationalReplacementIntentError,
+    RecoverableNativeQueryBodyReplacementPlan, RecoverableNativeQueryDefinitionReplacementPlan,
+    read_saved_query_definition,
 };
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
@@ -48,6 +52,9 @@ pub enum SavedQueryDefinitionReplacementError {
     /// Four-body semantic original or native identity qualification failed.
     #[error(transparent)]
     BodyIntent(#[from] QueryBodyReplacementIntentError),
+    /// Full ordinary/relational semantic original or source qualification failed.
+    #[error(transparent)]
+    RelationalIntent(#[from] QueryRelationalReplacementIntentError),
     /// Paid full-model comparison could not be completed.
     #[error(transparent)]
     Observation(#[from] SavedQueryObservationError),
@@ -116,18 +123,28 @@ pub fn inspect_saved_query_body_replacement_source(
     let _span = tracing::debug_span!("access.saved_query.inspect_body_replacement").entered();
     let mut context = Context::new(syntax, cancelled, limits);
     context.check()?;
-    match &query.statement {
-        Statement::Read(_) if constant::declaration(query).is_some() => {
-            constant_parts(query, &mut context)?;
-        }
-        Statement::Read(_) => select::with_spec(image, query, native, &mut context, |_, _, _| ())?,
-        Statement::Update(_) => update::with_spec(query, native, &mut context, |_, _, _| ())?,
-        Statement::Delete(_) => delete::with_spec(query, native, &mut context, |_, _, _| ())?,
-        _ => return Err(SavedQueryDefinitionReplacementError::Unsupported),
-    }
+    validate_body_syntax(image, query, native, &mut context)?;
     image
         .inspect_recoverable_query_body_replacement_source(name, native, cancelled)
         .map_err(SavedQueryDefinitionReplacementError::from)
+}
+
+fn validate_body_syntax(
+    image: &NativeImage,
+    query: &Query,
+    native: &mut ResourceBudget,
+    context: &mut Context<'_>,
+) -> Result<(), SavedQueryDefinitionReplacementError> {
+    match &query.statement {
+        Statement::Read(_) if constant::declaration(query).is_some() => {
+            constant_parts(query, context)?;
+        }
+        Statement::Read(_) => select::with_spec(image, query, native, context, |_, _, _| ())?,
+        Statement::Update(_) => update::with_spec(query, native, context, |_, _, _| ())?,
+        Statement::Delete(_) => delete::with_spec(query, native, context, |_, _, _| ())?,
+        _ => return Err(SavedQueryDefinitionReplacementError::Unsupported),
+    }
+    Ok(())
 }
 
 /// Construct an inert, identity-preserving replacement from the complete actual

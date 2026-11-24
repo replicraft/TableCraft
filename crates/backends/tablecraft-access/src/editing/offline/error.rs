@@ -19,9 +19,9 @@ use tablecraft_ace::{
 use tablecraft_ace::{
     DeleteQueryCreationIntentError, LocalSelectQueryCreationIntentError,
     QueryBodyReplacementIntentError, QueryCreationIntentError,
-    QueryDefinitionReplacementIntentError, RelationalSelectQueryCreationIntentError,
-    SelectQueryCreationIntentError, SelectQueryReplacementIntentError,
-    UpdateQueryCreationIntentError,
+    QueryDefinitionReplacementIntentError, QueryRelationalReplacementIntentError,
+    RelationalSelectQueryCreationIntentError, SelectQueryCreationIntentError,
+    SelectQueryReplacementIntentError, UpdateQueryCreationIntentError,
 };
 use tablecraft_io::{
     IoError,
@@ -92,6 +92,9 @@ pub enum Cause {
     /// Complete four-body replacement original or native proof refused.
     #[error(transparent)]
     QueryBodyReplacementIntent(QueryBodyReplacementIntentError),
+    /// Complete ordinary/relational replacement original or native proof refused.
+    #[error(transparent)]
+    QueryRelationalReplacementIntent(QueryRelationalReplacementIntentError),
     /// Complete SELECT/UPDATE replacement original or native proof refused.
     #[error(transparent)]
     QueryDefinitionReplacementIntent(QueryDefinitionReplacementIntentError),

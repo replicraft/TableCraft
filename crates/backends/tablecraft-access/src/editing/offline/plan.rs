@@ -32,9 +32,11 @@ use tablecraft_ace::{
 use tablecraft_ace::{
     DeleteQueryCreationIntentError, LocalSelectQueryCreationIntentError,
     QueryBodyReplacementIntentError, QueryCreationIntentError,
-    QueryDefinitionReplacementIntentError, RecoverableNativeDeleteQueryCreationPlan,
-    RecoverableNativeLocalSelectQueryCreationPlan, RecoverableNativeQueryBodyReplacementPlan,
-    RecoverableNativeQueryCreationPlan, RecoverableNativeQueryDefinitionReplacementPlan,
+    QueryDefinitionReplacementIntentError, QueryRelationalReplacementIntentError,
+    RecoverableNativeDeleteQueryCreationPlan, RecoverableNativeLocalSelectQueryCreationPlan,
+    RecoverableNativeQueryBodyReplacementPlan, RecoverableNativeQueryCreationPlan,
+    RecoverableNativeQueryDefinitionReplacementPlan,
+    RecoverableNativeQueryRelationalReplacementPlan,
     RecoverableNativeRelationalSelectQueryCreationPlan, RecoverableNativeSelectQueryCreationPlan,
     RecoverableNativeSelectQueryReplacementPlan, RecoverableNativeUpdateQueryCreationPlan,
     RelationalSelectQueryCreationIntentError, SelectQueryCreationIntentError,
@@ -52,9 +54,9 @@ use tablecraft_ace::{
 use tablecraft_ace::{
     NativeDeleteQueryCreationIntent, NativeLocalSelectQueryCreationIntent,
     NativeQueryBodyReplacementIntent, NativeQueryCreationIntent,
-    NativeQueryDefinitionReplacementIntent, NativeRelationalSelectQueryCreationIntent,
-    NativeSelectQueryCreationIntent, NativeSelectQueryReplacementIntent,
-    NativeUpdateQueryCreationIntent,
+    NativeQueryDefinitionReplacementIntent, NativeQueryRelationalReplacementIntent,
+    NativeRelationalSelectQueryCreationIntent, NativeSelectQueryCreationIntent,
+    NativeSelectQueryReplacementIntent, NativeUpdateQueryCreationIntent,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
@@ -63,6 +65,7 @@ use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
 const FIELD_RENAME_FAMILY: &[u8; 4] = b"TCFR";
 #[cfg(feature = "ace16-create")]
 const FIELD_DROP_FAMILY: &[u8; 4] = b"TCFD";
+const QUERY_RELATIONAL_REPLACEMENT_TAG: &[u8] = b"TCQR0004";
 const QUERY_BODY_REPLACEMENT_TAG: &[u8] = b"TCQR0003";
 const QUERY_DEFINITION_REPLACEMENT_TAG: &[u8] = b"TCQR0002";
 const QUERY_REPLACEMENT_FAMILY: &[u8; 4] = b"TCQR";
@@ -116,6 +119,8 @@ pub(super) enum MutationPlan {
     SelectQueryReplacement(RecoverableNativeSelectQueryReplacementPlan),
     #[cfg(feature = "ace16-create")]
     QueryBodyReplacement(RecoverableNativeQueryBodyReplacementPlan),
+    #[cfg(feature = "ace16-create")]
+    QueryRelationalReplacement(RecoverableNativeQueryRelationalReplacementPlan),
     #[cfg(feature = "ace16-create")]
     QueryDefinitionReplacement(RecoverableNativeQueryDefinitionReplacementPlan),
     #[cfg(feature = "ace16-create")]
@@ -232,6 +237,15 @@ impl MutationPlan {
                 Ok(Some(u64::from(length)))
             }
             #[cfg(feature = "ace16-create")]
+            Self::QueryRelationalReplacement(_) => {
+                let length = u32::try_from(encoded_length).map_err(|_| {
+                    Cause::QueryRelationalReplacementIntent(
+                        QueryRelationalReplacementIntentError::InvalidRecord,
+                    )
+                })?;
+                Ok(Some(u64::from(length)))
+            }
+            #[cfg(feature = "ace16-create")]
             Self::QueryDefinitionReplacement(_) => {
                 let length = u32::try_from(encoded_length).map_err(|_| {
                     Cause::QueryDefinitionReplacementIntent(
@@ -298,6 +312,11 @@ impl MutationPlan {
                 .intent()
                 .encode(budget, cancelled)
                 .map_err(Cause::QueryBodyReplacementIntent),
+            #[cfg(feature = "ace16-create")]
+            Self::QueryRelationalReplacement(plan) => plan
+                .intent()
+                .encode(budget, cancelled)
+                .map_err(Cause::QueryRelationalReplacementIntent),
             #[cfg(feature = "ace16-create")]
             Self::QueryDefinitionReplacement(plan) => plan
                 .intent()
@@ -422,6 +441,14 @@ impl MutationPlan {
             }
             #[cfg(feature = "ace16-create")]
             Self::QueryBodyReplacement(plan) => {
+                return plan
+                    .prepare_retained(target, journal, budget, cancelled)
+                    .map_err(Cause::Prepare)?
+                    .commit(budget, cancelled)
+                    .map_err(Cause::Commit);
+            }
+            #[cfg(feature = "ace16-create")]
+            Self::QueryRelationalReplacement(plan) => {
                 return plan
                     .prepare_retained(target, journal, budget, cancelled)
                     .map_err(Cause::Prepare)?
@@ -598,6 +625,7 @@ pub(super) enum MutationIntent {
     DeleteQueryCreation(NativeDeleteQueryCreationIntent),
     SelectQueryReplacement(NativeSelectQueryReplacementIntent),
     QueryBodyReplacement(NativeQueryBodyReplacementIntent),
+    QueryRelationalReplacement(NativeQueryRelationalReplacementIntent),
     QueryDefinitionReplacement(NativeQueryDefinitionReplacementIntent),
     #[cfg(feature = "ace16-create")]
     IndexCreation(NativeIndexCreateIntent),
@@ -736,7 +764,8 @@ impl MutationIntent {
             | Self::DeleteQueryCreation(_) => Some(QueryChange::Created),
             Self::SelectQueryReplacement(_)
             | Self::QueryDefinitionReplacement(_)
-            | Self::QueryBodyReplacement(_) => Some(QueryChange::ExpressionSaved),
+            | Self::QueryBodyReplacement(_)
+            | Self::QueryRelationalReplacement(_) => Some(QueryChange::ExpressionSaved),
             Self::QueryExpressionEdits(intent) => intent
                 .edits()
                 .iter()
@@ -757,6 +786,11 @@ impl MutationIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, Cause> {
+        if raw.starts_with(QUERY_RELATIONAL_REPLACEMENT_TAG) {
+            return NativeQueryRelationalReplacementIntent::decode(raw, budget, cancelled)
+                .map(Self::QueryRelationalReplacement)
+                .map_err(Cause::QueryRelationalReplacementIntent);
+        }
         if raw.starts_with(QUERY_BODY_REPLACEMENT_TAG) {
             return NativeQueryBodyReplacementIntent::decode(raw, budget, cancelled)
                 .map(Self::QueryBodyReplacement)
@@ -1200,3 +1234,6 @@ mod query_body_replacement_tests;
 
 #[cfg(test)]
 mod relational_select_query_creation_tests;
+
+#[cfg(test)]
+mod query_relational_replacement_tests;

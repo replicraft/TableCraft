@@ -35,9 +35,9 @@ use tablecraft_ace::{
 use tablecraft_ace::{
     NativeDeleteQueryCreationIntent, NativeLocalSelectQueryCreationIntent,
     NativeQueryBodyReplacementIntent, NativeQueryCreationIntent,
-    NativeQueryDefinitionReplacementIntent, NativeRelationalSelectQueryCreationIntent,
-    NativeSelectQueryCreationIntent, NativeSelectQueryReplacementIntent,
-    NativeUpdateQueryCreationIntent,
+    NativeQueryDefinitionReplacementIntent, NativeQueryRelationalReplacementIntent,
+    NativeRelationalSelectQueryCreationIntent, NativeSelectQueryCreationIntent,
+    NativeSelectQueryReplacementIntent, NativeUpdateQueryCreationIntent,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_io::journal::inspect_v3;
@@ -172,6 +172,18 @@ impl OfflineWriteSession {
                     let qualified = intent
                         .qualify_retained_recovery(checked, slot.scope, budget, cancelled)
                         .map_err(Cause::QueryBodyReplacementIntent)?;
+                    qualified
+                        .recover_retained(&mut target, budget, cancelled)
+                        .map_err(Cause::Recovery)
+                }
+                MutationIntent::QueryRelationalReplacement(intent) => {
+                    let (mut target, mut journal) =
+                        pair.resizable_storage().map_err(Cause::Pair)?;
+                    let checked =
+                        inspect_v3(&mut journal, budget, cancelled).map_err(Cause::Recovery)?;
+                    let qualified = intent
+                        .qualify_retained_recovery(checked, slot.scope, budget, cancelled)
+                        .map_err(Cause::QueryRelationalReplacementIntent)?;
                     qualified
                         .recover_retained(&mut target, budget, cancelled)
                         .map_err(Cause::Recovery)
@@ -864,6 +876,16 @@ impl OfflineWriteSession {
                     let qualified = intent
                         .qualify_retained_recovery(checked, slot.scope, budget, cancelled)
                         .map_err(Cause::QueryBodyReplacementIntent)?;
+                    qualified
+                        .confirm_completed(&mut target, budget, cancelled)
+                        .map_err(Cause::Recovery)
+                }
+                MutationIntent::QueryRelationalReplacement(intent) => {
+                    let checked =
+                        inspect_v3(&mut journal, budget, cancelled).map_err(Cause::Recovery)?;
+                    let qualified = intent
+                        .qualify_retained_recovery(checked, slot.scope, budget, cancelled)
+                        .map_err(Cause::QueryRelationalReplacementIntent)?;
                     qualified
                         .confirm_completed(&mut target, budget, cancelled)
                         .map_err(Cause::Recovery)

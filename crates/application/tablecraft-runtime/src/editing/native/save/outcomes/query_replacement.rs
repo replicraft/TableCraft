@@ -2,7 +2,7 @@
 use super::{SaveFailureKind, inspection_failure, intent_failure, qualification_failure};
 use tablecraft_ace::{
     QueryBodyReplacementIntentError, QueryDefinitionReplacementIntentError,
-    SelectQueryReplacementIntentError,
+    QueryRelationalReplacementIntentError, SelectQueryReplacementIntentError,
 };
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{QueryDefinitionReplacementError, QueryReplacementError};
@@ -50,6 +50,21 @@ pub(super) fn body_intent(error: &QueryBodyReplacementIntentError) -> Option<Sav
         QueryBodyReplacementIntentError::Native(QueryDefinitionReplacementError::Inspect(
             error,
         )) => inspection_failure(error),
+        _ => None,
+    }
+}
+
+pub(super) fn relational_intent(
+    error: &QueryRelationalReplacementIntentError,
+) -> Option<SaveFailureKind> {
+    match error {
+        QueryRelationalReplacementIntentError::Inspect(error) => inspection_failure(error),
+        QueryRelationalReplacementIntentError::Binding(error) => intent_failure(error),
+        QueryRelationalReplacementIntentError::Proof(error) => qualification_failure(error),
+        #[cfg(feature = "ace16-create")]
+        QueryRelationalReplacementIntentError::Native(
+            QueryDefinitionReplacementError::Inspect(error),
+        ) => inspection_failure(error),
         _ => None,
     }
 }

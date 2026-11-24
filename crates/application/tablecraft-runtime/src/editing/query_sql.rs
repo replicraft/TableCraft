@@ -30,7 +30,7 @@ pub enum QuerySqlEligibility {
     /// Fresh native physical qualification admits existing SELECT expression edits.
     QualifiedExpressionSelect,
     /// Fresh metadata admits full native query-body replacement, including
-    /// source-free signed-LONG SELECT, local SELECT, UPDATE and DELETE.
+    /// source-free signed-LONG SELECT, local single/relational SELECT, UPDATE and DELETE.
     /// Proposed syntax, placement and preservation still need a consuming review.
     QualifiedQueryBody,
     /// The definition, storage, source or host is outside the current writer.

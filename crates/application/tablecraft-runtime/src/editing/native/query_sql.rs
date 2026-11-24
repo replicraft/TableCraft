@@ -15,8 +15,8 @@ use std::sync::{
 };
 #[cfg(feature = "ace16-create")]
 use tablecraft_access::{
-    SavedQueryDefinitionReplacementError, inspect_saved_query_body_replacement_source,
-    prepare_saved_query_body_replacement,
+    SavedQueryDefinitionReplacementError, inspect_saved_query_relational_replacement_source,
+    prepare_saved_query_relational_replacement,
 };
 use tablecraft_access::{
     SavedQuerySqlEditError, SavedReadError, is_saved_query_expression_edit,
@@ -28,7 +28,7 @@ use tablecraft_ace::{
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
     QueryBodyReplacementIntentError, QueryDefinitionReplacementError,
-    QueryDefinitionReplacementIntentError,
+    QueryDefinitionReplacementIntentError, QueryRelationalReplacementIntentError,
 };
 use tablecraft_core::limits::{Resource, ResourceBudget};
 #[cfg(feature = "ace16-create")]
@@ -168,7 +168,7 @@ pub(in crate::editing) fn review(
             // Native qualification selects one complete-body profile. A failed
             // construction is terminal; SQL families do not select a retry path.
             Plan::Body(
-                prepare_saved_query_body_replacement(
+                prepare_saved_query_relational_replacement(
                     image,
                     &target.name,
                     &original,
@@ -264,7 +264,7 @@ pub(in crate::editing) fn eligibility(
     let image = capture(document, target, expression, &mut native, cancelled)?;
     #[cfg(feature = "ace16-create")]
     if !expression {
-        return match inspect_saved_query_body_replacement_source(
+        return match inspect_saved_query_relational_replacement_source(
             &image,
             &target.name,
             original.query(),
@@ -330,6 +330,9 @@ fn unsupported_definition(error: &SavedQueryDefinitionReplacementError) -> bool 
             )
             | SavedQueryDefinitionReplacementError::BodyIntent(
                 QueryBodyReplacementIntentError::UnsupportedSource
+            )
+            | SavedQueryDefinitionReplacementError::RelationalIntent(
+                QueryRelationalReplacementIntentError::UnsupportedSource
             )
     )
 }

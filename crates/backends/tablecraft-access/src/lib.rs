@@ -63,8 +63,10 @@ pub use saved::{
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use saved::{
     SavedQueryDefinitionReplacementError, inspect_saved_query_body_replacement_source,
-    inspect_saved_query_definition_replacement_source, prepare_saved_query_body_replacement,
+    inspect_saved_query_definition_replacement_source,
+    inspect_saved_query_relational_replacement_source, prepare_saved_query_body_replacement,
     prepare_saved_query_body_replacement_candidate, prepare_saved_query_definition_replacement,
     prepare_saved_query_definition_replacement_candidate,
+    prepare_saved_query_relational_replacement,
     prepare_saved_query_relational_replacement_candidate,
 };

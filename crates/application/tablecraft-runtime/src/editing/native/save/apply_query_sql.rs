@@ -61,7 +61,7 @@ pub(super) fn apply_query_sql(
         }
         #[cfg(feature = "ace16-create")]
         Plan::Body(plan) => {
-            let staged = match session.stage_reviewed_query_body_replacement_with_budgets(
+            let staged = match session.stage_reviewed_query_relational_replacement_with_budgets(
                 plan,
                 &mut native,
                 &mut proof,

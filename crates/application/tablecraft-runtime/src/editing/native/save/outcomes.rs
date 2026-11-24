@@ -39,9 +39,10 @@ use tablecraft_ace::{
 use tablecraft_ace::{
     CurrentFieldAdditionError, CurrentFieldAdditionIntentError, DeclaredFieldAdditionIntentError,
     EditError, FreshIndexCreateIntentError, IndexDropIntentError, InspectError, NativeIntentError,
-    NativeRecoveryQualificationError, NumericIndexCreateIntentError, QueryExpressionEditsError,
-    QueryExpressionEditsIntentError, QueryExpressionError, QueryExpressionIntentError,
-    QueryExpressionRecoveryError, RecoverableQueryExpressionError,
+    NativeRecoveryQualificationError, NumericIndexCreateIntentError,
+    QueryBodyReplacementIntentError, QueryExpressionEditsError, QueryExpressionEditsIntentError,
+    QueryExpressionError, QueryExpressionIntentError, QueryExpressionRecoveryError,
+    QueryRelationalReplacementIntentError, RecoverableQueryExpressionError,
     RelationalSelectQueryCreationIntentError, TableRenameError, TableRenameIntentError,
     UnadornedFieldAdditionIntentError,
 };
@@ -277,6 +278,9 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
                 query_replacement::definition_intent(error)
             }
             Cause::QueryBodyReplacementIntent(error) => query_replacement::body_intent(error),
+            Cause::QueryRelationalReplacementIntent(error) => {
+                query_replacement::relational_intent(error)
+            }
             Cause::QueryExpressionIntent(error) => query_expression_intent_failure(error),
             Cause::QueryExpressionQualification(error) => query_expression_recovery_failure(error),
             Cause::Prepare(error) | Cause::Recovery(error) => journal_failure(error),
@@ -344,8 +348,11 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
     {
         return query_replacement::definition_intent(error);
     }
-    if let Some(error) = error.downcast_ref::<tablecraft_ace::QueryBodyReplacementIntentError>() {
+    if let Some(error) = error.downcast_ref::<QueryBodyReplacementIntentError>() {
         return query_replacement::body_intent(error);
+    }
+    if let Some(error) = error.downcast_ref::<QueryRelationalReplacementIntentError>() {
+        return query_replacement::relational_intent(error);
     }
     if let Some(error) = error.downcast_ref::<tablecraft_ace::DeleteQueryCreationIntentError>() {
         return query_creation::delete_intent(error);
