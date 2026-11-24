@@ -279,23 +279,30 @@ fn zero_match_and_noop_reviews_keep_honest_counts_and_all_original_bytes() {
 fn unsupported_actions_eager_errors_and_read_only_sources_never_write() {
     let original = mutation_fixture::database();
     let (directory, path, worker, revision) = opened(&original);
-    for sql in [
-        "SELECT * FROM Items",
-        "UPDATE Items INNER JOIN Other ON Items.Id=Other.Id SET Score=1",
+    for (sql, expected) in [
+        ("SELECT * FROM Items", QueryError::Unsupported),
+        (
+            "UPDATE Items INNER JOIN Other ON Items.Id=Other.Id SET Score=1",
+            QueryError::UnknownName,
+        ),
     ] {
         let (target, _) = inspect(&worker, revision, sql);
-        assert!(matches!(
-            request(
-                &worker,
-                Command::ReviewQueryUpdate {
-                    target,
-                    parameters: Vec::new()
-                }
-            ),
-            Err(Error::QueryUpdate(RecoverableError::Shape(
-                QueryError::Unsupported
-            )))
-        ));
+        let result = request(
+            &worker,
+            Command::ReviewQueryUpdate {
+                target,
+                parameters: Vec::new(),
+            },
+        );
+        let error = result
+            .err()
+            .expect("unsupported action must not issue a review");
+        let Error::QueryUpdate(RecoverableError::Shape(actual)) = error else {
+            panic!("expected shape error {expected:?}, got {error:?}");
+        };
+        assert_eq!(actual, expected);
+        assert_eq!(std::fs::read(&path).unwrap(), original);
+        assert!(!crate::journal_path(&path).exists());
     }
     let (target, _) = inspect(
         &worker,
