@@ -1,4 +1,5 @@
 //! Immutable clause-bearing SELECT candidate; no journal or save authority.
+pub(crate) mod clauses;
 pub(crate) mod definition;
 pub use definition::SelectQueryCreationDefinition;
 
