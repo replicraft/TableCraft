@@ -348,8 +348,8 @@ pub fn database(code: u8, tuple: bool, second: bool, update_cascade: bool) -> Mo
 pub fn verify(model: &Model, output: &Ace16DeletePreview, target: usize, deleted: &[usize]) {
     assert_eq!(output.before_bytes(), model.bytes);
     assert_eq!(output.deleted_rows(), deleted.len());
-    for index in 0..3 {
-        let expected = model.rows[index]
+    for (index, rows) in model.rows[..3].iter().enumerate() {
+        let expected = rows
             .iter()
             .enumerate()
             .filter(|(row, _)| index != target || !deleted.contains(row))
