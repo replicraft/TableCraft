@@ -51,4 +51,8 @@ query-action-schema-index-unique = Exige valores no NULL únicos; las entradas N
 query-action-schema-index-unique-confirmation = ¿Crear este índice único en la base de datos original?
 
 query-action-schema-binary-type = Binario
-query-action-schema-binary-capacity = { $bytes } bytes
+query-action-schema-binary-capacity =
+    { $bytes ->
+        [one] { $bytes } byte
+       *[other] { $bytes } bytes
+    }

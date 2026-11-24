@@ -51,4 +51,8 @@ query-action-schema-index-unique = Erzwingt eindeutige Werte außer NULL; NULL-E
 query-action-schema-index-unique-confirmation = Diesen eindeutigen Index in der ursprünglichen Datenbank erstellen?
 
 query-action-schema-binary-type = Binär
-query-action-schema-binary-capacity = { $bytes } Bytes
+query-action-schema-binary-capacity =
+    { $bytes ->
+        [one] { $bytes } Byte
+       *[other] { $bytes } Bytes
+    }

@@ -51,4 +51,10 @@ query-action-schema-index-unique = Значения, отличные от NULL,
 query-action-schema-index-unique-confirmation = Создать этот уникальный индекс в исходной базе данных?
 
 query-action-schema-binary-type = Двоичный
-query-action-schema-binary-capacity = { $bytes } байт
+query-action-schema-binary-capacity =
+    { $bytes ->
+        [one] { $bytes } байт
+        [few] { $bytes } байта
+        [many] { $bytes } байт
+       *[other] { $bytes } байта
+    }

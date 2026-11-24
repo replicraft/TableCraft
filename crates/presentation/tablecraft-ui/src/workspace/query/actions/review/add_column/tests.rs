@@ -4,7 +4,7 @@ use crate::{FluentArgs, Locale, Localizer};
 use egui::accesskit::Role;
 use egui_kittest::{Harness, kittest::Queryable};
 use std::num::NonZeroU8;
-use tablecraft_builders::table::TypedFieldAdditionDeclaration;
+use tablecraft_builders::table::{SqlFieldAdditionDeclaration, TypedFieldAdditionDeclaration};
 
 #[test]
 fn unadorned_summary_keeps_native_text_units_and_decimal_parameters_in_both_locales() {
@@ -48,5 +48,33 @@ fn unadorned_summary_keeps_native_text_units_and_decimal_parameters_in_both_loca
                 harness.get_by_role_and_label(Role::Label, &label);
             }
         }
+    }
+}
+
+#[test]
+fn binary_byte_capacity_uses_numeric_locale_plural_rules() {
+    for (locale, bytes, expected) in [
+        (Locale::EnUs, 1, "\u{2068}1\u{2069} byte"),
+        (Locale::EnUs, 16, "\u{2068}16\u{2069} bytes"),
+        (Locale::De, 1, "\u{2068}1\u{2069} Byte"),
+        (Locale::De, 2, "\u{2068}2\u{2069} Bytes"),
+        (Locale::De, 5, "\u{2068}5\u{2069} Bytes"),
+        (Locale::Ru, 1, "\u{2068}1\u{2069} байт"),
+        (Locale::Ru, 2, "\u{2068}2\u{2069} байта"),
+        (Locale::Ru, 5, "\u{2068}5\u{2069} байт"),
+    ] {
+        let localizer = Localizer::new(locale).unwrap();
+        let declaration = SqlFieldAdditionDeclaration::Binary(NonZeroU8::new(bytes).unwrap());
+        let mut harness = Harness::builder().build_ui_state(
+            |ui, state: &mut (Localizer, SqlFieldAdditionDeclaration)| {
+                crate::localization::install(ui.ctx(), &state.0);
+                show(ui, "Payload", state.1);
+            },
+            (localizer, declaration),
+        );
+        crate::configure(&harness.ctx);
+        harness.run_steps(3);
+        harness.get_by_role_and_label(Role::Label, "Payload");
+        harness.get_by_role_and_label(Role::Label, expected);
     }
 }

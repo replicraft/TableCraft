@@ -1,5 +1,6 @@
 //! Actual captured scalar shape, without gallery defaults or native authority.
-use crate::localization::{message, tr};
+use crate::FluentArgs;
+use crate::localization::{for_context, message, tr};
 use crate::workspace::{field_addition::field_label_key, field_properties::number_size_label_key};
 use egui::Ui;
 use tablecraft_builders::table::{SqlFieldAdditionDeclaration, TypedFieldAdditionDeclaration};
@@ -11,11 +12,10 @@ pub(super) fn show(ui: &mut Ui, column: &str, declaration: SqlFieldAdditionDecla
         SqlFieldAdditionDeclaration::Binary(bytes) => {
             let kind = tr(ui, "query-action-schema-binary-type");
             pair(ui, "design-data-type", &kind);
-            let capacity = message(
-                ui,
-                "query-action-schema-binary-capacity",
-                &[("bytes", bytes.to_string())],
-            );
+            let mut arguments = FluentArgs::new();
+            arguments.set("bytes", i64::from(bytes.get()));
+            let capacity =
+                for_context(ui.ctx()).format("query-action-schema-binary-capacity", &arguments);
             pair(ui, "design-field-size", &capacity);
         }
     }

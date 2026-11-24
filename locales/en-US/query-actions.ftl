@@ -51,4 +51,8 @@ query-action-schema-index-unique = Enforces unique non-NULL values; NULL entries
 query-action-schema-index-unique-confirmation = Create this unique index in the original database?
 
 query-action-schema-binary-type = Binary
-query-action-schema-binary-capacity = { $bytes } bytes
+query-action-schema-binary-capacity =
+    { $bytes ->
+        [one] { $bytes } byte
+       *[other] { $bytes } bytes
+    }
