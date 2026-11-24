@@ -209,12 +209,12 @@ impl NativeQueryCreationIntent {
             cancelled,
         )?;
 
-        let candidate = image.prepare_query_creation(definition, budget, cancelled)?;
-        if candidate.native_query_id() != native_id {
+        let NativeQueryCreationParts { definition, effect } =
+            NativeQueryCreationParts::prepare(image, definition, budget, cancelled)?;
+        if effect.native_query_id() != native_id {
             return Err(QueryCreationIntentError::IdentityMismatch);
         }
 
-        let NativeQueryCreationParts { definition, effect } = candidate.into_creation_parts();
         let (name, alias, value, captured_at) = definition.into_parts();
         check(budget, cancelled)?;
         Ok((

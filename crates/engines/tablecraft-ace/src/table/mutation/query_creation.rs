@@ -20,6 +20,15 @@ use crate::{
 };
 use tablecraft_core::limits::ResourceBudget;
 
+/// Existing fixed candidates and normal derived-source planning stay separate.
+#[derive(Clone, Copy)]
+pub(crate) enum SourcePolicy {
+    /// Existing candidate source qualification for the emitted family.
+    Fixed,
+    /// Actual normal source cohort, independent of emitted family flags.
+    NormalDefinitions,
+}
+
 pub(crate) struct Built {
     pub after: NativeImage,
     pub native_id: i32,
@@ -38,6 +47,7 @@ impl From<PageError> for QueryCreationError {
 pub(crate) fn build(
     image: &NativeImage,
     definition: &QueryCreationDefinition,
+    policy: SourcePolicy,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {
@@ -47,7 +57,7 @@ pub(crate) fn build(
     }
     if source::missing_queries(image, budget, cancelled)? {
         let initialized = initialize::build(image, definition.captured_at(), budget, cancelled)?;
-        let mut built = build_existing(&initialized, definition, budget, cancelled)?;
+        let mut built = build_existing(&initialized, definition, policy, budget, cancelled)?;
         let definition_page = image.catalog().header().page_count();
         built.storage_change = NativeQueryStorageChange::Initialized {
             native_table_id: i32::try_from(definition_page)
@@ -56,16 +66,24 @@ pub(crate) fn build(
         };
         return Ok(built);
     }
-    build_existing(image, definition, budget, cancelled)
+    build_existing(image, definition, policy, budget, cancelled)
 }
 
 fn build_existing(
     image: &NativeImage,
     definition: &QueryCreationDefinition,
+    policy: SourcePolicy,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {
-    let source = source::capture(image, definition.name(), budget, cancelled)?;
+    let source = source::capture_for_policy(
+        image,
+        definition.name(),
+        QueryFamily::Select,
+        policy,
+        budget,
+        cancelled,
+    )?;
     let catalog = record::catalog(
         &source.storage.catalog,
         record::CatalogQuery {
@@ -104,7 +122,9 @@ fn build_existing(
         budget,
         cancelled,
     )?;
-    proof::verify(image, &after, &source, definition, budget, cancelled)?;
+    proof::verify(
+        image, &after, &source, definition, policy, budget, cancelled,
+    )?;
     check(budget, cancelled)?;
     Ok(Built {
         after,

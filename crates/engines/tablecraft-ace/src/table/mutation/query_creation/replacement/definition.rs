@@ -105,7 +105,7 @@ pub(crate) fn inspect_recoverable(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<i32, QueryCreationError> {
-    let storage = source::capture_body_replacement(image, budget, cancelled)?;
+    let storage = source::capture_normal_definitions(image, budget, cancelled)?;
     Ok(binding::capture_complete(image, &storage, name, budget, cancelled)?.native_id)
 }
 
@@ -148,7 +148,7 @@ fn capture_storage(
             source::capture_after_for_family(image, QueryFamily::Delete, budget, cancelled)
         }
         Profile::Preserved => source::capture_preserved(image, budget, cancelled),
-        Profile::Recoverable => source::capture_body_replacement(image, budget, cancelled),
+        Profile::Recoverable => source::capture_normal_definitions(image, budget, cancelled),
     }
 }
 

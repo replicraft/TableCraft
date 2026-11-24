@@ -1,4 +1,5 @@
 //! Independent DELETE role/cell reconstruction and complete append preservation.
+use super::super::SourcePolicy;
 use super::capture_source;
 use crate::{
     DeleteQueryCreationDefinition, NativeDeleteQueryDeclaration, NativeImage, QueryAttribute as A,
@@ -17,12 +18,17 @@ use crate::{
 };
 use tablecraft_core::limits::ResourceBudget;
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Keep independent images, declaration, source identity and source policy explicit."
+)]
 pub(super) fn verify(
     before: &NativeImage,
     after: &NativeImage,
     native_id: i32,
     definition: &DeleteQueryCreationDefinition,
     selected: &QuerySourceIdentity,
+    policy: SourcePolicy,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
@@ -35,6 +41,7 @@ pub(super) fn verify(
         after,
         proof::append::QueryAppend {
             family: QueryFamily::Delete,
+            source_policy: policy,
             native_id,
             name: definition.name(),
             captured_at: definition.captured_at(),

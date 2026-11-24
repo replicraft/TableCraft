@@ -110,8 +110,13 @@ impl NativeImage {
             return Err(QueryCreationError::Source);
         }
 
-        let built =
-            crate::table::mutation::query_creation::build(&self, &definition, budget, cancelled)?;
+        let built = crate::table::mutation::query_creation::build(
+            &self,
+            &definition,
+            crate::table::mutation::query_creation::SourcePolicy::Fixed,
+            budget,
+            cancelled,
+        )?;
         check(budget, cancelled)?;
         Ok(NativeQueryCreationCandidate {
             before: self,

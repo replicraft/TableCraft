@@ -1,4 +1,5 @@
 //! Independent declared-role reconstruction and freshly captured source identity.
+use super::super::SourcePolicy;
 use super::capture_source;
 use crate::{
     NativeImage, NativeSelectQueryDeclaration, NativeSelectQueryProjection, QueryAttribute,
@@ -15,12 +16,17 @@ use crate::{
 };
 use tablecraft_core::limits::ResourceBudget;
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Keep independent images, declaration, source identity and source policy explicit."
+)]
 pub(super) fn verify(
     before: &NativeImage,
     after: &NativeImage,
     native_id: i32,
     definition: &SelectQueryCreationDefinition,
     selected: &QuerySourceIdentity,
+    policy: SourcePolicy,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
@@ -33,6 +39,7 @@ pub(super) fn verify(
         after,
         proof::append::QueryAppend {
             family: crate::queries::creation::kind::QueryFamily::Select,
+            source_policy: policy,
             native_id,
             name: definition.name(),
             captured_at: definition.captured_at(),

@@ -2,7 +2,7 @@
 use super::{capture_source, verify};
 use crate::{
     DeleteQueryCreationDefinition, DeleteQuerySpec, DeleteQueryTargets, NativeImage,
-    QueryCreationError,
+    QueryCreationError, table::mutation::query_creation::SourcePolicy,
 };
 use std::io::Cursor;
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
@@ -86,6 +86,7 @@ fn independent_delete_proof_rejects_family_type_target_date_and_user_data_faults
         source.native_query_id,
         &definition,
         &selected,
+        SourcePolicy::Fixed,
         &mut budget(),
         &|| false,
     )
@@ -174,6 +175,7 @@ fn independent_delete_proof_rejects_family_type_target_date_and_user_data_faults
                     source.native_query_id,
                     &definition,
                     &selected,
+                    SourcePolicy::Fixed,
                     &mut budget(),
                     &|| false,
                 ),

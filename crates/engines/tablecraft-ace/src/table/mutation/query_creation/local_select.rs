@@ -2,6 +2,7 @@
 mod binding;
 mod proof;
 
+use super::SourcePolicy;
 use super::{append, initialize, memo::Memo, record, source};
 use crate::{
     LocalSelectQueryCreationDefinition, NativeImage, NativeImageSource, NativeQueryStorageChange,
@@ -19,6 +20,7 @@ pub(crate) struct Built {
 pub(crate) fn build(
     image: &NativeImage,
     definition: &LocalSelectQueryCreationDefinition,
+    policy: SourcePolicy,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {
@@ -26,7 +28,14 @@ pub(crate) fn build(
     let selected = binding::capture(image, definition, budget, cancelled)?;
     if source::missing_queries(image, budget, cancelled)? {
         let initialized = initialize::build(image, definition.captured_at(), budget, cancelled)?;
-        let mut built = build_existing(&initialized, definition, selected, budget, cancelled)?;
+        let mut built = build_existing(
+            &initialized,
+            definition,
+            policy,
+            selected,
+            budget,
+            cancelled,
+        )?;
         let page = image.catalog().header().page_count();
         built.storage_change = NativeQueryStorageChange::Initialized {
             native_table_id: i32::try_from(page).map_err(|_| QueryCreationError::Source)?,
@@ -34,17 +43,25 @@ pub(crate) fn build(
         };
         return Ok(built);
     }
-    build_existing(image, definition, selected, budget, cancelled)
+    build_existing(image, definition, policy, selected, budget, cancelled)
 }
 
 fn build_existing(
     image: &NativeImage,
     definition: &LocalSelectQueryCreationDefinition,
+    policy: SourcePolicy,
     selected: QuerySourceIdentity,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Built, QueryCreationError> {
-    let source = source::capture(image, definition.name(), budget, cancelled)?;
+    let source = source::capture_for_policy(
+        image,
+        definition.name(),
+        crate::queries::creation::kind::QueryFamily::Select,
+        policy,
+        budget,
+        cancelled,
+    )?;
     let catalog = record::catalog(
         &source.storage.catalog,
         record::CatalogQuery {
@@ -91,6 +108,7 @@ fn build_existing(
         source.native_id,
         definition,
         &selected,
+        policy,
         budget,
         cancelled,
     )?;

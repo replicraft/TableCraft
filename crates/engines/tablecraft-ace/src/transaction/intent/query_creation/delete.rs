@@ -196,14 +196,15 @@ impl NativeDeleteQueryCreationIntent {
         } = self;
         let definition =
             DeleteQueryCreationDefinition::from_declaration(declaration, budget, cancelled)?;
-        let candidate = image.prepare_delete_query_creation(definition, budget, cancelled)?;
-        if candidate.native_query_id() != native_id
-            || candidate.source_native_id() != source_id
-            || candidate.source_definition_page() != source_definition
+        let (definition, effect, actual_source) =
+            NativeDeleteQueryCreationParts::prepare(image, definition, budget, cancelled)?
+                .into_parts();
+        if effect.native_query_id() != native_id
+            || actual_source.native_id != source_id
+            || actual_source.definition != source_definition
         {
             return Err(DeleteQueryCreationIntentError::IdentityMismatch);
         }
-        let (definition, effect, _) = candidate.into_creation_parts().into_parts();
         check(budget, cancelled)?;
         Ok((
             effect,

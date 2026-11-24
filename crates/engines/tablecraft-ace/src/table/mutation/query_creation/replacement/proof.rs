@@ -81,7 +81,7 @@ impl Profile {
                 source::capture_after_for_family(image, QueryFamily::Delete, budget, cancelled)
             }
             Self::Preserved => source::capture_preserved(image, budget, cancelled),
-            Self::Recoverable => source::capture_body_replacement(image, budget, cancelled),
+            Self::Recoverable => source::capture_normal_definitions(image, budget, cancelled),
         }
     }
 

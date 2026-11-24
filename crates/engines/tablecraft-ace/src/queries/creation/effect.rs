@@ -1,13 +1,16 @@
 //! Move-only names and independently proved QueryDef images.
-use super::delete::{DeleteQueryCreationDefinition, NativeDeleteQueryCreationCandidate};
-use super::local_select::{
-    LocalSelectQueryCreationDefinition, NativeLocalSelectQueryCreationCandidate,
-};
-use super::select::{NativeSelectQueryCreationCandidate, SelectQueryCreationDefinition};
+use super::delete::DeleteQueryCreationDefinition;
+use super::local_select::LocalSelectQueryCreationDefinition;
+use super::select::SelectQueryCreationDefinition;
 use super::source_identity::QuerySourceIdentity;
-use super::update::{NativeUpdateQueryCreationCandidate, UpdateQueryCreationDefinition};
-use super::{NativeQueryCreationCandidate, NativeQueryStorageChange, QueryCreationDefinition};
-use crate::NativeImage;
+use super::update::UpdateQueryCreationDefinition;
+use super::{NativeQueryStorageChange, QueryCreationDefinition};
+use crate::{
+    FileFormat, NativeImage, QueryCreationError,
+    header::check,
+    table::mutation::query_creation::{self, SourcePolicy},
+};
+use tablecraft_core::limits::ResourceBudget;
 
 pub(crate) struct NativeQueryCreationParts {
     pub(crate) definition: QueryCreationDefinition,
@@ -75,18 +78,42 @@ impl NativeQueryCreationEffect {
     }
 }
 
-impl NativeQueryCreationCandidate {
-    pub(crate) fn into_creation_parts(self) -> NativeQueryCreationParts {
-        NativeQueryCreationParts {
-            definition: self.definition,
+impl NativeQueryCreationParts {
+    pub(crate) fn prepare(
+        image: NativeImage,
+        definition: QueryCreationDefinition,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        check(budget, cancelled)?;
+        image.require_retained_capture()?;
+        let header = image.catalog().header();
+        if header.format() != FileFormat::Ace2016
+            || header.subversion() != 0
+            || header.encoded_pages()
+        {
+            return Err(QueryCreationError::Source);
+        }
+
+        let built = query_creation::build(
+            &image,
+            &definition,
+            SourcePolicy::NormalDefinitions,
+            budget,
+            cancelled,
+        )?;
+        check(budget, cancelled)?;
+
+        Ok(Self {
+            definition,
             effect: NativeQueryCreationEffect {
                 family: Family::Constant,
-                before: self.before,
-                after: self.after,
-                native_id: self.native_id,
-                storage_change: self.storage_change,
+                before: image,
+                after: built.after,
+                native_id: built.native_id,
+                storage_change: built.storage_change,
             },
-        }
+        })
     }
 }
 
@@ -108,23 +135,39 @@ impl NativeLocalSelectQueryCreationParts {
     }
 }
 
-impl NativeLocalSelectQueryCreationCandidate {
-    pub(crate) fn into_creation_parts(self) -> NativeLocalSelectQueryCreationParts {
-        NativeLocalSelectQueryCreationParts {
-            definition: self.definition,
-            source: self.source,
+impl NativeLocalSelectQueryCreationParts {
+    pub(crate) fn prepare(
+        image: NativeImage,
+        definition: LocalSelectQueryCreationDefinition,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        check(budget, cancelled)?;
+        image.require_retained_capture()?;
+
+        let built = query_creation::local_select::build(
+            &image,
+            &definition,
+            SourcePolicy::NormalDefinitions,
+            budget,
+            cancelled,
+        )?;
+
+        Ok(Self {
+            definition,
+            source: built.source,
             effect: NativeQueryCreationEffect {
                 family: Family::LocalSelect,
-                before: self.before,
-                after: self.after,
-                native_id: self.native_id,
-                storage_change: self.storage_change,
+                before: image,
+                after: built.after,
+                native_id: built.native_id,
+                storage_change: built.storage_change,
             },
-        }
+        })
     }
 }
 
-/// Only the native SELECT candidate can assemble these move-only parts.
+/// Actual normal native construction assembles these move-only SELECT parts.
 pub(crate) struct NativeSelectQueryCreationParts {
     definition: SelectQueryCreationDefinition,
     effect: NativeQueryCreationEffect,
@@ -143,23 +186,39 @@ impl NativeSelectQueryCreationParts {
     }
 }
 
-impl NativeSelectQueryCreationCandidate {
-    pub(crate) fn into_creation_parts(self) -> NativeSelectQueryCreationParts {
-        NativeSelectQueryCreationParts {
-            definition: self.definition,
-            source: self.source,
+impl NativeSelectQueryCreationParts {
+    pub(crate) fn prepare(
+        image: NativeImage,
+        definition: SelectQueryCreationDefinition,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        check(budget, cancelled)?;
+        image.require_retained_capture()?;
+
+        let built = query_creation::select::build(
+            &image,
+            &definition,
+            SourcePolicy::NormalDefinitions,
+            budget,
+            cancelled,
+        )?;
+
+        Ok(Self {
+            definition,
+            source: built.source,
             effect: NativeQueryCreationEffect {
                 family: Family::Select,
-                before: self.before,
-                after: self.after,
-                native_id: self.native_id,
-                storage_change: self.storage_change,
+                before: image,
+                after: built.after,
+                native_id: built.native_id,
+                storage_change: built.storage_change,
             },
-        }
+        })
     }
 }
 
-/// Only the native UPDATE candidate can assemble this nominal move-only owner.
+/// Actual normal native construction assembles this nominal UPDATE owner.
 pub(crate) struct NativeUpdateQueryCreationParts {
     definition: UpdateQueryCreationDefinition,
     effect: NativeQueryCreationEffect,
@@ -178,19 +237,35 @@ impl NativeUpdateQueryCreationParts {
     }
 }
 
-impl NativeUpdateQueryCreationCandidate {
-    pub(crate) fn into_creation_parts(self) -> NativeUpdateQueryCreationParts {
-        NativeUpdateQueryCreationParts {
-            definition: self.definition,
-            source: self.source,
+impl NativeUpdateQueryCreationParts {
+    pub(crate) fn prepare(
+        image: NativeImage,
+        definition: UpdateQueryCreationDefinition,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        check(budget, cancelled)?;
+        image.require_retained_capture()?;
+
+        let built = query_creation::update::build(
+            &image,
+            &definition,
+            SourcePolicy::NormalDefinitions,
+            budget,
+            cancelled,
+        )?;
+
+        Ok(Self {
+            definition,
+            source: built.source,
             effect: NativeQueryCreationEffect {
                 family: Family::Update,
-                before: self.before,
-                after: self.after,
-                native_id: self.native_id,
-                storage_change: self.storage_change,
+                before: image,
+                after: built.after,
+                native_id: built.native_id,
+                storage_change: built.storage_change,
             },
-        }
+        })
     }
 }
 
@@ -212,18 +287,34 @@ impl NativeDeleteQueryCreationParts {
     }
 }
 
-impl NativeDeleteQueryCreationCandidate {
-    pub(crate) fn into_creation_parts(self) -> NativeDeleteQueryCreationParts {
-        NativeDeleteQueryCreationParts {
-            definition: self.definition,
-            source: self.source,
+impl NativeDeleteQueryCreationParts {
+    pub(crate) fn prepare(
+        image: NativeImage,
+        definition: DeleteQueryCreationDefinition,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        check(budget, cancelled)?;
+        image.require_retained_capture()?;
+
+        let built = query_creation::delete::build(
+            &image,
+            &definition,
+            SourcePolicy::NormalDefinitions,
+            budget,
+            cancelled,
+        )?;
+
+        Ok(Self {
+            definition,
+            source: built.source,
             effect: NativeQueryCreationEffect {
                 family: Family::Delete,
-                before: self.before,
-                after: self.after,
-                native_id: self.native_id,
-                storage_change: self.storage_change,
+                before: image,
+                after: built.after,
+                native_id: built.native_id,
+                storage_change: built.storage_change,
             },
-        }
+        })
     }
 }

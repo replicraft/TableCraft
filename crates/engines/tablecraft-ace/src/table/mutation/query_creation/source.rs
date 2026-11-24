@@ -9,6 +9,7 @@ mod schema;
 pub(super) mod template;
 mod update;
 
+use super::SourcePolicy;
 use crate::{
     EditError, FileFormat, NativeImage, QueryCreationError, TableSchema, compare_general_text,
     format::{
@@ -49,7 +50,7 @@ impl Cohort {
 
 enum CaptureRequest {
     Fixed(Cohort),
-    BodyReplacement,
+    NormalDefinitions,
 }
 
 pub(super) struct CheckedStorage {
@@ -67,23 +68,15 @@ pub(super) struct Source {
     pub native_id: i32,
 }
 
-pub(super) fn capture(
-    image: &NativeImage,
-    destination: &str,
-    budget: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<Source, QueryCreationError> {
-    capture_for_family(image, destination, QueryFamily::Select, budget, cancelled)
-}
-
-pub(super) fn capture_for_family(
+pub(super) fn capture_for_policy(
     image: &NativeImage,
     destination: &str,
     family: QueryFamily,
+    policy: SourcePolicy,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Source, QueryCreationError> {
-    let storage = capture_storage_for_family(image, family, budget, cancelled)?;
+    let storage = capture_after_for_policy(image, family, policy, budget, cancelled)?;
     let order = storage
         .catalog
         .columns()
@@ -142,6 +135,19 @@ pub(super) fn capture_after_for_family(
     capture_storage_for_family(image, family, budget, cancelled)
 }
 
+pub(super) fn capture_after_for_policy(
+    image: &NativeImage,
+    family: QueryFamily,
+    policy: SourcePolicy,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<CheckedStorage, QueryCreationError> {
+    match policy {
+        SourcePolicy::Fixed => capture_storage_for_family(image, family, budget, cancelled),
+        SourcePolicy::NormalDefinitions => capture_normal_definitions(image, budget, cancelled),
+    }
+}
+
 fn capture_storage_for_family(
     image: &NativeImage,
     family: QueryFamily,
@@ -168,12 +174,12 @@ fn capture_storage_for_cohort(
     capture_storage_with_request(image, CaptureRequest::Fixed(cohort), budget, cancelled)
 }
 
-pub(super) fn capture_body_replacement(
+pub(super) fn capture_normal_definitions(
     image: &NativeImage,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<CheckedStorage, QueryCreationError> {
-    capture_storage_with_request(image, CaptureRequest::BodyReplacement, budget, cancelled)
+    capture_storage_with_request(image, CaptureRequest::NormalDefinitions, budget, cancelled)
 }
 
 fn capture_storage_with_request(
@@ -200,7 +206,7 @@ fn capture_storage_with_request(
     let queries = schema::capture(image, "MSysQueries", parent, budget, cancelled)?;
     let (cohort, fragments) = match request {
         CaptureRequest::Fixed(cohort) => (cohort, None),
-        CaptureRequest::BodyReplacement => {
+        CaptureRequest::NormalDefinitions => {
             // Read inert cells once to derive policy. Actual catalog, source and
             // physical qualification must still finish before authority exists.
             let captured = fragments::capture(image, &queries, budget, cancelled)?;

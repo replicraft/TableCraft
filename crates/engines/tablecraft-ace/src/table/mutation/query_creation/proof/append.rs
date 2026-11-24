@@ -1,5 +1,5 @@
 //! Shared fresh append geometry and literal protected-byte proof.
-use super::super::memo::proof::MemoProof;
+use super::super::{SourcePolicy, memo::proof::MemoProof};
 use super::{self as proof, Expected};
 use crate::queries::creation::kind::QueryFamily;
 use crate::{
@@ -15,6 +15,7 @@ use tablecraft_core::{
 
 pub(in crate::table::mutation::query_creation) struct QueryAppend<'a> {
     pub family: QueryFamily,
+    pub source_policy: SourcePolicy,
     pub native_id: i32,
     pub name: &'a str,
     pub captured_at: LegacyDateTime,
@@ -35,14 +36,27 @@ pub(in crate::table::mutation::query_creation) fn verify<'a>(
 ) -> Result<(), QueryCreationError> {
     check(budget, cancelled)?;
     let native_id = request.native_id;
-    let original =
-        source::capture_for_family(before, request.name, request.family, budget, cancelled)?;
-    let fresh = source::capture_after_for_family(after, request.family, budget, cancelled)?;
+    let original = source::capture_for_policy(
+        before,
+        request.name,
+        request.family,
+        request.source_policy,
+        budget,
+        cancelled,
+    )?;
+    let fresh = source::capture_after_for_policy(
+        after,
+        request.family,
+        request.source_policy,
+        budget,
+        cancelled,
+    )?;
     let old = &original.storage;
     let mut memo = MemoProof::new(before, after, &old.queries);
     let added = request.added;
     let native_added = u32::try_from(added).map_err(|_| QueryCreationError::Preservation)?;
-    if original.native_id != native_id
+    if fresh.cohort != old.cohort
+        || original.native_id != native_id
         || fresh.parent != old.parent
         || fresh.catalog_page != old.catalog_page
         || fresh.query_page != old.query_page

@@ -2,7 +2,9 @@
 use super::{NativeQueryCreationIntent as Intent, QueryCreationIntentError as Error};
 use crate::{
     NativeImage, NativeQueryStorageChange, NativeRecoveryQualificationError,
-    QueryCreationDefinition, header::check, queries::creation::effect::NativeQueryCreationEffect,
+    QueryCreationDefinition,
+    header::check,
+    queries::creation::effect::{NativeQueryCreationEffect, NativeQueryCreationParts},
     transaction::qualified_recovery::equal_image,
 };
 use tablecraft_core::limits::ResourceBudget;
@@ -31,8 +33,8 @@ impl NativeImage {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<RecoverableNativeQueryCreationPlan, Error> {
         let _span = tracing::debug_span!("native.query_creation.plan_recoverable").entered();
-        let candidate = self.prepare_query_creation(definition, budget, cancelled)?;
-        let (effect, intent) = Intent::capture(candidate.into_creation_parts(), budget, cancelled)?;
+        let parts = NativeQueryCreationParts::prepare(self, definition, budget, cancelled)?;
+        let (effect, intent) = Intent::capture(parts, budget, cancelled)?;
         check(budget, cancelled)?;
         Ok(RecoverableNativeQueryCreationPlan { effect, intent })
     }

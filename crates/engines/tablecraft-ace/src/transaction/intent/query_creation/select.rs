@@ -207,27 +207,27 @@ impl NativeSelectQueryCreationIntent {
         } = self;
         let definition =
             SelectQueryCreationDefinition::from_declaration(declaration, budget, cancelled)?;
-        let candidate = image.prepare_select_query_creation(definition, budget, cancelled)?;
+        let (definition, effect, actual_source) =
+            NativeSelectQueryCreationParts::prepare(image, definition, budget, cancelled)?
+                .into_parts();
         budget.charge(
             Resource::Steps,
-            numbers
-                .len()
-                .max(candidate.projected_native_numbers().len()) as u64,
+            numbers.len().max(actual_source.numbers.len()) as u64,
         )?;
-        if candidate.native_query_id() != native_id
-            || candidate.source_native_id() != source_id
-            || candidate.source_definition_page() != source_definition
-            || candidate.projected_native_numbers() != numbers.as_slice()
+        if effect.native_query_id() != native_id
+            || actual_source.native_id != source_id
+            || actual_source.definition != source_definition
+            || actual_source.numbers.as_slice() != numbers.as_slice()
         {
             return Err(SelectQueryCreationIntentError::IdentityMismatch);
         }
-        let (definition, effect, source) = candidate.into_creation_parts().into_parts();
+
         check(budget, cancelled)?;
         Ok((
             effect,
             Self {
                 declaration: definition.into_declaration(),
-                numbers: source.numbers,
+                numbers: actual_source.numbers,
                 native_id,
                 source_id,
                 source_definition,

@@ -1,7 +1,10 @@
 //! Fresh storage, independent requested-row reconstruction and literal complement.
 pub(super) mod append;
 
-use super::memo::proof::{MemoProof, verify_inline};
+use super::{
+    SourcePolicy,
+    memo::proof::{MemoProof, verify_inline},
+};
 
 use super::source::{self, Source};
 use crate::queries::creation::kind::QueryFamily;
@@ -54,13 +57,16 @@ pub(super) fn verify(
     after: &NativeImage,
     original: &Source,
     definition: &QueryCreationDefinition,
+    policy: SourcePolicy,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
     check(budget, cancelled)?;
-    let fresh = source::capture_after(after, budget, cancelled)?;
+    let fresh =
+        source::capture_after_for_policy(after, QueryFamily::Select, policy, budget, cancelled)?;
     let old = &original.storage;
     if before.as_bytes().len() != after.as_bytes().len()
+        || fresh.cohort != old.cohort
         || fresh.parent != old.parent
         || fresh.catalog_page != old.catalog_page
         || fresh.query_page != old.query_page

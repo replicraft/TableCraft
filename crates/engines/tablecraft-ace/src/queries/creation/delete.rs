@@ -35,6 +35,7 @@ impl NativeImage {
         let built = crate::table::mutation::query_creation::delete::build(
             &self,
             &definition,
+            crate::table::mutation::query_creation::SourcePolicy::Fixed,
             budget,
             cancelled,
         )?;
