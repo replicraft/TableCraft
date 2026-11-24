@@ -76,6 +76,10 @@ old model for saving newer SQL.
 Save builds first and retains Design mode. Scratch Save then requests a name;
 qualified saved Design Save uses the shared expression-edit or complete-body
 replacement review.
+Qualified saved local joined SELECTs now use the TCQR4 complete-definition Save
+service. The [same-identity checkpoint](../../tests/results/queries/relational-query-save-workflows-2026-11-24.json)
+covers actual saved Design single→joined→constant, retained parked SQL, Cancel,
+stale review refusal, complete guarded reopen and separate explicit Run.
 Save As creates from current authored SQL. Successful scratch creation rebinds
 the same tab to the actual saved identity; saved Save As keeps the original dirty
 source and opens a distinct created tab. Build alone never marks a changed query

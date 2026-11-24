@@ -9,10 +9,28 @@ through their own sealed native factories. The [creation checkpoint](../../tests
 records real naming Cancel/OK, dirty-original Save As and guarded publication.
 Selected serializers and physical write profiles remain bounded.
 
-## Four-body existing-query Save — 24 November 2026
+## Relational existing-query Save — 24 November 2026
+
+Qualified source-free signed-LONG SELECT, local SELECT, UPDATE, DELETE and
+relational SELECT bodies now use the shared TCQR4 complete-definition route.
+Genuine expression edits remain first; fresh construction never retries another
+writer after failure. Native identity, DateCreate and protected bytes remain
+intact while the captured DateUpdate is reused through staging and recovery.
+
+Actual saved Design can move from a single source into joined SELECT and back to
+a constant, keeping its tab/object identity and parked SQL. MCP can move UPDATE
+into joined Read and joined Read into DELETE with the same issued-review and save
+custody. Save is inert; explicit Run remains separately admitted. Full-image
+acknowledgement/reopen guards, stale requests and trusted process permissions
+remain enforced. The [checkpoint](../../tests/results/queries/relational-query-save-workflows-2026-11-24.json)
+records independent complete files and separates full and focused validation.
+Older/indexed profiles, named/external body serialization, broader native forests,
+QueryDef rename/drop and native Windows/Access parity remain unfinished.
+
+## Four-body qualification checkpoint — 24 November 2026
 
 Qualified source-free signed-LONG SELECT, local SELECT, UPDATE and DELETE
-QueryDefs now save at their existing identity through TCQR3, exclusive offline
+QueryDefs retain a separate TCQR3 API and qualification through exclusive offline
 staging and the shared consuming Runtime worker. Genuine expression-only edits
 retain their separate route. The actual native witness supplies the resulting
 body kind; acknowledgement and full-image guarded reopen precede publication.

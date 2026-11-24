@@ -1,5 +1,24 @@
 # Implementation status
 
+## Joined existing QueryDef Save and recovery — 24 November 2026
+
+Normal complete-body Save now uses TCQR4 for qualified constant, local SELECT,
+UPDATE, DELETE and direct-local relational SELECT definitions. Actual selected
+query identity, source occurrences/fields and complete BEFORE/AFTER remain bound
+through fresh native reconstruction and the existing checked V3 owner. Genuine
+expression-only edits keep their separate first route; saving never executes SQL.
+
+The [checkpoint](../tests/results/queries/relational-query-save-workflows-2026-11-24.json)
+records 5,067 passing unit tests and three corrected assertion expectations,
+followed by 26 passing Runtime query-SQL tests, two actual MCP relational tests,
+three private journal-only codec tests and strict eight-package Clippy. Separate
+MCP stdio, no-create Access, journal, library docs and minimal Runtime gates pass.
+Actual Desktop Design and MCP saves preserve independent complete files, native
+and application identities, parked owners and guarded reopen custody. The record
+keeps full and focused executions distinct. The 279 ignored tests, older/indexed
+write profiles, broader serializers, rename/drop and native Access parity remain
+unqualified.
+
 ## Joined SELECT creation and Design aliases — 24 November 2026
 
 Qualified direct-local relational SELECTs now use their own TCQC6 creation

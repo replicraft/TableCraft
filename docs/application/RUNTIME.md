@@ -1,5 +1,20 @@
 # Application sessions and tasks
 
+## Complete-definition relational Save
+
+Normal `ReviewQuerySql` retains the expression-only route first. Other qualified
+constant/local SELECT/UPDATE/DELETE and direct-local relational SELECT changes
+construct one TCQR4 plan from the complete observed original and proposed model.
+Native readback must match the complete proposed statement and actual selected
+query ID. Metadata-only eligibility captures no DATE; actual review captures it
+once. Fresh exclusive staging uses separate native/proof pools and the existing
+worker, query-only receipt, issued AFTER witness and acknowledged guarded reopen.
+No candidate, protocol JSON or old-plan failure grants another route.
+
+Actual Desktop/MCP workflows, no-create refusal and correction-specific tests
+are recorded in the [Save checkpoint](../../tests/results/queries/relational-query-save-workflows-2026-11-24.json).
+Named/external serializers and older/indexed native writes remain separate work.
+
 ## Reviewed QueryDef creation and authored Save As
 
 Qualified direct-local relational SELECTs use the distinct TCQC6 plan through the
@@ -8,7 +23,7 @@ occurrences and projected native fields survive complete fresh reconstruction;
 the candidate image API cannot become normal save authority. See the
 [relational creation checkpoint](../../tests/results/queries/relational-query-creation-workflows-2026-11-24.json)
 for actual Desktop/MCP workflows and feature-specific checks. Existing-definition
-relational replacement remains a separate admission and recovery service.
+relational replacement uses its separately qualified TCQR4 service below.
 
 `ReviewQueryCreation` accepts the exact document/text revision, optional actual
 saved-query source identity and authored SQL. `ReviewStoredQueryCopy` instead
@@ -40,7 +55,7 @@ separate Constant, Local and clause-bearing Select plans for qualified unencoded
 ACE 16 sources. Wider Select preserves declared parameters, computed projections,
 criteria, grouping/HAVING, sorting and typed Return/uniqueness facts over one
 qualified local table. Wildcards remain dynamic native projections. Runtime
-consumes the actual selected plan/stage and exact TCQC1/2/3 recovery family,
+consumes the actual selected plan/stage and exact TCQC1–6 recovery family,
 without placeholder constant fields or decoder fallback. Joins/derived/external
 sources, other bodies and older profiles retain their explicit refusals. The
 separate indexed-system source is Constant-only; its protected native tables do

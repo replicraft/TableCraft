@@ -26,6 +26,30 @@ recovery remain separate closed contracts. Their decoders do not acquire the new
 body language. Exact TCQR3 decoding is terminal before older generic TCQR
 handling; malformed data never retries another decoder or native writer.
 
+## Relational selected definitions and TCQR4
+
+`QueryRelationalReplacementDefinition` owns ordinary Constant/SELECT/UPDATE/DELETE
+or direct-local relational SELECT declaration data. The distinct candidate remains
+inert; `plan_recoverable_query_relational_replacement` constructs its normal plan
+from the actual native image and declaration, without accepting a candidate or
+arbitrary AFTER. Selected local joins retain explicit source occurrences, endpoint
+bindings and representable native forest order. Named/external source bodies and
+broader serializer shapes remain unsupported.
+
+The closed TCQR0004 envelope selects exactly one shared data grammar. Source-free,
+single-source and relational source facts remain distinct; no fake table identity
+represents absence. Complete frame validation precedes owned payload allocation.
+The complete BEFORE binding precedes fresh construction, retained query/source
+identity checks and complete AFTER comparison. Its qualified recovery returns the
+same existing checked V3 owner. TCQR1–3 and TCQC decoders retain their own closed
+languages; malformed frames never retry another family. Journal-only builds can
+decode inert data but refuse native reconstruction before durable effects.
+
+The [relational Save checkpoint](../../../tests/results/queries/relational-query-save-workflows-2026-11-24.json)
+records raw image/frame oracles, Memo and cold recovery, actual headless Desktop
+Design and MCP review/save/reopen/Run, and typed no-create/permission safeguards.
+It separates full-suite evidence, failed assertions and passing focused corrections.
+
 ## Inert QueryDef preservation candidates
 
 `prepare_query_body_preservation` returns a distinct
@@ -77,7 +101,7 @@ recoverable plan, then reconstructs and compares the complete AFTER model and
 identity. Unknown functions and assignment expressions remain inert syntax.
 
 `ReviewQuerySql` retains the genuine expression-only route first. Other admitted
-full-definition edits use one TCQR3 route, selected positively rather than by
+full-definition edits use one TCQR4 route, selected positively rather than by
 retrying failed plans. Metadata-only eligibility captures no DATE or capability;
 the real full-definition review captures DateUpdate once. Stage, recovery and
 reopen reuse that fact.
