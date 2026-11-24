@@ -4,8 +4,9 @@ mod state;
 use crate::workspace::objects::memory::Counter;
 use std::sync::{Arc, atomic::AtomicUsize};
 use tablecraft_builders::query::{
-    DesignColumn, DesignExpression, DesignField, MAX_DESIGN_TEXT_BYTES, QueryDesignDraft,
-    QueryDesignError, draft_text_bytes,
+    DesignColumn, DesignDeleteRole, DesignDeleteTargetMode, DesignExpression, DesignField,
+    DesignOperation, MAX_DESIGN_TEXT_BYTES, QueryDesignDraft, QueryDesignError,
+    delete_baseline_mode, delete_default_role, draft_text_bytes, validate_delete_restore,
 };
 
 // Charge both ownership counters and a full payload-alignment unit, as with the
@@ -24,6 +25,8 @@ struct FieldInput {
     column: usize,
     text: Arc<String>,
     baseline: Arc<OriginalField>,
+    baseline_delete_role: DesignDeleteRole,
+    baseline_delete_mode: DesignDeleteTargetMode,
     complete: bool,
     source_hint: Option<u64>,
 }
@@ -72,6 +75,20 @@ impl FieldInputs {
         self.reveal = None;
     }
 
+    /// Reinterpret retained complete Field baselines under the same explicit
+    /// SELECT-to-DELETE conversion as the live parsed operands. The shared text
+    /// payload remains immutable; these small facts belong to each editor owner.
+    pub(super) fn convert_delete_baselines(&mut self, draft: &QueryDesignDraft) {
+        for entry in &mut self.entries {
+            entry.baseline_delete_role = delete_default_role(&entry.baseline.expression);
+            // The baseline is the complete virtual converted grid, including
+            // other targets that a later user edit may remove. A scalar alone
+            // must not turn that captured Explicit intent into Global.
+            entry.baseline_delete_mode =
+                delete_baseline_mode(draft, entry.column, &entry.baseline.expression);
+        }
+    }
+
     pub(super) fn editable_bytes(
         &self,
         draft: &QueryDesignDraft,
@@ -115,6 +132,7 @@ impl FieldInputs {
         &mut self,
         index: usize,
         column: &DesignColumn,
+        mode: DesignDeleteTargetMode,
         text: String,
         complete: bool,
         source_hint: Option<u64>,
@@ -133,6 +151,8 @@ impl FieldInputs {
             column: index,
             text: Arc::new(text),
             baseline: Arc::new(baseline),
+            baseline_delete_role: column.delete_role,
+            baseline_delete_mode: mode,
             complete,
             source_hint,
         });
@@ -148,10 +168,30 @@ impl FieldInputs {
     pub(super) fn cancel(
         &mut self,
         index: usize,
-        column: &mut DesignColumn,
+        draft: &mut QueryDesignDraft,
     ) -> Result<bool, QueryDesignError> {
         let Some(position) = self.entries.iter().position(|entry| entry.column == index) else {
             return Ok(false);
+        };
+        draft
+            .columns
+            .get(index)
+            .ok_or(QueryDesignError::InvalidReference)?;
+        let entry = &self.entries[position];
+        let baseline = &entry.baseline;
+        // Validate the exact restored column against current other targets and
+        // sources before removing any retained authoring owner. A conflicting
+        // later target must survive an unsuccessful Cancel unchanged.
+        let mode = if draft.operation == DesignOperation::Delete {
+            validate_delete_restore(
+                draft,
+                index,
+                entry.baseline_delete_role,
+                &baseline.expression,
+                entry.baseline_delete_mode,
+            )?
+        } else {
+            draft.delete_target_mode
         };
         let entry = self.entries.remove(position);
         let original = match Arc::try_unwrap(entry.baseline) {
@@ -172,8 +212,11 @@ impl FieldInputs {
                 }
             }
         };
+        let column = &mut draft.columns[index];
         column.expression = original.expression;
         column.alias = original.alias;
+        column.delete_role = entry.baseline_delete_role;
+        draft.delete_target_mode = mode;
         Ok(true)
     }
 
@@ -207,6 +250,8 @@ impl FieldInputs {
                     // NO_CLONE: Explicit Cancel needs the same immutable baseline
                     // independently in both retained and freshly restored layouts.
                     baseline: Arc::clone(&entry.baseline),
+                    baseline_delete_role: entry.baseline_delete_role,
+                    baseline_delete_mode: entry.baseline_delete_mode,
                     complete: entry.complete,
                     source_hint: None,
                 })

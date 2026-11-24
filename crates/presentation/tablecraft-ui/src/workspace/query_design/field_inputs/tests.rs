@@ -1,4 +1,5 @@
 //! Authoring buffers revoke old execution rights without discarding user text.
+mod delete;
 mod limits;
 use super::*;
 use crate::preview::{Preview, Scene};
@@ -172,7 +173,14 @@ fn retained_raw_and_cancel_baseline_participate_in_workspace_admission() {
     let text = format!("Heading: IIf('{}", "x".repeat(8192));
     session
         .field_inputs
-        .record(0, &session.draft.columns[0], text, false, None)
+        .record(
+            0,
+            &session.draft.columns[0],
+            session.draft.delete_target_mode,
+            text,
+            false,
+            None,
+        )
         .unwrap();
     session.revision += 1;
     assert!(!state.admit_object_bytes(Some(allowance)));
@@ -193,11 +201,18 @@ fn cancel_reservation_cannot_be_spent_by_shortening_the_visible_operand() {
     let mut inputs = FieldInputs::default();
     let previous = draft_text_bytes(&draft).unwrap();
     inputs
-        .record(0, &draft.columns[0], "1".into(), true, None)
+        .record(
+            0,
+            &draft.columns[0],
+            draft.delete_target_mode,
+            "1".into(),
+            true,
+            None,
+        )
         .unwrap();
     draft.columns[0].expression = DesignExpression::Expression("1".into());
     assert_eq!(inputs.editable_bytes(&draft).unwrap(), previous);
-    assert!(inputs.cancel(0, &mut draft.columns[0]).unwrap());
+    assert!(inputs.cancel(0, &mut draft).unwrap());
     assert_eq!(draft_text_bytes(&draft).unwrap(), previous);
     assert!(!inputs.unresolved());
 
@@ -207,12 +222,26 @@ fn cancel_reservation_cannot_be_spent_by_shortening_the_visible_operand() {
     // NO_CLONE: The retained raw input and editable structured model are
     // independent owners whose accounting must remain correct after divergence.
     inputs
-        .record(0, &draft.columns[0], larger.clone(), true, None)
+        .record(
+            0,
+            &draft.columns[0],
+            draft.delete_target_mode,
+            larger.clone(),
+            true,
+            None,
+        )
         .unwrap();
     draft.columns[0].expression = DesignExpression::Expression(larger);
     let current = draft_text_bytes(&draft).unwrap();
     inputs
-        .record(0, &draft.columns[0], "[".into(), false, None)
+        .record(
+            0,
+            &draft.columns[0],
+            draft.delete_target_mode,
+            "[".into(),
+            false,
+            None,
+        )
         .unwrap();
     assert_eq!(inputs.editable_bytes(&draft).unwrap(), current);
     assert!(inputs.unresolved());
