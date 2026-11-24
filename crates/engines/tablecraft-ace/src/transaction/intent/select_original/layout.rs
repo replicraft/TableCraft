@@ -22,10 +22,13 @@ pub(super) const TABLE_LENGTH: usize = NAME_LENGTH + size_of::<u16>();
 pub(super) const ALIAS_LENGTH: usize = TABLE_LENGTH + size_of::<u16>();
 pub(super) const TAIL_RESERVED: usize = ALIAS_LENGTH + size_of::<u16>();
 pub(super) const HEADER: usize = TAIL_RESERVED + size_of::<u16>();
-pub(super) const PARAMETER_HEADER: usize = 4 * size_of::<u16>() + size_of::<u32>();
-pub(super) const PROJECTION_HEADER: usize = 4 * size_of::<u16>() + 2 * size_of::<u32>();
-pub(super) const GROUP_HEADER: usize = 2 * size_of::<u32>();
-pub(super) const SORT_HEADER: usize = size_of::<u32>() + 2 * size_of::<u16>();
+pub(in crate::transaction::intent) const PARAMETER_HEADER: usize =
+    4 * size_of::<u16>() + size_of::<u32>();
+pub(in crate::transaction::intent) const PROJECTION_HEADER: usize =
+    4 * size_of::<u16>() + 2 * size_of::<u32>();
+pub(in crate::transaction::intent) const GROUP_HEADER: usize = 2 * size_of::<u32>();
+pub(in crate::transaction::intent) const SORT_HEADER: usize =
+    size_of::<u32>() + 2 * size_of::<u16>();
 pub(super) const SOURCE_ALIAS: u16 = 1;
 pub(super) const WHERE: u16 = 2;
 pub(super) const HAVING: u16 = 4;

@@ -28,19 +28,22 @@ pub(in crate::transaction::intent) struct Parameter<'a> {
     pub end: usize,
 }
 
-pub(super) struct Projection<'a> {
+pub(in crate::transaction::intent) struct Projection<'a> {
     pub value: SelectQueryProjection<'a>,
     pub number: Option<u16>,
     pub end: usize,
 }
 
-pub(super) struct Sort<'a> {
+pub(in crate::transaction::intent) struct Sort<'a> {
     pub expression: &'a str,
     pub descending: bool,
     pub end: usize,
 }
 
-pub(super) fn predicate(flags: u16, count: u32) -> Result<SelectQueryPredicate, Error> {
+pub(in crate::transaction::intent) fn predicate(
+    flags: u16,
+    count: u32,
+) -> Result<SelectQueryPredicate, Error> {
     let distinct = select_flags::DISTINCT as u16;
     let distinct_row = select_flags::DISTINCT_ROW as u16;
     let top = select_flags::TOP as u16;
@@ -69,7 +72,7 @@ pub(super) fn predicate(flags: u16, count: u32) -> Result<SelectQueryPredicate, 
     Ok(value)
 }
 
-pub(super) fn flags(predicate: SelectQueryPredicate) -> u16 {
+pub(in crate::transaction::intent) fn flags(predicate: SelectQueryPredicate) -> u16 {
     let mut value = match predicate.distinct {
         SelectQueryDistinct::All => 0,
         SelectQueryDistinct::Distinct => select_flags::DISTINCT,
@@ -148,6 +151,22 @@ pub(super) fn projection<'a>(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Projection<'a>, Error> {
+    projection_with(bytes, at, budget, cancelled, |value, budget, cancelled| {
+        validation::projection(value, source, budget, cancelled).map_err(declaration_error)
+    })
+}
+
+pub(in crate::transaction::intent) fn projection_with<'a>(
+    bytes: &'a [u8],
+    at: usize,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+    validate: impl FnOnce(
+        SelectQueryProjection<'a>,
+        &mut ResourceBudget,
+        &dyn Fn() -> bool,
+    ) -> Result<(), Error>,
+) -> Result<Projection<'a>, Error> {
     check(budget, cancelled)?;
     budget.charge(Resource::Rows, 1)?;
     let mut cursor = end(bytes, at, PROJECTION_HEADER)?;
@@ -198,7 +217,7 @@ pub(super) fn projection<'a>(
         ),
         _ => return Err(Error::InvalidRecord),
     };
-    validation::projection(value, source, budget, cancelled).map_err(declaration_error)?;
+    validate(value, budget, cancelled)?;
     Ok(Projection {
         value,
         number,
@@ -206,7 +225,7 @@ pub(super) fn projection<'a>(
     })
 }
 
-pub(super) fn group<'a>(
+pub(in crate::transaction::intent) fn group<'a>(
     bytes: &'a [u8],
     at: usize,
     budget: &mut ResourceBudget,
@@ -228,7 +247,7 @@ pub(super) fn group<'a>(
     Ok((expression, cursor))
 }
 
-pub(super) fn sort<'a>(
+pub(in crate::transaction::intent) fn sort<'a>(
     bytes: &'a [u8],
     at: usize,
     budget: &mut ResourceBudget,
@@ -255,7 +274,7 @@ pub(super) fn sort<'a>(
     })
 }
 
-pub(super) fn text<'a>(
+pub(in crate::transaction::intent) fn text<'a>(
     bytes: &'a [u8],
     cursor: &mut usize,
     length: usize,
@@ -267,7 +286,7 @@ pub(super) fn text<'a>(
     Ok(value)
 }
 
-pub(super) fn optional<'a>(
+pub(in crate::transaction::intent) fn optional<'a>(
     bytes: &'a [u8],
     cursor: &mut usize,
     length: usize,
@@ -284,7 +303,11 @@ pub(super) fn optional<'a>(
     }
 }
 
-fn end(bytes: &[u8], at: usize, length: usize) -> Result<usize, Error> {
+pub(in crate::transaction::intent) fn end(
+    bytes: &[u8],
+    at: usize,
+    length: usize,
+) -> Result<usize, Error> {
     at.checked_add(length)
         .filter(|end| *end <= bytes.len())
         .ok_or(Error::InvalidRecord)
