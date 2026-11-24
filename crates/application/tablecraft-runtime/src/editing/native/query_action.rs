@@ -25,12 +25,15 @@ use tablecraft_access::{
         sql,
     },
 };
-use tablecraft_ace::{InspectError, RecoverableNativeDeletePlan, RecoverableNativeEditPlan};
-use tablecraft_core::limits::Resource;
+use tablecraft_ace::{
+    InspectError, NativeImage, RecoverableNativeDeletePlan, RecoverableNativeEditPlan,
+};
+use tablecraft_core::limits::{Resource, ResourceBudget};
+use tablecraft_expressions::predicates::LikeMode;
 use tablecraft_query::{DeletePlan, ExecutionOptions, UpdatePlan};
 use tablecraft_sql::{
     ParseLimits, parse_query,
-    query::{InsertSource, Statement},
+    query::{InsertSource, Query, Statement},
 };
 
 #[derive(Clone, Copy)]
@@ -72,19 +75,11 @@ pub(in crate::editing) fn review(
         &parsed.query().statement,
         Statement::Insert(insert) if matches!(insert.source, InsertSource::Query(_))
     );
-    let joined_update = if matches!(kind, Kind::Update(_))
+    let joined_update = matches!(kind, Kind::Update(_))
         && matches!(&parsed.query().statement, Statement::Update(update)
-            if !matches!(update.sources.as_slice(), [tablecraft_sql::select::TableSource::Table(_)]))
-    {
-        Some(
-            sql::local_joined_update_target(parsed.query(), true, &mut query_work, cancelled)
-                .map_err(sql::RecoverableError::Shape)?,
-        )
-    } else {
-        None
-    };
+            if !matches!(update.sources.as_slice(), [tablecraft_sql::select::TableSource::Table(_)]));
     let read_source_update = matches!(kind, Kind::Update(_))
-        && joined_update.is_none()
+        && !joined_update
         && sql::update_uses_read_source(parsed.query(), &mut query_work, cancelled)
             .map_err(sql::RecoverableError::Shape)?;
     let joined_delete = if matches!(kind, Kind::Delete(_))
@@ -103,24 +98,24 @@ pub(in crate::editing) fn review(
         && sql::delete_uses_read_source(parsed.query(), &mut query_work, cancelled)
             .map_err(sql::RecoverableDeleteError::Shape)?;
     let table = match kind {
-        Kind::Update(_) => match joined_update {
-            Some(target) => target.table,
-            None => sql::local_batch_update_table(parsed.query(), true)
+        Kind::Update(_) if joined_update => None,
+        Kind::Update(_) => Some(
+            sql::local_batch_update_table(parsed.query(), true)
                 .map_err(sql::RecoverableError::Shape)?,
-        },
-        Kind::Delete(_) => match joined_delete {
+        ),
+        Kind::Delete(_) => Some(match joined_delete {
             Some(target) => target.table,
             None => sql::local_delete_table(parsed.query(), true)
                 .map_err(sql::RecoverableDeleteError::Shape)?,
-        },
-        Kind::Insert(_) if select_insert => {
+        }),
+        Kind::Insert(_) if select_insert => Some(
             sql::local_insert_select_table(parsed.query(), &mut query_work, cancelled)
-                .map_err(sql::RecoverableInsertError::Shape)?
-        }
-        Kind::Insert(_) => {
+                .map_err(sql::RecoverableInsertError::Shape)?,
+        ),
+        Kind::Insert(_) => Some(
             sql::local_insert_table(parsed.query(), true, &mut query_work, cancelled)
-                .map_err(sql::RecoverableInsertError::Shape)?
-        }
+                .map_err(sql::RecoverableInsertError::Shape)?,
+        ),
     };
     let bindings = parameters::bindings(parsed.query(), inputs, output)?;
     if !document.source.editable_native() {
@@ -128,12 +123,15 @@ pub(in crate::editing) fn review(
     }
 
     let native_pool = RefCell::new(action_review_budget(document.edits.original.len())?);
-    let image = {
-        let mut native = native_pool.borrow_mut();
-        // NO_CLONE: NativeImage owns the checked source while Document keeps using it; this
-        // shares immutable bytes instead of copying the database image.
-        let source = document.edits.image_source.clone();
-        match kind {
+    let image_source = &document.edits.image_source;
+    let capture_image = |table: &str| -> Result<_, Error> {
+        let mut native = native_pool
+            .try_borrow_mut()
+            .map_err(|_| Error::Native(InspectError::Unsupported))?;
+        // NO_CLONE: NativeImage and the live Document independently retain the
+        // same immutable allocation across review; borrowing cannot outlive this call.
+        let source = image_source.clone();
+        Ok(match kind {
             Kind::Insert(_) => NativeJournalInserter::capture_shared_image(
                 source,
                 SCOPE,
@@ -148,30 +146,56 @@ pub(in crate::editing) fn review(
                 &mut native,
                 cancelled,
             )?,
-        }
+        })
     };
-
-    let mutation_like_mode = {
-        let mut native = native_pool
-            .try_borrow_mut()
-            .map_err(|_| Error::Native(InspectError::Unsupported))?;
-        sql::native_mutation_query_mode(
-            &image,
+    let comparison_pool = RefCell::new(comparison_budget());
+    let (image, mut source, resolver, table, mutation_like_mode) = if joined_update {
+        let source = NativeSource::new_with_shared_budget(
+            &mut document.source,
+            SCOPE,
+            &native_pool,
+            cancelled,
+        )?;
+        let (source, resolver) =
+            source.with_deferred_database_collation_resolver(&comparison_pool)?;
+        let target = sql::resolve_native_joined_update_target(
             parsed.query(),
-            &mut native,
+            &source,
             &mut query_work,
             cancelled,
-        )?
-        .and_then(crate::query::like_mode::sql_view)
+        )
+        .map_err(sql::RecoverableError::Shape)?;
+        let image = capture_image(target.table)?;
+        let mode = mutation_mode(
+            &image,
+            parsed.query(),
+            &native_pool,
+            &mut query_work,
+            cancelled,
+        )?;
+        (image, source, resolver, target.table, mode)
+    } else {
+        let table = table.ok_or(EditError::InvalidInput)?;
+        let image = capture_image(table)?;
+        let mode = mutation_mode(
+            &image,
+            parsed.query(),
+            &native_pool,
+            &mut query_work,
+            cancelled,
+        )?;
+        let source = NativeSource::new_with_shared_budget(
+            &mut document.source,
+            SCOPE,
+            &native_pool,
+            cancelled,
+        )?;
+        let (source, resolver) =
+            source.with_deferred_database_collation_resolver(&comparison_pool)?;
+        (image, source, resolver, table, mode)
     };
 
-    let source =
-        NativeSource::new_with_shared_budget(&mut document.source, SCOPE, &native_pool, cancelled)?;
-    let comparison_pool = RefCell::new(comparison_budget());
-    let (mut source, resolver) =
-        source.with_deferred_database_collation_resolver(&comparison_pool)?;
-
-    let plan = if joined_update.is_some() {
+    let plan = if joined_update {
         let editor = {
             let mut native = native_pool
                 .try_borrow_mut()
@@ -400,4 +424,20 @@ pub(in crate::editing) fn review(
         plan,
         valid: Arc::clone(&document.edits.valid),
     })
+}
+
+fn mutation_mode(
+    image: &NativeImage,
+    query: &Query,
+    native_pool: &RefCell<ResourceBudget>,
+    query_work: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Option<LikeMode>, Error> {
+    let mut native = native_pool
+        .try_borrow_mut()
+        .map_err(|_| Error::Native(InspectError::Unsupported))?;
+    Ok(
+        sql::native_mutation_query_mode(image, query, &mut native, query_work, cancelled)?
+            .and_then(crate::query::like_mode::sql_view),
+    )
 }

@@ -10,7 +10,7 @@ mod joined;
 #[cfg(feature = "journal")]
 mod joined_target;
 #[cfg(feature = "journal")]
-pub use joined::{JoinedUpdateTarget, local_joined_update_target, prepare_native_joined_update};
+pub use joined::{prepare_native_joined_update, resolve_native_joined_update_target};
 #[cfg(feature = "ace16-create")]
 mod make_table;
 #[cfg(feature = "ace16-create")]

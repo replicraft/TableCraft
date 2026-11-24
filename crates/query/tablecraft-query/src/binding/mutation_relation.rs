@@ -26,13 +26,20 @@ pub(super) fn bind(
     selected: &JoinedTargetSource<'_>,
     binder: &mut Binder<'_>,
 ) -> Result<(Relation, Target), QueryError> {
-    for source in sources {
-        syntax(source, 1, binder)?;
-    }
-    let relation = bind_sources(sources, binder, 1)?;
+    let relation = bind_local_sources(sources, binder)?;
     let mut target = None;
     find_target(&relation, selected, &mut 0, 0, &mut target, binder)?;
     Ok((relation, target.ok_or(QueryError::UnknownName)?))
+}
+
+pub(super) fn bind_local_sources(
+    sources: &[TableSource],
+    binder: &mut Binder<'_>,
+) -> Result<Relation, QueryError> {
+    for source in sources {
+        syntax(source, 1, binder)?;
+    }
+    bind_sources(sources, binder, 1)
 }
 
 fn bind_sources(

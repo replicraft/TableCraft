@@ -1,4 +1,7 @@
 //! One explicitly selected local target occurrence in a scalar joined UPDATE.
+mod target;
+pub use target::{JoinedUpdateTarget, resolve_joined_update_target};
+
 use super::BoundAssignment;
 use crate::binding::mutation_relation::{self, JoinedTargetSource, Target};
 use crate::{

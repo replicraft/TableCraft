@@ -36,11 +36,11 @@ pub use output_types::OutputType;
 mod profile;
 pub mod source;
 pub use binding::{
-    BindingDepth, DiscoveredParameter, ParameterDeclarationFamily, ParameterDiscoveryMode,
-    ParameterOrigin, ParameterType, PreparationOptions, PreparedParameterQuery, PreparedQuery,
-    ResolvedParameterDeclaration, parameter_discovery_mode, prepare, prepare_with_options,
-    prepare_with_parameter_discovery, resolve_parameter_declaration, resolve_parameter_type,
-    validate_update_read_syntax,
+    BindingDepth, DiscoveredParameter, JoinedUpdateTarget, ParameterDeclarationFamily,
+    ParameterDiscoveryMode, ParameterOrigin, ParameterType, PreparationOptions,
+    PreparedParameterQuery, PreparedQuery, ResolvedParameterDeclaration, parameter_discovery_mode,
+    prepare, prepare_with_options, prepare_with_parameter_discovery, resolve_joined_update_target,
+    resolve_parameter_declaration, resolve_parameter_type, validate_update_read_syntax,
 };
 pub use error::QueryError;
 pub use error::source::SourceFailure;

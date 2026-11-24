@@ -29,6 +29,7 @@ pub(crate) use deleting::read_source::bind as bind_read_source_delete;
 pub(crate) use deleting::{BoundDelete, bind_delete};
 mod editing;
 pub(crate) use editing::joined::bind_joined_update;
+pub use editing::joined::{JoinedUpdateTarget, resolve_joined_update_target};
 pub(crate) use editing::read_source::{ReadSourceUpdateTarget, bind as bind_read_source_update};
 pub(crate) use mutation_relation::{JoinedTargetSource, columns_match as mutation_columns_match};
 mod expression;
