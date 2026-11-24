@@ -186,6 +186,18 @@ pub fn after(before: &[u8], native_query_id: i32, request: Request<'_>) -> Vec<u
     )
 }
 
+/// Append to actual retained query storage even after unrelated Memo EOF growth.
+/// The same literal local-field recipe authors both source and expected images;
+/// no production schema reader, allocator or query encoder locates these pages.
+pub fn after_retained(before: &[u8], native_query_id: i32, request: Request<'_>) -> Vec<u8> {
+    append_local(
+        Cow::Borrowed(before),
+        native_query_id,
+        super::memo::query_storage(before),
+        request,
+    )
+}
+
 fn append_local(
     before: Cow<'_, [u8]>,
     native_query_id: i32,

@@ -76,6 +76,29 @@ pub fn after(
     )
 }
 
+/// Append an independent constant to retained canonical QueryDef storage.
+/// Existing nine-page goldens keep their explicit storage path; this consumer
+/// locates the actual raw query page after unrelated Memo growth and preserves
+/// every original record through the same independent constant fragment recipe.
+pub fn after_retained(
+    before: &[u8],
+    native_query_id: i32,
+    destination: &str,
+    alias: &str,
+    value: i32,
+    captured_at: LegacyDateTime,
+) -> Vec<u8> {
+    after_at(
+        before,
+        native_query_id,
+        destination,
+        alias,
+        value,
+        captured_at,
+        memo::query_storage(before),
+    )
+}
+
 #[derive(Clone, Copy)]
 struct QueryIdentity {
     native_id: i32,

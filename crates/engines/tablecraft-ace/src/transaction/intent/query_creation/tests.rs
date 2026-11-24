@@ -2,6 +2,8 @@
 #[cfg(feature = "ace16-create")]
 mod indexed_template;
 #[cfg(feature = "ace16-create")]
+mod preservation;
+#[cfg(feature = "ace16-create")]
 mod recovery;
 
 use super::{NativeQueryCreationIntent as Intent, QueryCreationIntentError as Error};
