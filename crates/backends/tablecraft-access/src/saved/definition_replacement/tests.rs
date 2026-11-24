@@ -1,5 +1,6 @@
 //! Actual owned SQL models against independent cumulative native replacement images.
 mod body;
+mod relational;
 use super::{
     SavedQueryDefinitionReplacementError as Error,
     inspect_saved_query_definition_replacement_source, prepare_saved_query_definition_replacement,

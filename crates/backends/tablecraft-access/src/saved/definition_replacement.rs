@@ -1,4 +1,7 @@
 //! Shared complete-model lowering and independent native replacement authority.
+mod relational;
+
+pub use relational::prepare_saved_query_relational_replacement_candidate;
 #[cfg(test)]
 mod tests;
 use super::{
@@ -408,6 +411,33 @@ fn capture(
     cancelled: &dyn Fn() -> bool,
     profile: Profile,
 ) -> Result<Captured, SavedQueryDefinitionReplacementError> {
+    let native_id = observe_original(image, name, original, limits, native, syntax, cancelled)?;
+    let definition = capture_definition(
+        image,
+        name,
+        proposed,
+        captured_update,
+        limits,
+        native,
+        syntax,
+        cancelled,
+        profile,
+    )?;
+    Ok(Captured {
+        native_id,
+        definition,
+    })
+}
+
+fn observe_original(
+    image: &NativeImage,
+    name: &str,
+    original: &ParsedQuery,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<i32, SavedQueryDefinitionReplacementError> {
     let scope = image.catalog().catalog().scope();
     let stored = read_saved_query_definition(&mut image.reader(), scope, name, native, cancelled)?;
     let actual = reconstruct_saved_query_inspection(stored, limits, syntax, cancelled)?;
@@ -416,74 +446,87 @@ fn capture(
         return Err(SavedQueryDefinitionReplacementError::OriginalChanged);
     }
     drop(actual);
-    let definition = {
-        let mut context = Context::new(syntax, cancelled, limits);
-        context.check()?;
-        match &proposed.query().statement {
-            Statement::Read(_)
-                if matches!(profile, Profile::QueryBody)
-                    && constant::declaration(proposed.query()).is_some() =>
-            {
-                let (alias, value) = constant_parts(proposed.query(), &mut context)?;
-                QueryDefinitionReplacementDefinition::capture_constant(
+    Ok(native_id)
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Retain the actual model, chosen profile, captured DATE and independent native/syntax pools."
+)]
+fn capture_definition(
+    image: &NativeImage,
+    name: &str,
+    proposed: &ParsedQuery,
+    captured_update: LegacyDateTime,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+    profile: Profile,
+) -> Result<QueryDefinitionReplacementDefinition, SavedQueryDefinitionReplacementError> {
+    let mut context = Context::new(syntax, cancelled, limits);
+    context.check()?;
+    let definition = match &proposed.query().statement {
+        Statement::Read(_)
+            if matches!(profile, Profile::QueryBody)
+                && constant::declaration(proposed.query()).is_some() =>
+        {
+            let (alias, value) = constant_parts(proposed.query(), &mut context)?;
+            QueryDefinitionReplacementDefinition::capture_constant(
+                name,
+                alias,
+                value,
+                captured_update,
+                native,
+                cancelled,
+            )?
+        }
+        Statement::Delete(_) if matches!(profile, Profile::QueryBody) => delete::with_spec(
+            proposed.query(),
+            native,
+            &mut context,
+            |spec, native, cancelled| {
+                QueryDefinitionReplacementDefinition::capture_delete(
                     name,
-                    alias,
-                    value,
+                    spec,
                     captured_update,
                     native,
                     cancelled,
-                )?
-            }
-            Statement::Delete(_) if matches!(profile, Profile::QueryBody) => delete::with_spec(
-                proposed.query(),
-                native,
-                &mut context,
-                |spec, native, cancelled| {
-                    QueryDefinitionReplacementDefinition::capture_delete(
-                        name,
-                        spec,
-                        captured_update,
-                        native,
-                        cancelled,
-                    )
-                },
-            )??,
-            Statement::Read(_) => select::with_spec(
-                image,
-                proposed.query(),
-                native,
-                &mut context,
-                |spec, native, cancelled| {
-                    QueryDefinitionReplacementDefinition::capture_select(
-                        name,
-                        spec,
-                        captured_update,
-                        native,
-                        cancelled,
-                    )
-                },
-            )??,
-            Statement::Update(_) => update::with_spec(
-                proposed.query(),
-                native,
-                &mut context,
-                |spec, native, cancelled| {
-                    QueryDefinitionReplacementDefinition::capture_update(
-                        name,
-                        spec,
-                        captured_update,
-                        native,
-                        cancelled,
-                    )
-                },
-            )??,
-            _ => return Err(SavedQueryDefinitionReplacementError::Unsupported),
-        }
+                )
+            },
+        )??,
+        Statement::Read(_) => select::with_spec(
+            image,
+            proposed.query(),
+            native,
+            &mut context,
+            |spec, native, cancelled| {
+                QueryDefinitionReplacementDefinition::capture_select(
+                    name,
+                    spec,
+                    captured_update,
+                    native,
+                    cancelled,
+                )
+            },
+        )??,
+        Statement::Update(_) => update::with_spec(
+            proposed.query(),
+            native,
+            &mut context,
+            |spec, native, cancelled| {
+                QueryDefinitionReplacementDefinition::capture_update(
+                    name,
+                    spec,
+                    captured_update,
+                    native,
+                    cancelled,
+                )
+            },
+        )??,
+        _ => return Err(SavedQueryDefinitionReplacementError::Unsupported),
     };
-    Ok(Captured {
-        native_id,
-        definition,
-    })
+    Ok(definition)
 }
 
 fn constant_parts<'a>(

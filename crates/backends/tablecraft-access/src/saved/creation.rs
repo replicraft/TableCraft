@@ -130,12 +130,7 @@ pub fn prepare_saved_query_creation(
         return constant::prepare(image, query, options, native, syntax, cancelled)
             .map(SavedQueryCreationPlan::Constant);
     }
-    if selected.from.len() > 1
-        || matches!(
-            selected.from.as_slice(),
-            [TableSource::Join { .. } | TableSource::Group { .. }]
-        )
-    {
+    if declaration::relational::has_relational_source(query) {
         // Written relation shape selects TCQC6 before consuming the image.
         // Lowering must establish actual local sources/topology before planning;
         // native failure never retries an older single-source original.

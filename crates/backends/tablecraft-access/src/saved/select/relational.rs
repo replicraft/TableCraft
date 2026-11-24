@@ -7,8 +7,27 @@ use crate::saved::{context::Context, declaration};
 use source::ProjectionSources;
 use tablecraft_ace::{NativeImage, RelationalSelectQuerySpec};
 use tablecraft_core::limits::ResourceBudget;
-use tablecraft_sql::query::Query;
+use tablecraft_sql::{
+    query::{Query, ReadBody, Statement},
+    select::TableSource,
+};
 use topology::Topology;
+
+/// Choose the distinct native relation profile from written syntax before I/O.
+/// Actual local source qualification remains the consuming lowerer's job.
+pub(in crate::saved) fn has_relational_source(query: &Query) -> bool {
+    let Statement::Read(read) = &query.statement else {
+        return false;
+    };
+    let ReadBody::Select(selected) = &read.body else {
+        return false;
+    };
+    selected.from.len() > 1
+        || matches!(
+            selected.from.as_slice(),
+            [TableSource::Join { .. } | TableSource::Group { .. }]
+        )
+}
 
 pub(in crate::saved) fn with_spec<T>(
     image: &NativeImage,

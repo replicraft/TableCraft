@@ -109,4 +109,5 @@ pub use definition_replacement::{
     inspect_saved_query_definition_replacement_source, prepare_saved_query_body_replacement,
     prepare_saved_query_body_replacement_candidate, prepare_saved_query_definition_replacement,
     prepare_saved_query_definition_replacement_candidate,
+    prepare_saved_query_relational_replacement_candidate,
 };
