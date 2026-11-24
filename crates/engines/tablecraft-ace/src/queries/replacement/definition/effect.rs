@@ -1,8 +1,12 @@
 //! Move-only complete replacement effect from actual native construction and proof.
 use super::{NativeQueryDefinitionReplacementCandidate, QueryDefinitionReplacementDefinition};
 use crate::{
-    NativeImage, QueryDefinitionReplacementError, header::check,
-    queries::creation::source_identity::QuerySourceIdentity,
+    NativeImage, QueryDefinitionReplacementError, QueryRelationalReplacementDefinition,
+    header::check,
+    queries::{
+        creation::source_identity::QuerySourceIdentity,
+        replacement::relational::source::SourceFacts,
+    },
 };
 use tablecraft_core::limits::ResourceBudget;
 
@@ -74,6 +78,27 @@ impl<S> Parts<S> {
 }
 
 impl Effect {
+    pub(crate) fn prepare_relational(
+        image: NativeImage,
+        definition: &QueryRelationalReplacementDefinition,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<(Self, SourceFacts), QueryDefinitionReplacementError> {
+        check(budget, cancelled)?;
+        image.require_retained_capture()?;
+        let prepared = crate::table::mutation::query_creation::replacement::relational::build(
+            &image, definition, budget, cancelled,
+        )?;
+        Ok((
+            Self {
+                before: image,
+                after: prepared.after,
+                native_id: prepared.native_id,
+            },
+            prepared.source,
+        ))
+    }
+
     pub(crate) fn before_bytes(&self) -> &[u8] {
         self.before.as_bytes()
     }

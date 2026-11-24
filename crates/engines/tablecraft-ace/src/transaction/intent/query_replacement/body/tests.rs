@@ -14,6 +14,9 @@ use tablecraft_core::{
     limits::{Resource, ResourceBudget},
     values::LegacyDateTime,
 };
+use tablecraft_testkit::fixtures::access::saved_queries::creation::replacement::original::{
+    self as raw, FrameProfile, OrdinaryKind, OrdinaryRequest,
+};
 
 fn budget() -> ResourceBudget {
     ResourceBudget::new(512 * 1024 * 1024, 2_000_000, 500_000_000)
@@ -23,84 +26,31 @@ fn date() -> LegacyDateTime {
     LegacyDateTime::from_ole_days(-2.5).unwrap()
 }
 
-fn put16(bytes: &mut [u8], at: usize, value: u16) {
-    bytes[at..at + 2].copy_from_slice(&value.to_le_bytes());
-}
-
 fn put32(bytes: &mut [u8], at: usize, value: u32) {
     bytes[at..at + 4].copy_from_slice(&value.to_le_bytes());
 }
 
-fn text_length(bytes: &mut [u8], at: usize, text: &str) {
-    put16(bytes, at, u16::try_from(text.len()).unwrap());
-}
-
 fn literal(before: &[u8], kind: u16, query_id: i32, expression: &str) -> Vec<u8> {
-    let header = match kind {
-        1 | 2 => 116,
-        3 => 100,
-        4 => 92,
+    let kind = match kind {
+        1 => OrdinaryKind::Select,
+        2 => OrdinaryKind::Update,
+        3 => OrdinaryKind::Delete,
+        4 => OrdinaryKind::Constant,
         _ => unreachable!(),
     };
-    let mut bytes = vec![0; header];
-    bytes[..8].copy_from_slice(b"TCQR0003");
-    put16(&mut bytes, 12, 3);
-    bytes[16..24].copy_from_slice(&(before.len() as u64).to_le_bytes());
     let mut digest = Sha256::new();
     digest.update(b"TCNI0001:BEFORE\0");
     digest.update((before.len() as u64).to_le_bytes());
     digest.update(before);
-    bytes[24..56].copy_from_slice(&digest.finalize());
-    bytes[56..60].copy_from_slice(&query_id.to_le_bytes());
-    bytes[68..76].copy_from_slice(&date().to_bits().to_le_bytes());
-    put16(&mut bytes, 78, kind);
-    if kind != 4 {
-        bytes[60..64].copy_from_slice(&7_i32.to_le_bytes());
-        put32(&mut bytes, 64, 7);
-    }
-    match kind {
-        1 | 2 => {
-            put32(&mut bytes, 88, 1);
-            text_length(&mut bytes, 108, "Target");
-            text_length(&mut bytes, 110, "Items");
-            bytes.extend(b"TargetItems");
-            if kind == 1 {
-                bytes.extend(0_u16.to_le_bytes());
-                bytes.extend([2, 2]);
-                bytes.extend(u32::try_from(expression.len()).unwrap().to_le_bytes());
-                bytes.extend(0_u16.to_le_bytes());
-                bytes.extend(5_u16.to_le_bytes());
-                bytes.extend(0_u32.to_le_bytes());
-                bytes.extend(expression.as_bytes());
-                bytes.extend(b"After");
-            } else {
-                bytes.extend(7_u16.to_le_bytes());
-                bytes.extend(0_u16.to_le_bytes());
-                bytes.extend(u32::try_from(expression.len()).unwrap().to_le_bytes());
-                bytes.extend(b"[Score]");
-                bytes.extend(expression.as_bytes());
-            }
-        }
-        3 => {
-            put16(&mut bytes, 14, 2);
-            put16(&mut bytes, 76, 1);
-            put32(&mut bytes, 88, u32::try_from(expression.len()).unwrap());
-            text_length(&mut bytes, 92, "Target");
-            text_length(&mut bytes, 94, "Items");
-            bytes.extend(b"TargetItems");
-            bytes.extend(expression.as_bytes());
-        }
-        4 => {
-            bytes[80..84].copy_from_slice(&(-17_i32).to_le_bytes());
-            text_length(&mut bytes, 84, "Target");
-            text_length(&mut bytes, 86, "Answer");
-            bytes.extend(b"TargetAnswer");
-        }
-        _ => unreachable!(),
-    }
-    let total = u32::try_from(bytes.len()).unwrap();
-    put32(&mut bytes, 8, total);
-    bytes
+    raw::ordinary(OrdinaryRequest {
+        before_length: before.len() as u64,
+        before_binding: digest.finalize().into(),
+        query_id,
+        kind,
+        expression,
+        captured_at: date(),
+        profile: FrameProfile::Body3,
+    })
 }
 
 #[test]

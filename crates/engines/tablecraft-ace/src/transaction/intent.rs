@@ -287,7 +287,9 @@ pub use query_creation::{
     SelectQueryCreationIntentError,
 };
 
+mod constant_original;
 mod relational_original;
+mod relational_replacement_original;
 mod select_original;
 #[cfg(feature = "journal")]
 mod update_original;
@@ -337,4 +339,10 @@ mod delete_original;
 pub use query_creation::RecoverableNativeRelationalSelectQueryCreationPlan;
 pub use query_creation::{
     NativeRelationalSelectQueryCreationIntent, RelationalSelectQueryCreationIntentError,
+};
+
+#[cfg(feature = "ace16-create")]
+pub use query_replacement::RecoverableNativeQueryRelationalReplacementPlan;
+pub use query_replacement::{
+    NativeQueryRelationalReplacementIntent, QueryRelationalReplacementIntentError,
 };

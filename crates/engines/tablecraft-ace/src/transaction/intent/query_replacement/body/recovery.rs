@@ -59,13 +59,23 @@ impl Intent {
                 cancelled,
             )?;
             check(budget, cancelled)?;
-            Ok(QualifiedNativeQueryBodyReplacementRecovery { checked })
+            Ok(QualifiedNativeQueryBodyReplacementRecovery::from_native_qualification(checked))
         }
         #[cfg(not(feature = "ace16-create"))]
         {
             let _ = (checked, scope);
             Err(Error::UnsupportedSource)
         }
+    }
+}
+
+#[cfg(feature = "ace16-create")]
+impl<'a, J: DurableStorage> QualifiedNativeQueryBodyReplacementRecovery<'a, J> {
+    /// Only complete native semantic qualification can create this common owner.
+    pub(in crate::transaction::intent::query_replacement) fn from_native_qualification(
+        checked: CheckedV3<'a, J>,
+    ) -> Self {
+        Self { checked }
     }
 }
 

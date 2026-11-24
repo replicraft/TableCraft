@@ -300,3 +300,10 @@ pub use body::{
     NativeQueryBodyReplacementIntent, QualifiedNativeQueryBodyReplacementRecovery,
     QueryBodyReplacementIntentError,
 };
+
+mod relational;
+#[cfg(feature = "ace16-create")]
+pub use relational::RecoverableNativeQueryRelationalReplacementPlan;
+pub use relational::{
+    NativeQueryRelationalReplacementIntent, QueryRelationalReplacementIntentError,
+};

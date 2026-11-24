@@ -1,4 +1,5 @@
 //! Distinct all-body replacement capability for selected local relation definitions.
+pub(crate) mod effect;
 pub(crate) mod source;
 use crate::{
     NativeImage, QueryDefinitionReplacementDefinition, QueryDefinitionReplacementError,
@@ -45,6 +46,41 @@ impl QueryRelationalReplacementDefinition {
                 cancelled,
             )?),
         })
+    }
+
+    pub(crate) fn into_body(self) -> QueryRelationalReplacementBody {
+        self.body
+    }
+
+    pub(crate) fn from_body(
+        body: QueryRelationalReplacementBody,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryDefinitionReplacementError> {
+        match body {
+            QueryRelationalReplacementBody::Ordinary(body) => {
+                QueryDefinitionReplacementDefinition::from_body(body, budget, cancelled)
+                    .map(Self::from_ordinary)
+            }
+            QueryRelationalReplacementBody::RelationalSelect(declaration) => {
+                crate::queries::relational_select::validation::validate(
+                    &declaration,
+                    budget,
+                    cancelled,
+                )
+                .map_err(|error| match error {
+                    crate::queries::select::validation::Error::Inspect(error) => {
+                        QueryDefinitionReplacementError::Inspect(error)
+                    }
+                    crate::queries::select::validation::Error::Invalid => {
+                        QueryDefinitionReplacementError::Definition
+                    }
+                })?;
+                Ok(Self {
+                    body: QueryRelationalReplacementBody::RelationalSelect(declaration),
+                })
+            }
+        }
     }
 
     /// Actual shared ordinary or distinct relational declaration data.
