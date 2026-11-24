@@ -1,6 +1,7 @@
 //! Ordered local source occurrences and their exact native join-forest topology.
 mod declaration;
 pub(crate) mod source_identity;
+pub(crate) mod validation;
 pub use declaration::{
     NativeRelationalSelectDeclaration, NativeRelationalSelectNode, NativeRelationalSelectSource,
 };
@@ -9,22 +10,14 @@ pub use source_identity::{NativeRelationalProjectionBinding, NativeRelationalSou
 use crate::{
     SelectQueryParameter, SelectQueryPredicate, SelectQueryProjection, SelectQuerySort,
     SelectQuerySource,
-};
-#[cfg(feature = "ace16-create")]
-use crate::{
     header::check,
-    queries::select::validation::{self, Error},
+    queries::select::validation::{self as select_validation, Error},
 };
-#[cfg(feature = "ace16-create")]
 use tablecraft_core::limits::{Resource, ResourceBudget};
-#[cfg(feature = "ace16-create")]
 use tablecraft_schema::NameComparison;
 
-#[cfg(feature = "ace16-create")]
 const INNER_JOIN_FLAG: i16 = 1;
-#[cfg(feature = "ace16-create")]
 const LEFT_JOIN_FLAG: i16 = 2;
-#[cfg(feature = "ace16-create")]
 const RIGHT_JOIN_FLAG: i16 = 3;
 
 /// Native join orientation; source occurrences remain distinct in self-joins.
@@ -38,8 +31,16 @@ pub enum RelationalSelectJoinKind {
     Right,
 }
 
-#[cfg(feature = "ace16-create")]
 impl RelationalSelectJoinKind {
+    pub(crate) const fn from_native_flag(flag: i16) -> Option<Self> {
+        match flag {
+            INNER_JOIN_FLAG => Some(Self::Inner),
+            LEFT_JOIN_FLAG => Some(Self::Left),
+            RIGHT_JOIN_FLAG => Some(Self::Right),
+            _ => None,
+        }
+    }
+
     pub(crate) const fn native_flag(self) -> i16 {
         match self {
             Self::Inner => INNER_JOIN_FLAG,
@@ -109,19 +110,29 @@ pub(crate) fn validate_topology(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), Error> {
+    validate_parts(spec.sources, spec.nodes, spec.roots, budget, cancelled)
+}
+
+pub(crate) fn validate_parts(
+    sources: &[SelectQuerySource<'_>],
+    nodes: &[RelationalSelectQueryNode<'_>],
+    declared_roots: &[u32],
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), Error> {
     check(budget, cancelled)?;
-    if spec.sources.is_empty() || spec.nodes.is_empty() || spec.roots.is_empty() {
+    if sources.is_empty() || nodes.is_empty() || declared_roots.is_empty() {
         return Err(Error::Invalid);
     }
-    u32::try_from(spec.sources.len()).map_err(|_| Error::Invalid)?;
-    u32::try_from(spec.nodes.len()).map_err(|_| Error::Invalid)?;
-    for (index, source) in spec.sources.iter().enumerate() {
-        validation::name(source.table, budget, cancelled)?;
+    u32::try_from(sources.len()).map_err(|_| Error::Invalid)?;
+    u32::try_from(nodes.len()).map_err(|_| Error::Invalid)?;
+    for (index, source) in sources.iter().enumerate() {
+        select_validation::name(source.table, budget, cancelled)?;
         if let Some(alias) = source.alias {
-            validation::name(alias, budget, cancelled)?;
+            select_validation::name(alias, budget, cancelled)?;
         }
         let label = source.alias.unwrap_or(source.table);
-        for earlier in &spec.sources[..index] {
+        for earlier in &sources[..index] {
             check(budget, cancelled)?;
             let earlier = earlier.alias.unwrap_or(earlier.table);
             budget.charge(Resource::Steps, label.len().max(earlier.len()) as u64)?;
@@ -131,19 +142,19 @@ pub(crate) fn validate_topology(
         }
     }
 
-    budget.charge_allocation(spec.nodes.len() as u64, size_of::<Option<usize>>() as u64)?;
+    budget.charge_allocation(nodes.len() as u64, size_of::<Option<usize>>() as u64)?;
     let mut parents = Vec::new();
     parents
-        .try_reserve_exact(spec.nodes.len())
+        .try_reserve_exact(nodes.len())
         .map_err(|_| crate::InspectError::Allocation)?;
-    parents.resize(spec.nodes.len(), None);
-    budget.charge_allocation(spec.sources.len() as u64, size_of::<Option<usize>>() as u64)?;
+    parents.resize(nodes.len(), None);
+    budget.charge_allocation(sources.len() as u64, size_of::<Option<usize>>() as u64)?;
     let mut leaves = Vec::new();
     leaves
-        .try_reserve_exact(spec.sources.len())
+        .try_reserve_exact(sources.len())
         .map_err(|_| crate::InspectError::Allocation)?;
-    leaves.resize(spec.sources.len(), None);
-    for (position, node) in spec.nodes.iter().enumerate() {
+    leaves.resize(sources.len(), None);
+    for (position, node) in nodes.iter().enumerate() {
         check(budget, cancelled)?;
         if let RelationalSelectQueryNode::Source { occurrence } = node {
             let occurrence = ordinal(*occurrence, leaves.len())?;
@@ -156,16 +167,16 @@ pub(crate) fn validate_topology(
         return Err(Error::Invalid);
     }
 
-    budget.charge_allocation(spec.sources.len() as u64, size_of::<usize>() as u64)?;
+    budget.charge_allocation(sources.len() as u64, size_of::<usize>() as u64)?;
     let mut roots = Vec::new();
     roots
-        .try_reserve_exact(spec.sources.len())
+        .try_reserve_exact(sources.len())
         .map_err(|_| crate::InspectError::Allocation)?;
     for leaf in &leaves {
         check(budget, cancelled)?;
         roots.push(leaf.ok_or(Error::Invalid)?);
     }
-    for (position, node) in spec.nodes.iter().enumerate() {
+    for (position, node) in nodes.iter().enumerate() {
         check(budget, cancelled)?;
         let RelationalSelectQueryNode::Join {
             left_node,
@@ -178,7 +189,7 @@ pub(crate) fn validate_topology(
         else {
             continue;
         };
-        validation::expression(condition, budget, cancelled)?;
+        select_validation::expression(condition, budget, cancelled)?;
         let left = ordinal(*left_node, position)?;
         let right = ordinal(*right_node, position)?;
         if left == right || parents[left].is_some() || parents[right].is_some() {
@@ -219,19 +230,18 @@ pub(crate) fn validate_topology(
         roots.retain(|root| *root != left && *root != right);
         roots.push(position);
     }
-    if roots.len() != spec.roots.len() {
+    if roots.len() != declared_roots.len() {
         return Err(Error::Invalid);
     }
-    for (actual, expected) in roots.iter().zip(spec.roots) {
+    for (actual, expected) in roots.iter().zip(declared_roots) {
         check(budget, cancelled)?;
-        if *actual != ordinal(*expected, spec.nodes.len())? {
+        if *actual != ordinal(*expected, nodes.len())? {
             return Err(Error::Invalid);
         }
     }
     Ok(())
 }
 
-#[cfg(feature = "ace16-create")]
 fn ordinal(value: u32, length: usize) -> Result<usize, Error> {
     let value = usize::try_from(value).map_err(|_| Error::Invalid)?;
     if value >= length {
@@ -240,7 +250,6 @@ fn ordinal(value: u32, length: usize) -> Result<usize, Error> {
     Ok(value)
 }
 
-#[cfg(feature = "ace16-create")]
 fn endpoint_root(
     occurrence: u32,
     leaves: &[Option<usize>],

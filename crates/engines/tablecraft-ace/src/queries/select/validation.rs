@@ -2,6 +2,7 @@
 use super::{
     NativeSelectQueryDeclaration, NativeSelectQueryProjection, SelectQueryParameterType,
     SelectQueryPredicate, SelectQueryProjection,
+    view::{Relations, SelectView},
 };
 use crate::{
     InspectError, LocalSelectField,
@@ -42,6 +43,14 @@ pub(crate) fn validate(
     if let Some(alias) = value.source_alias() {
         name(alias, budget, cancelled)?;
     }
+    validate_clauses(value.into(), budget, cancelled)
+}
+
+pub(crate) fn validate_clauses(
+    value: SelectView<'_>,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), Error> {
     predicate(value.predicate())?;
     if value.projections().is_empty() || value.fragment_count().is_none() {
         return Err(Error::Invalid);
@@ -68,7 +77,6 @@ pub(crate) fn validate(
         }
     }
 
-    let source = value.source_alias().unwrap_or(value.table());
     for item in value.projections() {
         check(budget, cancelled)?;
         budget.charge(Resource::Rows, 1)?;
@@ -80,12 +88,16 @@ pub(crate) fn validate(
                         expression,
                         alias: alias.as_deref(),
                     },
-                    source,
+                    projection_label(value.relations, None, budget, cancelled)?,
                     budget,
                     cancelled,
                 )?;
                 continue;
             }
+        };
+        let qualifier = match source_projection {
+            crate::LocalSelectProjection::Field(field) => field.qualifier,
+            crate::LocalSelectProjection::Wildcard { qualifier } => qualifier,
         };
         projection(
             match source_projection {
@@ -94,7 +106,7 @@ pub(crate) fn validate(
                     SelectQueryProjection::Wildcard { qualifier }
                 }
             },
-            source,
+            projection_label(value.relations, qualifier, budget, cancelled)?,
             budget,
             cancelled,
         )?;
@@ -113,6 +125,39 @@ pub(crate) fn validate(
     }
 
     Ok(())
+}
+
+fn projection_label<'a>(
+    relations: Relations<'a>,
+    qualifier: Option<&str>,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<&'a str, Error> {
+    match relations {
+        Relations::Single { table, alias } => Ok(alias.unwrap_or(table)),
+        Relations::Forest { sources, .. } => {
+            let Some(qualifier) = qualifier else {
+                return sources
+                    .first()
+                    .map(|source| source.label())
+                    .ok_or(Error::Invalid);
+            };
+            let mut selected = None;
+            for source in sources {
+                check(budget, cancelled)?;
+                budget.charge(
+                    Resource::Steps,
+                    qualifier.len().max(source.label().len()) as u64,
+                )?;
+                if NameComparison::AsciiInsensitive.equals(qualifier, source.label())
+                    && selected.replace(source.label()).is_some()
+                {
+                    return Err(Error::Invalid);
+                }
+            }
+            selected.ok_or(Error::Invalid)
+        }
+    }
 }
 
 pub(crate) fn name(

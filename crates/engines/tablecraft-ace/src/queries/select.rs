@@ -3,7 +3,6 @@ pub(crate) mod clauses;
 mod declaration;
 mod parameter;
 pub(crate) mod validation;
-#[cfg(feature = "ace16-create")]
 pub(crate) mod view;
 pub use declaration::NativeSelectQueryDeclaration;
 

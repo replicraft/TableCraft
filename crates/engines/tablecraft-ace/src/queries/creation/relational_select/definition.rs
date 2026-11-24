@@ -126,6 +126,20 @@ impl RelationalSelectQueryCreationDefinition {
         Ok(Self { declaration })
     }
 
+    pub(crate) fn into_declaration(self) -> NativeRelationalSelectDeclaration {
+        self.declaration
+    }
+
+    pub(crate) fn from_declaration(
+        declaration: NativeRelationalSelectDeclaration,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryCreationError> {
+        crate::queries::relational_select::validation::validate(&declaration, budget, cancelled)
+            .map_err(clauses::validation_error)?;
+        Ok(Self { declaration })
+    }
+
     /// Exact immutable declaration retained for independent native proof.
     pub fn declaration(&self) -> &NativeRelationalSelectDeclaration {
         &self.declaration
