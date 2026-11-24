@@ -7,7 +7,7 @@ use crate::saved::{
 };
 use tablecraft_ace::{
     InspectError, NativeImage, NativeRelationalSelectQueryCreationCandidate, QueryCreationError,
-    RelationalSelectQueryCreationDefinition,
+    RecoverableNativeRelationalSelectQueryCreationPlan, RelationalSelectQueryCreationDefinition,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_sql::query::Query;
@@ -69,21 +69,7 @@ pub fn prepare_saved_relational_select_query_creation_candidate(
         tracing::debug_span!("access.saved_query.prepare_relational_select_candidate").entered();
     let mut context = Context::new(syntax, cancelled, options.limits);
     context.check()?;
-    let definition = relational::with_spec(
-        &image,
-        query,
-        native,
-        &mut context,
-        |spec, native, cancelled| {
-            RelationalSelectQueryCreationDefinition::capture(
-                options.destination,
-                spec,
-                options.captured_at,
-                native,
-                cancelled,
-            )
-        },
-    )??;
+    let definition = capture(&image, query, options, native, &mut context)?;
     let scope = image.catalog().catalog().scope();
     let candidate =
         image.prepare_relational_select_query_creation(definition, native, cancelled)?;
@@ -98,4 +84,65 @@ pub fn prepare_saved_relational_select_query_creation_candidate(
         &mut context,
     )?;
     Ok(candidate)
+}
+
+impl From<SavedRelationalSelectQueryCandidateError> for super::SavedQueryCreationError {
+    fn from(error: SavedRelationalSelectQueryCandidateError) -> Self {
+        match error {
+            SavedRelationalSelectQueryCandidateError::Native(error) => Self::Native(error),
+            SavedRelationalSelectQueryCandidateError::Metadata(error) => Self::Metadata(error),
+            SavedRelationalSelectQueryCandidateError::Construction(error) => {
+                Self::RelationalIntent(error.into())
+            }
+            SavedRelationalSelectQueryCandidateError::Unsupported => Self::Unsupported,
+            SavedRelationalSelectQueryCandidateError::Roundtrip => Self::Roundtrip,
+        }
+    }
+}
+
+pub(super) fn prepare(
+    image: NativeImage,
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<RecoverableNativeRelationalSelectQueryCreationPlan, super::SavedQueryCreationError> {
+    let mut context = Context::new(syntax, cancelled, options.limits);
+    context.check()?;
+    let definition = capture(&image, query, options, native, &mut context)?;
+    let scope = image.catalog().catalog().scope();
+    let plan =
+        image.plan_recoverable_relational_select_query_creation(definition, native, cancelled)?;
+    readback::verify(
+        plan.after_bytes(),
+        plan.native_query_id(),
+        scope,
+        query,
+        options.destination,
+        options.limits,
+        native,
+        &mut context,
+    )
+    .map_err(SavedRelationalSelectQueryCandidateError::from)?;
+    Ok(plan)
+}
+
+fn capture(
+    image: &NativeImage,
+    query: &Query,
+    options: SavedQueryCreationOptions<'_>,
+    native: &mut ResourceBudget,
+    context: &mut Context<'_>,
+) -> Result<RelationalSelectQueryCreationDefinition, SavedRelationalSelectQueryCandidateError> {
+    relational::with_spec(image, query, native, context, |spec, native, cancelled| {
+        RelationalSelectQueryCreationDefinition::capture(
+            options.destination,
+            spec,
+            options.captured_at,
+            native,
+            cancelled,
+        )
+    })?
+    .map_err(SavedRelationalSelectQueryCandidateError::from)
 }

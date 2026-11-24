@@ -190,7 +190,8 @@ fn issue(
         SavedQueryCreationPlan::Delete(_) => SavedQueryBodyKind::Delete,
         SavedQueryCreationPlan::Constant(_)
         | SavedQueryCreationPlan::Local(_)
-        | SavedQueryCreationPlan::Select(_) => SavedQueryBodyKind::Read,
+        | SavedQueryCreationPlan::Select(_)
+        | SavedQueryCreationPlan::Relational(_) => SavedQueryBodyKind::Read,
     };
     native.charge_allocation(document.edits.path.as_os_str().len() as u64, 1)?;
     native.charge_allocation(1, size_of::<QueryCreatedReopen>() as u64)?;
@@ -213,6 +214,7 @@ fn issue(
             SavedQueryCreationPlan::Constant(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Local(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Select(plan) => plan.after_shared_bytes(),
+            SavedQueryCreationPlan::Relational(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Update(plan) => plan.after_shared_bytes(),
             SavedQueryCreationPlan::Delete(plan) => plan.after_shared_bytes(),
         },

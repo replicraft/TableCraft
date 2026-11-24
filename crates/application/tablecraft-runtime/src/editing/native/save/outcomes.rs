@@ -41,8 +41,9 @@ use tablecraft_ace::{
     EditError, FreshIndexCreateIntentError, IndexDropIntentError, InspectError, NativeIntentError,
     NativeRecoveryQualificationError, NumericIndexCreateIntentError, QueryExpressionEditsError,
     QueryExpressionEditsIntentError, QueryExpressionError, QueryExpressionIntentError,
-    QueryExpressionRecoveryError, RecoverableQueryExpressionError, TableRenameError,
-    TableRenameIntentError, UnadornedFieldAdditionIntentError,
+    QueryExpressionRecoveryError, RecoverableQueryExpressionError,
+    RelationalSelectQueryCreationIntentError, TableRenameError, TableRenameIntentError,
+    UnadornedFieldAdditionIntentError,
 };
 use tablecraft_core::limits::LimitError;
 use tablecraft_io::{
@@ -266,6 +267,9 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
             Cause::QueryCreationIntent(error) => query_creation::intent(error),
             Cause::LocalSelectQueryCreationIntent(error) => query_creation::local_intent(error),
             Cause::SelectQueryCreationIntent(error) => query_creation::select_intent(error),
+            Cause::RelationalSelectQueryCreationIntent(error) => {
+                query_creation::relational_intent(error)
+            }
             Cause::UpdateQueryCreationIntent(error) => query_creation::update_intent(error),
             Cause::DeleteQueryCreationIntent(error) => query_creation::delete_intent(error),
             Cause::SelectQueryReplacementIntent(error) => query_replacement::intent(error),
@@ -356,6 +360,9 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
     #[cfg(feature = "ace16-create")]
     if let Some(error) = error.downcast_ref::<tablecraft_ace::UpdateQueryCreationIntentError>() {
         return query_creation::update_intent(error);
+    }
+    if let Some(error) = error.downcast_ref::<RelationalSelectQueryCreationIntentError>() {
+        return query_creation::relational_intent(error);
     }
     #[cfg(feature = "ace16-create")]
     if let Some(error) = error.downcast_ref::<tablecraft_ace::SelectQueryCreationIntentError>() {

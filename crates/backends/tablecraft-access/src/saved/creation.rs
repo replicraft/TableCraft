@@ -20,13 +20,14 @@ use super::{
 };
 use tablecraft_ace::{
     DeleteQueryCreationIntentError, InspectError, LocalSelectQueryCreationIntentError, NativeImage,
-    QueryCreationIntentError, SelectQueryCreationIntentError, UpdateQueryCreationIntentError,
+    QueryCreationIntentError, RelationalSelectQueryCreationIntentError,
+    SelectQueryCreationIntentError, UpdateQueryCreationIntentError,
 };
 use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_sql::{
     ParseLimits,
     query::{Query, ReadBody, ReadQuery, Statement},
-    select::{Projection, Select, SelectPredicate},
+    select::{Projection, Select, SelectPredicate, TableSource},
 };
 use thiserror::Error;
 
@@ -62,6 +63,9 @@ pub enum SavedQueryCreationError {
     /// Native clause-bearing SELECT original, source or complete-image proof.
     #[error(transparent)]
     SelectIntent(#[from] SelectQueryCreationIntentError),
+    /// Relational SELECT original, all-source identity or complete proof refused.
+    #[error(transparent)]
+    RelationalIntent(#[from] RelationalSelectQueryCreationIntentError),
     /// UPDATE original, native source or complete-image proof refused.
     #[error(transparent)]
     UpdateIntent(#[from] UpdateQueryCreationIntentError),
@@ -90,8 +94,8 @@ impl From<render::Error> for SavedQueryCreationError {
 ///
 /// Positively select the closed signed-LONG constant declaration, the existing
 /// unadorned direct-field/wildcard family, or the qualified clause-bearing local
-/// SELECT family, or complete one-local-source UPDATE/DELETE declarations.
-/// External, joined and other unsupported shapes remain refused. Actions are
+/// SELECT family, relational local SELECT, or complete one-local-source
+/// UPDATE/DELETE declarations. External and other unsupported shapes refuse. Actions are
 /// metadata here; preparing or saving a definition never executes its rows.
 /// SQL callers pass their parsed Query; Save As callers can pass a real stored
 /// definition's reconstructed Query from the same captured image. No AST is
@@ -125,6 +129,18 @@ pub fn prepare_saved_query_creation(
         select(query)?;
         return constant::prepare(image, query, options, native, syntax, cancelled)
             .map(SavedQueryCreationPlan::Constant);
+    }
+    if selected.from.len() > 1
+        || matches!(
+            selected.from.as_slice(),
+            [TableSource::Join { .. } | TableSource::Group { .. }]
+        )
+    {
+        // Written relation shape selects TCQC6 before consuming the image.
+        // Lowering must establish actual local sources/topology before planning;
+        // native failure never retries an older single-source original.
+        return relational::prepare(image, query, options, native, syntax, cancelled)
+            .map(SavedQueryCreationPlan::Relational);
     }
     if unadorned(query, read, selected)
         && selected.projection.iter().all(|projection| {

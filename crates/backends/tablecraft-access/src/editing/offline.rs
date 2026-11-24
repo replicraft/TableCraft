@@ -38,6 +38,8 @@ mod query_creation;
 mod query_definition_replacement;
 mod query_expression;
 mod recovery;
+#[cfg(feature = "ace16-create")]
+mod relational_select_query_creation;
 mod rename;
 mod reviewed_delete;
 mod reviewed_insert;
@@ -89,6 +91,8 @@ pub use query_creation::StagedQueryCreation;
 #[cfg(feature = "ace16-create")]
 pub use query_definition_replacement::StagedQueryDefinitionReplacement;
 pub use query_expression::StagedQueryExpression;
+#[cfg(feature = "ace16-create")]
+pub use relational_select_query_creation::StagedRelationalSelectQueryCreation;
 pub use rename::StagedTableRename;
 #[cfg(feature = "ace16-create")]
 pub use select_query_creation::StagedSelectQueryCreation;

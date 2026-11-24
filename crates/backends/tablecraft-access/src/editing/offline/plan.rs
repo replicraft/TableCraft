@@ -35,8 +35,9 @@ use tablecraft_ace::{
     QueryDefinitionReplacementIntentError, RecoverableNativeDeleteQueryCreationPlan,
     RecoverableNativeLocalSelectQueryCreationPlan, RecoverableNativeQueryBodyReplacementPlan,
     RecoverableNativeQueryCreationPlan, RecoverableNativeQueryDefinitionReplacementPlan,
-    RecoverableNativeSelectQueryCreationPlan, RecoverableNativeSelectQueryReplacementPlan,
-    RecoverableNativeUpdateQueryCreationPlan, SelectQueryCreationIntentError,
+    RecoverableNativeRelationalSelectQueryCreationPlan, RecoverableNativeSelectQueryCreationPlan,
+    RecoverableNativeSelectQueryReplacementPlan, RecoverableNativeUpdateQueryCreationPlan,
+    RelationalSelectQueryCreationIntentError, SelectQueryCreationIntentError,
     SelectQueryReplacementIntentError, UpdateQueryCreationIntentError,
 };
 use tablecraft_ace::{
@@ -51,8 +52,9 @@ use tablecraft_ace::{
 use tablecraft_ace::{
     NativeDeleteQueryCreationIntent, NativeLocalSelectQueryCreationIntent,
     NativeQueryBodyReplacementIntent, NativeQueryCreationIntent,
-    NativeQueryDefinitionReplacementIntent, NativeSelectQueryCreationIntent,
-    NativeSelectQueryReplacementIntent, NativeUpdateQueryCreationIntent,
+    NativeQueryDefinitionReplacementIntent, NativeRelationalSelectQueryCreationIntent,
+    NativeSelectQueryCreationIntent, NativeSelectQueryReplacementIntent,
+    NativeUpdateQueryCreationIntent,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
@@ -66,6 +68,7 @@ const QUERY_DEFINITION_REPLACEMENT_TAG: &[u8] = b"TCQR0002";
 const QUERY_REPLACEMENT_FAMILY: &[u8; 4] = b"TCQR";
 const UPDATE_QUERY_CREATION_TAG: &[u8] = b"TCQC0004";
 const DELETE_QUERY_CREATION_TAG: &[u8] = b"TCQC0005";
+const RELATIONAL_SELECT_QUERY_CREATION_TAG: &[u8] = b"TCQC0006";
 const QUERY_CREATION_FAMILY: &[u8; 4] = b"TCQC";
 const TABLE_DROP_FAMILY: &[u8; 4] = b"TCTD";
 const POPULATED_TABLE_FAMILY: &[u8; 4] = b"TCPT";
@@ -103,6 +106,8 @@ pub(super) enum MutationPlan {
     LocalSelectQueryCreation(RecoverableNativeLocalSelectQueryCreationPlan),
     #[cfg(feature = "ace16-create")]
     SelectQueryCreation(RecoverableNativeSelectQueryCreationPlan),
+    #[cfg(feature = "ace16-create")]
+    RelationalSelectQueryCreation(RecoverableNativeRelationalSelectQueryCreationPlan),
     #[cfg(feature = "ace16-create")]
     UpdateQueryCreation(RecoverableNativeUpdateQueryCreationPlan),
     #[cfg(feature = "ace16-create")]
@@ -195,6 +200,15 @@ impl MutationPlan {
                 Ok(Some(u64::from(length)))
             }
             #[cfg(feature = "ace16-create")]
+            Self::RelationalSelectQueryCreation(_) => {
+                let length = u32::try_from(encoded_length).map_err(|_| {
+                    Cause::RelationalSelectQueryCreationIntent(
+                        RelationalSelectQueryCreationIntentError::InvalidRecord,
+                    )
+                })?;
+                Ok(Some(u64::from(length)))
+            }
+            #[cfg(feature = "ace16-create")]
             Self::UpdateQueryCreation(_) => {
                 let length = u32::try_from(encoded_length).map_err(|_| {
                     Cause::UpdateQueryCreationIntent(UpdateQueryCreationIntentError::InvalidRecord)
@@ -264,6 +278,11 @@ impl MutationPlan {
                 .intent()
                 .encode(budget, cancelled)
                 .map_err(Cause::SelectQueryCreationIntent),
+            #[cfg(feature = "ace16-create")]
+            Self::RelationalSelectQueryCreation(plan) => plan
+                .intent()
+                .encode(budget, cancelled)
+                .map_err(Cause::RelationalSelectQueryCreationIntent),
             #[cfg(feature = "ace16-create")]
             Self::UpdateQueryCreation(plan) => plan
                 .intent()
@@ -371,6 +390,14 @@ impl MutationPlan {
             }
             #[cfg(feature = "ace16-create")]
             Self::SelectQueryCreation(plan) => {
+                return plan
+                    .prepare_retained(target, journal, budget, cancelled)
+                    .map_err(Cause::Prepare)?
+                    .commit(budget, cancelled)
+                    .map_err(Cause::Commit);
+            }
+            #[cfg(feature = "ace16-create")]
+            Self::RelationalSelectQueryCreation(plan) => {
                 return plan
                     .prepare_retained(target, journal, budget, cancelled)
                     .map_err(Cause::Prepare)?
@@ -566,6 +593,7 @@ pub(super) enum MutationIntent {
     QueryCreation(NativeQueryCreationIntent),
     LocalSelectQueryCreation(NativeLocalSelectQueryCreationIntent),
     SelectQueryCreation(NativeSelectQueryCreationIntent),
+    RelationalSelectQueryCreation(NativeRelationalSelectQueryCreationIntent),
     UpdateQueryCreation(NativeUpdateQueryCreationIntent),
     DeleteQueryCreation(NativeDeleteQueryCreationIntent),
     SelectQueryReplacement(NativeSelectQueryReplacementIntent),
@@ -703,6 +731,7 @@ impl MutationIntent {
             Self::QueryCreation(_)
             | Self::LocalSelectQueryCreation(_)
             | Self::SelectQueryCreation(_)
+            | Self::RelationalSelectQueryCreation(_)
             | Self::UpdateQueryCreation(_)
             | Self::DeleteQueryCreation(_) => Some(QueryChange::Created),
             Self::SelectQueryReplacement(_)
@@ -742,6 +771,11 @@ impl MutationIntent {
             return NativeSelectQueryReplacementIntent::decode(raw, budget, cancelled)
                 .map(Self::SelectQueryReplacement)
                 .map_err(Cause::SelectQueryReplacementIntent);
+        }
+        if raw.starts_with(RELATIONAL_SELECT_QUERY_CREATION_TAG) {
+            return NativeRelationalSelectQueryCreationIntent::decode(raw, budget, cancelled)
+                .map(Self::RelationalSelectQueryCreation)
+                .map_err(Cause::RelationalSelectQueryCreationIntent);
         }
         if raw.starts_with(DELETE_QUERY_CREATION_TAG) {
             return NativeDeleteQueryCreationIntent::decode(raw, budget, cancelled)
@@ -1163,3 +1197,6 @@ mod delete_query_creation_tests;
 
 #[cfg(test)]
 mod query_body_replacement_tests;
+
+#[cfg(test)]
+mod relational_select_query_creation_tests;

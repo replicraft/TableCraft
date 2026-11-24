@@ -19,8 +19,9 @@ use tablecraft_ace::{
 use tablecraft_ace::{
     DeleteQueryCreationIntentError, LocalSelectQueryCreationIntentError,
     QueryBodyReplacementIntentError, QueryCreationIntentError,
-    QueryDefinitionReplacementIntentError, SelectQueryCreationIntentError,
-    SelectQueryReplacementIntentError, UpdateQueryCreationIntentError,
+    QueryDefinitionReplacementIntentError, RelationalSelectQueryCreationIntentError,
+    SelectQueryCreationIntentError, SelectQueryReplacementIntentError,
+    UpdateQueryCreationIntentError,
 };
 use tablecraft_io::{
     IoError,
@@ -79,6 +80,9 @@ pub enum Cause {
     /// Clause-bearing SELECT original or native requalification failed.
     #[error(transparent)]
     SelectQueryCreationIntent(SelectQueryCreationIntentError),
+    /// Relational SELECT original, all-source identity or complete proof refused.
+    #[error(transparent)]
+    RelationalSelectQueryCreationIntent(RelationalSelectQueryCreationIntentError),
     /// UPDATE original or complete fresh native creation proof refused.
     #[error(transparent)]
     UpdateQueryCreationIntent(UpdateQueryCreationIntentError),

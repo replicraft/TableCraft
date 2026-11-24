@@ -4,7 +4,8 @@ use super::{SaveFailureKind, inspection_failure, intent_failure, qualification_f
 use tablecraft_ace::QueryCreationError;
 use tablecraft_ace::{
     DeleteQueryCreationIntentError, LocalSelectQueryCreationIntentError, QueryCreationIntentError,
-    SelectQueryCreationIntentError, UpdateQueryCreationIntentError,
+    RelationalSelectQueryCreationIntentError, SelectQueryCreationIntentError,
+    UpdateQueryCreationIntentError,
 };
 
 #[cfg(feature = "ace16-create")]
@@ -44,6 +45,19 @@ pub(super) fn select_intent(error: &SelectQueryCreationIntentError) -> Option<Sa
         #[cfg(feature = "ace16-create")]
         SelectQueryCreationIntentError::Native(error) => native(error),
         SelectQueryCreationIntentError::Proof(error) => qualification_failure(error),
+        _ => None,
+    }
+}
+
+pub(super) fn relational_intent(
+    error: &RelationalSelectQueryCreationIntentError,
+) -> Option<SaveFailureKind> {
+    match error {
+        RelationalSelectQueryCreationIntentError::Inspect(error) => inspection_failure(error),
+        RelationalSelectQueryCreationIntentError::Binding(error) => intent_failure(error),
+        #[cfg(feature = "ace16-create")]
+        RelationalSelectQueryCreationIntentError::Native(error) => native(error),
+        RelationalSelectQueryCreationIntentError::Proof(error) => qualification_failure(error),
         _ => None,
     }
 }
