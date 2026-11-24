@@ -193,7 +193,8 @@ impl Preview {
                             tablecraft_builders::table::TypedFieldAdditionDeclaration::short_text(
                                 std::num::NonZeroU8::new(80).expect("synthetic native Text units"),
                                 false,
-                            ),
+                            )
+                            .into(),
                     },
                     ADD_DECIMAL_SQL => QuerySchemaEffect::AddColumn {
                         column: "Amount".into(),
@@ -201,7 +202,8 @@ impl Preview {
                             tablecraft_builders::table::TypedFieldAdditionDeclaration::decimal(
                                 28, 4,
                             )
-                            .expect("synthetic exact Decimal declaration"),
+                            .expect("synthetic exact Decimal declaration")
+                            .into(),
                     },
                     ADD_COLUMN_SQL => QuerySchemaEffect::AddColumn {
                         column: "Amount".into(),
@@ -209,7 +211,8 @@ impl Preview {
                             tablecraft_builders::table::TypedFieldAdditionDeclaration::fixed(
                                 tablecraft_schema::ScalarType::Currency,
                             )
-                            .expect("synthetic Currency declaration"),
+                            .expect("synthetic Currency declaration")
+                            .into(),
                     },
                     DROP_INDEX_SQL => QuerySchemaEffect::DropIndex {
                         index: "ScoreIndex".into(),

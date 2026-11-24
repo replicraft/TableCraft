@@ -10,9 +10,10 @@ use tablecraft_ace::{
     RepeatedDefaultZeroAddColumnIntentError,
 };
 use tablecraft_ace::{
-    CurrentFieldAdditionIntentError, DeclaredFieldAdditionIntentError, FieldDropIntentError,
-    FieldRenameIntentError, FreshIndexCreateIntentError, IndexDropIntentError, InspectError,
-    NativeIntentError, NativeRecoveryQualificationError, NumericIndexCreateIntentError,
+    BinaryFieldAdditionIntentError, CurrentFieldAdditionIntentError,
+    DeclaredFieldAdditionIntentError, FieldDropIntentError, FieldRenameIntentError,
+    FreshIndexCreateIntentError, IndexDropIntentError, InspectError, NativeIntentError,
+    NativeRecoveryQualificationError, NumericIndexCreateIntentError,
     QueryExpressionEditsIntentError, QueryExpressionIntentError, QueryExpressionRecoveryError,
     TableDropIntentError, TableRenameIntentError, UnadornedFieldAdditionIntentError,
 };
@@ -165,6 +166,9 @@ pub enum Cause {
     /// The exact unadorned scalar declaration, source or effect proof failed.
     #[error(transparent)]
     UnadornedFieldAdditionIntent(UnadornedFieldAdditionIntentError),
+    /// The exact binary byte-capacity declaration, source or effect proof failed.
+    #[error(transparent)]
+    BinaryFieldAdditionIntent(BinaryFieldAdditionIntentError),
     /// Typed retained-field ADD request or complete native reconstruction refused.
     #[error(transparent)]
     RetainedTypedFieldAdditionIntent(tablecraft_ace::RetainedTypedFieldAdditionIntentError),

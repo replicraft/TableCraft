@@ -14,19 +14,20 @@ use crate::editing::journal::NativeJournalInsertPlan;
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
     AddTablePlan, FirstTablePlan, NativeAddColumnIntent, NativeAddTableIntent,
-    NativeDeclaredFieldAdditionIntent, NativeDefaultZeroAddColumnIntent,
-    NativeFieldAdditionAfterOffHistoryIntent, NativeFieldAdditionAfterOffIntent,
-    NativeFieldAdditionIntent, NativeFirstTableIntent, NativeFreshIndexCreateIntent,
-    NativeIndexCreateIntent, NativeIndexDropIntent, NativeNumericIndexCreateIntent,
-    NativePopulatedAddTableIntent, NativeRepeatedDefaultZeroAddColumnIntent,
-    NativeRetainedTypedFieldAdditionIntent, NativeUnadornedFieldAdditionIntent,
-    NativeUniqueLongIndexCreateIntent, NativeUniqueLongIndexDropIntent, PopulatedAddTablePlan,
-    RecoverableAddColumnPlan, RecoverableFieldDropPlan, RecoverableFieldRenamePlan,
+    NativeBinaryFieldAdditionIntent, NativeDeclaredFieldAdditionIntent,
+    NativeDefaultZeroAddColumnIntent, NativeFieldAdditionAfterOffHistoryIntent,
+    NativeFieldAdditionAfterOffIntent, NativeFieldAdditionIntent, NativeFirstTableIntent,
+    NativeFreshIndexCreateIntent, NativeIndexCreateIntent, NativeIndexDropIntent,
+    NativeNumericIndexCreateIntent, NativePopulatedAddTableIntent,
+    NativeRepeatedDefaultZeroAddColumnIntent, NativeRetainedTypedFieldAdditionIntent,
+    NativeUnadornedFieldAdditionIntent, NativeUniqueLongIndexCreateIntent,
+    NativeUniqueLongIndexDropIntent, PopulatedAddTablePlan, RecoverableAddColumnPlan,
+    RecoverableFieldDropPlan, RecoverableFieldRenamePlan,
 };
 #[cfg(not(feature = "ace16-create"))]
 use tablecraft_ace::{
-    DeclaredFieldAdditionIntentError, FreshIndexCreateIntentError, IndexDropIntentError,
-    NumericIndexCreateIntentError, UnadornedFieldAdditionIntentError,
+    BinaryFieldAdditionIntentError, DeclaredFieldAdditionIntentError, FreshIndexCreateIntentError,
+    IndexDropIntentError, NumericIndexCreateIntentError, UnadornedFieldAdditionIntentError,
 };
 #[cfg(feature = "ace16-create")]
 use tablecraft_ace::{
@@ -665,6 +666,8 @@ pub(super) enum MutationIntent {
     #[cfg(feature = "ace16-create")]
     UnadornedFieldAddition(NativeUnadornedFieldAdditionIntent),
     #[cfg(feature = "ace16-create")]
+    BinaryFieldAddition(NativeBinaryFieldAdditionIntent),
+    #[cfg(feature = "ace16-create")]
     FieldRename(NativeFieldRenameIntent),
     RetainedFieldRename(NativeFieldRenameIntent),
     #[cfg(feature = "ace16-create")]
@@ -721,9 +724,9 @@ impl MutationIntent {
             #[cfg(feature = "ace16-create")]
             Self::RetainedTypedFieldAddition(_) => Some(SchemaChange::ColumnAdded),
             #[cfg(feature = "ace16-create")]
-            Self::DeclaredFieldAddition(_) | Self::UnadornedFieldAddition(_) => {
-                Some(SchemaChange::ColumnAdded)
-            }
+            Self::DeclaredFieldAddition(_)
+            | Self::UnadornedFieldAddition(_)
+            | Self::BinaryFieldAddition(_) => Some(SchemaChange::ColumnAdded),
             #[cfg(feature = "ace16-create")]
             Self::FieldDrop(_) => Some(SchemaChange::ColumnDropped),
             Self::RetainedFieldDrop(_) => Some(SchemaChange::ColumnDropped),
@@ -946,6 +949,16 @@ impl MutationIntent {
             return NativeOmittedInsertIntent::decode_retained(raw, budget, cancelled)
                 .map(Self::RetainedInsert)
                 .map_err(Cause::Intent);
+        }
+        if raw.starts_with(b"TCAC0015") {
+            #[cfg(feature = "ace16-create")]
+            return NativeBinaryFieldAdditionIntent::decode(raw, budget, cancelled)
+                .map(Self::BinaryFieldAddition)
+                .map_err(Cause::BinaryFieldAdditionIntent);
+            #[cfg(not(feature = "ace16-create"))]
+            return Err(Cause::BinaryFieldAdditionIntent(
+                BinaryFieldAdditionIntentError::UnsupportedSource,
+            ));
         }
         if raw.starts_with(b"TCAC0014") {
             #[cfg(feature = "ace16-create")]

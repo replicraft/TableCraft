@@ -49,3 +49,6 @@ query-action-schema-drop-index-name = Zu entfernender Index: { $name }
 query-action-schema-drop-index-confirmation = Diesen Index dauerhaft aus der ursprünglichen Datenbank entfernen? Die Datensatzwerte bleiben unverändert.
 query-action-schema-index-unique = Erzwingt eindeutige Werte außer NULL; NULL-Einträge bleiben zulässig.
 query-action-schema-index-unique-confirmation = Diesen eindeutigen Index in der ursprünglichen Datenbank erstellen?
+
+query-action-schema-binary-type = Binär
+query-action-schema-binary-capacity = { $bytes } Bytes

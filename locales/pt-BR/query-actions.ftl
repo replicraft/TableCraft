@@ -49,3 +49,6 @@ query-action-schema-drop-index-name = Índice a remover: { $name }
 query-action-schema-drop-index-confirmation = Remover permanentemente este índice do banco de dados original? Os valores dos registros permanecerão inalterados.
 query-action-schema-index-unique = Exige valores diferentes de NULL exclusivos; entradas NULL continuam permitidas.
 query-action-schema-index-unique-confirmation = Criar este índice exclusivo no banco de dados original?
+
+query-action-schema-binary-type = Binário
+query-action-schema-binary-capacity = { $bytes } bytes

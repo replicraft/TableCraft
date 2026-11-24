@@ -1,7 +1,8 @@
 //! Explicit source-free declarations for the saved-field gallery's working choices.
 mod typed;
 pub use typed::{
-    FieldAdditionDeclarationError, TypedFieldAdditionAvailability, TypedFieldAdditionDeclaration,
+    FieldAdditionDeclarationError, SqlFieldAdditionDeclaration, TypedFieldAdditionAvailability,
+    TypedFieldAdditionDeclaration,
 };
 
 use std::num::NonZeroU8;

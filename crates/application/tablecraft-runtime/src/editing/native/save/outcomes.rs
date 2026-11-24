@@ -37,14 +37,14 @@ use tablecraft_ace::{
     RepeatedDefaultZeroAddColumnIntentError,
 };
 use tablecraft_ace::{
-    CurrentFieldAdditionError, CurrentFieldAdditionIntentError, DeclaredFieldAdditionIntentError,
-    EditError, FreshIndexCreateIntentError, IndexDropIntentError, InspectError, NativeIntentError,
-    NativeRecoveryQualificationError, NumericIndexCreateIntentError,
-    QueryBodyReplacementIntentError, QueryExpressionEditsError, QueryExpressionEditsIntentError,
-    QueryExpressionError, QueryExpressionIntentError, QueryExpressionRecoveryError,
-    QueryRelationalReplacementIntentError, RecoverableQueryExpressionError,
-    RelationalSelectQueryCreationIntentError, TableRenameError, TableRenameIntentError,
-    UnadornedFieldAdditionIntentError,
+    BinaryFieldAdditionIntentError, CurrentFieldAdditionError, CurrentFieldAdditionIntentError,
+    DeclaredFieldAdditionIntentError, EditError, FreshIndexCreateIntentError, IndexDropIntentError,
+    InspectError, NativeIntentError, NativeRecoveryQualificationError,
+    NumericIndexCreateIntentError, QueryBodyReplacementIntentError, QueryExpressionEditsError,
+    QueryExpressionEditsIntentError, QueryExpressionError, QueryExpressionIntentError,
+    QueryExpressionRecoveryError, QueryRelationalReplacementIntentError,
+    RecoverableQueryExpressionError, RelationalSelectQueryCreationIntentError, TableRenameError,
+    TableRenameIntentError, UnadornedFieldAdditionIntentError,
 };
 use tablecraft_core::limits::LimitError;
 use tablecraft_io::{
@@ -302,6 +302,7 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
             Cause::CurrentFieldAdditionIntent(error) => current_field_addition::intent(error),
             Cause::DeclaredFieldAdditionIntent(error) => current_field_addition::declared(error),
             Cause::UnadornedFieldAdditionIntent(error) => current_field_addition::unadorned(error),
+            Cause::BinaryFieldAdditionIntent(error) => current_field_addition::binary(error),
             Cause::RetainedTypedFieldAdditionIntent(error) => {
                 current_field_addition::retained_typed(error)
             }
@@ -461,6 +462,9 @@ fn typed_resource_failure(error: &(dyn StdError + 'static)) -> Option<SaveFailur
     }
     if let Some(error) = error.downcast_ref::<UnadornedFieldAdditionIntentError>() {
         return current_field_addition::unadorned(error);
+    }
+    if let Some(error) = error.downcast_ref::<BinaryFieldAdditionIntentError>() {
+        return current_field_addition::binary(error);
     }
     if let Some(error) = error.downcast_ref::<CurrentFieldAdditionIntentError>() {
         return current_field_addition::intent(error);

@@ -17,7 +17,7 @@ fn unadorned_summary_keeps_native_text_units_and_decimal_parameters_in_both_loca
             let mut harness = Harness::builder().build_ui_state(
                 |ui, state: &mut (Localizer, TypedFieldAdditionDeclaration)| {
                     crate::localization::install(ui.ctx(), &state.0);
-                    show(ui, "ExactValue", state.1);
+                    show(ui, "ExactValue", state.1.into());
                 },
                 (localizer, declaration),
             );

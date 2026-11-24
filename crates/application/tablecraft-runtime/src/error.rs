@@ -1,10 +1,11 @@
 //! Typed application task failures without credentials or row payloads.
 #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
 use tablecraft_ace::{
-    AddColumnIntentError, AddTableError, CurrentFieldAdditionIntentError,
-    DefaultZeroAddColumnIntentError, FieldAdditionAfterOffHistoryIntentError,
-    FieldAdditionAfterOffIntentError, FieldAdditionIntentError, FieldAdditionSourceError,
-    FirstTableError, RepeatedDefaultZeroAddColumnIntentError, UnadornedFieldAdditionIntentError,
+    AddColumnIntentError, AddTableError, BinaryFieldAdditionIntentError,
+    CurrentFieldAdditionIntentError, DefaultZeroAddColumnIntentError,
+    FieldAdditionAfterOffHistoryIntentError, FieldAdditionAfterOffIntentError,
+    FieldAdditionIntentError, FieldAdditionSourceError, FirstTableError,
+    RepeatedDefaultZeroAddColumnIntentError, UnadornedFieldAdditionIntentError,
 };
 
 #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
@@ -114,6 +115,10 @@ pub enum Error {
     #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
     #[error(transparent)]
     UnadornedFieldAddition(#[from] UnadornedFieldAdditionIntentError),
+    /// Native binary ADD request, original binding or complete image proof refused.
+    #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
+    #[error(transparent)]
+    BinaryFieldAddition(#[from] BinaryFieldAdditionIntentError),
     /// Selected native field source or readonly capacity qualification failed.
     #[cfg(all(feature = "offline-edit", feature = "ace16-create"))]
     #[error(transparent)]

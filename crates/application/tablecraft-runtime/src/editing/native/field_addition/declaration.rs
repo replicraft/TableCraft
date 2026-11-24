@@ -118,3 +118,15 @@ pub(super) fn captured_unadorned(column: CreateColumn<'_>) -> Result<FieldAdditi
 
 #[cfg(test)]
 mod declared_tests;
+
+/// Retain a SQL byte-capacity declaration independently of gallery types.
+pub(super) fn captured_binary(
+    column: tablecraft_ace::CreateColumn<'_>,
+) -> Result<FieldAdditionOrigin, crate::Error> {
+    let bytes = column
+        .max_binary_bytes()
+        .and_then(|value| u8::try_from(value).ok())
+        .and_then(std::num::NonZeroU8::new)
+        .ok_or(crate::editing::EditError::InvalidInput)?;
+    Ok(FieldAdditionOrigin::SqlBinary(bytes))
+}

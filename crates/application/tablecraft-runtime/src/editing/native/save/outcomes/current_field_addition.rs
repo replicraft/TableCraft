@@ -2,8 +2,8 @@
 use super::{inspection_failure, intent_failure, qualification_failure};
 use crate::editing::SaveFailureKind;
 use tablecraft_ace::{
-    CurrentFieldAdditionError, CurrentFieldAdditionIntentError,
-    DeclaredFieldAdditionIntentError as DeclaredError, EditError,
+    BinaryFieldAdditionIntentError as BinaryError, CurrentFieldAdditionError,
+    CurrentFieldAdditionIntentError, DeclaredFieldAdditionIntentError as DeclaredError, EditError,
     UnadornedFieldAdditionIntentError as UnadornedError,
 };
 
@@ -67,6 +67,20 @@ pub(super) fn unadorned(error: &UnadornedError) -> Option<SaveFailureKind> {
         UnadornedError::Proof(error) => qualification_failure(error),
         #[cfg(feature = "ace16-create")]
         UnadornedError::Declaration(tablecraft_ace::CreateDatabaseError::Inspect(error)) => {
+            inspection_failure(error)
+        }
+        _ => None,
+    }
+}
+pub(super) fn binary(error: &BinaryError) -> Option<SaveFailureKind> {
+    match error {
+        BinaryError::Inspect(error) => inspection_failure(error),
+        #[cfg(feature = "ace16-create")]
+        BinaryError::Binding(error) => intent_failure(error),
+        BinaryError::Field(error) => candidate(error),
+        BinaryError::Proof(error) => qualification_failure(error),
+        #[cfg(feature = "ace16-create")]
+        BinaryError::Declaration(tablecraft_ace::CreateDatabaseError::Inspect(error)) => {
             inspection_failure(error)
         }
         _ => None,

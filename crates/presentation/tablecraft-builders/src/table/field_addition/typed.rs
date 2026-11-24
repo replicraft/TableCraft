@@ -24,6 +24,22 @@ pub struct TypedFieldAdditionDeclaration {
     compression: bool,
 }
 
+/// Validated SQL ADD dimensions without the gallery's default property policy.
+/// These values describe a review; they do not grant native mutation authority.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SqlFieldAdditionDeclaration {
+    /// The explicit scalar shape; gallery properties are not part of this value.
+    Scalar(TypedFieldAdditionDeclaration),
+    /// Short-binary field capacity in bytes under the constructive native profile.
+    Binary(NonZeroU8),
+}
+
+impl From<TypedFieldAdditionDeclaration> for SqlFieldAdditionDeclaration {
+    fn from(value: TypedFieldAdditionDeclaration) -> Self {
+        Self::Scalar(value)
+    }
+}
+
 /// Positive source advice for one default configuration; this is not write authority.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TypedFieldAdditionAvailability {

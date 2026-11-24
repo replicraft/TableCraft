@@ -4,9 +4,10 @@ use super::{Cause, Failure, OfflineWriteSession, Phase, Receipt, SchemaChange, S
 use plan::Plan;
 use std::path::Path;
 use tablecraft_ace::{
-    InspectError, NativeImage, RecoverableDeclaredFieldAdditionPlan,
-    RecoverableDefaultZeroAddColumnPlan, RecoverableFieldAdditionPlan,
-    RecoverableRepeatedDefaultZeroAddColumnPlan, RecoverableUnadornedFieldAdditionPlan,
+    InspectError, NativeImage, RecoverableBinaryFieldAdditionPlan,
+    RecoverableDeclaredFieldAdditionPlan, RecoverableDefaultZeroAddColumnPlan,
+    RecoverableFieldAdditionPlan, RecoverableRepeatedDefaultZeroAddColumnPlan,
+    RecoverableUnadornedFieldAdditionPlan,
 };
 use tablecraft_core::limits::ResourceBudget;
 
@@ -89,6 +90,33 @@ impl OfflineWriteSession {
             proof,
             cancelled,
         )
+    }
+
+    /// Requalify the binary TCAC15 request under this exact retained original.
+    /// This method creates no journal and does not add gallery field policies.
+    ///
+    /// # Errors
+    /// Returns typed source/identity/proof, work, allocation and cancellation
+    /// failures while retaining this exclusive owner without creating a namespace.
+    pub fn stage_reviewed_retained_binary_field_addition_with_budgets(
+        self,
+        reviewed: RecoverableBinaryFieldAdditionPlan,
+        native: &mut ResourceBudget,
+        proof: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<StagedFieldAddition, Failure> {
+        if let Err(cause) = self.require_ready() {
+            return Err(self.fail(Phase::Planning, cause));
+        }
+        if cancelled() {
+            return Err(self.fail(Phase::Planning, Cause::Native(InspectError::Cancelled)));
+        }
+        if let Err(error) =
+            native.charge_allocation(1, size_of::<RecoverableBinaryFieldAdditionPlan>() as u64)
+        {
+            return Err(self.fail(Phase::Planning, Cause::Native(InspectError::from(error))));
+        }
+        self.stage_field_addition(Plan::Binary(Box::new(reviewed)), native, proof, cancelled)
     }
 
     /// Requalify the unadorned TCAC13 request under this exact retained original.

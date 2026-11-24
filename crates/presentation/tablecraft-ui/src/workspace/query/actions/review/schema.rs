@@ -3,7 +3,7 @@ use super::{Origin, Phase, QueryActionEffect, QueryActionKind, QueryActionReview
 use crate::localization::tr;
 use crate::workspace::{Action, EditSaveOutcome, State};
 use egui::{Frame, Ui};
-use tablecraft_builders::table::TypedFieldAdditionDeclaration;
+use tablecraft_builders::table::SqlFieldAdditionDeclaration;
 
 /// Read publication state only; this supplies no native reopen authority.
 pub(in crate::workspace) struct QuerySchemaRead {
@@ -17,7 +17,7 @@ pub enum QuerySchemaEffect {
     /// Append one unadorned native field without a gallery policy snapshot.
     AddColumn {
         column: String,
-        declaration: TypedFieldAdditionDeclaration,
+        declaration: SqlFieldAdditionDeclaration,
     },
     /// Create an index with its reviewed uniqueness; source population is not a data delta.
     CreateIndex {
@@ -52,7 +52,13 @@ impl QuerySchemaEffect {
             Self::AddColumn {
                 column,
                 declaration,
-            } => !column.is_empty() && !declaration.unicode_compression(),
+            } => {
+                !column.is_empty()
+                    && match declaration {
+                        SqlFieldAdditionDeclaration::Scalar(value) => !value.unicode_compression(),
+                        SqlFieldAdditionDeclaration::Binary(_) => true,
+                    }
+            }
             Self::CreateIndex { index, column, .. } => !index.is_empty() && !column.is_empty(),
             Self::CreateTable { column_count } | Self::MakeTable { column_count, .. } => {
                 *column_count > 0

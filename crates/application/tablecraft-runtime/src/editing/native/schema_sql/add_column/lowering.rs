@@ -29,6 +29,7 @@ pub(super) fn capture(column: &Column) -> Result<CreateColumn<'_>, Error> {
                 | ScalarType::Guid
                 | ScalarType::Text
                 | ScalarType::Decimal
+                | ScalarType::Binary
         )
     {
         return Err(Error::SchemaSqlUnsupported);

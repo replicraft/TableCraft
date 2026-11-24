@@ -9,7 +9,7 @@ use std::{
     path::{Path, PathBuf},
     sync::Arc,
 };
-use tablecraft_builders::table::TypedFieldAdditionDeclaration;
+use tablecraft_builders::table::SqlFieldAdditionDeclaration;
 use tablecraft_runtime::{
     AddedColumnReopen, Command, CreatedTableReopen, FieldAdditionOrigin, FieldAdditionReview,
     FieldDropReview, FieldDroppedReopen, IndexCreatedReopen, IndexDroppedReopen,
@@ -26,7 +26,7 @@ pub(in crate::workspace::editing) enum ReviewedSchema {
     AddField {
         capability: ReviewedFieldAddition,
         witness: Arc<AddedColumnReopen>,
-        declaration: TypedFieldAdditionDeclaration,
+        declaration: SqlFieldAdditionDeclaration,
     },
     CreateIndex {
         capability: ReviewedIndexCreation,
@@ -564,12 +564,16 @@ impl Desktop {
         capability: ReviewedFieldAddition,
     ) {
         let witness = capability.reopen_witness();
-        let FieldAdditionOrigin::SqlUnadorned(declaration) = review.origin else {
-            self.fail_query_action_review(
-                request_id,
-                self.state.localizer.text("objects-open-refused"),
-            );
-            return;
+        let declaration = match review.origin {
+            FieldAdditionOrigin::SqlUnadorned(value) => SqlFieldAdditionDeclaration::Scalar(value),
+            FieldAdditionOrigin::SqlBinary(bytes) => SqlFieldAdditionDeclaration::Binary(bytes),
+            FieldAdditionOrigin::Gallery(_) => {
+                self.fail_query_action_review(
+                    request_id,
+                    self.state.localizer.text("objects-open-refused"),
+                );
+                return;
+            }
         };
         if review.id != capability.id()
             || review.origin != capability.captured_origin()

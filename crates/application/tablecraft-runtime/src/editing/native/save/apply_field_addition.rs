@@ -88,6 +88,12 @@ fn apply_plan(
                 &mut proof,
                 &cancel,
             ),
+        Plan::Binary(plan) => session.stage_reviewed_retained_binary_field_addition_with_budgets(
+            *plan,
+            &mut native,
+            &mut proof,
+            &cancel,
+        ),
         Plan::RetainedTyped(plan) => session
             .stage_reviewed_retained_typed_field_addition_with_budgets(
                 *plan,

@@ -2,10 +2,26 @@
 use crate::localization::{message, tr};
 use crate::workspace::{field_addition::field_label_key, field_properties::number_size_label_key};
 use egui::Ui;
-use tablecraft_builders::table::TypedFieldAdditionDeclaration;
+use tablecraft_builders::table::{SqlFieldAdditionDeclaration, TypedFieldAdditionDeclaration};
 
-pub(super) fn show(ui: &mut Ui, column: &str, declaration: TypedFieldAdditionDeclaration) {
+pub(super) fn show(ui: &mut Ui, column: &str, declaration: SqlFieldAdditionDeclaration) {
     pair(ui, "design-field-name", column);
+    match declaration {
+        SqlFieldAdditionDeclaration::Scalar(value) => scalar(ui, value),
+        SqlFieldAdditionDeclaration::Binary(bytes) => {
+            let kind = tr(ui, "query-action-schema-binary-type");
+            pair(ui, "design-data-type", &kind);
+            let capacity = message(
+                ui,
+                "query-action-schema-binary-capacity",
+                &[("bytes", bytes.to_string())],
+            );
+            pair(ui, "design-field-size", &capacity);
+        }
+    }
+}
+
+fn scalar(ui: &mut Ui, declaration: TypedFieldAdditionDeclaration) {
     let kind_key = if declaration.short_text_units().is_some() {
         "design-type-short-text"
     } else {

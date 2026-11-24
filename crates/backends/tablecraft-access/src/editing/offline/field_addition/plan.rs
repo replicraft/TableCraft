@@ -1,11 +1,12 @@
 //! Closed typed/first/repeated column request composition, never decoder fallback.
 use super::super::Cause;
 use tablecraft_ace::{
-    InspectError, NativeImage, RecoverableCurrentFieldAdditionPlan,
-    RecoverableDeclaredFieldAdditionPlan, RecoverableDefaultZeroAddColumnPlan,
-    RecoverableFieldAdditionAfterOffHistoryPlan, RecoverableFieldAdditionAfterOffPlan,
-    RecoverableFieldAdditionPlan, RecoverableRepeatedDefaultZeroAddColumnPlan,
-    RecoverableRetainedTypedFieldAdditionPlan, RecoverableUnadornedFieldAdditionPlan,
+    InspectError, NativeImage, RecoverableBinaryFieldAdditionPlan,
+    RecoverableCurrentFieldAdditionPlan, RecoverableDeclaredFieldAdditionPlan,
+    RecoverableDefaultZeroAddColumnPlan, RecoverableFieldAdditionAfterOffHistoryPlan,
+    RecoverableFieldAdditionAfterOffPlan, RecoverableFieldAdditionPlan,
+    RecoverableRepeatedDefaultZeroAddColumnPlan, RecoverableRetainedTypedFieldAdditionPlan,
+    RecoverableUnadornedFieldAdditionPlan,
 };
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_io::journal::{DurableStorage, ResizableDurableStorage};
@@ -14,6 +15,7 @@ pub(in crate::editing::offline) enum Plan {
     RetainedTyped(Box<RecoverableRetainedTypedFieldAdditionPlan>),
     Declared(Box<RecoverableDeclaredFieldAdditionPlan>),
     Unadorned(Box<RecoverableUnadornedFieldAdditionPlan>),
+    Binary(Box<RecoverableBinaryFieldAdditionPlan>),
     First(RecoverableDefaultZeroAddColumnPlan),
     Repeated(RecoverableRepeatedDefaultZeroAddColumnPlan),
     Typed(RecoverableFieldAdditionPlan),
@@ -26,7 +28,7 @@ impl Plan {
     pub(super) fn is_retained(&self) -> bool {
         matches!(
             self,
-            Self::RetainedTyped(_) | Self::Declared(_) | Self::Unadorned(_)
+            Self::RetainedTyped(_) | Self::Declared(_) | Self::Unadorned(_) | Self::Binary(_)
         ) || matches!(self, Self::Current(plan) if plan.intent().is_retained())
     }
 
@@ -34,6 +36,7 @@ impl Plan {
         match self {
             Self::RetainedTyped(plan) => plan.before_bytes(),
             Self::Unadorned(plan) => plan.before_bytes(),
+            Self::Binary(plan) => plan.before_bytes(),
             Self::Declared(plan) => plan.before_bytes(),
             Self::First(plan) => plan.before_bytes(),
             Self::Repeated(plan) => plan.before_bytes(),
@@ -48,6 +51,7 @@ impl Plan {
         match self {
             Self::RetainedTyped(plan) => plan.table(),
             Self::Unadorned(plan) => plan.table(),
+            Self::Binary(plan) => plan.table(),
             Self::Declared(plan) => plan.table(),
             Self::First(plan) => plan.table(),
             Self::Repeated(plan) => plan.table(),
@@ -62,6 +66,7 @@ impl Plan {
         match self {
             Self::RetainedTyped(plan) => plan.column(),
             Self::Unadorned(plan) => plan.column(),
+            Self::Binary(plan) => plan.column(),
             Self::Declared(plan) => plan.column(),
             Self::First(plan) => plan.column(),
             Self::Repeated(plan) => plan.column(),
@@ -94,6 +99,16 @@ impl Plan {
                     .map_err(InspectError::from)
                     .map_err(Cause::Native)?;
                 Ok(Self::Unadorned(Box::new(plan)))
+            }
+            Self::Binary(plan) => {
+                let plan = plan
+                    .requalify_with_budgets(fresh, native, proof, cancelled)
+                    .map_err(Cause::BinaryFieldAdditionIntent)?;
+                native
+                    .charge_allocation(1, size_of::<RecoverableBinaryFieldAdditionPlan>() as u64)
+                    .map_err(InspectError::from)
+                    .map_err(Cause::Native)?;
+                Ok(Self::Binary(Box::new(plan)))
             }
             Self::Declared(plan) => {
                 let plan = plan
@@ -147,6 +162,10 @@ impl Plan {
                 .intent()
                 .encode(budget, cancelled)
                 .map_err(Cause::UnadornedFieldAdditionIntent),
+            Self::Binary(plan) => plan
+                .intent()
+                .encode(budget, cancelled)
+                .map_err(Cause::BinaryFieldAdditionIntent),
             Self::Declared(plan) => plan
                 .intent()
                 .encode(budget, cancelled)
@@ -195,6 +214,13 @@ impl Plan {
                     .map_err(Cause::Commit);
             }
             Self::Unadorned(plan) => {
+                return plan
+                    .prepare_retained(target, journal, budget, cancelled)
+                    .map_err(Cause::Prepare)?
+                    .commit(budget, cancelled)
+                    .map_err(Cause::Commit);
+            }
+            Self::Binary(plan) => {
                 return plan
                     .prepare_retained(target, journal, budget, cancelled)
                     .map_err(Cause::Prepare)?

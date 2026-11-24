@@ -2,16 +2,18 @@
 use crate::editing::FieldAdditionOrigin;
 use std::num::NonZeroU8;
 use tablecraft_ace::{
-    FieldAdditionTarget, RecoverableCurrentFieldAdditionPlan, RecoverableDefaultZeroAddColumnPlan,
-    RecoverableFieldAdditionAfterOffHistoryPlan, RecoverableFieldAdditionAfterOffPlan,
-    RecoverableFieldAdditionPlan, RecoverableRepeatedDefaultZeroAddColumnPlan,
-    RecoverableRetainedTypedFieldAdditionPlan, RecoverableUnadornedFieldAdditionPlan,
+    FieldAdditionTarget, RecoverableBinaryFieldAdditionPlan, RecoverableCurrentFieldAdditionPlan,
+    RecoverableDefaultZeroAddColumnPlan, RecoverableFieldAdditionAfterOffHistoryPlan,
+    RecoverableFieldAdditionAfterOffPlan, RecoverableFieldAdditionPlan,
+    RecoverableRepeatedDefaultZeroAddColumnPlan, RecoverableRetainedTypedFieldAdditionPlan,
+    RecoverableUnadornedFieldAdditionPlan,
 };
 use tablecraft_builders::table::FieldAdditionDeclaration;
 
 pub(in crate::editing) enum Plan {
     RetainedTyped(Box<RecoverableRetainedTypedFieldAdditionPlan>),
     Unadorned(Box<RecoverableUnadornedFieldAdditionPlan>),
+    Binary(Box<RecoverableBinaryFieldAdditionPlan>),
     First(RecoverableDefaultZeroAddColumnPlan),
     Repeated(RecoverableRepeatedDefaultZeroAddColumnPlan),
     Typed(RecoverableFieldAdditionPlan),
@@ -25,6 +27,9 @@ impl Plan {
         Ok(FieldAdditionOrigin::Gallery(match self {
             Self::Unadorned(plan) => {
                 return super::declaration::captured_unadorned(plan.definition().column());
+            }
+            Self::Binary(plan) => {
+                return super::declaration::captured_binary(plan.definition().column());
             }
             Self::RetainedTyped(plan) => {
                 FieldAdditionDeclaration::Typed(super::declaration::captured(plan.definition())?)
@@ -49,6 +54,7 @@ impl Plan {
         match self {
             Self::RetainedTyped(plan) => plan.table(),
             Self::Unadorned(plan) => plan.table(),
+            Self::Binary(plan) => plan.table(),
             Self::First(plan) => plan.table(),
             Self::Repeated(plan) => plan.table(),
             Self::Typed(plan) => plan.table(),
@@ -62,6 +68,7 @@ impl Plan {
         match self {
             Self::RetainedTyped(plan) => plan.column(),
             Self::Unadorned(plan) => plan.column(),
+            Self::Binary(plan) => plan.column(),
             Self::First(plan) => plan.column(),
             Self::Repeated(plan) => plan.column(),
             Self::Typed(plan) => plan.column(),
@@ -75,6 +82,7 @@ impl Plan {
         match self {
             Self::RetainedTyped(plan) => plan.before_bytes(),
             Self::Unadorned(plan) => plan.before_bytes(),
+            Self::Binary(plan) => plan.before_bytes(),
             Self::First(plan) => plan.before_bytes(),
             Self::Repeated(plan) => plan.before_bytes(),
             Self::Typed(plan) => plan.before_bytes(),
@@ -88,6 +96,7 @@ impl Plan {
         match self {
             Self::RetainedTyped(plan) => plan.after_bytes(),
             Self::Unadorned(plan) => plan.after_bytes(),
+            Self::Binary(plan) => plan.after_bytes(),
             Self::First(plan) => plan.after_bytes(),
             Self::Repeated(plan) => plan.after_bytes(),
             Self::Typed(plan) => plan.after_bytes(),
