@@ -1,0 +1,165 @@
+{
+  "date": "2026-11-24",
+  "scope": "Normal existing-QueryDef body Save and cold TCQR3 recovery over qualified mixed known QueryDefs; creation and Save As remain separate services.",
+  "source": "41605e99b0cd0609b1ad68bd22fb10f9ad8da908",
+  "profile": "release",
+  "target_directory": "target/",
+  "verification": [
+    {
+      "name": "unit",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--lib",
+        "--bins",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 293.13358902931213,
+      "log": ".cache/querydef-preservation-normal-save-20261124-unit.log"
+    },
+    {
+      "name": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--all-targets",
+        "--keep-going",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 63.75509595870972,
+      "log": ".cache/querydef-preservation-normal-save-20261124-strict.log"
+    },
+    {
+      "name": "journal-only",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "--lib",
+        "--no-fail-fast",
+        "query_replacement::body"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 79.43606686592102,
+      "log": ".cache/querydef-preservation-normal-save-20261124-journal-only.log"
+    }
+  ],
+  "unit": {
+    "tablecraft-access": {
+      "passed": 410,
+      "failed": 0,
+      "ignored": 2,
+      "filtered": 0
+    },
+    "tablecraft-ace": {
+      "passed": 2362,
+      "failed": 0,
+      "ignored": 274,
+      "filtered": 0
+    },
+    "tablecraft-builders": {
+      "passed": 78,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    "tablecraft-desktop": {
+      "passed": 508,
+      "failed": 0,
+      "ignored": 2,
+      "filtered": 0
+    },
+    "tablecraft-mcp": {
+      "passed": 100,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    "tablecraft-runtime": {
+      "passed": 521,
+      "failed": 0,
+      "ignored": 1,
+      "filtered": 0
+    },
+    "tablecraft-ui": {
+      "passed": 841,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    }
+  },
+  "unit_passed": 4820,
+  "unit_ignored": 279,
+  "journal_only": {
+    "passed": 3,
+    "filtered": 965,
+    "counting": "Filtered targets are compilation evidence, not fresh passes."
+  },
+  "behaviors": [
+    "One consuming native parts factory serves actual initial TCQR3 planning and fresh cold reconstruction.",
+    "Complete BEFORE length/digest binding precedes reconstruction; full fresh AFTER equality and checked V3 remain required.",
+    "Positive catalog family flags or actual joined/multiple-table DELETE facts choose the known-bystander preservation profile; failures do not select another profile.",
+    "Old accepted opaque SELECT metadata and joined UPDATE sources retain their legacy positive profile.",
+    "Exact same derived cohort, selected identity, real optional source/TDEF and projection facts are checked before effect publication.",
+    "Literal existing TCQR3 framing and old fixed candidate/TCQR1/2 source languages remain unchanged.",
+    "Independent cold pending/mixed/committed/settled growth and shrink cases preserve all known bystanders, Memo history and protected bytes.",
+    "Digest-bound BEFORE and checksummed AFTER alterations refuse without target effects.",
+    "The normal Access observer uses the actual same source qualification as its existing TCQR3 plan factory.",
+    "Runtime normal Save consumes its real worker, clock, native body/identity receipt and full-AFTER guarded publication for mixed-bystander growth and shrink.",
+    "Original sixteen normal transitions retain their complete assertions through one shared journey helper."
+  ],
+  "boundaries": [
+    "Retained unencoded ACE16/subversion0 with qualified direct unindexed system storage only.",
+    "Selected declarations remain the qualified constant/local SELECT/UPDATE/DELETE profile; preserving other families does not make them selectable writers.",
+    "New Query Save and Save As creation source admission still need separate mixed-bystander integration.",
+    "No candidate-to-plan/original/effect conversion, caller-selected source cohort, provider access or query execution is added.",
+    "Headless implementation evidence does not qualify native Access interaction, Windows execution or filesystem power-loss behavior."
+  ]
+}

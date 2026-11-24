@@ -1,5 +1,20 @@
 # Implementation status
 
+## Mixed-QueryDef existing Save and recovery — 24 November 2026
+
+Normal existing-definition Save and cold TCQR3 reconstruction now share native
+source qualification for known inert QueryDef bystanders. The complete BEFORE
+binding determines the source profile; whole AFTER equality, selected identity
+and same checked V3 remain mandatory. Old accepted sources and literal wire
+frames retain their own contracts. No candidate gains a save conversion.
+
+The [checkpoint](../tests/results/queries/query-body-preservation-save-recovery-2026-11-24.json)
+records 4,820 passing unit tests, strict seven-package all-target Clippy and three
+journal-only checks. Independent mixed-source cold recovery and actual Runtime
+Save growth/shrink preserve raw records and Memo history. Ignored tests remain
+unqualified. New Query Save/Save As source parity, broader selected serializers,
+older/indexed write profiles and native Windows/Access parity remain unfinished.
+
 ## DELETE action workflows and inert QueryDef preservation — 24 November 2026
 
 Qualified DELETE Design Run now completes parameter Cancel, review No/Yes,
@@ -11,7 +26,8 @@ acceptance compares complete independent images and fresh row membership.
 A separate native replacement candidate can preserve exact known crosstab,
 append, make-table, DDL, pass-through, UNION and joined DELETE bystanders as inert
 raw/Memo records. Selected bodies remain strictly bound. This candidate grants
-no normal Save or recovery authority; that source integration remains unfinished.
+no normal Save or recovery authority. Those services independently construct
+their capabilities through the shared native factory.
 The [checkpoint](../tests/results/queries/query-design-delete-actions-preservation-2026-11-24.json)
 records source-pinned unit/lint/feature checks, independent preservation faults
 and corrected earlier failures. Native Windows/Access parity remains unverified.

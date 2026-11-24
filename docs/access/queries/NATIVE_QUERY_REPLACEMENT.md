@@ -42,10 +42,9 @@ binder. Catalog properties/programs, physical ownership and the full protected
 byte complement retain their existing checks.
 
 This candidate has no conversion to an original, plan, effect or recovery
-capability. Normal Save and cold recovery retain their own source admission;
-accepting this candidate does not qualify those routes for the additional
-bystanders. Older files, encoded/indexed system storage and broader selected
-bodies remain separate compatibility work. The [preservation and action checkpoint](../../../tests/results/queries/query-design-delete-actions-preservation-2026-11-24.json)
+capability. Normal Save and cold recovery construct their authority separately
+through the shared native factory described below. Older files, encoded/indexed
+system storage and broader selected bodies remain separate compatibility work. The [preservation and action checkpoint](../../../tests/results/queries/query-design-delete-actions-preservation-2026-11-24.json)
 records the independent complete-image and tamper tests.
 
 ## Checked recovery
@@ -54,8 +53,17 @@ The consuming plan prepares the checked V3 expected-image protocol on explicit
 caller-owned durable resources. The encoded original belongs in the actual
 opaque-intent envelope; a raw V3 journal does not persist it by itself.
 
-Cold qualification verifies complete BEFORE binding, reconstructs through the
-real native replacement factory and compares the complete expected AFTER under
+Initial TCQR3 planning and cold reconstruction share one consuming native parts
+factory. Source qualification is selected from the actual captured BEFORE: an
+additional known query family, a joined DELETE bystander or a multiple-table
+DELETE bystander chooses the exact known-family preservation profile. Other
+sources retain the existing complete-body profile, including its accepted
+SELECT and joined UPDATE metadata. A failed qualifier never selects another
+profile, and no caller or decoded payload supplies the choice. Catalog programs,
+physical ownership and the strict selected-body binder remain authoritative.
+
+Cold qualification verifies complete BEFORE binding, reconstructs through this
+same factory and compares the complete expected AFTER under
 separate native/proof pools. It retains the same CheckedV3 owner for recovery or
 settled confirmation. Pending, grown mixed, committed and settled states have
 independent observations. Journal-only builds decode data and refuse native
@@ -106,3 +114,9 @@ Earlier [SELECT recovery](../../../tests/results/queries/querydef-select-replace
 and [SELECT/UPDATE Save](../../../tests/results/queries/query-definition-save-workflows-2026-11-23.json)
 records remain evidence for their captured operations and sources. Headless tests
 do not establish native Access interaction or filesystem power-loss behavior.
+
+The [mixed-source normal Save checkpoint](../../../tests/results/queries/query-body-preservation-save-recovery-2026-11-24.json)
+records actual Runtime Save, cold reconstruction, independent complete-image
+preservation, source selection and no-effect corruption checks. New Query Save
+and Save As use their distinct creation services; mixed-bystander admission there
+remains unfinished.
