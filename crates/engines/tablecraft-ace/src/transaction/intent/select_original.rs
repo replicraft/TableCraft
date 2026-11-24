@@ -3,6 +3,7 @@ pub(in crate::transaction::intent) mod body;
 mod decode;
 mod encode;
 mod layout;
+mod records;
 
 use super::{NativeIntentError, binding};
 use crate::{
