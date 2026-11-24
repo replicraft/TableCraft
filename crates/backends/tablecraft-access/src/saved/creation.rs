@@ -2,11 +2,16 @@
 mod constant;
 mod local;
 mod plan;
+mod relational;
 mod select;
 #[cfg(test)]
 mod tests;
 
 pub use plan::SavedQueryCreationPlan;
+pub use relational::{
+    SavedRelationalSelectQueryCandidateError,
+    prepare_saved_relational_select_query_creation_candidate,
+};
 pub use select::{SavedSelectQueryCandidateError, prepare_saved_select_query_creation_candidate};
 
 use super::{

@@ -48,7 +48,8 @@ pub use template::TemplateSource;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use saved::{
     SavedQueryCreationError, SavedQueryCreationOptions, SavedQueryCreationPlan,
-    SavedSelectQueryCandidateError, prepare_saved_query_creation,
+    SavedRelationalSelectQueryCandidateError, SavedSelectQueryCandidateError,
+    prepare_saved_query_creation, prepare_saved_relational_select_query_creation_candidate,
     prepare_saved_select_query_creation_candidate,
 };
 

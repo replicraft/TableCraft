@@ -1,4 +1,5 @@
 //! Actual owned SQL models retain independently authored native object bytes.
+mod relational;
 use super::*;
 use crate::saved::reconstruct_saved_read;
 use std::io::Cursor;

@@ -3,6 +3,7 @@ mod clauses;
 pub(super) mod lower;
 pub(super) mod projection;
 pub(super) mod readback;
+pub(super) mod relational;
 mod source;
 
 use super::{SavedReadError, context::Context, render};
