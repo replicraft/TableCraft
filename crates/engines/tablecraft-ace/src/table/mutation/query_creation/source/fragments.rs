@@ -1,4 +1,5 @@
 //! Every live fragment resolves to a genuine current native query identity.
+use super::preservation;
 use crate::{
     NativeImage, QueryAttribute, QueryCreationError, TableSchema, header::check, read_table,
 };
@@ -7,9 +8,34 @@ use tablecraft_core::{
     values::Value,
 };
 
+#[derive(Clone, Copy)]
+enum Policy {
+    Ownership,
+    KnownDefinitions,
+}
+
 pub(super) fn qualify(
     image: &NativeImage,
     schema: &TableSchema,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    qualify_with(image, schema, Policy::Ownership, budget, cancelled)
+}
+
+pub(super) fn qualify_preserved(
+    image: &NativeImage,
+    schema: &TableSchema,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    qualify_with(image, schema, Policy::KnownDefinitions, budget, cancelled)
+}
+
+fn qualify_with(
+    image: &NativeImage,
+    schema: &TableSchema,
+    policy: Policy,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), QueryCreationError> {
@@ -71,6 +97,19 @@ pub(super) fn qualify(
         {
             return Err(QueryCreationError::Source);
         }
+    }
+    if matches!(policy, Policy::KnownDefinitions) {
+        budget.charge(Resource::Steps, schema.columns().len() as u64)?;
+        let flag = position("Flag")?;
+        preservation::qualify(
+            image,
+            snapshot.rows(),
+            object,
+            attribute,
+            flag,
+            budget,
+            cancelled,
+        )?;
     }
     Ok(())
 }

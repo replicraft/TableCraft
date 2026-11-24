@@ -615,6 +615,8 @@ pub use transaction::{
 #[cfg(feature = "journal")]
 pub use queries::NativeConstantQueryDeclaration;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use queries::NativeQueryBodyPreservationCandidate;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use queries::NativeQueryBodyReplacementCandidate;
 
 #[cfg(all(feature = "journal", feature = "ace16-create"))]

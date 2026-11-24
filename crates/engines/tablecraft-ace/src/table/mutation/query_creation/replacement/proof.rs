@@ -61,6 +61,7 @@ enum Profile {
     Select,
     Definition,
     Complete,
+    Preserved,
 }
 
 impl Profile {
@@ -78,6 +79,7 @@ impl Profile {
             Self::Complete => {
                 source::capture_after_for_family(image, QueryFamily::Delete, budget, cancelled)
             }
+            Self::Preserved => source::capture_preserved(image, budget, cancelled),
         }
     }
 
@@ -94,7 +96,9 @@ impl Profile {
             Self::Definition => {
                 binding::capture_definition(image, storage, name, budget, cancelled)
             }
-            Self::Complete => binding::capture_complete(image, storage, name, budget, cancelled),
+            Self::Complete | Self::Preserved => {
+                binding::capture_complete(image, storage, name, budget, cancelled)
+            }
         }
     }
 }
@@ -307,3 +311,25 @@ pub(super) fn verify_complete(
 
 #[cfg(test)]
 mod body_tests;
+
+pub(super) fn verify_preserved(
+    before: &NativeImage,
+    after: &NativeImage,
+    body: Body<'_>,
+    submitted: Option<&QuerySourceIdentity>,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    verify_body(
+        before,
+        after,
+        body,
+        submitted,
+        Profile::Preserved,
+        budget,
+        cancelled,
+    )
+}
+
+#[cfg(test)]
+mod preservation_tests;

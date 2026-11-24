@@ -1,4 +1,5 @@
 //! Complete QueryDef append cohort, with protected ordinary local tables.
+use super::Cohort;
 use crate::{
     NativeImage, NativeTableStorage, QueryCreationError, TableSchema,
     header::check,
@@ -37,7 +38,7 @@ pub(super) fn qualify(
         image,
         schema,
         QueryStorage::Existing,
-        QueryFamily::Select,
+        Cohort::Family(QueryFamily::Select),
         budget,
         cancelled,
     )
@@ -53,7 +54,7 @@ pub(super) fn qualify_missing(
         image,
         schema,
         QueryStorage::Missing,
-        QueryFamily::Select,
+        Cohort::Family(QueryFamily::Select),
         budget,
         cancelled,
     )
@@ -69,7 +70,7 @@ pub(super) fn qualify_update(
         image,
         schema,
         QueryStorage::Existing,
-        QueryFamily::Update,
+        Cohort::Family(QueryFamily::Update),
         budget,
         cancelled,
     )
@@ -85,10 +86,32 @@ pub(super) fn qualify_delete(
         image,
         schema,
         QueryStorage::Existing,
-        QueryFamily::Delete,
+        Cohort::Family(QueryFamily::Delete),
         budget,
         cancelled,
     )
+}
+
+pub(super) fn qualify_cohort(
+    image: &NativeImage,
+    schema: &TableSchema,
+    cohort: Cohort,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<i32, QueryCreationError> {
+    match cohort {
+        Cohort::Family(QueryFamily::Select) => qualify(image, schema, budget, cancelled),
+        Cohort::Family(QueryFamily::Update) => qualify_update(image, schema, budget, cancelled),
+        Cohort::Family(QueryFamily::Delete) => qualify_delete(image, schema, budget, cancelled),
+        Cohort::PreservedDefinitions => qualify_roles(
+            image,
+            schema,
+            QueryStorage::Existing,
+            cohort,
+            budget,
+            cancelled,
+        ),
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -101,7 +124,7 @@ fn qualify_roles(
     image: &NativeImage,
     schema: &TableSchema,
     queries: QueryStorage,
-    family: QueryFamily,
+    cohort: Cohort,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<i32, QueryCreationError> {
@@ -187,7 +210,7 @@ fn qualify_roles(
             if (matches!(queries, QueryStorage::Missing) && !ordinary)
                 || (!ordinary && origin.type_code() != QUERY_TYPE)
                 || (ordinary && origin.flags() != 0)
-                || (!ordinary && !family.protects(origin.flags()))
+                || (!ordinary && !cohort.protects(origin.flags()))
                 || origin.parent_id() != tables.native_id()
             {
                 return Err(QueryCreationError::Source);

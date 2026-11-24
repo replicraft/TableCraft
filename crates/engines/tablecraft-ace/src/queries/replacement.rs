@@ -1,6 +1,7 @@
 //! Identity-preserving native SELECT replacement; no creation or save authority.
 pub(crate) mod body;
 pub(crate) mod definition;
+pub(crate) mod preservation;
 pub use definition::{
     NativeQueryDefinitionReplacementCandidate, QueryDefinitionReplacementDefinition,
     QueryDefinitionReplacementError,

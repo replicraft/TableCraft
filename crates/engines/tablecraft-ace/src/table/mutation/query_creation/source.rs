@@ -4,6 +4,7 @@ mod catalog;
 mod delete;
 mod fragments;
 pub(super) mod initialization;
+mod preservation;
 mod schema;
 pub(super) mod template;
 mod update;
@@ -29,6 +30,22 @@ use std::cmp::Ordering;
 use tablecraft_core::limits::ResourceBudget;
 
 const LOCAL_TABLE_TYPE: i16 = 1;
+
+/// Emitted-body policy and opaque source preservation are separate capabilities.
+#[derive(Clone, Copy)]
+pub(super) enum Cohort {
+    Family(QueryFamily),
+    PreservedDefinitions,
+}
+
+impl Cohort {
+    fn protects(self, flags: u32) -> bool {
+        match self {
+            Self::Family(family) => family.protects(flags),
+            Self::PreservedDefinitions => preservation::kind(flags).is_some(),
+        }
+    }
+}
 
 pub(super) struct CheckedStorage {
     pub catalog: TableSchema,
@@ -125,6 +142,23 @@ fn capture_storage_for_family(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<CheckedStorage, QueryCreationError> {
+    capture_storage_for_cohort(image, Cohort::Family(family), budget, cancelled)
+}
+
+pub(super) fn capture_preserved(
+    image: &NativeImage,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<CheckedStorage, QueryCreationError> {
+    capture_storage_for_cohort(image, Cohort::PreservedDefinitions, budget, cancelled)
+}
+
+fn capture_storage_for_cohort(
+    image: &NativeImage,
+    cohort: Cohort,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<CheckedStorage, QueryCreationError> {
     check(budget, cancelled)?;
     image.require_retained_capture()?;
     let header = image.catalog().header();
@@ -141,21 +175,24 @@ fn capture_storage_for_family(
         .native_id();
     let catalog = schema::capture(image, "MSysObjects", parent, budget, cancelled)?;
     let queries = schema::capture(image, "MSysQueries", parent, budget, cancelled)?;
-    let captured_parent = match family {
-        QueryFamily::Select => catalog::qualify(image, &catalog, budget, cancelled)?,
-        QueryFamily::Update => catalog::qualify_update(image, &catalog, budget, cancelled)?,
-        QueryFamily::Delete => catalog::qualify_delete(image, &catalog, budget, cancelled)?,
-    };
+    let captured_parent = catalog::qualify_cohort(image, &catalog, cohort, budget, cancelled)?;
     if captured_parent != parent {
         return Err(QueryCreationError::Source);
     }
     schema_dependencies::require_empty(image, budget, cancelled).map_err(edit_error)?;
-    fragments::qualify(image, &queries, budget, cancelled)?;
-    if matches!(family, QueryFamily::Update | QueryFamily::Delete) {
-        update::qualify(image, budget, cancelled)?;
-    }
-    if family == QueryFamily::Delete {
-        delete::qualify(image, budget, cancelled)?;
+    match cohort {
+        Cohort::Family(family) => {
+            fragments::qualify(image, &queries, budget, cancelled)?;
+            if matches!(family, QueryFamily::Update | QueryFamily::Delete) {
+                update::qualify(image, budget, cancelled)?;
+            }
+            if family == QueryFamily::Delete {
+                delete::qualify(image, budget, cancelled)?;
+            }
+        }
+        Cohort::PreservedDefinitions => {
+            fragments::qualify_preserved(image, &queries, budget, cancelled)?;
+        }
     }
 
     // This actual shared physical census includes every live and retired TDEF,

@@ -96,3 +96,6 @@ pub(crate) mod constant;
 pub use constant::NativeConstantQueryDeclaration;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use replacement::body::NativeQueryBodyReplacementCandidate;
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use replacement::preservation::NativeQueryBodyPreservationCandidate;

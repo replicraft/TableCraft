@@ -37,6 +37,7 @@ pub(crate) struct Prepared {
 enum Profile {
     Legacy,
     Complete,
+    Preserved,
 }
 
 pub(crate) fn inspect_complete(
@@ -78,6 +79,25 @@ pub(crate) fn build_complete(
     build_body(image, definition, Profile::Complete, budget, cancelled)
 }
 
+pub(crate) fn inspect_preserved(
+    image: &NativeImage,
+    name: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<i32, QueryCreationError> {
+    let storage = source::capture_preserved(image, budget, cancelled)?;
+    Ok(binding::capture_complete(image, &storage, name, budget, cancelled)?.native_id)
+}
+
+pub(crate) fn build_preserved(
+    image: &NativeImage,
+    definition: &QueryDefinitionReplacementDefinition,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Prepared, QueryCreationError> {
+    build_body(image, definition, Profile::Preserved, budget, cancelled)
+}
+
 fn target(
     image: &NativeImage,
     storage: &source::CheckedStorage,
@@ -88,14 +108,26 @@ fn target(
 ) -> Result<binding::Target, QueryCreationError> {
     match profile {
         Profile::Legacy => binding::capture_definition(image, storage, name, budget, cancelled),
-        Profile::Complete => binding::capture_complete(image, storage, name, budget, cancelled),
+        Profile::Complete | Profile::Preserved => {
+            binding::capture_complete(image, storage, name, budget, cancelled)
+        }
     }
 }
 
-fn cohort(profile: Profile) -> QueryFamily {
+fn capture_storage(
+    image: &NativeImage,
+    profile: Profile,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<source::CheckedStorage, QueryCreationError> {
     match profile {
-        Profile::Legacy => QueryFamily::Update,
-        Profile::Complete => QueryFamily::Delete,
+        Profile::Legacy => {
+            source::capture_after_for_family(image, QueryFamily::Update, budget, cancelled)
+        }
+        Profile::Complete => {
+            source::capture_after_for_family(image, QueryFamily::Delete, budget, cancelled)
+        }
+        Profile::Preserved => source::capture_preserved(image, budget, cancelled),
     }
 }
 
@@ -106,7 +138,7 @@ fn build_body(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Prepared, QueryCreationError> {
-    let storage = source::capture_after_for_family(image, cohort(profile), budget, cancelled)?;
+    let storage = capture_storage(image, profile, budget, cancelled)?;
     let original = target(
         image,
         &storage,
@@ -161,8 +193,11 @@ fn build_body(
         Profile::Complete => {
             proof::verify_complete(image, &after, body, selected.as_ref(), budget, cancelled)?
         }
+        Profile::Preserved => {
+            proof::verify_preserved(image, &after, body, selected.as_ref(), budget, cancelled)?
+        }
     }
-    let fresh = source::capture_after_for_family(&after, cohort(profile), budget, cancelled)?;
+    let fresh = capture_storage(&after, profile, budget, cancelled)?;
     let final_target = target(
         &after,
         &fresh,

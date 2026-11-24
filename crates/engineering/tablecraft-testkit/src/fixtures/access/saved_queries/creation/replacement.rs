@@ -1,4 +1,5 @@
 //! Independent full-image saved-query replacement oracles.
+pub mod bystanders;
 pub mod definition;
 pub mod metadata;
 use super::{encoded_query_fragments, local_select::Case, memo, select};
