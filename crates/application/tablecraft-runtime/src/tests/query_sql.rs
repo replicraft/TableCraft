@@ -274,22 +274,23 @@ fn readable_table_query_sql_is_visible_without_scanning_rows_or_qualifying_write
             proposed_sql: "SELECT 43 AS Answer;".into(),
         },
     );
+    let error = result.err();
     #[cfg(feature = "ace16-create")]
     assert!(
         matches!(
-            result,
-            Err(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
+            error,
+            Some(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
                 SavedQueryDefinitionReplacementError::Construction(
                     QueryDefinitionReplacementError::Inspect(InspectError::Unsupported)
                 )
             )))
         ),
-        "unexpected corrupt-source review result: {result:?}"
+        "unexpected corrupt-source review error: {error:?}"
     );
     #[cfg(not(feature = "ace16-create"))]
     assert!(matches!(
-        result,
-        Err(Error::QuerySqlEdit(QuerySqlEditError::Unsupported))
+        error,
+        Some(Error::QuerySqlEdit(QuerySqlEditError::Unsupported))
     ));
     assert_eq!(std::fs::read(&path).unwrap(), before);
     assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1);
