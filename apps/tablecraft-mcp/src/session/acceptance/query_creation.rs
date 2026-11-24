@@ -1,15 +1,57 @@
 //! Real MCP requests retain native capabilities, actors and exact Created witnesses.
+mod delete;
 mod update;
 use crate::session::{
     Session,
     tests::{acknowledge, opened, save, terminal},
 };
 use serde_json::{Value, json};
-use tablecraft_core::values::LegacyDateTime;
-use tablecraft_runtime::journal_path;
+use std::{path::PathBuf, sync::Arc};
+use tablecraft_core::values::{ExtendedDateTime, LegacyDateTime};
+use tablecraft_expressions::functions::dates::clock::ClockReading;
+use tablecraft_runtime::{Worker, journal_path};
 use tablecraft_testkit::fixtures::access::saved_queries::creation::{
     self as raw, local_select as local,
 };
+use tablecraft_testkit::support::expressions::clock::CountingClock;
+
+fn at() -> LegacyDateTime {
+    LegacyDateTime::from_ole_days(45000.5).unwrap()
+}
+
+fn opened_with_clock(before: &[u8]) -> (tempfile::TempDir, PathBuf, Session, Arc<CountingClock>) {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("update.accdb");
+    std::fs::write(&path, before).unwrap();
+    let reading =
+        ClockReading::new(ExtendedDateTime::new(2023, 3, 15, 12, 0, 0, 0).unwrap()).unwrap();
+    let clock = Arc::new(CountingClock::new(reading));
+    // The real service's clock dependency is installed before any document,
+    // review, actor or native resource exists. No response/capability is injected.
+    let mut session = Session::new().unwrap();
+    // NO_CLONE: The real worker and independent observer share one actual provider.
+    let provider = Arc::clone(&clock);
+    session.worker = Worker::with_query_clock(|| {}, provider);
+    session
+        .execute("open_database", json!({ "path": path }))
+        .unwrap();
+    assert_eq!(clock.calls(), 0);
+    (directory, path, session, clock)
+}
+
+fn saved_arguments(session: &Session, name: &str) -> Value {
+    let query = session.catalog["queries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|query| query["name"] == name)
+        .unwrap();
+    json!({
+        "document_revision": session.revision.unwrap(),
+        "object_id": query["object_id"],
+        "name": name,
+    })
+}
 
 fn date(review: &Value) -> LegacyDateTime {
     let bits = review["captured_at"]["ole_bits"]

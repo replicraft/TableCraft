@@ -1,20 +1,15 @@
 //! Existing MCP handles consume real UPDATE creation without action execution.
-use super::date;
+use super::{at, date, opened_with_clock as opened, saved_arguments};
 use crate::session::{
     Session,
     tests::{acknowledge, save, terminal},
 };
 use serde_json::{Value, json};
-use std::{
-    path::{Path, PathBuf},
-    sync::Arc,
-};
-use tablecraft_core::values::{ExtendedDateTime, LegacyDateTime};
-use tablecraft_expressions::functions::dates::clock::ClockReading;
-use tablecraft_runtime::{Worker, journal_path};
-use tablecraft_testkit::{
-    fixtures::access::saved_queries::creation::{local_select::Case, update as raw},
-    support::expressions::clock::CountingClock,
+use std::path::Path;
+use tablecraft_core::values::LegacyDateTime;
+use tablecraft_runtime::journal_path;
+use tablecraft_testkit::fixtures::access::saved_queries::creation::{
+    local_select::Case, update as raw,
 };
 
 const SQL: &str = "PARAMETERS Floor LONG; UPDATE Items SET Score=Score+7 WHERE Id>=Floor";
@@ -28,10 +23,6 @@ const ASSIGNMENTS: [raw::Assignment<'static>; 1] = [raw::Assignment {
     expression: "([Score] + 7)",
 }];
 
-fn at() -> LegacyDateTime {
-    LegacyDateTime::from_ole_days(45000.5).unwrap()
-}
-
 fn body(destination: &str, captured_at: LegacyDateTime) -> raw::Request<'_> {
     raw::Request {
         destination,
@@ -42,26 +33,6 @@ fn body(destination: &str, captured_at: LegacyDateTime) -> raw::Request<'_> {
         selection: Some("([Id] >= [Floor])"),
         captured_at,
     }
-}
-
-fn opened(before: &[u8]) -> (tempfile::TempDir, PathBuf, Session, Arc<CountingClock>) {
-    let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("update.accdb");
-    std::fs::write(&path, before).unwrap();
-    let reading =
-        ClockReading::new(ExtendedDateTime::new(2023, 3, 15, 12, 0, 0, 0).unwrap()).unwrap();
-    let clock = Arc::new(CountingClock::new(reading));
-    // The real service's clock dependency is installed before any document,
-    // review, actor or native resource exists. No response/capability is injected.
-    let mut session = Session::new().unwrap();
-    // NO_CLONE: The real worker and independent observer share one actual provider.
-    let provider = Arc::clone(&clock);
-    session.worker = Worker::with_query_clock(|| {}, provider);
-    session
-        .execute("open_database", json!({ "path": path }))
-        .unwrap();
-    assert_eq!(clock.calls(), 0);
-    (directory, path, session, clock)
 }
 
 fn authored(session: &mut Session) -> Value {
@@ -84,20 +55,6 @@ fn unchanged(path: &Path, expected: &[u8]) {
         "independent full native image"
     );
     assert!(!journal_path(path).exists());
-}
-
-fn saved_arguments(session: &Session, name: &str) -> Value {
-    let query = session.catalog["queries"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|query| query["name"] == name)
-        .unwrap();
-    json!({
-        "document_revision": session.revision.unwrap(),
-        "object_id": query["object_id"],
-        "name": name,
-    })
 }
 
 #[test]
