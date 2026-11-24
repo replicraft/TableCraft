@@ -261,7 +261,6 @@ fn late_malformed_targets_and_where_refuse_before_owned_allocation_but_valid_dat
         spec.id = id;
         assert!(Intent::decode(&literal(&before, &spec), &mut budget(), &|| false).is_err());
     }
-    spec.id = -17;
     for mode in [0_u16, 1, 2, 9, 0x8000] {
         let mut bad = wire.clone();
         bad[76..78].copy_from_slice(&mode.to_le_bytes());

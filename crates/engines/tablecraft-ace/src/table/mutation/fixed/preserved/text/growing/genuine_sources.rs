@@ -107,7 +107,7 @@ fn qualify_genuine_preserved_text_growth_expectations_before_producer() {
             let data = &image.as_bytes()[parent * PAGE_BYTES..(parent + 1) * PAGE_BYTES];
             assert_eq!(u16::from_le_bytes(data[12..14].try_into().unwrap()), count);
             assert_eq!(u16::from_le_bytes(data[2..4].try_into().unwrap()), free);
-            for ordinal in 0..3 {
+            for (ordinal, record) in qualified.records[..3].iter().enumerate() {
                 let selected = if name == "present" {
                     ordinal == 0
                 } else if name == "null" {
@@ -132,7 +132,7 @@ fn qualify_genuine_preserved_text_growth_expectations_before_producer() {
                         u16::from_le_bytes(data[hidden..hidden + 2].try_into().unwrap());
                     assert_ne!(hidden_word & 0x8000, 0);
                     assert_eq!(
-                        qualified.records[ordinal].offset,
+                        record.offset,
                         parent * PAGE_BYTES + usize::from(hidden_word & 0x1fff)
                     );
                 }

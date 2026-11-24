@@ -147,9 +147,8 @@ fn late_second_table_stale_or_unique_failure_never_returns_the_first_table_candi
 
     let case = example(true);
     let mut assignments = updates(&case, false);
-    for ordinal in 0..2 {
-        assignments[1].left[ordinal] =
-            FixedScalarUpdate::new(ordinal, Value::Null, Value::Int32(42));
+    for (ordinal, assignment) in assignments[1].left[..2].iter_mut().enumerate() {
+        *assignment = FixedScalarUpdate::new(ordinal, Value::Null, Value::Int32(42));
     }
     assert_eq!(
         capture(&case.before)

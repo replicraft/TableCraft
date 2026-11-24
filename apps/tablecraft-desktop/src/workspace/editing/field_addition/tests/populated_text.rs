@@ -76,10 +76,10 @@ fn added_text_fields_save_empty_compressed_and_wide_values_into_historical_rows(
                 page.rows[row][last].kind,
                 CellKind::Scalar { is_null: false, .. }
             ));
-            for untouched in (row + 1)..3 {
-                assert_eq!(page.rows[untouched][last].text, "NULL");
+            for untouched in &page.rows[(row + 1)..3] {
+                assert_eq!(untouched[last].text, "NULL");
                 assert!(matches!(
-                    page.rows[untouched][last].kind,
+                    untouched[last].kind,
                     CellKind::Scalar { is_null: true, .. }
                 ));
             }

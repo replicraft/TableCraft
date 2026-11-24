@@ -149,14 +149,11 @@ fn qualify_genuine_preserved_joint_text_fixed_expectations_before_producer() {
             let page = &image.as_bytes()[parent * PAGE_BYTES..(parent + 1) * PAGE_BYTES];
             assert_eq!(u16::from_le_bytes(page[12..14].try_into().unwrap()), 3);
             assert_eq!(u16::from_le_bytes(page[2..4].try_into().unwrap()), 3816);
-            for ordinal in 0..3 {
+            for (ordinal, record) in qualified.records[..3].iter().enumerate() {
                 let at = 14 + ordinal * 2;
                 let word = u16::from_le_bytes(page[at..at + 2].try_into().unwrap());
                 assert_eq!(word & 0xe000, 0);
-                assert_eq!(
-                    qualified.records[ordinal].offset,
-                    parent * PAGE_BYTES + usize::from(word)
-                );
+                assert_eq!(record.offset, parent * PAGE_BYTES + usize::from(word));
             }
             let rows = read_table_projection(
                 &mut image.reader(),
