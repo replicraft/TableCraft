@@ -1,5 +1,6 @@
 //! Real MCP requests retain native capabilities, actors and exact Created witnesses.
 mod delete;
+mod relational;
 mod update;
 use crate::session::{
     Session,
