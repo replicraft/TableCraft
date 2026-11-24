@@ -236,7 +236,10 @@ fn verify_body(
         &old_catalog[target_row.start..target_row.end],
         budget,
     )?;
-    let flags = if matches!(profile, Profile::Definition | Profile::Complete) {
+    let flags = if matches!(
+        profile,
+        Profile::Definition | Profile::Complete | Profile::Preserved
+    ) {
         let span = binding::flags_span(
             &old.catalog,
             &old_catalog[target_row.start..target_row.end],
