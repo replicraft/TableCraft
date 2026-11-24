@@ -325,10 +325,12 @@ fn prepare_body<'a>(
         };
         Ok(body)
     })();
-    if options.parameterless && !binder.parameters.is_empty() {
-        return Err(QueryError::Parameter);
-    }
+    let reject_parameters = options.parameterless && !binder.parameters.is_empty();
     match result {
+        Ok(_) if reject_parameters => Err(QueryError::Parameter),
+        Err(QueryError::Unsupported) if reject_parameters && binder.pending_schema.is_some() => {
+            Err(QueryError::Parameter)
+        }
         Ok(body) => Ok(Ok(PreparedQuery {
             binding_depth: options.preparation.binding_depth,
             body,

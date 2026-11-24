@@ -28,6 +28,8 @@ mod external_sources;
 mod heading_names;
 pub mod keys;
 mod named_identity;
+mod named_schema;
+pub use named_schema::{NamedQuerySchema, StaticQuerySchema, describe_named_query};
 mod output_types;
 mod plan;
 pub use output_types::OutputType;
