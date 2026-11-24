@@ -2,20 +2,24 @@
 #[cfg(test)]
 mod tests;
 use super::{
-    SavedQueryObservationError, SavedReadError,
+    SavedQueryObservationError, SavedReadError, constant,
     context::Context,
+    delete::declaration as delete,
     reconstruct_saved_query_inspection, saved_query_original_matches,
     select::{SavedSelectQueryDeclarationError, lower as select},
     update::declaration as update,
 };
 use std::io::Cursor;
 use tablecraft_ace::{
-    InspectError, NativeImage, NativeQueryDefinitionReplacementCandidate,
-    QueryDefinitionReplacementDefinition, QueryDefinitionReplacementError,
-    QueryDefinitionReplacementIntentError, RecoverableNativeQueryDefinitionReplacementPlan,
-    read_saved_query_definition,
+    InspectError, NativeImage, NativeQueryBodyReplacementCandidate,
+    NativeQueryDefinitionReplacementCandidate, QueryDefinitionReplacementDefinition,
+    QueryDefinitionReplacementError, QueryDefinitionReplacementIntentError,
+    RecoverableNativeQueryDefinitionReplacementPlan, read_saved_query_definition,
 };
-use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
+use tablecraft_core::{
+    limits::{Resource, ResourceBudget},
+    values::LegacyDateTime,
+};
 use tablecraft_model::CatalogScope;
 use tablecraft_sql::{
     ParseLimits, ParsedQuery,
@@ -40,7 +44,7 @@ pub enum SavedQueryDefinitionReplacementError {
     /// Paid full-model comparison could not be completed.
     #[error(transparent)]
     Observation(#[from] SavedQueryObservationError),
-    /// The declaration is outside the local SELECT/UPDATE serialization profile.
+    /// The declaration is outside the chosen native serialization profile.
     #[error("query is outside the saved definition replacement profile")]
     Unsupported,
     /// A rendered leaf or complete native readback differs from the proposed model.
@@ -70,6 +74,109 @@ impl From<update::Error> for SavedQueryDefinitionReplacementError {
             update::Error::Roundtrip => Self::Roundtrip,
         }
     }
+}
+
+impl From<delete::Error> for SavedQueryDefinitionReplacementError {
+    fn from(error: delete::Error) -> Self {
+        match error {
+            delete::Error::Metadata(error) => Self::Metadata(error),
+            delete::Error::Unsupported => Self::Unsupported,
+            delete::Error::Roundtrip => Self::Roundtrip,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Profile {
+    SelectUpdate,
+    QueryBody,
+}
+
+/// Inspect an existing SELECT/UPDATE/DELETE body without capturing a DATE or
+/// issuing Save authority. Source-free signed-LONG SELECTs have no table binding.
+///
+/// # Errors
+/// Refuses unsupported syntax or native metadata, cancellation and either pool.
+pub fn inspect_saved_query_body_replacement_source(
+    image: &NativeImage,
+    name: &str,
+    query: &Query,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<i32, SavedQueryDefinitionReplacementError> {
+    let _span = tracing::debug_span!("access.saved_query.inspect_body_replacement").entered();
+    let mut context = Context::new(syntax, cancelled, limits);
+    context.check()?;
+    match &query.statement {
+        Statement::Read(_) if constant::declaration(query).is_some() => {
+            constant_parts(query, &mut context)?;
+        }
+        Statement::Read(_) => select::with_spec(image, query, native, &mut context, |_, _, _| ())?,
+        Statement::Update(_) => update::with_spec(query, native, &mut context, |_, _, _| ())?,
+        Statement::Delete(_) => delete::with_spec(query, native, &mut context, |_, _, _| ())?,
+        _ => return Err(SavedQueryDefinitionReplacementError::Unsupported),
+    }
+    image
+        .inspect_query_body_replacement_source(name, native, cancelled)
+        .map_err(SavedQueryDefinitionReplacementError::from)
+}
+
+/// Construct an inert, identity-preserving replacement from the complete actual
+/// original and proposed models. The resulting body can be a source-free constant,
+/// local SELECT, UPDATE or DELETE. Saving and row execution remain separate.
+/// This candidate cannot be staged or promoted to a recoverable save plan.
+///
+/// # Errors
+/// Refuses changed originals, unsupported declarations/sources, incomplete native
+/// readback, placement or preservation failures, cancellation and either pool.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "Retain original/proposed models, captured DATE, source identity and independent cumulative pools."
+)]
+pub fn prepare_saved_query_body_replacement_candidate(
+    image: NativeImage,
+    name: &str,
+    original: &ParsedQuery,
+    proposed: &ParsedQuery,
+    captured_update: LegacyDateTime,
+    limits: ParseLimits,
+    native: &mut ResourceBudget,
+    syntax: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<NativeQueryBodyReplacementCandidate, SavedQueryDefinitionReplacementError> {
+    let _span =
+        tracing::debug_span!("access.saved_query.prepare_body_replacement_candidate").entered();
+    let scope = image.catalog().catalog().scope();
+    let captured = capture(
+        &image,
+        name,
+        original,
+        proposed,
+        captured_update,
+        limits,
+        native,
+        syntax,
+        cancelled,
+        Profile::QueryBody,
+    )?;
+    let candidate = image.prepare_query_body_replacement(captured.definition, native, cancelled)?;
+    if candidate.native_query_id() != captured.native_id {
+        return Err(SavedQueryDefinitionReplacementError::Roundtrip);
+    }
+    verify(
+        candidate.candidate_bytes(),
+        captured.native_id,
+        scope,
+        name,
+        proposed,
+        limits,
+        native,
+        syntax,
+        cancelled,
+    )?;
+    Ok(candidate)
 }
 
 /// Observe the actual existing native target and complete supported syntax.
@@ -138,6 +245,7 @@ pub fn prepare_saved_query_definition_replacement_candidate(
         native,
         syntax,
         cancelled,
+        Profile::SelectUpdate,
     )?;
     let native_id = captured.native_id;
     let definition = captured.definition;
@@ -193,6 +301,7 @@ pub fn prepare_saved_query_definition_replacement(
         native,
         syntax,
         cancelled,
+        Profile::SelectUpdate,
     )?;
     let native_id = captured.native_id;
     let plan = image.plan_recoverable_query_definition_replacement(
@@ -236,6 +345,7 @@ fn capture(
     native: &mut ResourceBudget,
     syntax: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
+    profile: Profile,
 ) -> Result<Captured, SavedQueryDefinitionReplacementError> {
     let scope = image.catalog().catalog().scope();
     let stored = read_saved_query_definition(&mut image.reader(), scope, name, native, cancelled)?;
@@ -249,6 +359,34 @@ fn capture(
         let mut context = Context::new(syntax, cancelled, limits);
         context.check()?;
         match &proposed.query().statement {
+            Statement::Read(_)
+                if matches!(profile, Profile::QueryBody)
+                    && constant::declaration(proposed.query()).is_some() =>
+            {
+                let (alias, value) = constant_parts(proposed.query(), &mut context)?;
+                QueryDefinitionReplacementDefinition::capture_constant(
+                    name,
+                    alias,
+                    value,
+                    captured_update,
+                    native,
+                    cancelled,
+                )?
+            }
+            Statement::Delete(_) if matches!(profile, Profile::QueryBody) => delete::with_spec(
+                proposed.query(),
+                native,
+                &mut context,
+                |spec, native, cancelled| {
+                    QueryDefinitionReplacementDefinition::capture_delete(
+                        name,
+                        spec,
+                        captured_update,
+                        native,
+                        cancelled,
+                    )
+                },
+            )??,
             Statement::Read(_) => select::with_spec(
                 image,
                 proposed.query(),
@@ -285,6 +423,20 @@ fn capture(
         native_id,
         definition,
     })
+}
+
+fn constant_parts<'a>(
+    query: &'a Query,
+    context: &mut Context<'_>,
+) -> Result<(&'a str, i32), SavedQueryDefinitionReplacementError> {
+    let (_, alias, value) =
+        constant::declaration(query).ok_or(SavedQueryDefinitionReplacementError::Unsupported)?;
+    context.check()?;
+    context
+        .budget
+        .charge(Resource::Steps, alias.len() as u64 + 1)
+        .map_err(SavedReadError::from)?;
+    Ok((alias, value))
 }
 
 #[expect(
