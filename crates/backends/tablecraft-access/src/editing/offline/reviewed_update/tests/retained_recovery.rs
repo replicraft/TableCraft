@@ -4,12 +4,14 @@ use crate::editing::offline::test_support::retained_update::assert_recovery;
 use std::io::Cursor;
 use tablecraft_ace::{
     FixedScalarUpdate, NativeFittedIntentGroup, NativeFittedUpdates, NativeImage,
-    NativeUpdateProfile,
+    NativeRetainedFixedKind, NativeUpdateProfile,
 };
-use tablecraft_core::values::{Guid, Value};
+use tablecraft_core::values::{Currency, Guid, Value};
 use tablecraft_model::CatalogScope;
 use tablecraft_testkit::fixtures::access::canonical_retained_add_table::{
-    exact_values, fields, typed_fields,
+    exact_values, fields,
+    multi_column_updates::{self, Assignment, Change},
+    typed_fields,
 };
 
 fn image(before: &[u8]) -> NativeImage {
@@ -93,6 +95,80 @@ fn missing_boolean_marker_recovers_pending_committed_and_settled_v3_sessions() {
                 .plan_recoverable_retained_boolean_materialization(
                     "Table1",
                     vec![group],
+                    &mut budget(),
+                    &|| false,
+                )
+                .unwrap()
+        },
+    );
+}
+
+#[test]
+fn mixed_fixed_column_marker_recovers_pending_committed_and_settled_v3_sessions() {
+    let source = multi_column_updates::source();
+    let after = multi_column_updates::after(
+        &source,
+        &[
+            Change {
+                root: 0,
+                score: Assignment::Set(Some(25)),
+                amount: Assignment::Set(Some(170_000)),
+            },
+            Change {
+                root: 1,
+                score: Assignment::Set(Some(7)),
+                amount: Assignment::Set(Some(90_000)),
+            },
+            Change {
+                root: 2,
+                score: Assignment::Set(None),
+                amount: Assignment::Keep,
+            },
+        ],
+    );
+
+    assert_recovery(
+        &source.before,
+        &after,
+        NativeUpdateProfile::Ace16RetainedMultiColumnRows,
+        b"TCNI0029",
+        || {
+            let score = NativeFittedIntentGroup::new_retained_multi_column(
+                "Score",
+                NativeRetainedFixedKind::Int32,
+                NativeFittedUpdates::Fixed(vec![
+                    FixedScalarUpdate::new(0, Value::Int32(17), Value::Int32(25)),
+                    FixedScalarUpdate::new(1, Value::Null, Value::Int32(7)),
+                    FixedScalarUpdate::new(2, Value::Int32(20), Value::Null),
+                ]),
+                &mut budget(),
+                &|| false,
+            )
+            .unwrap();
+            let amount = NativeFittedIntentGroup::new_retained_multi_column(
+                "Amount",
+                NativeRetainedFixedKind::Currency,
+                NativeFittedUpdates::Fixed(vec![
+                    FixedScalarUpdate::new(
+                        0,
+                        Value::Currency(Currency::from_scaled(250_000)),
+                        Value::Currency(Currency::from_scaled(170_000)),
+                    ),
+                    FixedScalarUpdate::new(
+                        1,
+                        Value::Null,
+                        Value::Currency(Currency::from_scaled(90_000)),
+                    ),
+                ]),
+                &mut budget(),
+                &|| false,
+            )
+            .unwrap();
+
+            image(&source.before)
+                .plan_recoverable_retained_multi_column_updates(
+                    "Table1",
+                    vec![score, amount],
                     &mut budget(),
                     &|| false,
                 )
