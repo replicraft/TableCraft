@@ -67,3 +67,9 @@ mod currency_column_batch_tests;
 
 #[cfg(test)]
 mod fixed_scalar_column_batch_tests;
+
+#[cfg(all(test, feature = "ace16-create"))]
+mod cold_update_tests;
+
+#[cfg(test)]
+mod multi_column_tests;

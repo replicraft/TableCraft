@@ -2,6 +2,8 @@
 mod binding;
 mod proof;
 mod records;
+#[cfg(test)]
+mod tests;
 
 use super::{Family, fixed_records};
 use crate::{

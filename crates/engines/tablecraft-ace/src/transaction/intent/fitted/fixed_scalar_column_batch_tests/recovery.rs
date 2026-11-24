@@ -10,7 +10,7 @@ use crate::{
 };
 use std::io::Cursor;
 use tablecraft_core::values::Value;
-use tablecraft_io::journal::{self, RecoveryOutcome, ResizableState};
+use tablecraft_io::journal;
 use tablecraft_model::CatalogScope;
 use tablecraft_testkit::fixtures::access::canonical_retained_add_table::{fields, populated};
 use tablecraft_testkit::{
@@ -71,90 +71,12 @@ fn pending_mixed_committed_and_settled_fixed_scalar_journals_keep_the_same_atomi
                     .unwrap(),
                 literal(&case.before, case.column, &case.cells)
             );
-            for state in 0..3 {
-                let mut target = MemoryStorage::new(case.before.to_vec());
-                let mut journal_file = MemoryStorage::new(Vec::new());
-                let prepared = plan(&case)
-                    .prepare_retained(&mut target, &mut journal_file, &mut budget(), &|| false)
-                    .unwrap();
-                if state == 2 {
-                    prepared.commit(&mut budget(), &|| false).unwrap();
-                } else {
-                    drop(prepared);
-                    if state == 1 {
-                        let changed = case
-                            .before
-                            .iter()
-                            .zip(&case.expected)
-                            .enumerate()
-                            .filter_map(|(offset, (before, after))| {
-                                (before != after).then_some(offset)
-                            })
-                            .collect::<Vec<_>>();
-                        if changed.is_empty() {
-                            assert_eq!(case.before, case.expected);
-                        } else {
-                            assert!(changed.len() >= 2);
-                            let split = changed[changed.len() / 2];
-                            target.bytes.get_mut()[..split]
-                                .copy_from_slice(&case.expected[..split]);
-                            assert!(target.bytes.get_ref() != &case.before);
-                            assert!(target.bytes.get_ref() != &case.expected);
-                        }
-                    }
-                }
-                let checked =
-                    journal::inspect_v3(&mut journal_file, &mut budget(), &|| false).unwrap();
-                let qualified = decode(&case)
-                    .qualify_retained_recovery(
-                        checked,
-                        CatalogScope::new(4328),
-                        &mut budget(),
-                        &|| false,
-                    )
-                    .unwrap();
-                assert_eq!(
-                    qualified.state(),
-                    if state == 2 {
-                        ResizableState::Committed
-                    } else {
-                        ResizableState::Pending
-                    }
-                );
-                let outcome = qualified
-                    .recover_retained(&mut target, &mut budget(), &|| false)
-                    .unwrap();
-                assert_eq!(
-                    outcome,
-                    if state == 2 {
-                        RecoveryOutcome::Committed
-                    } else {
-                        RecoveryOutcome::RolledBack
-                    }
-                );
-                assert_eq!(
-                    target.bytes.get_ref(),
-                    if state == 2 {
-                        &case.expected
-                    } else {
-                        &case.before
-                    }
-                );
-                let writes = target.writes;
-                let checked =
-                    journal::inspect_v3(&mut journal_file, &mut budget(), &|| false).unwrap();
-                decode(&case)
-                    .qualify_retained_recovery(
-                        checked,
-                        CatalogScope::new(4329),
-                        &mut budget(),
-                        &|| false,
-                    )
-                    .unwrap()
-                    .confirm_completed(&mut target, &mut budget(), &|| false)
-                    .unwrap();
-                assert_eq!(target.writes, writes);
-            }
+            super::super::cold_update_tests::run(
+                &case.before,
+                &case.expected,
+                &literal(&case.before, case.column, &case.cells),
+                || plan(&case),
+            );
         }
     }
 }
