@@ -3,6 +3,8 @@ mod add_column;
 #[cfg(feature = "journal")]
 mod add_table;
 mod autonumber;
+#[cfg(feature = "journal")]
+mod binary_field_addition;
 mod build;
 mod column;
 mod database;
@@ -108,3 +110,6 @@ pub use declared_field_addition::DeclaredFieldAdditionDefinition;
 
 #[cfg(feature = "journal")]
 pub use unadorned_field_addition::UnadornedFieldAdditionDefinition;
+
+#[cfg(feature = "journal")]
+pub use binary_field_addition::BinaryFieldAdditionDefinition;

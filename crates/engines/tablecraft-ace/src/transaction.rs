@@ -412,3 +412,8 @@ pub use intent::{
 pub use intent::RecoverableNativeQueryRelationalReplacementPlan;
 #[cfg(feature = "journal")]
 pub use intent::{NativeQueryRelationalReplacementIntent, QueryRelationalReplacementIntentError};
+
+#[cfg(feature = "journal")]
+pub use intent::BinaryFieldAdditionIntentError;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use intent::{NativeBinaryFieldAdditionIntent, RecoverableBinaryFieldAdditionPlan};

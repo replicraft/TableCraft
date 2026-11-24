@@ -54,11 +54,18 @@ impl Intent {
             cancelled,
         )?;
         check(budget, cancelled)?;
-        Ok(QualifiedUnadornedFieldAdditionRecovery { checked })
+        Ok(QualifiedUnadornedFieldAdditionRecovery::from_native_qualification(checked))
     }
 }
 
-impl<J: DurableStorage> QualifiedUnadornedFieldAdditionRecovery<'_, J> {
+impl<'a, J: DurableStorage> QualifiedUnadornedFieldAdditionRecovery<'a, J> {
+    /// Both exact original families call only after complete fresh native proof.
+    pub(in crate::transaction::intent) fn from_native_qualification(
+        checked: CheckedV3<'a, J>,
+    ) -> Self {
+        Self { checked }
+    }
+
     /// State observed from this exact qualified journal session.
     pub fn state(&self) -> ResizableState {
         self.checked.state()

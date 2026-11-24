@@ -21,8 +21,25 @@ impl Definition {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, CreateDatabaseError> {
+        Self::capture_kind(column, false, budget, cancelled)
+    }
+
+    pub(crate) fn capture_binary(
+        column: CreateColumn<'_>,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, CreateDatabaseError> {
+        Self::capture_kind(column, true, budget, cancelled)
+    }
+
+    fn capture_kind(
+        column: CreateColumn<'_>,
+        binary: bool,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, CreateDatabaseError> {
         check(budget, cancelled)?;
-        if matches!(column.declaration(), Declaration::ShortBinary { .. })
+        if matches!(column.declaration(), Declaration::ShortBinary { .. }) != binary
             || column.required().is_some()
             || column.allow_zero_length().is_some()
             || column.default_literal().is_some()

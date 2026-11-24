@@ -273,6 +273,11 @@ fn storage(definition: &Definition) -> Result<(u8, usize, bool), Error> {
             false,
         ),
         ScalarType::Decimal => (16, 17, false),
+        ScalarType::Binary => (
+            9,
+            column.max_binary_bytes().ok_or(Error::Preservation)?,
+            false,
+        ),
         _ => return Err(Error::Preservation),
     })
 }

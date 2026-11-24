@@ -29,7 +29,7 @@ pub(crate) struct UnadornedFieldAdditionParts {
     pub(crate) definition: UnadornedFieldAdditionDefinition,
 }
 
-/// Only a successfully proved candidate can construct this immutable source effect.
+/// Only a successfully proved native append can construct this immutable source effect.
 pub(crate) struct UnadornedFieldAdditionEffect {
     source: unadorned_source::Source,
     after: NativeImageSource,
@@ -39,6 +39,24 @@ pub(crate) struct UnadornedFieldAdditionEffect {
 }
 
 impl UnadornedFieldAdditionEffect {
+    /// The sealed normal binary owner uses the same real append and independent proof.
+    pub(crate) fn prepare_binary(
+        image: NativeImage,
+        table: &str,
+        definition: &crate::BinaryFieldAdditionDefinition,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, Error> {
+        let built = build(image, table, definition.shared(), budget, cancelled)?;
+        Ok(Self {
+            source: built.source,
+            after: NativeImageSource::from_vec(built.after, budget, cancelled)?,
+            native_table: built.native_table,
+            native_number: built.native_number,
+            column_id: built.column_id,
+        })
+    }
+
     pub(crate) fn before_bytes(&self) -> &[u8] {
         self.source.proof().image().as_bytes()
     }

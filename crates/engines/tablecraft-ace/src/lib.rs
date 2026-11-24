@@ -658,3 +658,10 @@ pub use transaction::RecoverableNativeQueryRelationalReplacementPlan;
 pub use transaction::{
     NativeQueryRelationalReplacementIntent, QueryRelationalReplacementIntentError,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use creation::BinaryFieldAdditionDefinition;
+#[cfg(feature = "journal")]
+pub use transaction::BinaryFieldAdditionIntentError;
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::{NativeBinaryFieldAdditionIntent, RecoverableBinaryFieldAdditionPlan};

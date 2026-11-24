@@ -346,3 +346,10 @@ pub use query_replacement::RecoverableNativeQueryRelationalReplacementPlan;
 pub use query_replacement::{
     NativeQueryRelationalReplacementIntent, QueryRelationalReplacementIntentError,
 };
+
+mod binary_field_addition;
+pub use binary_field_addition::BinaryFieldAdditionIntentError;
+#[cfg(feature = "ace16-create")]
+pub use binary_field_addition::{
+    NativeBinaryFieldAdditionIntent, RecoverableBinaryFieldAdditionPlan,
+};
