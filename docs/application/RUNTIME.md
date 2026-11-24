@@ -960,8 +960,12 @@ planner: every SET expression is evaluated before one consuming native finish.
 Declared parameters use the shared strict input service before native image
 capture or source construction. Envelope checks, typed conversion and review
 presentation share one cumulative presentation allowance. Qualified joined UPDATE
-uses its explicit target-occurrence planner. Local UPDATE with EXISTS/IN predicates
-uses source-backed two-phase preparation, then the same native batch finish. Both
+uses its explicit target-occurrence planner and now accepts the same closed local
+EXISTS/IN/NOT IN WHERE reads. The nested predicate sees the original joined frame;
+selected writes still use only the chosen occurrence's original handles. Scalar
+and quantified SET subqueries, external/derived/grouped/ordered predicate reads
+and repeated qualifying target matches remain refused. Local UPDATE with these
+predicates uses source-backed two-phase preparation, then the same native batch finish. Both
 pair the reader and editor with one immutable original document image and release
 native-budget borrows before read callbacks. Syntax selects the route before
 binding; a refused planner is never retried through another route. External
@@ -1128,6 +1132,15 @@ refuse before save. Historical missing Boolean reads False; other historical
 values read NULL. Fresh insert and later edit admission remain separate from
 metadata ADD. See [SQL column addition](../access/writes/ADD_COLUMN.md#unadorned-sql-scalar-addition).
 
+Explicit `BINARY(n)` ADD and its VARBINARY/BINARY VARYING/BIT VARYING aliases use
+the separate Binary-only TCAC15 original. The actual byte capacity is retained as
+`FieldAdditionOrigin::SqlBinary`; no gallery type or default is fabricated.
+The current constructive declaration accepts 1..=255 bytes, independently of
+broader reader support. The shared source/append/proof protects old records and
+metadata, with historical NULLs. The existing consuming review, field-addition
+save worker, same-V3 fresh reconstruction and full AFTER guarded reopen remain
+mandatory. Exact terminal no-create refusal preserves target and journal resources.
+
 With both features, qualified non-temporary `CREATE TABLE` lowers the actual SQL
 declarations into `FirstTableDefinition`, using the same native planning and
 consuming save service as table design. It does not fabricate a design draft or
@@ -1244,12 +1257,15 @@ expansions retain their established declarations, including empty results, witho
 inheriting generation, keys or defaults. Computed Text/Decimal physical sizes,
 NULL-only/Dynamic outputs and broader native source shapes remain unqualified.
 
-Single-table grouped publication also retains GROUP BY, HAVING and aggregate
-ordering through complete query staging. Direct grouped fields preserve actual
+Direct-local joined, self-joined, comma-product and unaliased grouped sources now
+share one configured native reader and its paid schemas. Logical occurrences stay
+distinct, including self joins; field resolution checks every occurrence before
+declared-parameter fallback. Complete query staging owns joins, outer NULLs,
+GROUP BY, HAVING and aggregate ordering. Direct grouped fields preserve actual
 native Text widths and Decimal parameters; aggregate and parameter output types
 come from the static query declarations, including empty results. All group and
 HAVING work completes before one native publication, so TOP cannot hide a later
-aggregate error. Named/joined/external sources and computed Text/Decimal physical
+aggregate error. Named/derived/external sources and computed Text/Decimal physical
 declarations remain separately restricted.
 
 `ReviewParameterizedSchemaSql` uses the same issued inspection for explicitly
@@ -2340,7 +2356,8 @@ The consuming `ReviewedFieldAddition` derives its `captured_origin()` from the
 sealed native plan. `FieldAdditionReview.origin` is separate inert data. Gallery
 consumers check both as `FieldAdditionOrigin::Gallery` against the exact submitted
 declaration, including width and compression; SQL consumers retain the distinct
-`SqlUnadorned` origin, including actual Text capacity and Decimal parameters. Both use the nonreplaceable
+`SqlUnadorned` origin, including actual Text capacity and Decimal parameters, or
+`SqlBinary` for explicit byte capacity. All use the nonreplaceable
 `SaveWorker::start_field_addition`. Matching display facts cannot substitute for
 the capability's captured request. MCP's gallery service explicitly refuses SQL
 origins; it does not expose a schema-SQL review endpoint.

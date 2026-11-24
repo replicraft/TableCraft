@@ -116,16 +116,21 @@ See the runtime contracts for
 
 Normal Run supports the qualified unadorned scalar ADD statement, for example
 `ALTER TABLE Items ADD COLUMN Amount CURRENCY`, `... Label TEXT(80)` or
-`... Amount DECIMAL(28,4)`. The warning names the actual table and field, captured
+`... Amount DECIMAL(28,4)` or `... Payload BINARY(16)`. Binary retains explicit
+byte capacity separately from Text units and gallery policy. The warning names
+the actual table and field, captured
 type and applicable native size/precision parameters, with Yes/No and no invented
 affected-record count. No leaves source, SQL and prior results intact. Yes consumes
-the issued `SqlUnadorned` capability through the existing field-addition worker;
+the issued scalar `SqlUnadorned` or byte-capacity `SqlBinary` capability through
+the existing field-addition worker;
 acknowledgment publishes only its exact guarded `ColumnAdded` reopen and preserves
 the SQL tab. It does not invent a gallery draft or add Required/default metadata.
 Historical missing Boolean reads False; other historical cells read NULL. Later
 updates and insertions undergo their separate admission and validation checks.
 Annotations, unsupported kinds and unqualified sources remain unavailable. See
 [native/source qualifications](../access/writes/ADD_COLUMN.md#unadorned-sql-scalar-addition).
+The Binary summary uses the existing compact schema warning; no Binary-specific
+retained Access warning capture has been verified.
 
 Qualified one-field `CREATE INDEX` on an ordinary unindexed LONG uses the same
 issued schema-review lifecycle. Its warning shows the table, index, field,
@@ -171,7 +176,9 @@ previous results; Yes saves the complete reviewed relation once. A zero-row resu
 still creates the declared table. Fresh catalog publication preserves the SQL tab
 and draft without rerunning the statement. The supported native shape is direct
 field projections/aliases, WHERE, DISTINCT/DISTINCTROW, TOP/PERCENT and field
-ordering from one local table. Boundary ties use the existing evaluator; the
+ordering from qualified direct-local relations, including joins and self joins.
+Grouping, HAVING and aggregate ordering use the same complete query staging.
+Boundary ties use the existing evaluator; the
 reviewed selected count can exceed a TOP count. LIKE uses the captured database
 mode and supported clock expressions run only during review. See the
 [make-table contract](../query/MAKE_TABLE_QUERIES.md) for refused contexts and native

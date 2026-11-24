@@ -1,11 +1,16 @@
 # Joined action query planning
 
+The [joined SQL checkpoint](../../tests/results/queries/joined-sql-binary-add-workflows-2026-11-24.json)
+records actual native/Runtime/headless Desktop workflows, independent complete-file
+oracles and feature checks; native Windows/Access parity remains unqualified.
+
 `tablecraft-query` supplies explicit joined UPDATE preparation over a frozen
 editable snapshot and a separately supplied read source. This is a working query
 planner whose qualified native adapter/runtime route now feeds the existing
 consuming native save owner. Normal GUI Run uses that issued review and explicit
 confirmation. This is not automatic write admission for arbitrary joined reads.
-Joined DELETE remains unsupported.
+Joined DELETE has a separate explicitly targeted DISTINCTROW contract; UPDATE
+admission does not grant that operation.
 
 Microsoft documents joined sources in its [update-query workflow](https://support.microsoft.com/en-us/access/create-and-run-an-update-query).
 Updateability and native constraints remain separate from a join's read results.
@@ -82,6 +87,16 @@ single-cell language; no arbitrary row is synthesized as a matched no-op.
 Broader zero-assignment scalar/opaque source profiles remain separately qualified. Scalar or quantified subqueries in SET remain
 refused, without retrying a different planner.
 
+The joined UPDATE route now reuses the same closed local scalar predicate-read
+syntax and bound owner. EXISTS/IN/NOT IN can correlate against the original joined
+frame, including self joins and nullable outer occurrences. Shared syntax checks
+refuse unsupported nested sources before metadata callbacks; complete bound
+validation remains mandatory. Selected assignments still evaluate before duplicate
+target refusal and are published only in original target order. SET subqueries,
+multiple write targets, ambiguous repeated matches, external/derived/grouped or
+ordered read shapes remain outside this profile. This changes query preparation,
+not the native writer, original-intent or recovery language.
+
 Microsoft explicitly permits UPDATE predicates with subqueries in its
 [SQL subquery contract](https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/sql-subqueries-microsoft-access-sql).
 This implementation retains the closed local scalar read context below; that
@@ -92,8 +107,8 @@ with existing correlation and NULL semantics. Selected handles always come from
 the original editor snapshot, not equal read-side cell values. Syntax chooses this
 mode before preparation; a failed legacy planner is never retried through it.
 Scalar/quantified subqueries, aggregate/grouped/ordered or external/named/collection
-read contexts remain refused in this profile. This does not establish joined
-DELETE or ambiguous-match/UniqueRecords behavior.
+read contexts remain refused in this profile. This does not supply the separate joined DELETE or ambiguous-match/UniqueRecords
+contract.
 
 The GUI keeps the actual runtime-issued capability through No/Yes, save and ACK;
 SQL is not reevaluated while saving. Headless cases preserve independent complete

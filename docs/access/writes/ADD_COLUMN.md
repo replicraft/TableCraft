@@ -4,7 +4,8 @@ The normal desktop stages qualified saved-field additions through shared builder
 runtime reviews and native saves. The retained typed route supports Boolean,
 Byte, Integer, LONG, Large Number, Single, Double, Currency, legacy DateTime,
 GUID, Decimal and Short Text. Existing Number/Short Text request languages remain
-separate. SQL View also supports the qualified unadorned scalar ADD profile below.
+separate. SQL View also supports the qualified unadorned scalar and explicit
+short-binary ADD profiles below. Binary does not add a gallery choice.
 General saved type/property alteration and broader ALTER support remain unfinished;
 current source, storage and declaration limits follow below.
 
@@ -110,6 +111,45 @@ The [original-request checkpoint](../../../tests/results/queries/unadorned-scala
 records the literal framing and complete cold-recovery matrix, including the
 canonical-substitution test repair. That checkpoint establishes native original/recovery behavior; application
 review/save and subsequent row operations require their own connected checks.
+
+## Explicit SQL Binary addition
+
+SQL View Run accepts `ALTER TABLE Items ADD COLUMN Payload BINARY(16)` and the
+explicitly sized VARBINARY, BINARY VARYING and BIT VARYING aliases. Capacity is in
+bytes, not Text UTF-16 units. The current constructive `CreateColumn::short_binary`
+profile accepts 1..=255 bytes; this does not change the reader's independently
+qualified native binary-width support. Missing widths, NOT NULL, defaults,
+constraints and other optional properties do not gain an inferred policy.
+
+`BinaryFieldAdditionDefinition` and
+`NativeImage::plan_recoverable_retained_binary_field_addition` own the actual
+normal request for the current qualified retained ACE16 source. There is no
+public Binary engineering-candidate conversion.
+The sealed plan uses the shared retained source, physical field append and
+independent complete-image proof. Native type 9 retains its explicit byte capacity
+and ordinary variable storage. Existing records, indexes, counters, properties
+and unrelated pages remain exact. Historical values read NULL. Descriptor addition and historical NULL reads do
+not qualify non-NULL Binary INSERT/UPDATE, other field profiles or general row CRUD; those require
+their own native admission and complete-image/workflow evidence.
+
+Its distinct `TCAC0015` original retains the full BEFORE binding, source class and
+actual table/field identities. Fresh requalification and cold recovery reconstruct
+that same byte-capacity declaration and compare complete BEFORE and AFTER through
+the existing checked V3 owner. TCAC14 stays closed to Binary; neither decoder is a
+fallback. Constructive APIs require `journal` and `ace16-create`. Access's exact
+TCAC15 terminal branch refuses with typed UnsupportedSource without recovery
+effects in a no-create build.
+
+The existing Runtime field-addition service carries `FieldAdditionOrigin::SqlBinary`
+separately from scalar SQL and gallery origins. `SqlFieldAdditionDeclaration`
+retains the actual byte width in the shared warning. `No` preserves source and SQL;
+`Yes` consumes the issued review, then acknowledgment and complete AFTER verification
+permit its `ColumnAdded` reopen. Receipts are schema-only, without changed/matched
+row counts. This follows the same current retained source/program/dependency and
+name/index qualifications as the shared physical append; it is not broader ALTER
+or older-format write qualification.
+The [workflow checkpoint](../../../tests/results/queries/joined-sql-binary-add-workflows-2026-11-24.json)
+separates native, host, no-create and plural-rendering evidence.
 
 ## Typed retained declarations
 

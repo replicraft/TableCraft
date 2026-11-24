@@ -1,5 +1,36 @@
 # Implementation status
 
+## Joined UPDATE predicates, make-table sources and Binary ADD — 24 November 2026
+
+Qualified joined UPDATE now shares the closed local EXISTS/IN/NOT IN predicate
+owner, with original joined-frame correlation and the unchanged native target
+provenance, duplicate-match refusal and consuming save. SET subqueries and broader
+nested read contexts remain refused; this adds no native writer/original profile.
+
+Direct-local joined SELECT INTO now retains every logical occurrence while
+borrowing the same paid source schemas. Complete retrieval supplies declarations
+and cells before the existing populated-table finish/save/recovery proof. Native
+field type/size provenance remains distinct from query evaluation; no source key,
+default or generation property is inherited. Named/derived/external sources and
+computed Text/Decimal physical declaration inference remain unqualified.
+
+Explicit short-binary ADD on qualified retained ACE16 sources uses its own
+TCAC15 declaration and full-source original, sharing retained append/proof and
+checked V3 recovery. Runtime and the
+SQL confirmation retain actual byte width, separate from gallery policies and
+Text units. Current constructive widths follow CreateColumn's 1..=255-byte
+profile; reader support is independent. Existing records remain exact and read
+NULL for the added field. This does not qualify non-NULL Binary INSERT/UPDATE,
+other field profiles or general row CRUD.
+
+The [checkpoint](../tests/results/queries/joined-sql-binary-add-workflows-2026-11-24.json)
+records 5,089 passing full-batch unit tests and two corrected assertions, followed
+by 50 passing Runtime schema tests, the complete Desktop Binary lifecycle,
+63 make-table tests, numeric plural rendering and strict eight-package Clippy.
+MCP stdio, journal/no-create Access, library docs and minimal Runtime checks pass.
+The record preserves failed and focused runs separately; the 279 ignored tests
+and native Windows/Access parity remain unqualified.
+
 ## Joined existing QueryDef Save and recovery — 24 November 2026
 
 Normal complete-body Save now uses TCQR4 for qualified constant, local SELECT,

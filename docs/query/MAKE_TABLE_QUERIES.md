@@ -1,5 +1,9 @@
 # SELECT INTO staging and reviewed native publication
 
+The [joined SQL checkpoint](../../tests/results/queries/joined-sql-binary-add-workflows-2026-11-24.json)
+records actual native/Runtime/headless Desktop workflows, independent complete-file
+oracles and feature checks; native Windows/Access parity remains unqualified.
+
 `tablecraft-query::plan_make_table` stages a local make-table query as complete
 stored scalar rows and query declarations. It does not create a native table,
 open a destination database, issue a save capability or enable DDL in SQL View.
@@ -64,13 +68,13 @@ otherwise omit a row. No partial make-table plan is returned.
 ## Restricted native preparation and atomic adapter save
 
 The Access adapter now has a direct local scalar-projection preparation over one
-immutable original image. It resolves native UTF-16 Short Text widths
+immutable original image, including qualified direct-local joins and products. It resolves native UTF-16 Short Text widths
 and Decimal precision/scale from the actual source fields, then runs the moved
 retrieval against a reader constructed over that same image. It retains the
 complete typed rows and an explicit unadorned manual declaration; no Required,
 default, primary/index or generated property is inherited. Current preparation
-admits explicit field projections and aliases from one local table, with WHERE,
-DISTINCT, single-table DISTINCTROW and TOP/PERCENT, including ordered boundary
+admits explicit field projections and aliases from direct local relation
+occurrences, with WHERE, DISTINCT, qualified DISTINCTROW and TOP/PERCENT, including ordered boundary
 ties and percentage rounding, plus direct source-field ordering. The original
 retrieval is evaluated completely before native construction; TOP or an eager
 false predicate cannot hide an expression error.
@@ -83,8 +87,8 @@ Computed Text/Decimal, Dynamic and NULL-only declarations do not acquire guessed
 native sizes. Complete evaluation precedes destination declaration lowering, so
 an actual missing function provider or eager evaluation error still propagates.
 
-Bare and table/alias-qualified wildcards expand against that same native schema
-in source order. Each expanded query declaration is checked against its exact
+Bare and table/alias-qualified wildcards expand against those actual native schemas
+in written relation/field order. Each expanded query declaration is checked against its exact
 native field name/type before borrowing its Text capacity or Decimal parameters.
 Mixed wildcard/computed projections retain written output order. A generated
 source ID becomes an ordinary manual destination value; no generation, key,
@@ -98,7 +102,10 @@ bindings refuse. The earlier strict preparation entry points retain their
 parameter refusal. Finish and recovery retain only declarations and complete
 cells, not a need to evaluate those input providers again.
 
-Single-table GROUP BY, HAVING and aggregate projections use the same complete
+INNER/LEFT/RIGHT joins, self joins, comma products and unaliased relation groups
+use the existing query executor over that same immutable source. Per-occurrence
+field lookup retains alias and ambiguity rules without deduplicating self-join
+occurrences. GROUP BY, HAVING and aggregate projections use the same complete
 query staging. COUNT(*) and COUNT(field) retain their distinct NULL semantics;
 aggregate and group-field ordering run through the query owner. Direct grouped
 Text and Decimal fields retain their actual native capacity and parameters.
@@ -111,8 +118,12 @@ The [combined checkpoint](../../tests/results/queries/fixed-scalar-and-grouped-w
 records grouped declarations, complete raw images and consuming save/reopen
 workflows, separately from native Access qualification.
 
-Named/joined/external sources, Binary, Long Text and extended date/time
-declarations remain refused rather than guessing their physical shape. The native-comparison
+Named/derived/external sources, aliased relation groups, Binary, Long Text and
+extended date/time declarations remain refused rather than guessing their
+physical shape. Duplicate output names remain errors. Clause preflight recognizes
+actual output aliases, implicit field names and metadata-known wildcard outputs;
+the query binder retains final namespace/ambiguity authority without substituting
+projected expressions. The native-comparison
 entry point constructs the database-default and exact field-policy resolver from
 that same captured image, using a separate cumulative comparison budget. Unknown
 policies never silently become binary comparison.
