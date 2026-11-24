@@ -67,6 +67,8 @@ pub(super) fn access(operation: &str) -> Option<Access> {
         | "apply_field_addition"
         | "apply_field_rename"
         | "apply_field_drop"
+        | "apply_index_creation"
+        | "apply_index_drop"
         | "apply_database_options"
         | "create_database" => Access::SchemaWrite,
         "apply_query_creation" | "apply_query_sql" | "apply_query_expression" => {
@@ -121,6 +123,7 @@ pub(super) fn access(operation: &str) -> Option<Access> {
         | "review_query_insert"
         | "review_query_delete"
         | "review_query_update"
+        | "review_schema_sql"
         | "describe_field_filter"
         | "apply_field_filter"
         | "filter_selection"

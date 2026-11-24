@@ -4,8 +4,9 @@ use serde_json::{Value, json};
 use std::{path::PathBuf, sync::Arc};
 use tablecraft_runtime::{
     AddedColumnReopen, Command, CreatedTableReopen, DatabaseOptionsReopen, FieldDroppedReopen,
-    FieldRenamedReopen, QueryCreatedReopen, QueryExpressionReopen, SaveKnownOutcome, SaveOutcome,
-    SaveReceipt, SaveReport, TableDroppedReopen, TableRenameReopen,
+    FieldRenamedReopen, IndexCreatedReopen, IndexDroppedReopen, QueryCreatedReopen,
+    QueryExpressionReopen, SaveKnownOutcome, SaveOutcome, SaveReceipt, SaveReport,
+    TableDroppedReopen, TableRenameReopen,
 };
 
 pub(super) struct ActiveSave {
@@ -24,6 +25,8 @@ pub(super) enum Reopen {
     FieldAddition(Arc<AddedColumnReopen>),
     FieldRename(Arc<FieldRenamedReopen>),
     FieldDrop(Arc<FieldDroppedReopen>),
+    IndexCreation(Arc<IndexCreatedReopen>),
+    IndexDrop(Arc<IndexDroppedReopen>),
     QueryCreation(Arc<QueryCreatedReopen>),
     QueryExpression(Arc<QueryExpressionReopen>),
     DatabaseOptions(Arc<DatabaseOptionsReopen>),
@@ -46,6 +49,14 @@ impl Reopen {
                 .map_err(|error| error.to_string()),
             Self::FieldDrop(_) => outcome
                 .field_drop_reopen_facts()
+                .map(|facts| facts.replacement)
+                .map_err(|error| error.to_string()),
+            Self::IndexCreation(_) => outcome
+                .index_creation_reopen_facts()
+                .map(|facts| facts.replacement)
+                .map_err(|error| error.to_string()),
+            Self::IndexDrop(_) => outcome
+                .index_drop_reopen_facts()
                 .map(|facts| facts.replacement)
                 .map_err(|error| error.to_string()),
             Self::QueryCreation(_) => outcome
@@ -101,6 +112,16 @@ impl Reopen {
             // NO_CLONE: This complete-image owner must survive a failed DROP reopen and is
             // shared, not copied, into the worker's independently owned command.
             Self::FieldDrop(witness) => Command::OpenFieldDropped {
+                witness: Arc::clone(witness),
+            },
+            // NO_CLONE: This retained immutable index image must remain available for
+            // retry while the read worker independently owns the same shared witness.
+            Self::IndexCreation(witness) => Command::OpenIndexCreated {
+                witness: Arc::clone(witness),
+            },
+            // NO_CLONE: Keep the original read-only index-drop image through retries;
+            // the worker needs its own shared owner across the thread boundary.
+            Self::IndexDrop(witness) => Command::OpenIndexDropped {
                 witness: Arc::clone(witness),
             },
             // NO_CLONE: The exact Created witness stays owned across a failed

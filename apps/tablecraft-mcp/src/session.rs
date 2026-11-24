@@ -10,6 +10,7 @@ mod response;
 mod retry;
 mod reviewed;
 mod save;
+mod schema_sql;
 mod unchanged_field_rename;
 
 use reviewed::Reviewed;
@@ -185,7 +186,11 @@ impl Session {
                 }
                 let command = self.command(operation, &args)?;
                 let response = self.request(command)?;
-                self.response(response)
+                if operation == "review_schema_sql" {
+                    self.schema_sql_response(response)
+                } else {
+                    self.response(response)
+                }
             }
         }
     }

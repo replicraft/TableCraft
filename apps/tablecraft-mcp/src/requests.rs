@@ -420,7 +420,10 @@ pub(super) fn schema(operation: &str) -> Option<Map<String, Value>> {
         "review_delete" => schemars::schema_for!(Row<'_>),
         "inspect_query" => schemars::schema_for!(Query<'_>),
         "run_query" => schemars::schema_for!(ReadQueryRun<'_>),
-        "review_query_insert" | "review_query_delete" | "review_query_update" => {
+        "review_query_insert"
+        | "review_query_delete"
+        | "review_query_update"
+        | "review_schema_sql" => {
             schemars::schema_for!(QueryRun<'_>)
         }
         "inspect_saved_query" | "inspect_query_sql" => {
@@ -462,6 +465,8 @@ pub(super) fn schema(operation: &str) -> Option<Map<String, Value>> {
         | "apply_field_addition"
         | "apply_field_rename"
         | "apply_field_drop"
+        | "apply_index_creation"
+        | "apply_index_drop"
         | "apply_database_options"
         | "apply_query_creation"
         | "apply_query_sql"
@@ -510,9 +515,10 @@ pub(super) fn validate(operation: &str, arguments: &Value) -> Result<(), String>
             check::<ReadQueryRun<'_>>(arguments)?;
             read_query::options(arguments).map(|_| ())
         }
-        "review_query_insert" | "review_query_delete" | "review_query_update" => {
-            check::<QueryRun<'_>>(arguments)
-        }
+        "review_query_insert"
+        | "review_query_delete"
+        | "review_query_update"
+        | "review_schema_sql" => check::<QueryRun<'_>>(arguments),
         "inspect_saved_query" | "inspect_query_sql" => check::<Saved<'_>>(arguments),
         "run_saved_query" => {
             check::<SavedRun<'_>>(arguments)?;
@@ -552,6 +558,8 @@ pub(super) fn validate(operation: &str, arguments: &Value) -> Result<(), String>
         | "apply_field_addition"
         | "apply_field_rename"
         | "apply_field_drop"
+        | "apply_index_creation"
+        | "apply_index_drop"
         | "apply_database_options"
         | "apply_query_creation"
         | "apply_query_sql"

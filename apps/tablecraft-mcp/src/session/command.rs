@@ -60,6 +60,10 @@ impl Session {
                 target: self.query_handle(args)?,
                 parameters: arg::parameters(args)?,
             },
+            "review_schema_sql" => Command::ReviewParameterizedSchemaSql {
+                target: self.query_handle(args)?,
+                parameters: arg::parameters(args)?,
+            },
             "review_query_update" => Command::ReviewQueryUpdate {
                 target: self.query_handle(args)?,
                 parameters: arg::parameters(args)?,

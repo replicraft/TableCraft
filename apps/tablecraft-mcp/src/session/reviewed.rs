@@ -7,10 +7,10 @@ use serde_json::{Value, json};
 use std::path::Path;
 use tablecraft_runtime::{
     ReviewedDatabaseOptions, ReviewedDelete, ReviewedEdit, ReviewedFieldAddition,
-    ReviewedFieldDrop, ReviewedFieldRename, ReviewedInsert, ReviewedQueryCreation,
-    ReviewedQueryDelete, ReviewedQueryExpression, ReviewedQueryInsert, ReviewedQuerySql,
-    ReviewedQueryUpdate, ReviewedTableCreation, ReviewedTableDrop, ReviewedTableRename,
-    journal_path,
+    ReviewedFieldDrop, ReviewedFieldRename, ReviewedIndexCreation, ReviewedIndexDrop,
+    ReviewedInsert, ReviewedQueryCreation, ReviewedQueryDelete, ReviewedQueryExpression,
+    ReviewedQueryInsert, ReviewedQuerySql, ReviewedQueryUpdate, ReviewedTableCreation,
+    ReviewedTableDrop, ReviewedTableRename, journal_path,
 };
 
 pub(super) enum Reviewed {
@@ -23,6 +23,8 @@ pub(super) enum Reviewed {
     FieldAddition(ReviewedFieldAddition),
     FieldRename(ReviewedFieldRename),
     FieldDrop(ReviewedFieldDrop),
+    IndexCreation(ReviewedIndexCreation),
+    IndexDrop(ReviewedIndexDrop),
     QueryCreation(ReviewedQueryCreation),
     QuerySql(ReviewedQuerySql),
     QueryExpression(ReviewedQueryExpression),
@@ -44,6 +46,8 @@ impl Reviewed {
             Self::FieldAddition(_) => "apply_field_addition",
             Self::FieldRename(_) => "apply_field_rename",
             Self::FieldDrop(_) => "apply_field_drop",
+            Self::IndexCreation(_) => "apply_index_creation",
+            Self::IndexDrop(_) => "apply_index_drop",
             Self::QueryCreation(_) => "apply_query_creation",
             Self::QuerySql(_) => "apply_query_sql",
             Self::QueryExpression(_) => "apply_query_expression",
@@ -65,6 +69,8 @@ impl Reviewed {
             Self::FieldAddition(capability) => capability.source_path(),
             Self::FieldRename(capability) => capability.source_path(),
             Self::FieldDrop(capability) => capability.source_path(),
+            Self::IndexCreation(capability) => capability.source_path(),
+            Self::IndexDrop(capability) => capability.source_path(),
             Self::QueryCreation(capability) => capability.source_path(),
             Self::QuerySql(capability) => capability.source_path(),
             Self::QueryExpression(capability) => capability.source_path(),
@@ -87,6 +93,10 @@ impl Reviewed {
             }
             Self::FieldRename(capability) => Some(Reopen::FieldRename(capability.reopen_witness())),
             Self::FieldDrop(capability) => Some(Reopen::FieldDrop(capability.reopen_witness())),
+            Self::IndexCreation(capability) => {
+                Some(Reopen::IndexCreation(capability.reopen_witness()))
+            }
+            Self::IndexDrop(capability) => Some(Reopen::IndexDrop(capability.reopen_witness())),
             Self::QueryCreation(capability) => {
                 Some(Reopen::QueryCreation(capability.reopen_witness()))
             }
@@ -183,6 +193,10 @@ impl Session {
                 start!(start_field_rename, capability, FieldRename)
             }
             Reviewed::FieldDrop(capability) => start!(start_field_drop, capability, FieldDrop),
+            Reviewed::IndexCreation(capability) => {
+                start!(start_index_creation, capability, IndexCreation)
+            }
+            Reviewed::IndexDrop(capability) => start!(start_index_drop, capability, IndexDrop),
             Reviewed::QueryCreation(capability) => {
                 start!(start_query_creation, capability, QueryCreation)
             }

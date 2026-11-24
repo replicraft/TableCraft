@@ -212,6 +212,10 @@ const OPERATIONS: &[(&str, &str)] = &[
     ("review_query_delete", "Review an inspected DELETE query."),
     ("review_query_update", "Review an inspected UPDATE query."),
     (
+        "review_schema_sql",
+        "Review an inspected schema statement or SELECT INTO through its existing runtime service.",
+    ),
+    (
         "create_database",
         "Start exclusive creation of a new ACE16 database; never overwrite.",
     ),
@@ -267,6 +271,8 @@ const APPLY_KINDS: &[&str] = &[
     "field_addition",
     "field_rename",
     "field_drop",
+    "index_creation",
+    "index_drop",
     "database_options",
     "query_creation",
     "query_sql",
