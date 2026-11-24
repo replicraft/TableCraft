@@ -152,7 +152,12 @@ fn parameterized_delete_sql_and_design_use_actual_counts_and_reopen_remaining_me
                 canonical_creation::source(canonical_creation::Case::Boundary).bytes,
             )
         };
-        let expected = canonical_native17_creation::deleted_items_rows(&before, &[62, 63]);
+        let (removed, minimum, remaining) = if designed {
+            ([1, 2], "2", 1)
+        } else {
+            ([62, 63], "63", 62)
+        };
+        let expected = canonical_native17_creation::deleted_items_rows(&before, &removed);
         let (_directory, path, mut session) = opened(&before);
         let revision = session.revision.unwrap();
         let authored = "PARAMETERS minimum LONG; DELETE FROM Items WHERE Id>=minimum";
@@ -209,7 +214,7 @@ fn parameterized_delete_sql_and_design_use_actual_counts_and_reopen_remaining_me
                     "parameters": [{
                         "name": "minimum",
                         "kind": "int32",
-                        "text": "63"
+                        "text": minimum
                     }]
                 }),
             )
@@ -240,9 +245,12 @@ fn parameterized_delete_sql_and_design_use_actual_counts_and_reopen_remaining_me
                 }),
             )
             .unwrap();
-        assert_eq!(rows["rows"].as_array().unwrap().len(), 62);
+        assert_eq!(rows["rows"].as_array().unwrap().len(), remaining);
         assert_eq!(rows["rows"][0][0]["text"], "1");
-        assert_eq!(rows["rows"][61][0]["text"], "62");
+        assert_eq!(
+            rows["rows"][remaining - 1][0]["text"],
+            remaining.to_string()
+        );
         assert_eq!(rows["has_more"], false);
     }
 }
