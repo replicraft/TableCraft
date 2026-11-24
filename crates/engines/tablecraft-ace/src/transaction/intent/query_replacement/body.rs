@@ -216,22 +216,24 @@ impl NativeQueryBodyReplacementIntent {
             before_binding,
         } = self;
         let definition = QueryDefinitionReplacementDefinition::from_body(body, budget, cancelled)?;
-        let candidate = image.prepare_query_body_replacement(definition, budget, cancelled)?;
+        let parts = Parts::prepare_body(image, definition, budget, cancelled)?;
+        let (definition, effect, actual_source) = parts.into_parts();
+        let actual_numbers = actual_source
+            .as_ref()
+            .map_or(&[][..], |source| source.numbers.as_slice());
         budget.charge(
             Resource::Steps,
-            numbers
-                .len()
-                .max(candidate.projected_native_numbers().len()) as u64,
+            numbers.len().max(actual_numbers.len()) as u64,
         )?;
-        if candidate.native_query_id() != native_id
-            || candidate.source_native_id() != source.map(|source| source.native_id)
-            || candidate.source_definition_page() != source.map(|source| source.definition)
-            || candidate.projected_native_numbers() != numbers.as_slice()
+        if effect.native_query_id() != native_id
+            || actual_source.as_ref().map(|source| source.native_id)
+                != source.map(|source| source.native_id)
+            || actual_source.as_ref().map(|source| source.definition)
+                != source.map(|source| source.definition)
+            || actual_numbers != numbers.as_slice()
         {
             return Err(QueryBodyReplacementIntentError::IdentityMismatch);
         }
-        let (definition, effect, actual_source) =
-            candidate.into_body_replacement_parts().into_parts();
         let numbers = actual_source.map_or_else(Vec::new, |source| source.numbers);
         check(budget, cancelled)?;
         Ok((

@@ -1,5 +1,7 @@
 //! Independent TCQR3 bytes retain four body kinds and exact source presence.
 #[cfg(feature = "ace16-create")]
+mod preservation;
+#[cfg(feature = "ace16-create")]
 mod recovery;
 
 use super::{NativeQueryBodyReplacementIntent as Intent, QueryBodyReplacementIntentError as Error};

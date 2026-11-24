@@ -38,6 +38,7 @@ enum Profile {
     Legacy,
     Complete,
     Preserved,
+    Recoverable,
 }
 
 pub(crate) fn inspect_complete(
@@ -98,6 +99,25 @@ pub(crate) fn build_preserved(
     build_body(image, definition, Profile::Preserved, budget, cancelled)
 }
 
+pub(crate) fn inspect_recoverable(
+    image: &NativeImage,
+    name: &str,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<i32, QueryCreationError> {
+    let storage = source::capture_body_replacement(image, budget, cancelled)?;
+    Ok(binding::capture_complete(image, &storage, name, budget, cancelled)?.native_id)
+}
+
+pub(crate) fn build_recoverable(
+    image: &NativeImage,
+    definition: &QueryDefinitionReplacementDefinition,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Prepared, QueryCreationError> {
+    build_body(image, definition, Profile::Recoverable, budget, cancelled)
+}
+
 fn target(
     image: &NativeImage,
     storage: &source::CheckedStorage,
@@ -108,7 +128,7 @@ fn target(
 ) -> Result<binding::Target, QueryCreationError> {
     match profile {
         Profile::Legacy => binding::capture_definition(image, storage, name, budget, cancelled),
-        Profile::Complete | Profile::Preserved => {
+        Profile::Complete | Profile::Preserved | Profile::Recoverable => {
             binding::capture_complete(image, storage, name, budget, cancelled)
         }
     }
@@ -128,6 +148,7 @@ fn capture_storage(
             source::capture_after_for_family(image, QueryFamily::Delete, budget, cancelled)
         }
         Profile::Preserved => source::capture_preserved(image, budget, cancelled),
+        Profile::Recoverable => source::capture_body_replacement(image, budget, cancelled),
     }
 }
 
@@ -196,6 +217,9 @@ fn build_body(
         Profile::Preserved => {
             proof::verify_preserved(image, &after, body, selected.as_ref(), budget, cancelled)?
         }
+        Profile::Recoverable => {
+            proof::verify_recoverable(image, &after, body, selected.as_ref(), budget, cancelled)?
+        }
     }
     let fresh = capture_storage(&after, profile, budget, cancelled)?;
     let final_target = target(
@@ -206,7 +230,10 @@ fn build_body(
         budget,
         cancelled,
     )?;
-    if final_target.native_id != original.native_id || final_target.family != body.family() {
+    if fresh.cohort != storage.cohort
+        || final_target.native_id != original.native_id
+        || final_target.family != body.family()
+    {
         return Err(QueryCreationError::Preservation);
     }
     Ok(Prepared {

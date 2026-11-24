@@ -1,9 +1,10 @@
-//! Move-only complete replacement effect, issued only by its real candidate.
+//! Move-only complete replacement effect from actual native construction and proof.
 use super::{NativeQueryDefinitionReplacementCandidate, QueryDefinitionReplacementDefinition};
 use crate::{
-    NativeImage, NativeQueryBodyReplacementCandidate,
+    NativeImage, QueryDefinitionReplacementError, header::check,
     queries::creation::source_identity::QuerySourceIdentity,
 };
+use tablecraft_core::limits::ResourceBudget;
 
 pub(crate) struct Effect {
     before: NativeImage,
@@ -38,24 +39,31 @@ impl NativeQueryDefinitionReplacementCandidate {
     }
 }
 
-impl NativeQueryBodyReplacementCandidate {
-    pub(crate) fn into_body_replacement_parts(self) -> Parts<Option<QuerySourceIdentity>> {
-        let Self {
-            before,
-            after,
-            definition,
-            native_id,
-            source,
-        } = self;
-        Parts {
+impl Parts<Option<QuerySourceIdentity>> {
+    pub(crate) fn prepare_body(
+        image: NativeImage,
+        definition: QueryDefinitionReplacementDefinition,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, QueryDefinitionReplacementError> {
+        check(budget, cancelled)?;
+        image.require_retained_capture()?;
+        let prepared =
+            crate::table::mutation::query_creation::replacement::definition::build_recoverable(
+                &image,
+                &definition,
+                budget,
+                cancelled,
+            )?;
+        Ok(Self {
             definition,
             effect: Effect {
-                before,
-                after,
-                native_id,
+                before: image,
+                after: prepared.after,
+                native_id: prepared.native_id,
             },
-            source,
-        }
+            source: prepared.source,
+        })
     }
 }
 

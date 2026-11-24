@@ -31,6 +31,26 @@ impl NativeImage {
         .map_err(QueryDefinitionReplacementError::from)
     }
 
+    /// Inspect the actual normal TCQR3 source using its positively derived cohort.
+    /// Known opaque bystanders are preserved, while the selected target still
+    /// passes the complete four-body binder. No SQL, parameters or provider runs.
+    ///
+    /// # Errors
+    /// Refuses unsupported metadata, source programs or physical storage,
+    /// failed selected binding, cancellation and cumulative caller limits.
+    pub fn inspect_recoverable_query_body_replacement_source(
+        &self,
+        name: &str,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<i32, QueryDefinitionReplacementError> {
+        self.require_retained_capture()?;
+        crate::table::mutation::query_creation::replacement::definition::inspect_recoverable(
+            self, name, budget, cancelled,
+        )
+        .map_err(QueryDefinitionReplacementError::from)
+    }
+
     /// Replace a complete declared body while preserving its native identity and DateCreate.
     /// Source-free constants have no table identity; inert target syntax is not executed.
     /// # Errors

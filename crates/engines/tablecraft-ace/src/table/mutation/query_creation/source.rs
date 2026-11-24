@@ -32,7 +32,7 @@ use tablecraft_core::limits::ResourceBudget;
 const LOCAL_TABLE_TYPE: i16 = 1;
 
 /// Emitted-body policy and opaque source preservation are separate capabilities.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Cohort {
     Family(QueryFamily),
     PreservedDefinitions,
@@ -47,7 +47,13 @@ impl Cohort {
     }
 }
 
+enum CaptureRequest {
+    Fixed(Cohort),
+    BodyReplacement,
+}
+
 pub(super) struct CheckedStorage {
+    pub cohort: Cohort,
     pub catalog: TableSchema,
     pub queries: TableSchema,
     pub parent: i32,
@@ -159,6 +165,23 @@ fn capture_storage_for_cohort(
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<CheckedStorage, QueryCreationError> {
+    capture_storage_with_request(image, CaptureRequest::Fixed(cohort), budget, cancelled)
+}
+
+pub(super) fn capture_body_replacement(
+    image: &NativeImage,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<CheckedStorage, QueryCreationError> {
+    capture_storage_with_request(image, CaptureRequest::BodyReplacement, budget, cancelled)
+}
+
+fn capture_storage_with_request(
+    image: &NativeImage,
+    request: CaptureRequest,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<CheckedStorage, QueryCreationError> {
     check(budget, cancelled)?;
     image.require_retained_capture()?;
     let header = image.catalog().header();
@@ -175,6 +198,16 @@ fn capture_storage_for_cohort(
         .native_id();
     let catalog = schema::capture(image, "MSysObjects", parent, budget, cancelled)?;
     let queries = schema::capture(image, "MSysQueries", parent, budget, cancelled)?;
+    let (cohort, fragments) = match request {
+        CaptureRequest::Fixed(cohort) => (cohort, None),
+        CaptureRequest::BodyReplacement => {
+            // Read inert cells once to derive policy. Actual catalog, source and
+            // physical qualification must still finish before authority exists.
+            let captured = fragments::capture(image, &queries, budget, cancelled)?;
+            let cohort = captured.derive_cohort(image, budget, cancelled)?;
+            (cohort, Some(captured))
+        }
+    };
     let captured_parent = catalog::qualify_cohort(image, &catalog, cohort, budget, cancelled)?;
     if captured_parent != parent {
         return Err(QueryCreationError::Source);
@@ -182,7 +215,9 @@ fn capture_storage_for_cohort(
     schema_dependencies::require_empty(image, budget, cancelled).map_err(edit_error)?;
     match cohort {
         Cohort::Family(family) => {
-            fragments::qualify(image, &queries, budget, cancelled)?;
+            if fragments.is_none() {
+                fragments::qualify(image, &queries, budget, cancelled)?;
+            }
             if matches!(family, QueryFamily::Update | QueryFamily::Delete) {
                 update::qualify(image, budget, cancelled)?;
             }
@@ -190,10 +225,13 @@ fn capture_storage_for_cohort(
                 delete::qualify(image, budget, cancelled)?;
             }
         }
-        Cohort::PreservedDefinitions => {
-            fragments::qualify_preserved(image, &queries, budget, cancelled)?;
-        }
+        Cohort::PreservedDefinitions => match fragments.as_ref() {
+            Some(captured) => captured.require_known(image, budget, cancelled)?,
+            None => fragments::qualify_preserved(image, &queries, budget, cancelled)?,
+        },
     }
+
+    drop(fragments);
 
     // This actual shared physical census includes every live and retired TDEF,
     // represented map, DATA/INDEX and LVAL role, not merely selected pages.
@@ -210,6 +248,7 @@ fn capture_storage_for_cohort(
         .require_no_long_value_data_overlap(&[catalog_page, query_page], budget, cancelled)
         .map_err(edit_error)?;
     Ok(CheckedStorage {
+        cohort,
         catalog,
         queries,
         parent,

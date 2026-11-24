@@ -2,7 +2,8 @@
 use super::{NativeQueryBodyReplacementIntent as Intent, QueryBodyReplacementIntentError as Error};
 use crate::{
     NativeImage, NativeRecoveryQualificationError, QueryDefinitionReplacementDefinition,
-    header::check, queries::replacement::definition::effect::Effect,
+    header::check,
+    queries::replacement::definition::effect::{Effect, Parts},
     transaction::qualified_recovery::equal_image,
 };
 use tablecraft_core::limits::ResourceBudget;
@@ -19,7 +20,8 @@ pub struct RecoverableNativeQueryBodyReplacementPlan {
 
 impl NativeImage {
     /// Replace and prove a complete Constant/SELECT/UPDATE/DELETE definition, then bind its complete source.
-    /// The explicit captured DATE is retained without consulting a clock.
+    /// The source cohort is derived from actual full BEFORE metadata; old native
+    /// candidate profiles stay separate. The explicit DATE consults no clock.
     ///
     /// # Errors
     /// Refuses native declaration/source/identity, preservation, cancellation,
@@ -32,9 +34,8 @@ impl NativeImage {
     ) -> Result<RecoverableNativeQueryBodyReplacementPlan, Error> {
         let _span =
             tracing::debug_span!("native.query_body_replacement.plan_recoverable").entered();
-        let candidate = self.prepare_query_body_replacement(definition, budget, cancelled)?;
-        let (effect, intent) =
-            Intent::capture(candidate.into_body_replacement_parts(), budget, cancelled)?;
+        let parts = Parts::prepare_body(self, definition, budget, cancelled)?;
+        let (effect, intent) = Intent::capture(parts, budget, cancelled)?;
         check(budget, cancelled)?;
         Ok(RecoverableNativeQueryBodyReplacementPlan { effect, intent })
     }

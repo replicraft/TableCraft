@@ -1,5 +1,9 @@
 //! Exact known QueryDef family/type pairs; all other bystander cells remain inert.
-use crate::{NativeImage, QueryAttribute, QueryCreationError, header::check};
+use super::Cohort;
+use crate::{
+    NativeImage, QueryAttribute, QueryCreationError, header::check,
+    queries::creation::kind::QueryFamily,
+};
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
     values::Value,
@@ -78,4 +82,62 @@ pub(super) fn qualify(
         }
     }
     Ok(())
+}
+
+/// Choose by positive metadata facts, never by retrying a failed qualifier.
+/// Legacy accepted SELECT and UPDATE joins remain on their original policy.
+pub(super) fn derive(
+    image: &NativeImage,
+    rows: &[Vec<Value>],
+    object: usize,
+    attribute: usize,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Cohort, QueryCreationError> {
+    let mut preserved = false;
+    for origin in image
+        .catalog()
+        .origins()
+        .iter()
+        .filter(|origin| origin.type_code() == QUERY_OBJECT_TYPE)
+    {
+        check(budget, cancelled)?;
+        match origin.flags() {
+            SELECT_FLAGS | UPDATE_FLAGS => {}
+            CROSSTAB_FLAGS | APPEND_FLAGS | MAKE_TABLE_FLAGS | DDL_FLAGS | PASS_THROUGH_FLAGS
+            | UNION_FLAGS => {
+                preserved = true;
+            }
+            DELETE_FLAGS => {
+                let mut table = false;
+                for row in rows {
+                    check(budget, cancelled)?;
+                    budget.charge(Resource::Steps, 1)?;
+                    if row.get(object) != Some(&Value::Int32(origin.native_id())) {
+                        continue;
+                    }
+                    let Some(Value::Byte(code)) = row.get(attribute) else {
+                        return Err(QueryCreationError::Source);
+                    };
+                    match QueryAttribute::from_code(*code) {
+                        QueryAttribute::Join => preserved = true,
+                        QueryAttribute::Table => {
+                            if table {
+                                preserved = true;
+                            }
+                            table = true;
+                        }
+                        QueryAttribute::Unknown(_) => return Err(QueryCreationError::Source),
+                        _ => {}
+                    }
+                }
+            }
+            _ => return Err(QueryCreationError::Source),
+        }
+    }
+    Ok(if preserved {
+        Cohort::PreservedDefinitions
+    } else {
+        Cohort::Family(QueryFamily::Delete)
+    })
 }

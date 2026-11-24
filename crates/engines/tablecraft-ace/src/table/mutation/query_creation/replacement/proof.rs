@@ -62,6 +62,7 @@ enum Profile {
     Definition,
     Complete,
     Preserved,
+    Recoverable,
 }
 
 impl Profile {
@@ -80,6 +81,7 @@ impl Profile {
                 source::capture_after_for_family(image, QueryFamily::Delete, budget, cancelled)
             }
             Self::Preserved => source::capture_preserved(image, budget, cancelled),
+            Self::Recoverable => source::capture_body_replacement(image, budget, cancelled),
         }
     }
 
@@ -96,7 +98,7 @@ impl Profile {
             Self::Definition => {
                 binding::capture_definition(image, storage, name, budget, cancelled)
             }
-            Self::Complete | Self::Preserved => {
+            Self::Complete | Self::Preserved | Self::Recoverable => {
                 binding::capture_complete(image, storage, name, budget, cancelled)
             }
         }
@@ -117,7 +119,8 @@ fn verify_body(
     let original = profile.target(before, &old, body.name(), budget, cancelled)?;
     let final_target = profile.target(after, &new, body.name(), budget, cancelled)?;
     let mut memo = MemoProof::new(before, after, &old.queries);
-    if old.parent != new.parent
+    if old.cohort != new.cohort
+        || old.parent != new.parent
         || old.catalog_page != new.catalog_page
         || old.query_page != new.query_page
         || old.catalog.definition_page() != new.catalog.definition_page()
@@ -238,7 +241,7 @@ fn verify_body(
     )?;
     let flags = if matches!(
         profile,
-        Profile::Definition | Profile::Complete | Profile::Preserved
+        Profile::Definition | Profile::Complete | Profile::Preserved | Profile::Recoverable
     ) {
         let span = binding::flags_span(
             &old.catalog,
@@ -336,3 +339,22 @@ pub(super) fn verify_preserved(
 
 #[cfg(test)]
 mod preservation_tests;
+
+pub(super) fn verify_recoverable(
+    before: &NativeImage,
+    after: &NativeImage,
+    body: Body<'_>,
+    submitted: Option<&QuerySourceIdentity>,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<(), QueryCreationError> {
+    verify_body(
+        before,
+        after,
+        body,
+        submitted,
+        Profile::Recoverable,
+        budget,
+        cancelled,
+    )
+}

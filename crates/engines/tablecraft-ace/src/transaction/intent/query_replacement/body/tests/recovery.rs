@@ -16,7 +16,7 @@ use tablecraft_testkit::{
     support::io::journal::MemoryStorage,
 };
 
-fn image(bytes: &[u8]) -> NativeImage {
+pub(super) fn image(bytes: &[u8]) -> NativeImage {
     NativeImage::capture_retained(
         &mut Cursor::new(bytes),
         CatalogScope::new(62701),
@@ -26,7 +26,7 @@ fn image(bytes: &[u8]) -> NativeImage {
     .unwrap()
 }
 
-fn read<'a>(projections: &'a [select::Projection<'a>]) -> select::Request<'a> {
+pub(super) fn read<'a>(projections: &'a [select::Projection<'a>]) -> select::Request<'a> {
     select::Request {
         destination: "Target",
         table: "Items",
@@ -157,7 +157,7 @@ fn case(kind: u16) -> (replacement::Source, Vec<u8>, Definition) {
     (source, wire, definition)
 }
 
-fn equal_image(actual: &[u8], expected: &[u8]) {
+pub(super) fn equal_image(actual: &[u8], expected: &[u8]) {
     assert_eq!(actual.len(), expected.len());
     let first = actual
         .iter()
@@ -166,124 +166,116 @@ fn equal_image(actual: &[u8], expected: &[u8]) {
     assert!(first.is_none(), "first differing image byte: {first:?}");
 }
 
+pub(super) fn cold_case(
+    source: replacement::Source,
+    wire: Vec<u8>,
+    definition: Definition,
+    committed: bool,
+    mixed_growth: bool,
+) {
+    let plan = image(&source.before)
+        .plan_recoverable_query_body_replacement(definition, &mut budget(), &|| false)
+        .unwrap();
+    equal_image(plan.before_bytes(), &source.before);
+    equal_image(plan.after_bytes(), &source.expected);
+    assert_eq!(plan.native_query_id(), source.native_query_id);
+    assert_eq!(
+        plan.intent().encode(&mut budget(), &|| false).unwrap(),
+        wire
+    );
+    let plan = plan
+        .requalify_with_budgets(image(&source.before), &mut budget(), &mut budget(), &|| {
+            false
+        })
+        .unwrap();
+    let mut target = MemoryStorage::new(source.before.clone());
+    let mut file = MemoryStorage::new(Vec::new());
+    let prepared = plan
+        .prepare_retained(&mut target, &mut file, &mut budget(), &|| false)
+        .unwrap();
+    if committed {
+        prepared.commit(&mut budget(), &|| false).unwrap();
+    } else {
+        drop(prepared);
+        if mixed_growth {
+            assert!(source.expected.len() > source.before.len());
+            target
+                .seek(SeekFrom::Start(source.before.len() as u64))
+                .unwrap();
+            target
+                .write_all(&source.expected[source.before.len()..])
+                .unwrap();
+            let differences: Vec<_> = source
+                .before
+                .iter()
+                .zip(&source.expected)
+                .enumerate()
+                .filter_map(|(offset, (left, right))| (left != right).then_some(offset))
+                .collect();
+            let split = differences[differences.len() / 2];
+            target.seek(SeekFrom::Start(0)).unwrap();
+            target.write_all(&source.expected[..split]).unwrap();
+            assert_ne!(target.bytes.get_ref(), &source.before);
+            assert_ne!(target.bytes.get_ref(), &source.expected);
+        }
+    }
+    let writes = (target.writes, file.writes);
+    let checked = journal::inspect_v3(&mut file, &mut budget(), &|| false).unwrap();
+    let qualified = Intent::decode(&wire, &mut budget(), &|| false)
+        .unwrap()
+        .qualify_retained_recovery(checked, CatalogScope::new(62702), &mut budget(), &|| false)
+        .unwrap();
+    assert_eq!(
+        qualified.state(),
+        if committed {
+            ResizableState::Committed
+        } else {
+            ResizableState::Pending
+        }
+    );
+    assert_eq!(target.writes, writes.0);
+    drop(qualified);
+    assert_eq!((target.writes, file.writes), writes);
+    let checked = journal::inspect_v3(&mut file, &mut budget(), &|| false).unwrap();
+    let outcome = Intent::decode(&wire, &mut budget(), &|| false)
+        .unwrap()
+        .qualify_retained_recovery(checked, CatalogScope::new(62702), &mut budget(), &|| false)
+        .unwrap()
+        .recover_retained(&mut target, &mut budget(), &|| false)
+        .unwrap();
+    assert_eq!(
+        outcome,
+        if committed {
+            RecoveryOutcome::Committed
+        } else {
+            RecoveryOutcome::RolledBack
+        }
+    );
+    equal_image(
+        target.bytes.get_ref(),
+        if committed {
+            &source.expected
+        } else {
+            &source.before
+        },
+    );
+    let writes = (target.writes, file.writes);
+    let checked = journal::inspect_v3(&mut file, &mut budget(), &|| false).unwrap();
+    Intent::decode(&wire, &mut budget(), &|| false)
+        .unwrap()
+        .qualify_retained_recovery(checked, CatalogScope::new(62703), &mut budget(), &|| false)
+        .unwrap()
+        .confirm_completed(&mut target, &mut budget(), &|| false)
+        .unwrap();
+    assert_eq!((target.writes, file.writes), writes);
+}
+
 #[test]
 fn actual_four_body_plans_and_cold_pending_committed_settled_recovery_match_full_raw_images() {
     for kind in 1..=4 {
         for committed in [false, true] {
             let (source, wire, definition) = case(kind);
-            let plan = image(&source.before)
-                .plan_recoverable_query_body_replacement(definition, &mut budget(), &|| false)
-                .unwrap();
-            equal_image(plan.before_bytes(), &source.before);
-            equal_image(plan.after_bytes(), &source.expected);
-            assert_eq!(plan.native_query_id(), source.native_query_id);
-            assert_eq!(
-                plan.intent().encode(&mut budget(), &|| false).unwrap(),
-                wire
-            );
-            let plan = plan
-                .requalify_with_budgets(
-                    image(&source.before),
-                    &mut budget(),
-                    &mut budget(),
-                    &|| false,
-                )
-                .unwrap();
-            let mut target = MemoryStorage::new(source.before.clone());
-            let mut file = MemoryStorage::new(Vec::new());
-            let prepared = plan
-                .prepare_retained(&mut target, &mut file, &mut budget(), &|| false)
-                .unwrap();
-            if committed {
-                prepared.commit(&mut budget(), &|| false).unwrap();
-            } else {
-                drop(prepared);
-                if kind == 3 {
-                    assert!(source.expected.len() > source.before.len());
-                    target
-                        .seek(SeekFrom::Start(source.before.len() as u64))
-                        .unwrap();
-                    target
-                        .write_all(&source.expected[source.before.len()..])
-                        .unwrap();
-                    let differences: Vec<_> = source
-                        .before
-                        .iter()
-                        .zip(&source.expected)
-                        .enumerate()
-                        .filter_map(|(offset, (left, right))| (left != right).then_some(offset))
-                        .collect();
-                    let split = differences[differences.len() / 2];
-                    target.seek(SeekFrom::Start(0)).unwrap();
-                    target.write_all(&source.expected[..split]).unwrap();
-                    assert_ne!(target.bytes.get_ref(), &source.before);
-                    assert_ne!(target.bytes.get_ref(), &source.expected);
-                }
-            }
-            let writes = (target.writes, file.writes);
-            let checked = journal::inspect_v3(&mut file, &mut budget(), &|| false).unwrap();
-            let qualified = Intent::decode(&wire, &mut budget(), &|| false)
-                .unwrap()
-                .qualify_retained_recovery(
-                    checked,
-                    CatalogScope::new(62702),
-                    &mut budget(),
-                    &|| false,
-                )
-                .unwrap();
-            assert_eq!(
-                qualified.state(),
-                if committed {
-                    ResizableState::Committed
-                } else {
-                    ResizableState::Pending
-                }
-            );
-            assert_eq!(target.writes, writes.0);
-            drop(qualified);
-            assert_eq!((target.writes, file.writes), writes);
-            let checked = journal::inspect_v3(&mut file, &mut budget(), &|| false).unwrap();
-            let outcome = Intent::decode(&wire, &mut budget(), &|| false)
-                .unwrap()
-                .qualify_retained_recovery(
-                    checked,
-                    CatalogScope::new(62702),
-                    &mut budget(),
-                    &|| false,
-                )
-                .unwrap()
-                .recover_retained(&mut target, &mut budget(), &|| false)
-                .unwrap();
-            assert_eq!(
-                outcome,
-                if committed {
-                    RecoveryOutcome::Committed
-                } else {
-                    RecoveryOutcome::RolledBack
-                }
-            );
-            equal_image(
-                target.bytes.get_ref(),
-                if committed {
-                    &source.expected
-                } else {
-                    &source.before
-                },
-            );
-            let writes = (target.writes, file.writes);
-            let checked = journal::inspect_v3(&mut file, &mut budget(), &|| false).unwrap();
-            Intent::decode(&wire, &mut budget(), &|| false)
-                .unwrap()
-                .qualify_retained_recovery(
-                    checked,
-                    CatalogScope::new(62703),
-                    &mut budget(),
-                    &|| false,
-                )
-                .unwrap()
-                .confirm_completed(&mut target, &mut budget(), &|| false)
-                .unwrap();
-            assert_eq!((target.writes, file.writes), writes);
+            cold_case(source, wire, definition, committed, kind == 3);
         }
     }
 }
