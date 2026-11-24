@@ -47,6 +47,22 @@ fresh save eligibility; the existing scratch Schema restriction remains. The
 records real headless Desktop and MCP decisions, independent full-file oracles
 and fresh row membership. This does not broaden native row-write admission.
 
+## Sorting by output aliases
+
+A bare unqualified ORDER BY name first resolves against the complete visible
+SELECT output: explicit aliases, implicit field names and metadata-expanded
+wildcards. Duplicate output names refuse. An unmatched name retains ordinary
+source-field or declared-parameter resolution; qualified and composed expressions
+keep their existing scopes. Import retains a hidden sort-only row with the
+original alias token, including for aggregate outputs, without substituting its
+expression or causing an extra volatile evaluation.
+
+Qualified joined local designs now support New Save and Save As through the shared
+TCQC6 creation service. The [relational workflow record](../../tests/results/queries/relational-query-creation-workflows-2026-11-24.json)
+covers actual headless naming Cancel/OK, dirty-original Save As and reopen/Run
+with an authored output-alias ORDER BY. This is functional evidence; no retained
+Access capture establishes the native visual treatment of that hidden row.
+
 ## Saving and closing Design
 
 Saved Design belongs to its actual saved object, including while parked. Build

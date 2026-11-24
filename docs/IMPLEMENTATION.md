@@ -1,5 +1,27 @@
 # Implementation status
 
+## Joined SELECT creation and Design aliases — 24 November 2026
+
+Qualified direct-local relational SELECTs now use their own TCQC6 creation
+original through Access, Runtime, Desktop and MCP. Source occurrences and projected
+fields retain actual native identities, including self joins and unprojected
+sources. Fresh reconstruction checks the complete BEFORE and AFTER through the
+existing checked V3 journal. Save remains inert.
+
+Design imports retain bare ORDER BY output aliases through the complete visible
+output namespace. Duplicate aliases refuse; physical fields and declared inputs
+remain fallback scopes. Hidden sort-only rows retain the authored token rather
+than substitute and reevaluate its projected expression.
+
+The [checkpoint](../tests/results/queries/relational-query-creation-workflows-2026-11-24.json)
+records 5,054 passing unit tests and one corrected test-only expectation, followed
+by its passing focused test, strict eight-package Clippy, MCP stdio, library docs,
+journal-only codecs, no-create Access and minimal Runtime checks. Actual Desktop
+naming and dirty-original Save As and MCP save/reopen/Run compare independent
+complete images. The 279 ignored tests, older/indexed writes and native Access
+parity remain unqualified. Full-family existing-definition replacement currently
+has separate candidate coverage; its normal Save/recovery connection is ongoing.
+
 ## Static named query sources in QBE — 24 November 2026
 
 The shared Add Tables picker now exposes Tables/Queries/Both. Explicit Add obtains

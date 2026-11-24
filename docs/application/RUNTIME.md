@@ -2,6 +2,14 @@
 
 ## Reviewed QueryDef creation and authored Save As
 
+Qualified direct-local relational SELECTs use the distinct TCQC6 plan through the
+same consuming review, stage, terminal save and guarded reopen flow. Actual source
+occurrences and projected native fields survive complete fresh reconstruction;
+the candidate image API cannot become normal save authority. See the
+[relational creation checkpoint](../../tests/results/queries/relational-query-creation-workflows-2026-11-24.json)
+for actual Desktop/MCP workflows and feature-specific checks. Existing-definition
+relational replacement remains a separate admission and recovery service.
+
 `ReviewQueryCreation` accepts the exact document/text revision, optional actual
 saved-query source identity and authored SQL. `ReviewStoredQueryCopy` instead
 reconstructs the stored definition; a dirty editor must never use it as Save As.

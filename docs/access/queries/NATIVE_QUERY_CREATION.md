@@ -12,6 +12,27 @@ to that service. The source-pinned
 records local qualification and explicit reuse of earlier unchanged-owner checks.
 Existing TCQE expression replacement keeps its own admission.
 
+## Relational SELECT creation
+
+Qualified direct-local INNER/LEFT/RIGHT source trees have a separate TCQC6
+original and sealed consuming creation plan. Every source occurrence retains its
+actual catalog ID and definition page; projected fields retain their occurrence
+and native column number. Self joins share immutable source metadata while
+keeping distinct occurrence witnesses. Native forest order must reconstruct
+exactly; unsupported forest shapes refuse rather than reorder output fields.
+
+Access lowering compares the complete freshly reconstructed owned query and
+ordered parameter declarations. Runtime, Desktop and MCP use that same reviewed
+creation/save/reopen service for New Save and Save As. Planning, serialization and
+saving never execute the stored query. TCQC1–5 remain separate closed families;
+TCQC6 decoding alone grants no construction authority.
+
+The [relational checkpoint](../../../tests/results/queries/relational-query-creation-workflows-2026-11-24.json)
+records independent raw images, literal original frames, pending/mixed/committed
+recovery, source-fact tampering and actual headless host workflows. Admission is
+still specific to retained ACE16/subversion0 unencoded, unindexed system storage;
+named/external sources and broader indexed or older-profile writes are separate.
+
 ## Normal creation over mixed QueryDefs
 
 Normal Constant, Local SELECT, clause-bearing local SELECT, UPDATE and DELETE
