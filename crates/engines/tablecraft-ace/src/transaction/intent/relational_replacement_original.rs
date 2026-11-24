@@ -11,6 +11,7 @@ use tablecraft_core::limits::{LimitError, ResourceBudget};
 
 pub(super) use envelope::{decode, encode};
 
+#[derive(Debug)]
 pub(super) enum Error {
     Inspect(InspectError),
     Binding(NativeIntentError),

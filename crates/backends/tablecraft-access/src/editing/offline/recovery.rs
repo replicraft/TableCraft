@@ -1424,6 +1424,7 @@ impl OfflineWriteSession {
         slot.current = None;
         let target = slot.target.take().ok_or(Cause::InvalidState)?;
         let limit = NativeQueryBodyReplacementIntent::MAX_ENCODED_BYTES
+            .max(NativeQueryRelationalReplacementIntent::MAX_ENCODED_BYTES)
             .max(NativeQueryDefinitionReplacementIntent::MAX_ENCODED_BYTES)
             .max(NativeUpdateQueryCreationIntent::MAX_ENCODED_BYTES)
             .max(NativeDeleteQueryCreationIntent::MAX_ENCODED_BYTES)
