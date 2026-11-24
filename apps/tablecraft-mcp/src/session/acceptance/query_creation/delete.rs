@@ -1,5 +1,6 @@
 //! DELETE definition saves remain separate from executing row deletion.
-use super::{at, date, opened_with_clock, saved_arguments};
+use super::super::saved_query_support::{at, opened_with_clock, saved_arguments};
+use super::date;
 use crate::{
     actor::Actor,
     permissions::Permissions,
