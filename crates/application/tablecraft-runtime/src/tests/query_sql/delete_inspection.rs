@@ -68,7 +68,7 @@ fn actual_saved_delete_inspection_and_declined_review_preserve_the_complete_file
         panic!("actual inert DELETE metadata");
     };
     assert_eq!(draft.body_kind, SavedQueryBodyKind::Delete);
-    assert_eq!(draft.eligibility, QuerySqlEligibility::Unavailable);
+    assert_eq!(draft.eligibility, QuerySqlEligibility::QualifiedQueryBody);
     let sql = Arc::new(draft.sql.unwrap());
     let Response::QueryParameters {
         target, parameters, ..

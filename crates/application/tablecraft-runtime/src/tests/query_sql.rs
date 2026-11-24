@@ -14,9 +14,9 @@ use crate::{
     SavedQueryTarget, Worker,
 };
 #[cfg(feature = "ace16-create")]
-use tablecraft_access::SavedSelectQueryReplacementError;
+use tablecraft_access::SavedQueryDefinitionReplacementError;
 #[cfg(feature = "ace16-create")]
-use tablecraft_ace::{QueryReplacementError, SelectQueryReplacementIntentError};
+use tablecraft_ace::{InspectError, QueryDefinitionReplacementError};
 use tablecraft_testkit::fixtures::access::saved_queries::{
     Fragment, QUERY_ID, database_with_query_flags, fitting_select::storage_pair,
 };
@@ -97,10 +97,11 @@ fn changed_literal_review_retains_complete_submitted_sql_and_exact_target() {
 }
 
 #[test]
-fn changed_alias_sources_clauses_and_parameters_cannot_gain_authority() {
+fn unsupported_constant_shapes_sources_clauses_and_parameters_cannot_gain_authority() {
     let [before, _] = storage_pair();
     let (directory, path, worker, target) = opened(&before);
     for proposed in [
+        #[cfg(not(feature = "ace16-create"))]
         "SELECT 43 AS Other;",
         "SELECT 43 AS Answer FROM Items IN 'NeverOpenMe.accdb';",
         "SELECT TOP 1 43 AS Answer;",
@@ -143,10 +144,10 @@ fn changed_alias_sources_clauses_and_parameters_cannot_gain_authority() {
     #[cfg(feature = "ace16-create")]
     assert!(matches!(
         result,
-        Err(Error::QuerySqlEdit(QuerySqlEditError::SelectBackend(
-            SavedSelectQueryReplacementError::Intent(SelectQueryReplacementIntentError::Native(
-                QueryReplacementError::Source
-            ))
+        Err(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
+            SavedQueryDefinitionReplacementError::Construction(
+                QueryDefinitionReplacementError::Source
+            )
         )))
     ));
     #[cfg(not(feature = "ace16-create"))]
@@ -265,15 +266,29 @@ fn readable_table_query_sql_is_visible_without_scanning_rows_or_qualifying_write
     let original = draft.sql.unwrap();
     assert_eq!(original, "SELECT [Id] FROM [Items];");
     assert_eq!(draft.eligibility, QuerySqlEligibility::Unavailable);
-    assert!(matches!(
-        request(
-            &worker,
-            Command::ReviewQuerySql {
-                target,
-                original_sql: original,
-                proposed_sql: "SELECT 43 AS Answer;".into(),
-            }
+    let result = request(
+        &worker,
+        Command::ReviewQuerySql {
+            target,
+            original_sql: original,
+            proposed_sql: "SELECT 43 AS Answer;".into(),
+        },
+    );
+    #[cfg(feature = "ace16-create")]
+    assert!(
+        matches!(
+            result,
+            Err(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
+                SavedQueryDefinitionReplacementError::Construction(
+                    QueryDefinitionReplacementError::Inspect(InspectError::Unsupported)
+                )
+            )))
         ),
+        "unexpected corrupt-source review result: {result:?}"
+    );
+    #[cfg(not(feature = "ace16-create"))]
+    assert!(matches!(
+        result,
         Err(Error::QuerySqlEdit(QuerySqlEditError::Unsupported))
     ));
     assert_eq!(std::fs::read(&path).unwrap(), before);

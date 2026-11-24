@@ -9,7 +9,7 @@ use tablecraft_runtime::{Command, journal_path};
 use tablecraft_ui::SavedQuerySqlError;
 
 #[test]
-fn unsupported_saved_alias_close_save_cancels_deferred_open_and_retains_the_actual_dirty_design() {
+fn unsupported_constant_expression_close_save_cancels_deferred_open_and_retains_dirty_design() {
     let (directory, path, case, clock, mut harness) = opened();
     saved(&mut harness, "Saved");
     let initial_clock_calls = clock.calls();
@@ -28,9 +28,9 @@ fn unsupported_saved_alias_close_save_cancels_deferred_open_and_retains_the_actu
         .0
         .to_string();
     design(&mut harness);
-    // This is valid QBE. The existing native expression-fragment operation
-    // deliberately preserves aliases, so real adapter diff rejects this change.
-    edit(&mut harness, "OtherHeading: 43");
+    // This is valid QBE. The native source-free body serializer admits a signed
+    // LONG literal; this compound expression remains outside that profile.
+    edit(&mut harness, "OtherHeading: 43+1");
     assert!(
         !harness.state().state.saved_query_sql_dirty(),
         "typed Design has not been built into proposed SQL yet"
@@ -64,7 +64,7 @@ fn unsupported_saved_alias_close_save_cancels_deferred_open_and_retains_the_actu
     harness.run_steps(2);
     let Some(SavedQuerySqlError::Host(message)) = harness.state().state.saved_query_sql_error()
     else {
-        panic!("actual TCQE alias-change review must return its host profile refusal");
+        panic!("actual compound-constant review must return its host profile refusal");
     };
     assert_eq!(
         message,
@@ -93,7 +93,7 @@ fn unsupported_saved_alias_close_save_cancels_deferred_open_and_retains_the_actu
             .accesskit_node()
             .value()
             .as_deref(),
-        Some("OtherHeading: 43")
+        Some("OtherHeading: 43+1")
     );
     assert_eq!(
         clock.calls(),
