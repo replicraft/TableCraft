@@ -31,6 +31,7 @@ fn view(intent: &Intent) -> delete::View<'_> {
     }
 }
 
+#[cfg(feature = "ace16-create")]
 pub(super) fn validate(
     intent: &Intent,
     budget: &mut ResourceBudget,

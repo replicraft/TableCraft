@@ -9,6 +9,13 @@ use tablecraft_core::limits::{Resource, ResourceBudget};
 #[cfg(feature = "ace16-create")]
 const COMPARISON_CHUNK_BYTES: usize = 16 * 1024;
 
+#[cfg_attr(
+    feature = "ace16-create",
+    expect(
+        clippy::large_enum_variant,
+        reason = "One plan lives inside the already boxed review State; boxing its body again adds an allocation and enlarges body reviews. Plans are not stored in a collection."
+    )
+)]
 pub(in crate::editing) enum Plan {
     Expression(RecoverableNativeQueryExpressionEditsPlan),
     #[cfg(feature = "ace16-create")]
