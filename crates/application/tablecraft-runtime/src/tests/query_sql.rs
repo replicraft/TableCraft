@@ -16,7 +16,9 @@ use crate::{
 #[cfg(feature = "ace16-create")]
 use tablecraft_access::SavedQueryDefinitionReplacementError;
 #[cfg(feature = "ace16-create")]
-use tablecraft_ace::{QueryBodyReplacementIntentError, QueryDefinitionReplacementError};
+use tablecraft_ace::{
+    InspectError, QueryBodyReplacementIntentError, QueryDefinitionReplacementError,
+};
 use tablecraft_testkit::fixtures::access::saved_queries::{
     Fragment, QUERY_ID, database_with_query_flags, fitting_select::storage_pair,
 };
@@ -141,19 +143,25 @@ fn unsupported_constant_shapes_sources_clauses_and_parameters_cannot_gain_author
             proposed_sql: "SELECT 43 AS Answer FROM NeverOpenMe;".into(),
         },
     );
+    let error = result.err();
     #[cfg(feature = "ace16-create")]
-    assert!(matches!(
-        result,
-        Err(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
-            SavedQueryDefinitionReplacementError::BodyIntent(
-                QueryBodyReplacementIntentError::Native(QueryDefinitionReplacementError::Source)
-            )
-        )))
-    ));
+    assert!(
+        matches!(
+            error,
+            Some(Error::QuerySqlEdit(QuerySqlEditError::DefinitionBackend(
+                SavedQueryDefinitionReplacementError::BodyIntent(
+                    QueryBodyReplacementIntentError::Native(
+                        QueryDefinitionReplacementError::Inspect(InspectError::UnknownTable)
+                    )
+                )
+            )))
+        ),
+        "unexpected missing-source review error: {error:?}"
+    );
     #[cfg(not(feature = "ace16-create"))]
     assert!(matches!(
-        result,
-        Err(Error::QuerySqlEdit(QuerySqlEditError::Unsupported))
+        error,
+        Some(Error::QuerySqlEdit(QuerySqlEditError::Unsupported))
     ));
     assert_eq!(std::fs::read(&path).unwrap(), before);
     assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1);
