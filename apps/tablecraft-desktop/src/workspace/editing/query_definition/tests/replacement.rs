@@ -1,5 +1,6 @@
 //! Real same-ID Save changes definition family; Save itself never changes rows.
 mod body;
+mod relational;
 use crate::workspace::{
     Desktop,
     test_support::{finish_reads, finish_schema_save, query_clock},
