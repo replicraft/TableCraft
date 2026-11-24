@@ -2,7 +2,7 @@
 use super::super::FieldInputs;
 use super::{edit, harness, raw, state};
 use egui::{Key, accesskit::Role};
-use egui_kittest::kittest::{NodeT, Queryable};
+use egui_kittest::kittest::Queryable;
 use tablecraft_builders::query::{
     DesignColumn, DesignDeleteRole as RoleChoice, DesignDeleteTargetMode as Mode, DesignExpression,
     DesignOperation, DesignSource, QueryDesignDraft, QueryDesignError, build, set_delete_role,

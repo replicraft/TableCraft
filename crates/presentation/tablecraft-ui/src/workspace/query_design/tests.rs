@@ -15,7 +15,7 @@ fn state() -> State {
     std::mem::take(preview.state_mut())
 }
 
-fn metadata() -> Vec<DesignTableMetadata> {
+pub(super) fn metadata() -> Vec<DesignTableMetadata> {
     vec![DesignTableMetadata {
         table: "Customers".into(),
         fields: ["CustomerID", "CustomerName"]
