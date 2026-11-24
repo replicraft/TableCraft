@@ -4,7 +4,7 @@ use crate::{
     LocalSelectField, LocalSelectProjection, LocalSelectQueryCreationDefinition, NativeImage,
     NativeQueryCreationIntent, QueryCreationDefinition, QueryCreationIntentError,
     RecoverableNativeLocalSelectQueryCreationPlan,
-    queries::creation::effect::NativeQueryCreationParts,
+    queries::creation::effect::{NativeLocalSelectQueryCreationParts, NativeQueryCreationParts},
 };
 use std::io::Cursor;
 use tablecraft_core::limits::ResourceBudget;
@@ -475,10 +475,14 @@ fn actual_local_effect_cannot_be_rewrapped_as_an_old_constant_original() {
         &|| false,
     )
     .unwrap();
-    let local = image(&case.before)
-        .prepare_local_select_query_creation(definition, &mut budget(), &|| false)
-        .unwrap();
-    let (_, effect, _) = local.into_creation_parts().into_parts();
+    let (_, effect, _) = NativeLocalSelectQueryCreationParts::prepare(
+        image(&case.before),
+        definition,
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap()
+    .into_parts();
     assert!(effect.is_local_select());
     assert!(!effect.is_constant());
     let definition =

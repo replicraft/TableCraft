@@ -1,6 +1,6 @@
 //! Actual source reconstruction and checked V3 custody against full raw images.
 use super::{Error, Intent, Literal, Parameter, Projection, Sort, basic, budget, date, literal};
-use crate::queries::creation::effect::NativeQueryCreationParts;
+use crate::queries::creation::effect::{NativeQueryCreationParts, NativeSelectQueryCreationParts};
 use crate::{
     LocalSelectField, NativeImage, NativeQueryCreationIntent, QueryCreationDefinition,
     QueryCreationIntentError, RecoverableNativeSelectQueryCreationPlan,
@@ -477,10 +477,14 @@ fn stale_targets_cancelled_qualification_and_old_protocols_remain_closed() {
 #[test]
 fn actual_select_effect_cannot_be_rewrapped_as_the_old_constant_original() {
     let case = source(Case::Ordinary);
-    let candidate = image(&case.before)
-        .prepare_select_query_creation(definition(), &mut budget(), &|| false)
-        .unwrap();
-    let (_, effect, _) = candidate.into_creation_parts().into_parts();
+    let (_, effect, _) = NativeSelectQueryCreationParts::prepare(
+        image(&case.before),
+        definition(),
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap()
+    .into_parts();
     assert!(effect.is_select());
     assert!(!effect.is_constant());
     let definition =

@@ -1,6 +1,6 @@
 //! Real native UPDATE reconstruction and V3 custody, using independent full images.
 use super::{Assignment, Error, Intent, Parameter, basic, budget, date, literal};
-use crate::queries::creation::effect::NativeQueryCreationParts;
+use crate::queries::creation::effect::{NativeQueryCreationParts, NativeUpdateQueryCreationParts};
 use crate::{
     NativeImage, NativeQueryCreationIntent, QueryCreationDefinition, QueryCreationIntentError,
     RecoverableNativeUpdateQueryCreationPlan, SelectQueryParameter, SelectQueryParameterType,
@@ -398,10 +398,14 @@ fn stale_before_and_unpaid_or_cancelled_reconstruction_keep_resources_untouched(
 #[test]
 fn actual_update_effect_cannot_mint_an_old_constant_original() {
     let case = source(Case::Ordinary);
-    let candidate = image(&case.before)
-        .prepare_update_query_creation(definition(), &mut budget(), &|| false)
-        .unwrap();
-    let (_, effect, _) = candidate.into_creation_parts().into_parts();
+    let (_, effect, _) = NativeUpdateQueryCreationParts::prepare(
+        image(&case.before),
+        definition(),
+        &mut budget(),
+        &|| false,
+    )
+    .unwrap()
+    .into_parts();
     assert!(effect.is_update());
     assert!(!effect.is_constant());
     assert!(!effect.is_select());
