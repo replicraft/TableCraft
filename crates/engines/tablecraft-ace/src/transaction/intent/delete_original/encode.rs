@@ -1,23 +1,23 @@
-//! Encode the actual DELETE body directly into its closed creation envelope.
+//! Encode a real DELETE declaration under its nominal original profile.
 use super::{
-    Error, Intent,
+    Error, Original, View,
     layout::{
-        DISTINCT_ROW, HEADER, MAGIC, PARAMETER_HEADER, PROFILE, SOURCE_ALIAS, STAR, TARGET_HEADER,
-        TEXT_LENGTH, WHERE,
+        DISTINCT_ROW, HEADER, PARAMETER_HEADER, SOURCE_ALIAS, STAR, TARGET_HEADER, TEXT_LENGTH,
+        WHERE,
     },
     validate,
 };
 use crate::{InspectError, header::check, transaction::intent::select_original::body};
 use tablecraft_core::limits::{Resource, ResourceBudget};
 
-pub(in crate::transaction::intent::query_creation::delete) fn encode(
-    intent: &Intent,
+pub(in crate::transaction::intent) fn encode<T: Original>(
+    intent: View<'_>,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<u8>, Error> {
-    validate(intent, budget, cancelled)?;
+    validate::<T>(&intent, budget, cancelled)?;
 
-    let declaration = &intent.declaration;
+    let declaration = intent.declaration;
     let mut length = HEADER;
     for value in [
         Some(declaration.name()),
@@ -84,18 +84,18 @@ pub(in crate::transaction::intent::query_creation::delete) fn encode(
         .try_reserve_exact(length)
         .map_err(|_| InspectError::Allocation)?;
 
-    bytes.extend_from_slice(MAGIC);
+    bytes.extend_from_slice(T::MAGIC);
     bytes.extend_from_slice(&total.to_le_bytes());
-    bytes.extend_from_slice(&PROFILE.to_le_bytes());
+    bytes.extend_from_slice(&T::PROFILE.to_le_bytes());
     bytes.extend_from_slice(&presence.to_le_bytes());
     bytes.extend_from_slice(&intent.before_length.to_le_bytes());
-    bytes.extend_from_slice(&intent.before_binding);
+    bytes.extend_from_slice(intent.before_binding);
     bytes.extend_from_slice(&intent.native_id.to_le_bytes());
     bytes.extend_from_slice(&intent.source_id.to_le_bytes());
     bytes.extend_from_slice(&intent.source_definition.to_le_bytes());
     bytes.extend_from_slice(&declaration.captured_at().to_bits().to_le_bytes());
     bytes.extend_from_slice(&flags.to_le_bytes());
-    bytes.extend_from_slice(&0_u16.to_le_bytes());
+    bytes.extend_from_slice(&T::BODY_KIND.to_le_bytes());
     bytes.extend_from_slice(&parameters.to_le_bytes());
     bytes.extend_from_slice(&target_count.to_le_bytes());
     bytes.extend_from_slice(&(declaration.selection().map_or(0, str::len) as u32).to_le_bytes());

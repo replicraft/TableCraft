@@ -616,3 +616,11 @@ pub use transaction::{
 pub use queries::NativeConstantQueryDeclaration;
 #[cfg(all(feature = "journal", feature = "ace16-create"))]
 pub use queries::NativeQueryBodyReplacementCandidate;
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use transaction::RecoverableNativeQueryBodyReplacementPlan;
+#[cfg(feature = "journal")]
+pub use transaction::{
+    NativeQueryBodyReplacementIntent, QualifiedNativeQueryBodyReplacementRecovery,
+    QueryBodyReplacementIntentError,
+};

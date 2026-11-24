@@ -321,3 +321,13 @@ pub use query_creation::{
     DeleteQueryCreationIntentError, NativeDeleteQueryCreationIntent,
     QualifiedNativeDeleteQueryCreationRecovery,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use query_replacement::RecoverableNativeQueryBodyReplacementPlan;
+#[cfg(feature = "journal")]
+pub use query_replacement::{
+    NativeQueryBodyReplacementIntent, QualifiedNativeQueryBodyReplacementRecovery,
+    QueryBodyReplacementIntentError,
+};
+
+mod delete_original;

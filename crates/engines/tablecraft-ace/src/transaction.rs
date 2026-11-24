@@ -392,3 +392,11 @@ pub use intent::{
     DeleteQueryCreationIntentError, NativeDeleteQueryCreationIntent,
     QualifiedNativeDeleteQueryCreationRecovery,
 };
+
+#[cfg(all(feature = "journal", feature = "ace16-create"))]
+pub use intent::RecoverableNativeQueryBodyReplacementPlan;
+#[cfg(feature = "journal")]
+pub use intent::{
+    NativeQueryBodyReplacementIntent, QualifiedNativeQueryBodyReplacementRecovery,
+    QueryBodyReplacementIntentError,
+};

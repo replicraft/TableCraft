@@ -1,6 +1,9 @@
 //! Move-only complete replacement effect, issued only by its real candidate.
 use super::{NativeQueryDefinitionReplacementCandidate, QueryDefinitionReplacementDefinition};
-use crate::{NativeImage, queries::creation::source_identity::QuerySourceIdentity};
+use crate::{
+    NativeImage, NativeQueryBodyReplacementCandidate,
+    queries::creation::source_identity::QuerySourceIdentity,
+};
 
 pub(crate) struct Effect {
     before: NativeImage,
@@ -8,10 +11,10 @@ pub(crate) struct Effect {
     native_id: i32,
 }
 
-pub(crate) struct Parts {
+pub(crate) struct Parts<S = QuerySourceIdentity> {
     definition: QueryDefinitionReplacementDefinition,
     effect: Effect,
-    source: QuerySourceIdentity,
+    source: S,
 }
 
 impl NativeQueryDefinitionReplacementCandidate {
@@ -35,14 +38,29 @@ impl NativeQueryDefinitionReplacementCandidate {
     }
 }
 
-impl Parts {
-    pub(crate) fn into_parts(
-        self,
-    ) -> (
-        QueryDefinitionReplacementDefinition,
-        Effect,
-        QuerySourceIdentity,
-    ) {
+impl NativeQueryBodyReplacementCandidate {
+    pub(crate) fn into_body_replacement_parts(self) -> Parts<Option<QuerySourceIdentity>> {
+        let Self {
+            before,
+            after,
+            definition,
+            native_id,
+            source,
+        } = self;
+        Parts {
+            definition,
+            effect: Effect {
+                before,
+                after,
+                native_id,
+            },
+            source,
+        }
+    }
+}
+
+impl<S> Parts<S> {
+    pub(crate) fn into_parts(self) -> (QueryDefinitionReplacementDefinition, Effect, S) {
         (self.definition, self.effect, self.source)
     }
 }

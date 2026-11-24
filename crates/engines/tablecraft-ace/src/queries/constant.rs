@@ -1,10 +1,11 @@
 //! Captured constant SELECT metadata, never SQL or mutation authority.
 #[cfg(feature = "ace16-create")]
+use crate::InspectError;
 use crate::queries::select::validation::Error;
+use crate::{header::check, identifier};
 #[cfg(feature = "ace16-create")]
-use crate::{InspectError, header::check, identifier};
-#[cfg(feature = "ace16-create")]
-use tablecraft_core::limits::{Resource, ResourceBudget};
+use tablecraft_core::limits::Resource;
+use tablecraft_core::limits::ResourceBudget;
 use tablecraft_core::values::LegacyDateTime;
 
 /// Exact source-free constant declaration with a caller-supplied catalog DATE.
@@ -47,7 +48,6 @@ impl NativeConstantQueryDeclaration {
         })
     }
 
-    #[cfg(feature = "ace16-create")]
     pub(crate) fn from_owned(
         name: String,
         alias: String,
@@ -101,8 +101,7 @@ impl NativeConstantQueryDeclaration {
     }
 }
 
-#[cfg(feature = "ace16-create")]
-fn validate_names(
+pub(crate) fn validate_names(
     name: &str,
     alias: &str,
     budget: &mut ResourceBudget,

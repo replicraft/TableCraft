@@ -1,7 +1,4 @@
-//! TCQC5 header offsets and native declaration record widths.
-pub(super) const MAGIC: &[u8; 8] = b"TCQC0005";
-pub(super) const PREFIX: &[u8; 4] = b"TCQC";
-pub(super) const PROFILE: u16 = 5;
+//! Shared DELETE header offsets and native declaration record widths.
 pub(super) const TOTAL: usize = size_of::<[u8; 8]>();
 pub(super) const PROFILE_AT: usize = TOTAL + size_of::<u32>();
 pub(super) const PRESENCE: usize = PROFILE_AT + size_of::<u16>();

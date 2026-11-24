@@ -1,94 +1,73 @@
-//! Closed TCQC5 framing and borrowed validation; no native capability construction.
-mod decode;
-mod encode;
-mod layout;
-
+//! Closed TCQC5 profile over the shared real DELETE declaration codec.
 use super::{DeleteQueryCreationIntentError as Error, NativeDeleteQueryCreationIntent as Intent};
-use crate::{
-    header::check,
-    queries::{delete::validation as delete_validation, select::validation},
-    transaction::intent::{binding, select_original},
-};
+use crate::transaction::intent::{delete_original as delete, select_original};
 use tablecraft_core::limits::ResourceBudget;
 
-pub(super) use decode::decode;
-pub(super) use encode::encode;
+struct Creation(delete::Data);
+
+impl delete::Original for Creation {
+    const MAGIC: &'static [u8; 8] = b"TCQC0005";
+    const PREFIX: &'static [u8; 4] = b"TCQC";
+    const PROFILE: u16 = 5;
+    const BODY_KIND: u16 = 0;
+
+    fn admits_query_id(id: i32) -> bool {
+        (i32::MIN + 1..0).contains(&id)
+    }
+
+    fn from_data(data: delete::Data) -> Self {
+        Self(data)
+    }
+}
+
+fn view(intent: &Intent) -> delete::View<'_> {
+    delete::View {
+        declaration: &intent.declaration,
+        native_id: intent.native_id,
+        source_id: intent.source_id,
+        source_definition: intent.source_definition,
+        before_length: intent.before_length,
+        before_binding: &intent.before_binding,
+    }
+}
 
 pub(super) fn validate(
     intent: &Intent,
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<(), Error> {
-    check(budget, cancelled)?;
-    identity(
-        intent.before_length,
-        intent.native_id,
-        intent.source_id,
-        intent.source_definition,
-    )?;
-    delete_validation::validate(&intent.declaration, budget, cancelled).map_err(data_error)
+    delete::validate::<Creation>(&view(intent), budget, cancelled).map_err(error)
 }
 
-fn identity(before: u64, query: i32, source: i32, definition: u32) -> Result<(), Error> {
-    binding::retained_length(before)?;
-    if !(i32::MIN + 1..0).contains(&query)
-        || source == query
-        || definition == 0
-        || u64::from(definition)
-            .checked_mul(crate::format::page::PAGE_BYTES as u64)
-            .is_none_or(|at| at >= before)
-    {
-        return Err(Error::InvalidRecord);
-    }
-    Ok(())
+pub(super) fn encode(
+    intent: &Intent,
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Vec<u8>, Error> {
+    delete::encode::<Creation>(view(intent), budget, cancelled).map_err(error)
 }
 
-fn data_error(error: validation::Error) -> Error {
-    match error {
-        validation::Error::Inspect(error) => Error::Inspect(error),
-        validation::Error::Invalid => Error::InvalidRecord,
-    }
+pub(super) fn decode(
+    bytes: &[u8],
+    budget: &mut ResourceBudget,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<Intent, Error> {
+    let Creation(data) = delete::decode::<Creation>(bytes, budget, cancelled).map_err(error)?;
+    Ok(Intent {
+        declaration: data.declaration,
+        native_id: data.native_id,
+        source_id: data.source_id,
+        source_definition: data.source_definition,
+        before_length: data.before_length,
+        before_binding: data.before_binding,
+    })
 }
 
-fn parameter_error(error: select_original::Error) -> Error {
+fn error(error: select_original::Error) -> Error {
     match error {
         select_original::Error::Inspect(error) => Error::Inspect(error),
         select_original::Error::Binding(error) => Error::Binding(error),
         select_original::Error::InvalidRecord => Error::InvalidRecord,
         select_original::Error::UnsupportedVersion => Error::UnsupportedVersion,
-    }
-}
-
-fn read<const N: usize>(bytes: &[u8], at: usize) -> Result<[u8; N], Error> {
-    bytes
-        .get(at..at.checked_add(N).ok_or(Error::InvalidRecord)?)
-        .ok_or(Error::InvalidRecord)?
-        .try_into()
-        .map_err(|_| Error::InvalidRecord)
-}
-
-fn text<'a>(bytes: &'a [u8], cursor: &mut usize, length: usize) -> Result<&'a str, Error> {
-    let end = cursor
-        .checked_add(length)
-        .filter(|end| *end <= bytes.len())
-        .ok_or(Error::InvalidRecord)?;
-    let value = std::str::from_utf8(&bytes[*cursor..end]).map_err(|_| Error::InvalidRecord)?;
-    *cursor = end;
-    Ok(value)
-}
-
-fn optional<'a>(
-    bytes: &'a [u8],
-    cursor: &mut usize,
-    length: usize,
-    present: bool,
-) -> Result<Option<&'a str>, Error> {
-    if present != (length != 0) {
-        return Err(Error::InvalidRecord);
-    }
-    if present {
-        Ok(Some(text(bytes, cursor, length)?))
-    } else {
-        Ok(None)
     }
 }

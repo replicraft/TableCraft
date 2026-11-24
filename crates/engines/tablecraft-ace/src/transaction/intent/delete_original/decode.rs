@@ -1,13 +1,13 @@
-//! Complete borrowed TCQC5 validation precedes every owned declaration allocation.
+//! Complete borrowed DELETE-frame validation precedes every owned allocation.
 use super::{
-    Error, Intent, data_error, identity,
+    Data, Error, Original, data_error, identity,
     layout::{
-        ALIAS_LENGTH, BEFORE_LENGTH, BINDING, DATE, DISTINCT_ROW, FLAGS, HEADER, MAGIC,
-        NAME_LENGTH, PARAMETER_HEADER, PARAMETERS, PREFIX, PRESENCE, PROFILE, PROFILE_AT, QUERY_ID,
-        RESERVED, SOURCE_ALIAS, SOURCE_DEFINITION, SOURCE_ID, STAR, TABLE_LENGTH, TAIL_RESERVED,
-        TARGET_HEADER, TARGETS, TOTAL, WHERE, WHERE_LENGTH,
+        ALIAS_LENGTH, BEFORE_LENGTH, BINDING, DATE, DISTINCT_ROW, FLAGS, HEADER, NAME_LENGTH,
+        PARAMETER_HEADER, PARAMETERS, PRESENCE, PROFILE_AT, QUERY_ID, RESERVED, SOURCE_ALIAS,
+        SOURCE_DEFINITION, SOURCE_ID, STAR, TABLE_LENGTH, TAIL_RESERVED, TARGET_HEADER, TARGETS,
+        TOTAL, WHERE, WHERE_LENGTH,
     },
-    optional, parameter_error, read, text,
+    optional, read, text,
 };
 use crate::{
     InspectError, NativeDeleteQueryDeclaration, NativeSelectQueryParameter,
@@ -39,18 +39,17 @@ struct Frame<'a> {
     definition: u32,
 }
 
-pub(in crate::transaction::intent::query_creation::delete) fn decode(
+pub(in crate::transaction::intent) fn decode<T: Original>(
     bytes: &[u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
-) -> Result<Intent, Error> {
-    let frame = preflight(bytes, budget, cancelled)?;
+) -> Result<T, Error> {
+    let frame = preflight::<T>(bytes, budget, cancelled)?;
 
     let mut parameters = vector(frame.parameters, budget, cancelled)?;
     let mut cursor = frame.parameters_at;
     for _ in 0..frame.parameters {
-        let parameter =
-            body::parameter(bytes, cursor, budget, cancelled).map_err(parameter_error)?;
+        let parameter = body::parameter(bytes, cursor, budget, cancelled)?;
         parameters.push(NativeSelectQueryParameter {
             name: own(parameter.name, budget, cancelled)?,
             data_type: parameter.data_type,
@@ -82,17 +81,17 @@ pub(in crate::transaction::intent::query_creation::delete) fn decode(
         captured_at: frame.date,
     };
     check(budget, cancelled)?;
-    Ok(Intent {
+    Ok(T::from_data(Data {
         declaration,
         native_id: frame.query_id,
         source_id: frame.source_id,
         source_definition: frame.definition,
         before_length: frame.before_length,
         before_binding: frame.binding,
-    })
+    }))
 }
 
-fn preflight<'a>(
+fn preflight<'a, T: Original>(
     bytes: &'a [u8],
     budget: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
@@ -100,21 +99,21 @@ fn preflight<'a>(
     check(budget, cancelled)?;
     if bytes.len() < HEADER
         || u32::try_from(bytes.len()).is_err()
-        || bytes.get(..PREFIX.len()) != Some(PREFIX)
+        || bytes.get(..T::PREFIX.len()) != Some(T::PREFIX)
     {
         return Err(Error::InvalidRecord);
     }
-    if bytes.get(..MAGIC.len()) != Some(MAGIC) {
+    if bytes.get(..T::MAGIC.len()) != Some(T::MAGIC) {
         return Err(Error::UnsupportedVersion);
     }
     budget.charge(Resource::Steps, bytes.len() as u64)?;
     let presence = u16::from_le_bytes(read(bytes, PRESENCE)?);
     let flags = u16::from_le_bytes(read(bytes, FLAGS)?);
     if u32::from_le_bytes(read(bytes, TOTAL)?) as usize != bytes.len()
-        || u16::from_le_bytes(read(bytes, PROFILE_AT)?) != PROFILE
+        || u16::from_le_bytes(read(bytes, PROFILE_AT)?) != T::PROFILE
         || presence & !(SOURCE_ALIAS | WHERE) != 0
         || flags & !(STAR | DISTINCT_ROW) != 0
-        || u16::from_le_bytes(read(bytes, RESERVED)?) != 0
+        || u16::from_le_bytes(read(bytes, RESERVED)?) != T::BODY_KIND
         || u16::from_le_bytes(read(bytes, TAIL_RESERVED)?) != 0
     {
         return Err(Error::InvalidRecord);
@@ -124,7 +123,7 @@ fn preflight<'a>(
     let query_id = i32::from_le_bytes(read(bytes, QUERY_ID)?);
     let source_id = i32::from_le_bytes(read(bytes, SOURCE_ID)?);
     let definition = u32::from_le_bytes(read(bytes, SOURCE_DEFINITION)?);
-    identity(before_length, query_id, source_id, definition)?;
+    identity::<T>(before_length, query_id, source_id, definition)?;
     let date = LegacyDateTime::from_bits(u64::from_le_bytes(read(bytes, DATE)?))
         .map_err(|_| Error::InvalidRecord)?;
     let parameters = u32::from_le_bytes(read(bytes, PARAMETERS)?) as usize;
@@ -170,11 +169,10 @@ fn preflight<'a>(
 
     let parameters_at = cursor;
     for position in 0..parameters {
-        let current = body::parameter(bytes, cursor, budget, cancelled).map_err(parameter_error)?;
+        let current = body::parameter(bytes, cursor, budget, cancelled)?;
         let mut previous_at = parameters_at;
         for _ in 0..position {
-            let previous =
-                body::parameter(bytes, previous_at, budget, cancelled).map_err(parameter_error)?;
+            let previous = body::parameter(bytes, previous_at, budget, cancelled)?;
             budget.charge(
                 Resource::Steps,
                 previous.name.len().max(current.name.len()) as u64,

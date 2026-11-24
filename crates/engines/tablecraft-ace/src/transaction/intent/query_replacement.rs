@@ -292,3 +292,11 @@ fn codec_error(error: select_original::Error) -> SelectQueryReplacementIntentErr
 
 #[cfg(test)]
 mod tests;
+
+mod body;
+#[cfg(feature = "ace16-create")]
+pub use body::RecoverableNativeQueryBodyReplacementPlan;
+pub use body::{
+    NativeQueryBodyReplacementIntent, QualifiedNativeQueryBodyReplacementRecovery,
+    QueryBodyReplacementIntentError,
+};
