@@ -123,7 +123,7 @@ pub fn inspect_saved_query_body_replacement_source(
         _ => return Err(SavedQueryDefinitionReplacementError::Unsupported),
     }
     image
-        .inspect_query_body_replacement_source(name, native, cancelled)
+        .inspect_recoverable_query_body_replacement_source(name, native, cancelled)
         .map_err(SavedQueryDefinitionReplacementError::from)
 }
 
