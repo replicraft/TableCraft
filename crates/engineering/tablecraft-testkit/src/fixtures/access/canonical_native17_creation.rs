@@ -3,6 +3,11 @@
 use super::{data_page, put16, put32};
 
 const PAGE: usize = 4096;
+const ITEMS_DEFINITION: usize = 7;
+const ITEMS_DATA: usize = 8;
+const RECORD_DIRECTORY: usize = 14;
+const LIVE_ROWS: usize = 16;
+const DELETED_ROOT: u16 = 0xc000;
 
 // name, native type, fixed offset (None means variable), width, native variable,
 // system descriptor flags. These literal declarations are independent goldens.
@@ -173,4 +178,41 @@ pub fn source(mut original: Vec<u8>) -> Vec<u8> {
         }
     }
     original
+}
+
+/// Independently delete original dense, unindexed Items roots in this fixture.
+/// Only directory tombstones and the live count change; catalog chronology,
+/// appended QueryDefs, payload records and every other byte stay opaque.
+/// This raw oracle accepts the canonical native17 source grammar only.
+pub fn deleted_items_rows(before: &[u8], removed: &[usize]) -> Vec<u8> {
+    assert!(before.len() >= 9 * PAGE && before.len().is_multiple_of(PAGE));
+    let definition = ITEMS_DEFINITION * PAGE;
+    let data = ITEMS_DATA * PAGE;
+    assert_eq!(&before[definition..definition + 2], &[2, 1]);
+    assert_eq!(long(before, definition + 47), 0);
+    assert_eq!(long(before, definition + 51), 0);
+    assert_eq!(&before[data..data + 2], &[1, 1]);
+    assert_eq!(long(before, data + 4), ITEMS_DEFINITION as u32);
+    let count = usize::from(word(before, data + 12));
+    assert_eq!(long(before, definition + LIVE_ROWS) as usize, count);
+    for (index, slot) in removed.iter().enumerate() {
+        assert!(*slot < count);
+        assert!(!removed[..index].contains(slot));
+        assert_eq!(
+            word(before, data + RECORD_DIRECTORY + 2 * slot) & DELETED_ROOT,
+            0
+        );
+    }
+
+    let mut after = before.to_vec();
+    for slot in removed {
+        let at = data + RECORD_DIRECTORY + 2 * slot;
+        put16(&mut after, at, word(before, at) | DELETED_ROOT);
+    }
+    put32(
+        &mut after,
+        definition + LIVE_ROWS,
+        (count - removed.len()) as u32,
+    );
+    after
 }

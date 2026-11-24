@@ -1,4 +1,5 @@
 //! Connected SQL action review, decision, save and fresh reopen without windows.
+mod delete_design;
 mod schema;
 mod update_design;
 
@@ -462,15 +463,7 @@ fn typed_delete_no_preserves_original_and_yes_commits_literal_images_without_ree
         finish_reads(&mut harness);
     }
 
-    // Independent source-layout oracle: keep all payload bytes and change only
-    // the two original DATA root tombstones and the definition's live count.
-    let mut expected = original.clone();
-    for slot in [62, 63] {
-        let offset = 8 * 4096 + 14 + slot * 2;
-        let word = u16::from_le_bytes(original[offset..offset + 2].try_into().unwrap());
-        expected[offset..offset + 2].copy_from_slice(&(word | 0xc000).to_le_bytes());
-    }
-    expected[7 * 4096 + 16..7 * 4096 + 20].copy_from_slice(&62_u32.to_le_bytes());
+    let expected = canonical_native17_creation::deleted_items_rows(&original, &[62, 63]);
     assert_eq!(std::fs::read(&path).unwrap(), expected);
     assert!(!journal_path(&path).exists());
     assert_eq!(harness.state().state.sql, sql);
