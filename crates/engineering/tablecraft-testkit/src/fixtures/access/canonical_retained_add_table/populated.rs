@@ -1,5 +1,6 @@
 //! Independent populated keyless table images with fresh multi-page DATA roles.
 pub mod computed;
+pub mod joined_sources;
 pub mod mixed_fixed;
 pub mod numeric;
 pub mod wildcards;

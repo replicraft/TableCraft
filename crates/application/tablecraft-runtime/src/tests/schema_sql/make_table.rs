@@ -2,6 +2,7 @@
 mod computed;
 mod context;
 mod grouping;
+mod joins;
 mod parameters;
 use super::{inspect, review};
 use crate::tests::{request, stored::opened, terminal};

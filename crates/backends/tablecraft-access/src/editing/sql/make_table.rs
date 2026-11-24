@@ -5,7 +5,7 @@ use crate::NativeSource;
 use std::cell::RefCell;
 use tablecraft_ace::{
     CreateDatabaseError, DatabaseQueryMode, FileFormat, FirstTableDefinition, InspectError,
-    NativeImage, TableSnapshotLimits, inspect_table_schema,
+    NativeImage, NativeReadSource, TableSnapshotLimits,
 };
 #[cfg(feature = "journal")]
 use tablecraft_ace::{PopulatedAddTableError, PopulatedAddTablePlan};
@@ -14,7 +14,7 @@ use tablecraft_expressions::predicates::LikeMode;
 use tablecraft_model::ObjectKind;
 use tablecraft_query::{ExecutionOptions, MakeTableError, plan_make_table};
 use tablecraft_schema::NameComparison;
-use tablecraft_sql::query::Query;
+use tablecraft_sql::query::{Query, ReadBody, Statement};
 use thiserror::Error;
 
 /// Failure before native make-table publication has been qualified.
@@ -89,8 +89,9 @@ impl PreparedNativeMakeTable {
 /// internally over the same owned immutable image. No external Source or staged
 /// result can be substituted. This does not qualify the source for publication.
 ///
-/// The slice admits one local table, direct native fields and explicitly named
-/// fixed scalar/aggregate expressions, WHERE, GROUP BY, HAVING and closed
+/// The slice admits ordered direct local table occurrences, joins and self-joins,
+/// direct native fields and explicitly named fixed scalar/aggregate expressions,
+/// WHERE, GROUP BY, HAVING and closed
 /// ORDER BY expressions. Grouping, aggregate validity and parameter/alias binding
 /// remain the query owner's work. Computed aliases are a current native name
 /// qualification, not an Access language restriction. Computed Text/Decimal
@@ -255,7 +256,7 @@ fn prepare_with_policy(
     let select = shape::select(&query, declared_parameters)?;
     let destination = select.into.as_ref().ok_or(NativeMakeTableError::Shape)?;
     let scope = image.catalog().catalog().scope();
-    let (schema, direct_definition) = {
+    {
         let mut work = native
             .try_borrow_mut()
             .map_err(|_| InspectError::Unsupported)?;
@@ -274,29 +275,8 @@ fn prepare_with_policy(
                 return Err(NativeMakeTableError::DestinationExists);
             }
         }
-        let table = shape::table(select)?;
-        let schema = inspect_table_schema(
-            &mut image.reader(),
-            scope,
-            table.name.as_str(),
-            &mut work,
-            cancelled,
-        )?;
-        let direct_definition =
-            if shape::preflight(select, &schema, &query.parameters, &mut work, cancelled)? {
-                let columns = shape::columns(select, &schema, &mut work, cancelled)?;
-                Some(FirstTableDefinition::capture_manual_native(
-                    destination.as_str(),
-                    &columns,
-                    &mut work,
-                    cancelled,
-                )?)
-            } else {
-                None
-            };
-        (schema, direct_definition)
-    };
-    let staged = {
+    }
+    let (definition, rows) = {
         let mut source = NativeSource::new_with_shared_budget_and_snapshot_limits(
             image.reader(),
             scope,
@@ -314,9 +294,10 @@ fn prepare_with_policy(
                 };
                 let (source, resolver) =
                     source.with_deferred_database_collation_resolver(comparison)?;
-                plan_make_table(
+                stage(
                     query,
                     &source,
+                    native,
                     query_budget,
                     parameters,
                     ExecutionOptions {
@@ -327,16 +308,63 @@ fn prepare_with_policy(
                     },
                 )?
             }
-            None => plan_make_table(query, &source, query_budget, parameters, options)?,
+            None => stage(query, &source, native, query_budget, parameters, options)?,
         }
     };
+    Ok(PreparedNativeMakeTable {
+        original: image,
+        definition,
+        rows,
+    })
+}
+
+fn stage<R: NativeReadSource>(
+    query: Query,
+    source: &NativeSource<'_, R>,
+    native: &RefCell<ResourceBudget>,
+    query_budget: &mut ResourceBudget,
+    parameters: &[(&str, Value)],
+    options: ExecutionOptions<'_>,
+) -> Result<(FirstTableDefinition, Vec<Vec<Value>>), NativeMakeTableError> {
+    let never_cancelled = || false;
+    let cancelled = options.cancelled.unwrap_or(&never_cancelled);
+    let direct_definition = {
+        let Statement::MakeTable(select) = &query.statement else {
+            return Err(NativeMakeTableError::Shape);
+        };
+        let destination = select.into.as_ref().ok_or(NativeMakeTableError::Shape)?;
+        let relations = shape::relations::Relations::capture(select, source, native, cancelled)?;
+        let mut work = native
+            .try_borrow_mut()
+            .map_err(|_| InspectError::Unsupported)?;
+        if shape::preflight(select, &relations, &query.parameters, &mut work, cancelled)? {
+            let columns = shape::columns(select, &relations, &mut work, cancelled)?;
+            Some(FirstTableDefinition::capture_manual_native(
+                destination.as_str(),
+                &columns,
+                &mut work,
+                cancelled,
+            )?)
+        } else {
+            None
+        }
+    };
+    let staged = plan_make_table(query, source, query_budget, parameters, options)?;
     let definition = match direct_definition {
         Some(definition) => definition,
         None => {
+            let Statement::Read(read) = &staged.retrieval().statement else {
+                return Err(NativeMakeTableError::Shape);
+            };
+            let ReadBody::Select(select) = &read.body else {
+                return Err(NativeMakeTableError::Shape);
+            };
+            let relations =
+                shape::relations::Relations::capture(select, source, native, cancelled)?;
             let mut work = native
                 .try_borrow_mut()
                 .map_err(|_| InspectError::Unsupported)?;
-            let columns = shape::staged_columns(&staged, &schema, &mut work, cancelled)?;
+            let columns = shape::staged_columns(&staged, &relations, &mut work, cancelled)?;
             FirstTableDefinition::capture_manual_native(
                 staged.destination(),
                 &columns,
@@ -345,12 +373,7 @@ fn prepare_with_policy(
             )?
         }
     };
-    let rows = staged.into_rows();
-    Ok(PreparedNativeMakeTable {
-        original: image,
-        definition,
-        rows,
-    })
+    Ok((definition, staged.into_rows()))
 }
 
 #[cfg(test)]

@@ -1,13 +1,14 @@
 //! Closed syntax and native field-size capture; no row inference or property copying.
 mod computed;
+pub(super) mod relations;
 use super::NativeMakeTableError;
 pub(super) use computed::{preflight, staged_columns};
-use tablecraft_ace::{CreateColumn, InspectError, NativeColumn, TableSchema};
+use tablecraft_ace::{CreateColumn, InspectError, NativeColumn};
 use tablecraft_core::limits::{Resource, ResourceBudget};
-use tablecraft_schema::{DecimalConstraints, NameComparison, ScalarType};
+use tablecraft_schema::{DecimalConstraints, ScalarType};
 use tablecraft_sql::{
     query::{Query, Statement},
-    select::{FieldReference, Projection, Select, Table, TableSource},
+    select::{Projection, Select},
 };
 
 pub(super) fn check(
@@ -47,60 +48,15 @@ pub(super) fn select(
     {
         return Err(NativeMakeTableError::Shape);
     }
-    table(select)?;
     Ok(select)
-}
-
-pub(super) fn table(select: &Select) -> Result<&Table, NativeMakeTableError> {
-    let [TableSource::Table(table)] = select.from.as_slice() else {
-        return Err(NativeMakeTableError::Shape);
-    };
-    if table.database.is_some() {
-        return Err(NativeMakeTableError::Shape);
-    }
-    Ok(table)
-}
-
-fn resolve<'a>(
-    reference: &FieldReference,
-    table: &Table,
-    schema: &'a TableSchema,
-    work: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<&'a NativeColumn, NativeMakeTableError> {
-    resolve_optional(reference, table, schema, work, cancelled)?.ok_or(NativeMakeTableError::Shape)
-}
-
-fn resolve_optional<'a>(
-    reference: &FieldReference,
-    table: &Table,
-    schema: &'a TableSchema,
-    work: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<Option<&'a NativeColumn>, NativeMakeTableError> {
-    if let Some(qualifier) = &reference.qualifier {
-        let name = table.alias.as_ref().unwrap_or(&table.name);
-        charge_name(qualifier.as_str(), name.as_str(), work, cancelled)?;
-        if !NameComparison::AsciiInsensitive.equals(qualifier.as_str(), name.as_str()) {
-            return Err(NativeMakeTableError::Shape);
-        }
-    }
-    for column in schema.columns() {
-        charge_name(column.name(), reference.name.as_str(), work, cancelled)?;
-        if NameComparison::AsciiInsensitive.equals(column.name(), reference.name.as_str()) {
-            return Ok(Some(column));
-        }
-    }
-    Ok(None)
 }
 
 pub(super) fn columns<'a>(
     select: &'a Select,
-    schema: &TableSchema,
+    relations: &relations::Relations<'_>,
     work: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<CreateColumn<'a>>, NativeMakeTableError> {
-    let table = table(select)?;
     work.charge_allocation(
         select.projection.len() as u64,
         size_of::<CreateColumn<'_>>() as u64,
@@ -115,7 +71,9 @@ pub(super) fn columns<'a>(
         let Projection::Field { field, alias } = projection else {
             return Err(NativeMakeTableError::Shape);
         };
-        let source = resolve(field, table, schema, work, cancelled)?;
+        let source = relations
+            .resolve(field, work, cancelled)?
+            .ok_or(NativeMakeTableError::Shape)?;
         let name = alias.as_ref().unwrap_or(&field.name).as_str();
         let column = native_column(name, source)?;
         columns.push(column);

@@ -2,6 +2,7 @@
 mod computed;
 mod computed_declarations;
 mod grouping;
+mod joins;
 mod parameters;
 mod selection;
 mod wildcards;
@@ -42,6 +43,17 @@ fn prepare(bytes: &[u8], sql: &str) -> Result<PreparedNativeMakeTable, NativeMak
     )
 }
 
+fn native_columns<'a>(bytes: &[u8], query: &'a Query) -> Vec<tablecraft_ace::CreateColumn<'a>> {
+    let native = RefCell::new(budget());
+    let source =
+        NativeSource::new_with_shared_budget(Cursor::new(bytes), SCOPE, &native, &|| false)
+            .unwrap();
+    let select = shape::select(query, false).unwrap();
+    let relations =
+        shape::relations::Relations::capture(select, &source, &native, &|| false).unwrap();
+    shape::columns(select, &relations, &mut native.borrow_mut(), &|| false).unwrap()
+}
+
 fn text_source() -> (Vec<u8>, u32) {
     let before = fields::source(fields::Case::FirstNumber).bytes;
     let definition = (before.len() / 4096) as u32;
@@ -67,16 +79,7 @@ fn native_text_capacity_comes_from_actual_metadata_for_empty_and_populated_resul
     assert_eq!(empty.definition().primary_position(), None);
 
     let query = syntax("SELECT i.ID AS CopiedId, i.Name AS Label INTO Archive FROM Items AS i");
-    let select = shape::select(&query, false).unwrap();
-    let schema = inspect_table_schema(
-        &mut Cursor::new(&bytes),
-        SCOPE,
-        "Items",
-        &mut budget(),
-        &|| false,
-    )
-    .unwrap();
-    let columns = shape::columns(select, &schema, &mut budget(), &|| false).unwrap();
+    let columns = native_columns(&bytes, &query);
     assert_eq!(columns[1].max_text_utf16_units(), Some(7));
     assert_eq!(columns[1].name(), "Label");
     for column in columns {
@@ -202,21 +205,7 @@ fn decimal_declared_precision_and_scale_survive_aliasing_without_row_inference()
     let bytes = exact_values::append(&bytes, definition, None, Some(90_071_992_547_409_931_234));
     let query =
         syntax("SELECT Amount AS Precise, Token AS Identifier INTO Archive FROM ExactValues");
-    let schema = inspect_table_schema(
-        &mut Cursor::new(&bytes),
-        SCOPE,
-        "ExactValues",
-        &mut budget(),
-        &|| false,
-    )
-    .unwrap();
-    let columns = shape::columns(
-        shape::select(&query, false).unwrap(),
-        &schema,
-        &mut budget(),
-        &|| false,
-    )
-    .unwrap();
+    let columns = native_columns(&bytes, &query);
     let decimal = columns[0].decimal_constraints().unwrap();
     assert_eq!(decimal.precision(), 28);
     assert_eq!(decimal.scale(), 4);
@@ -268,7 +257,6 @@ fn closed_shapes_and_actual_qualifiers_cannot_route_to_external_or_computed_sour
         "SELECT Name INTO Archive IN 'unopened.accdb' FROM Items",
         "SELECT Name INTO Archive FROM Items IN 'unopened.accdb'",
         "SELECT Name INTO Archive FROM Items ORDER BY (SELECT 1)",
-        "SELECT i.Name INTO Archive FROM Items AS i, Table1",
     ] {
         assert!(
             matches!(prepare(&bytes, sql), Err(NativeMakeTableError::Shape)),
@@ -282,6 +270,10 @@ fn closed_shapes_and_actual_qualifiers_cannot_route_to_external_or_computed_sour
         )
         .is_ok()
     );
+    // The retained seed's Table1 is a genuine second local source. Its empty
+    // cross product still inherits Items.Name's actual physical declaration.
+    let crossed = prepare(&bytes, "SELECT i.Name INTO Archive FROM Items AS i, Table1").unwrap();
+    assert!(crossed.rows().is_empty());
 }
 
 #[test]

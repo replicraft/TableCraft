@@ -1,28 +1,30 @@
 //! Fixed computed outputs use established query carriers; native fields keep native sizes.
 mod expressions;
 mod scope;
-use super::{NativeMakeTableError as Error, charge_name, check, native_column};
+use super::{
+    NativeMakeTableError as Error, charge_name, check, native_column, relations::Relations,
+};
 use expressions::Clause;
 use scope::Scope;
-use tablecraft_ace::{CreateColumn, InspectError, TableSchema};
+use tablecraft_ace::{CreateColumn, InspectError};
 use tablecraft_core::limits::ResourceBudget;
 use tablecraft_query::MakeTablePlan;
-use tablecraft_schema::{NameComparison, ScalarType};
+use tablecraft_schema::ScalarType;
 use tablecraft_sql::{
     query::{Parameter, ReadBody, Statement},
-    select::{Name, Projection, Select, Table},
+    select::{Projection, Select},
 };
 
 /// Validate relation/field syntax before any user-record scan. Computed output
 /// carrier checks follow complete query staging; NULL/Dynamic never infer a type.
 pub(in crate::editing::sql::make_table) fn preflight(
     select: &Select,
-    schema: &TableSchema,
+    relations: &Relations<'_>,
     parameters: &[Parameter],
     work: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<bool, Error> {
-    let scope = Scope::new(select, schema, parameters)?;
+    let scope = Scope::new(select, relations, parameters);
     let mut direct_only = true;
     for projection in &select.projection {
         check(work, cancelled)?;
@@ -36,10 +38,14 @@ pub(in crate::editing::sql::make_table) fn preflight(
                 }
             }
             Projection::Wildcard(qualifier) => {
-                qualify_wildcard(qualifier.as_ref(), scope.table, work, cancelled)?;
-                for source in schema.columns() {
-                    check(work, cancelled)?;
-                    let _native_declaration = native_column(source.name(), source)?;
+                for occurrence in scope
+                    .relations
+                    .wildcard(qualifier.as_ref(), work, cancelled)?
+                {
+                    for source in occurrence.schema.columns() {
+                        check(work, cancelled)?;
+                        let _native_declaration = native_column(source.name(), source)?;
+                    }
                 }
                 // The query owner expands declarations without changing the AST.
                 direct_only = false;
@@ -69,7 +75,7 @@ pub(in crate::editing::sql::make_table) fn preflight(
 
 pub(in crate::editing::sql::make_table) fn staged_columns<'a>(
     staged: &'a MakeTablePlan,
-    schema: &TableSchema,
+    relations: &Relations<'_>,
     work: &mut ResourceBudget,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Vec<CreateColumn<'a>>, Error> {
@@ -79,7 +85,7 @@ pub(in crate::editing::sql::make_table) fn staged_columns<'a>(
     let ReadBody::Select(select) = &read.body else {
         return Err(Error::Shape);
     };
-    let scope = Scope::new(select, schema, &staged.retrieval().parameters)?;
+    let scope = Scope::new(select, relations, &staged.retrieval().parameters);
 
     work.charge_allocation(
         staged.columns().len() as u64,
@@ -95,22 +101,25 @@ pub(in crate::editing::sql::make_table) fn staged_columns<'a>(
     for projection in &select.projection {
         check(work, cancelled)?;
         if let Projection::Wildcard(qualifier) = projection {
-            qualify_wildcard(qualifier.as_ref(), scope.table, work, cancelled)?;
-            for source in schema.columns() {
-                check(work, cancelled)?;
-                let declaration = declarations.next().ok_or(Error::Shape)?;
-                charge_name(declaration.name(), source.name(), work, cancelled)?;
-                // The same native source supplied the query's metadata. Preserve
-                // its declaration order; a different expansion cannot borrow a
-                // neighboring field's physical Text or Decimal declaration.
-                if declaration.name() != source.name() {
-                    return Err(Error::Shape);
+            for occurrence in scope
+                .relations
+                .wildcard(qualifier.as_ref(), work, cancelled)?
+            {
+                for source in occurrence.schema.columns() {
+                    check(work, cancelled)?;
+                    let declaration = declarations.next().ok_or(Error::Shape)?;
+                    charge_name(declaration.name(), source.name(), work, cancelled)?;
+                    // Every output stays paired with its ordered occurrence and
+                    // physical field; outer-join NULLs do not change field size.
+                    if declaration.name() != source.name() {
+                        return Err(Error::Shape);
+                    }
+                    let column = native_column(declaration.name(), source)?;
+                    if column.scalar_type() != declaration.data_type().scalar_type() {
+                        return Err(Error::Shape);
+                    }
+                    columns.push(column);
                 }
-                let column = native_column(declaration.name(), source)?;
-                if column.scalar_type() != declaration.data_type().scalar_type() {
-                    return Err(Error::Shape);
-                }
-                columns.push(column);
             }
             continue;
         }
@@ -169,22 +178,4 @@ fn fixed_column(name: &str, scalar: ScalarType) -> Result<CreateColumn<'_>, Erro
     }
 
     Ok(CreateColumn::new(name, scalar))
-}
-
-fn qualify_wildcard(
-    qualifier: Option<&Name>,
-    table: &Table,
-    work: &mut ResourceBudget,
-    cancelled: &dyn Fn() -> bool,
-) -> Result<(), Error> {
-    check(work, cancelled)?;
-    if let Some(qualifier) = qualifier {
-        let actual = table.alias.as_ref().unwrap_or(&table.name);
-        charge_name(qualifier.as_str(), actual.as_str(), work, cancelled)?;
-        if !NameComparison::AsciiInsensitive.equals(qualifier.as_str(), actual.as_str()) {
-            return Err(Error::Shape);
-        }
-    }
-
-    Ok(())
 }
