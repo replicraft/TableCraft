@@ -36,7 +36,7 @@ fn binary_sql_no_then_yes_retains_byte_width_and_reopens_the_exact_native_image(
     assert!(matches!(declaration, SqlFieldAdditionDeclaration::Binary(bytes) if bytes.get() == 16));
     harness.get_by_role_and_label(Role::Label, "Payload");
     harness.get_by_role_and_label(Role::Label, "Binary");
-    harness.get_by_role_and_label(Role::Label, "16 bytes");
+    harness.get_by_role_and_label(Role::Label, "\u{2068}16\u{2069} bytes");
     assert_image(&fs::read(&path).unwrap(), &before);
     assert!(!journal_path(&path).exists());
 

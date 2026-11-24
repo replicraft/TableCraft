@@ -114,12 +114,12 @@ impl<'a> Relations<'a> {
             }
             for column in occurrence.schema.columns() {
                 charge_name(column.name(), field.name.as_str(), budget, cancelled)?;
-                if NameComparison::AsciiInsensitive.equals(column.name(), field.name.as_str()) {
-                    if found.replace(column).is_some() {
-                        // Physical schema caching never collapses two logical
-                        // occurrences into an unambiguous field or parameter.
-                        return Err(Error::Shape);
-                    }
+                if NameComparison::AsciiInsensitive.equals(column.name(), field.name.as_str())
+                    && found.replace(column).is_some()
+                {
+                    // Physical schema caching never collapses two logical
+                    // occurrences into an unambiguous field or parameter.
+                    return Err(Error::Shape);
                 }
             }
         }
