@@ -1,3 +1,4 @@
+mod delete;
 mod parameters;
 mod predicate;
 mod totals;
@@ -33,6 +34,8 @@ fn metadata() -> Vec<DesignTableMetadata> {
 fn draft() -> QueryDesignDraft {
     QueryDesignDraft {
         operation: Default::default(),
+        delete_target_mode: DesignDeleteTargetMode::Global,
+        delete_distinct_row: false,
         predicate: tablecraft_sql::select::SelectPredicate::All,
         totals: false,
         parameters: Vec::new(),

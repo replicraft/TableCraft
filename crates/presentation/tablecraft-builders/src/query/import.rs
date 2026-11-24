@@ -2,8 +2,8 @@
 mod roles;
 use super::build::{expression, source_name, validate_shape, visit_with_aggregates};
 use super::{
-    BuiltQueryDesign, DesignColumn, DesignExpression, DesignField, DesignJoin, DesignJoinKind,
-    DesignSort, DesignSource, DesignTableMetadata, DesignTotal, MAX_DESIGN_COLUMNS,
+    BuiltQueryDesign, DesignColumn, DesignDeleteRole, DesignExpression, DesignField, DesignJoin,
+    DesignJoinKind, DesignSort, DesignSource, DesignTableMetadata, DesignTotal, MAX_DESIGN_COLUMNS,
     MAX_DESIGN_CRITERIA_ROWS, QueryDesignDraft, QueryDesignError, build, build_ast,
 };
 use tablecraft_sql::{
@@ -141,6 +141,7 @@ fn column_for(
         return Err(QueryDesignError::Limit);
     }
     draft.columns.push(DesignColumn {
+        delete_role: DesignDeleteRole::Where,
         update_to: String::new(),
         total: role,
         expression: DesignExpression::Expression(operand.to_string()),
@@ -239,6 +240,7 @@ fn imported(
                     })
                     .transpose()?;
                 draft.columns.push(DesignColumn {
+                    delete_role: DesignDeleteRole::Where,
                     update_to: String::new(),
                     total: DesignTotal::GroupBy,
                     expression: DesignExpression::AllFields(id),
@@ -251,6 +253,7 @@ fn imported(
             }
         };
         draft.columns.push(DesignColumn {
+            delete_role: DesignDeleteRole::Where,
             update_to: String::new(),
             total,
             expression: value,
@@ -321,8 +324,10 @@ fn into_select(query: Query) -> Result<(Select, Vec<Parameter>), QueryDesignErro
 
 pub fn import_unbound(sql: &str) -> Result<QueryDesignDraft, QueryDesignError> {
     let parsed = parse_query(sql, ParseLimits::default())?.into_query();
-    if matches!(parsed.statement, Statement::Update(_)) {
-        return super::update::imported(parsed);
+    match parsed.statement {
+        Statement::Update(_) => return super::update::imported(parsed),
+        Statement::Delete(_) => return super::delete::imported(parsed),
+        _ => {}
     }
     let (mut select, parameters) = into_select(parsed)?;
     roles::normalize(&mut select)?;
@@ -355,8 +360,10 @@ pub fn import(
     metadata: &[DesignTableMetadata],
 ) -> Result<BuiltQueryDesign, QueryDesignError> {
     let mut original = parse_query(sql, ParseLimits::default())?.into_query();
-    if matches!(original.statement, Statement::Update(_)) {
-        return super::update::import(original, metadata);
+    match original.statement {
+        Statement::Update(_) => return super::update::import(original, metadata),
+        Statement::Delete(_) => return super::delete::import(original, metadata),
+        _ => {}
     }
     let Statement::Read(read) = &mut original.statement else {
         return Err(QueryDesignError::Unsupported);

@@ -475,8 +475,10 @@ pub fn build_ast(
             return Err(QueryDesignError::InvalidReference);
         }
     }
-    if draft.operation == DesignOperation::Update {
-        return super::update::build_ast(draft, metadata);
+    match draft.operation {
+        DesignOperation::Select => {}
+        DesignOperation::Update => return super::update::build_ast(draft, metadata),
+        DesignOperation::Delete => return super::delete::build_ast(draft, metadata),
     }
     if draft.totals {
         return super::totals::build_ast(draft, metadata);

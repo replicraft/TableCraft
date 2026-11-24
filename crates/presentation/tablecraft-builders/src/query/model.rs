@@ -1,7 +1,7 @@
 use tablecraft_schema::ScalarType;
 use tablecraft_sql::{query::Parameter, select::SelectPredicate};
 
-/// Actual query operation; UPDATE has separate assignment semantics.
+/// Actual query operation, with separate assignment and deletion semantics.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DesignOperation {
     /// Project rows without changing native records.
@@ -9,11 +9,37 @@ pub enum DesignOperation {
     Select,
     /// Apply explicit SET assignments through the reviewed action service.
     Update,
+    /// Delete complete matching records through the reviewed action service.
+    Delete,
+}
+
+/// Native DELETE grid role, independent of SELECT projection and UPDATE assignment.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DesignDeleteRole {
+    /// A whole-table wildcard that explicitly selects records for deletion.
+    From,
+    /// An operand used by the criteria rows; never a field deletion target.
+    #[default]
+    Where,
+}
+
+/// Retained DELETE target spelling, distinct from a temporarily empty target list.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DesignDeleteTargetMode {
+    /// The one-source DELETE FROM form without qualified wildcard targets.
+    #[default]
+    Global,
+    /// Ordered From columns supply explicit table/alias wildcards.
+    Explicit,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QueryDesignDraft {
     pub operation: DesignOperation,
+    /// DELETE target mode remains dormant while another operation is selected.
+    pub delete_target_mode: DesignDeleteTargetMode,
+    /// DELETE Unique Records, separate from the dormant SELECT predicate.
+    pub delete_distinct_row: bool,
     /// Exact SQL selection facts; custom Return and uniqueness share this owner.
     pub predicate: SelectPredicate,
     pub totals: bool,
@@ -81,6 +107,8 @@ pub enum DesignTotal {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DesignColumn {
+    /// DELETE From/Where role, retained independently of other operation choices.
+    pub delete_role: DesignDeleteRole,
     /// Raw SQL assignment expression. Empty means no SET target, never NULL.
     pub update_to: String,
     pub total: DesignTotal,
@@ -95,6 +123,7 @@ pub struct DesignColumn {
 impl DesignColumn {
     pub fn field(source_id: u64, column: String) -> Self {
         Self {
+            delete_role: DesignDeleteRole::Where,
             update_to: String::new(),
             total: DesignTotal::GroupBy,
             expression: DesignExpression::Field(DesignField { source_id, column }),
@@ -127,6 +156,8 @@ impl Default for QueryDesignDraft {
     fn default() -> Self {
         Self {
             operation: DesignOperation::Select,
+            delete_target_mode: DesignDeleteTargetMode::Global,
+            delete_distinct_row: false,
             predicate: SelectPredicate::All,
             totals: false,
             parameters: Vec::new(),

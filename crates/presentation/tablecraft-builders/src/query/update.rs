@@ -1,24 +1,22 @@
 //! Actual UPDATE design uses SQL assignments and the shared criteria/source owners.
 use super::{
-    BuiltQueryDesign, DesignColumn, DesignExpression, DesignOperation, DesignTableMetadata,
-    DesignTotal, MAX_DESIGN_COLUMNS, QueryDesignDraft, QueryDesignError, build,
+    BuiltQueryDesign, DesignColumn, DesignDeleteRole, DesignExpression, DesignOperation,
+    DesignTableMetadata, DesignTotal, MAX_DESIGN_COLUMNS, QueryDesignDraft, QueryDesignError,
+    build,
     build::{expression, relations, resolve_optional_field, validated_with_aggregates, visit},
     import::{grid_criteria, relation, strip_groups},
 };
 use tablecraft_sql::{
     ParseLimits, parse_expression_strict,
     query::{Assignment, Query, Statement, Update},
-    select::{Expression, SelectPredicate},
+    select::Expression,
 };
 
 pub(super) fn build_ast(
     draft: &QueryDesignDraft,
     metadata: &[DesignTableMetadata],
 ) -> Result<Query, QueryDesignError> {
-    if draft.totals || draft.predicate != SelectPredicate::All {
-        return Err(QueryDesignError::Unsupported);
-    }
-    super::totals::validate_totals_off(draft)?;
+    super::validate_operation(draft, DesignOperation::Update)?;
     let mut assignments = Vec::new();
     let mut targets: Vec<(u64, &str)> = Vec::new();
     assignments
@@ -88,6 +86,7 @@ pub(super) fn imported(query: Query) -> Result<QueryDesignDraft, QueryDesignErro
     for mut assignment in update.assignments {
         visit(&mut assignment.value, &mut |_| Ok(()))?;
         draft.columns.push(DesignColumn {
+            delete_role: DesignDeleteRole::Where,
             update_to: assignment.value.to_string(),
             total: DesignTotal::GroupBy,
             expression: DesignExpression::Expression(assignment.target.to_string()),
