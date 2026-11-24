@@ -7,6 +7,9 @@ use crate::fixtures::access::{
 use std::borrow::Cow;
 use tablecraft_core::values::LegacyDateTime;
 
+/// Independent counted original frames and matching complete native images.
+pub mod original;
+
 const PAGE: usize = 4096;
 const ORDER: [u8; 4] = [0, 0, 0, 1];
 

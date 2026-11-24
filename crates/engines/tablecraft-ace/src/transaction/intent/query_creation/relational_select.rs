@@ -290,3 +290,6 @@ fn codec_error(error: relational_original::Error) -> RelationalSelectQueryCreati
 
 #[cfg(all(test, feature = "ace16-create"))]
 mod tests;
+
+#[cfg(test)]
+mod original_tests;

@@ -14,7 +14,7 @@ use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_io::journal::{self, RecoveryOutcome, ResizableState};
 use tablecraft_model::CatalogScope;
 use tablecraft_testkit::{
-    fixtures::access::saved_queries::creation::{relational_select as raw, select},
+    fixtures::access::saved_queries::creation::relational_select as raw,
     support::io::journal::MemoryStorage,
 };
 
@@ -34,50 +34,6 @@ fn image(bytes: &[u8]) -> NativeImage {
         &|| false,
     )
     .unwrap()
-}
-
-fn expected(source: &raw::Source) -> Vec<u8> {
-    raw::after(
-        &source.before,
-        source.native_query_id,
-        raw::Request {
-            destination: "Joined",
-            tables: &[
-                raw::Table {
-                    name: source.tables[0],
-                    alias: Some("l"),
-                },
-                raw::Table {
-                    name: source.tables[1],
-                    alias: Some("r"),
-                },
-            ],
-            joins: &[raw::Join {
-                left: "l",
-                right: "r",
-                kind: 1,
-                condition: "([l].[Id] = [r].[Id])",
-            }],
-            flags: 0,
-            top: None,
-            parameters: &[],
-            projections: &[
-                select::Projection {
-                    expression: "[l].[Id]",
-                    alias: Some("Key"),
-                },
-                select::Projection {
-                    expression: "[r].[Score]",
-                    alias: Some("Amount"),
-                },
-            ],
-            selection: None,
-            group_by: &[],
-            having: None,
-            order_by: &[],
-            captured_at: date(),
-        },
-    )
 }
 
 fn plan(source: &raw::Source) -> RecoverableNativeRelationalSelectQueryCreationPlan {
@@ -143,7 +99,7 @@ fn plan(source: &raw::Source) -> RecoverableNativeRelationalSelectQueryCreationP
 fn recoverable_creation_retains_all_occurrences_and_rebuilds_the_independent_image() {
     for case in [raw::Case::DistinctTables, raw::Case::SelfJoin] {
         let source = raw::source(case);
-        let expected = expected(&source);
+        let expected = raw::original::expected(&source, "Joined", date());
         let prepared = plan(&source);
         assert_eq!(prepared.before_bytes(), source.before);
         assert_eq!(prepared.after_bytes(), expected);
@@ -186,7 +142,7 @@ fn recoverable_creation_retains_all_occurrences_and_rebuilds_the_independent_ima
 #[test]
 fn pending_mixed_committed_and_settled_relational_creation_uses_the_same_checked_owner() {
     let source = raw::source(raw::Case::DistinctTables);
-    let expected = expected(&source);
+    let expected = raw::original::expected(&source, "Joined", date());
     let wire = plan(&source)
         .intent()
         .encode(&mut budget(), &|| false)
@@ -275,7 +231,7 @@ fn pending_mixed_committed_and_settled_relational_creation_uses_the_same_checked
 #[test]
 fn wrong_second_source_observation_or_protected_after_refuses_before_target_effects() {
     let source = raw::source(raw::Case::DistinctTables);
-    let expected = expected(&source);
+    let expected = raw::original::expected(&source, "Joined", date());
     let wire = plan(&source)
         .intent()
         .encode(&mut budget(), &|| false)
