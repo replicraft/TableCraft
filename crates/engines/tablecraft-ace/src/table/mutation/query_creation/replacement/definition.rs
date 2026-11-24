@@ -2,8 +2,8 @@
 use super::super::{memo::Memo, source};
 use super::{Built, binding, body::Body, page, proof};
 use crate::{
-    NativeImage, NativeImageSource, QueryCreationError, QueryDefinitionReplacementDefinition,
-    queries::creation::kind::QueryFamily,
+    NativeImage, NativeImageSource, QueryCreationError, QueryDefinitionReplacementBody,
+    QueryDefinitionReplacementDefinition, queries::creation::kind::QueryFamily,
 };
 use tablecraft_core::limits::ResourceBudget;
 
