@@ -209,7 +209,6 @@
     "Owned SQL targets are global or qualified table wildcards. Native field-list DELETE metadata is retained by the engine but explicitly refused by the current owned-SQL adapter.",
     "Existing DELETE definition editing is unavailable until a distinct qualified replacement service is connected. QueryDef rename/drop and broader native query authoring remain unfinished.",
     "The new GUI tests verify explicit Run cancellation/refusal; they do not claim Yes-to-delete acceptance for this saved-origin context.",
-    "MCP package/stdio regression checks pass; a new DELETE-specific actor/session workflow is pending separately.",
     "No painted layout changes or new native Access captures; this does not establish Windows/Access behavioral parity.",
     "Baseline and corrective runs overlap and have different source pins. Their test counts must not be summed as unique coverage."
   ],
@@ -836,5 +835,180 @@
     "Two MCP UPDATE eligibility expectations were updated to the real QualifiedDefinition observation while retaining retrieval/execution refusals.",
     "The real saved DELETE Run failure was an Update-only host publication whitelist; the fix admits actual Update/Delete operations under the same source and epoch checks.",
     "Strict-test cleanup preserved explicit required slices and all independent assertions; obsolete lint expectation and unused test assignment were removed."
-  ]
+  ],
+  "followup": {
+    "scope": "Standalone native selected-Read metadata guards and actual MCP DELETE creation/copy/actor permission workflows",
+    "baseline_source": "03abd77f1",
+    "corrected_source": "6fabb39ac",
+    "initial_jobs": [
+      {
+        "name": "strict",
+        "source": "03abd77f15526d9c4f3afa369e5661cd62392cb8",
+        "command": [
+          "cargo",
+          "clippy",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--all-targets",
+          "--keep-going",
+          "--release",
+          "--offline",
+          "--locked",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "log": ".cache/delete-query-followup-20261124-strict.log",
+        "exit_code": 0
+      },
+      {
+        "name": "read-role",
+        "source": "03abd77f15526d9c4f3afa369e5661cd62392cb8",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--lib",
+          "--bins",
+          "--no-fail-fast",
+          "replacement::definition::tests::refusals::roles",
+          "--release",
+          "--offline",
+          "--locked"
+        ],
+        "log": ".cache/delete-query-followup-20261124-read-role.log",
+        "exit_code": 0
+      },
+      {
+        "name": "mcp-creation",
+        "source": "03abd77f15526d9c4f3afa369e5661cd62392cb8",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--lib",
+          "--bins",
+          "--no-fail-fast",
+          "session::acceptance::query_creation",
+          "--release",
+          "--offline",
+          "--locked"
+        ],
+        "log": ".cache/delete-query-followup-20261124-mcp-creation.log",
+        "exit_code": 101
+      }
+    ],
+    "corrected_jobs": [
+      {
+        "name": "strict",
+        "source": "6fabb39ac8bd2aab8b88577ef41fe23cea46280f",
+        "command": [
+          "cargo",
+          "clippy",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--all-targets",
+          "--keep-going",
+          "--release",
+          "--offline",
+          "--locked",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "log": ".cache/delete-query-followup-corrected-20261124-strict.log",
+        "exit_code": 0
+      },
+      {
+        "name": "mcp-creation",
+        "source": "6fabb39ac8bd2aab8b88577ef41fe23cea46280f",
+        "command": [
+          "cargo",
+          "test",
+          "-p",
+          "tablecraft-ace",
+          "-p",
+          "tablecraft-access",
+          "-p",
+          "tablecraft-runtime",
+          "-p",
+          "tablecraft-ui",
+          "-p",
+          "tablecraft-desktop",
+          "-p",
+          "tablecraft-mcp",
+          "--all-features",
+          "--lib",
+          "--bins",
+          "--no-fail-fast",
+          "session::acceptance::query_creation",
+          "--release",
+          "--offline",
+          "--locked"
+        ],
+        "log": ".cache/delete-query-followup-corrected-20261124-mcp-creation.log",
+        "exit_code": 0
+      }
+    ],
+    "results": {
+      "selected_read_roles": {
+        "passed": 2,
+        "filtered_out": 2613
+      },
+      "mcp_creation": {
+        "passed": 10,
+        "filtered_out": 85
+      },
+      "strict": "passed"
+    },
+    "correction": "The initial new MCP test expected one clock read after an explicit rejected write review. Inspection/reopen stay clock-free; the explicit rejected review captures another DATE and the later copy captures a third. Corrected assertions retain exact counts and unchanged file images.",
+    "permission_scope": "The real Actor application-only permission permits inert definition Save. apply_query_delete returns the specific data-write permission refusal before session dispatch; this does not claim an issued row-delete capability.",
+    "test_count_policy": "MCP creation cases overlap the earlier full MCP suite. Filtered targets execute zero tests and supply compilation only; counts are not summed as unique coverage."
+  }
 }

@@ -12,7 +12,9 @@ Saving does not acquire action parameters or delete user rows.
 The [workflow checkpoint](../tests/results/queries/delete-query-save-workflows-2026-11-24.json)
 passes strict linting, all six unit targets, MCP stdio and journal/minimal feature
 checks. Actual headless Save/Save As, Run Cancel/No, stale-review refusal, complete
-raw images and parked-owner retention are checked separately. Existing DELETE
+raw images and parked-owner retention are checked separately. The follow-up
+also verifies actual MCP DELETE creation/copy and the separate data-write
+permission refusal, plus native selected-Read metadata safeguards. Existing DELETE
 definition edits, QueryDef rename/drop, older/indexed write profiles and native
 Windows/Access comparison remain unfinished.
 
