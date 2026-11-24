@@ -4,6 +4,7 @@ mod design;
 mod failures;
 mod initialization;
 mod local_select;
+mod preservation;
 mod unsupported;
 mod update;
 
