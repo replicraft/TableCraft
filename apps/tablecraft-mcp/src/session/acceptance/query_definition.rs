@@ -1,4 +1,6 @@
 //! Ordinary MCP saved-SQL reviews cross DELETE/constant without executing rows.
+mod relational;
+
 use super::saved_query_support::{at, opened_with_clock, saved_arguments};
 use crate::{
     actor::Actor,
