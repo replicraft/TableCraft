@@ -1,4 +1,5 @@
 //! Paid SELECT declarations and exact readback shared by creation and replacement.
+mod clauses;
 pub(super) mod lower;
 pub(super) mod projection;
 pub(super) mod readback;
