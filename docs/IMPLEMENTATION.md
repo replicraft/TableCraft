@@ -1,5 +1,19 @@
 # Implementation status
 
+## Four-body replacement candidates — 24 November 2026
+
+Native and Access adapter candidates now preserve an existing query identity
+across source-free signed-LONG SELECT, local SELECT, UPDATE and DELETE bodies.
+Constant queries retain actual absence of a source table. Full original-model
+comparison, independently built complete images and protected catalog metadata
+remain required; candidate construction never executes the query or grants Save
+authority. The original SELECT/UPDATE recoverable routes remain separate.
+
+The [candidate checkpoint](../tests/results/queries/query-body-replacement-candidates-2026-11-24.json)
+records 4,698 passing unit tests across six packages, strict all-target Clippy and
+journal-only compilation. Normal four-body Save/recovery integration and native
+Windows/Access comparison remain unfinished.
+
 ## Native DELETE QueryDef Save and explicit Run — 24 November 2026
 
 Scratch SQL Save and Save As now create qualified one-local-source DELETE

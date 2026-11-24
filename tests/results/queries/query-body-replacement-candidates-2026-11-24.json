@@ -1,0 +1,124 @@
+{
+  "source": "c7410b2fdac7d2a9aac2eb41c37dd549bde7461a",
+  "root_target": "target/",
+  "profile": "release",
+  "jobs": [
+    {
+      "name": "unit",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--lib",
+        "--bins",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 422.8277750015259,
+      "log": ".cache/query-body-candidate-20261124-unit.log",
+      "log_sha256": "5827ae19f7387aaad16583f21b87e517d32cd8a5d38eb665a187fc2aa317cbf5"
+    },
+    {
+      "name": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--all-targets",
+        "--keep-going",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 81.31099796295166,
+      "log": ".cache/query-body-candidate-20261124-strict.log",
+      "log_sha256": "1fd7e2b6c82a636e685cf58e60f53834e9c6e8c8d680d489556158eece3d5216"
+    },
+    {
+      "name": "journal-only",
+      "command": [
+        "cargo",
+        "check",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "--no-default-features",
+        "--features",
+        "tablecraft-ace/journal,tablecraft-access/offline-write-session",
+        "--all-targets"
+      ],
+      "exit_code": 0,
+      "log": ".cache/query-body-candidate-20261124-journal-only.log",
+      "log_sha256": "0c56f82a0a84acadbf75254cfbf86fd6d0ef9cb9843c9be922d58ec73cdc4d1d"
+    }
+  ],
+  "date": "2026-11-24",
+  "scope": "Inert four-body native and Access replacement candidates; no TCQR3 or normal expanded Save claim.",
+  "unit_targets": {
+    "tablecraft-access": {
+      "passed": 403,
+      "ignored": 2
+    },
+    "tablecraft-ace": {
+      "passed": 2349,
+      "ignored": 274
+    },
+    "tablecraft-desktop": {
+      "passed": 505,
+      "ignored": 2
+    },
+    "tablecraft-mcp": {
+      "passed": 95,
+      "ignored": 0
+    },
+    "tablecraft-runtime": {
+      "passed": 519,
+      "ignored": 1
+    },
+    "tablecraft-ui": {
+      "passed": 827,
+      "ignored": 0
+    }
+  },
+  "total_passed": 4698,
+  "limitations": [
+    "No native Windows/Access comparison.",
+    "Bounded ACE16 native profile; older/indexed write profiles remain unqualified.",
+    "Candidate authority is distinct from recoverable Save authority."
+  ]
+}
