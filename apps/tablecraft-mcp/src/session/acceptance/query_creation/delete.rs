@@ -108,13 +108,16 @@ fn saved_delete_creation_and_stored_copy_preserve_inert_images_clock_and_guarded
             .unwrap();
         assert!(inspected["sql"].as_str().unwrap().contains("DELETE"));
         assert_eq!(inspected["eligibility"], "Unavailable");
+        assert_eq!(clock.calls(), 1);
         let mut edit = arguments.clone();
         edit["original_sql"] = inspected["sql"].clone();
         edit["proposed_sql"] = json!("DELETE FROM Items");
         assert!(session.execute("review_query_sql", edit).is_err());
         assert!(session.execute("run_saved_query", arguments).is_err());
         assert_eq!(std::fs::read(&path).unwrap(), source.expected);
-        assert_eq!(clock.calls(), 1);
+        // The explicit rejected write review captured its own DATE; inspection
+        // and the guarded read-only reopen did not sample the clock.
+        assert_eq!(clock.calls(), 2);
 
         let mut arguments = saved_arguments(&session, "CreatedDelete");
         arguments["destination"] = json!("CopiedDelete");
@@ -126,7 +129,7 @@ fn saved_delete_creation_and_stored_copy_preserve_inert_images_clock_and_guarded
         assert_eq!(review["origin"]["kind"], "stored");
         assert_eq!(review["origin"]["name"], "CreatedDelete");
         assert_eq!(date(&review), at());
-        assert_eq!(clock.calls(), 2);
+        assert_eq!(clock.calls(), 3);
         let expected = raw::after(&source.expected, copied_id, body("CopiedDelete", at()));
         let id = save(&mut session, "apply_query_creation", review);
         created_witness(&session, copied_id);
@@ -138,7 +141,7 @@ fn saved_delete_creation_and_stored_copy_preserve_inert_images_clock_and_guarded
             assert_eq!(inspected["eligibility"], "Unavailable");
         }
         assert!(session.query.is_none());
-        assert_eq!(clock.calls(), 2);
+        assert_eq!(clock.calls(), 3);
         assert_eq!(std::fs::read(&path).unwrap(), expected);
         assert!(!journal_path(&path).exists());
     }
