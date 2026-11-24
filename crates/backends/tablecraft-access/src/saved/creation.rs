@@ -27,7 +27,7 @@ use tablecraft_core::{limits::ResourceBudget, values::LegacyDateTime};
 use tablecraft_sql::{
     ParseLimits,
     query::{Query, ReadBody, ReadQuery, Statement},
-    select::{Projection, Select, SelectPredicate, TableSource},
+    select::{Projection, Select, SelectPredicate},
 };
 use thiserror::Error;
 

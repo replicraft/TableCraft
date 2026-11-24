@@ -1,7 +1,10 @@
 //! Actual SQL-owner models against independently authored complete native images.
 use super::*;
 use crate::{SavedQueryCreationPlan, prepare_saved_query_creation};
-use tablecraft_ace::{InspectError, NativeQueryStorageChange};
+use tablecraft_ace::{
+    InspectError, NativeQueryStorageChange, QueryCreationError,
+    RelationalSelectQueryCreationIntentError,
+};
 use tablecraft_core::{limits::Resource, values::LegacyDateTime};
 use tablecraft_model::CatalogScope;
 use tablecraft_sql::{
@@ -149,20 +152,25 @@ fn local_shape_refusals_remain_distinct_from_generic_relational_capture() {
             ),
             "local family: {sql}"
         );
+        let result = prepare_saved_query_creation(
+            image(&source.before),
+            parsed.query(),
+            options(),
+            &mut ResourceBudget::new(0, 1_000_000, 500_000_000),
+            &mut budget(),
+            &|| false,
+        );
+        let error = result
+            .err()
+            .expect("zero native Bytes cannot capture a declaration");
         assert!(
             matches!(
-                prepare_saved_query_creation(
-                    image(&source.before),
-                    parsed.query(),
-                    options(),
-                    &mut ResourceBudget::new(0, 1_000_000, 500_000_000),
-                    &mut budget(),
-                    &|| false,
-                ),
-                Err(Error::Native(InspectError::Limit(error)))
-                    if error.resource == Resource::Bytes
+                &error,
+                Error::RelationalIntent(RelationalSelectQueryCreationIntentError::Native(
+                    QueryCreationError::Inspect(InspectError::Limit(error))
+                )) if error.resource == Resource::Bytes
             ),
-            "generic native capture: {sql}"
+            "generic native declaration capture: {sql}: {error:?}"
         );
     }
     for sql in [
