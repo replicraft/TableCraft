@@ -219,11 +219,7 @@ impl NativeFittedEditIntent {
                 Family::Fixed => 0,
                 Family::Variable => 1,
             });
-            output.push(
-                group
-                    .fixed_scalar_kind()
-                    .map_or(0, crate::NativeFixedScalarKind::native_type),
-            );
+            output.push(group.descriptor.native_type());
             output.extend_from_slice(&[0; GROUP_RESERVED_AT - GROUP_SCALAR_KIND_AT - 1]);
             output.extend_from_slice(&0_u32.to_le_bytes());
             copy(&mut output, group.column().as_bytes(), budget, cancelled)?;
@@ -252,6 +248,32 @@ impl NativeFittedEditIntent {
         }
         check(budget, cancelled)?;
         Ok(output)
+    }
+
+    /// Encode only the closed mixed fixed-column TCNI29 original language.
+    ///
+    /// # Errors
+    /// Refuses another profile, malformed originals, allocation, cancellation
+    /// or cumulative caller resource exhaustion.
+    pub fn encode_retained_multi_column(
+        &self,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Vec<u8>, NativeIntentError> {
+        self.encode_profile(WireProfile::RetainedMultiColumn, budget, cancelled)
+    }
+
+    /// Decode TCNI29 after complete borrowed framing and typed carrier checks.
+    ///
+    /// # Errors
+    /// Refuses another language, invalid descriptors/carriers/identities,
+    /// allocation, cancellation or caller resource exhaustion.
+    pub fn decode_retained_multi_column(
+        bytes: &[u8],
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, NativeIntentError> {
+        read::decode(bytes, WireProfile::RetainedMultiColumn, budget, cancelled)
     }
 
     /// Encode only descriptor-bound TCNI28 original requests.

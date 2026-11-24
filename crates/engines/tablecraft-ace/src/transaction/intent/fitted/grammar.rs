@@ -1,5 +1,7 @@
 //! Data grammar bounds, independent of consuming native write eligibility.
-use super::{carrier, fixed_scalar_carrier, model::Family, wide_value_carrier};
+use super::{
+    carrier, fixed_scalar_carrier, model::Family, multi_column_carrier, wide_value_carrier,
+};
 use crate::{
     NativeImage,
     transaction::intent::{NativeIntentError, binding, model as names},
@@ -8,6 +10,7 @@ use tablecraft_core::{limits::ResourceBudget, values::Value};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Grammar {
+    RetainedMultiColumn,
     Legacy,
     RetainedEmpty,
     RetainedLongColumnBatch,
@@ -30,6 +33,7 @@ impl Grammar {
             | Self::RetainedLongColumnBatch
             | Self::RetainedCurrencyColumnBatch
             | Self::RetainedFixedScalarColumnBatch
+            | Self::RetainedMultiColumn
             | Self::RetainedIndexedLong => u32::MAX as usize,
         }
     }
@@ -44,6 +48,7 @@ impl Grammar {
             | Self::RetainedLongColumnBatch
             | Self::RetainedCurrencyColumnBatch
             | Self::RetainedFixedScalarColumnBatch
+            | Self::RetainedMultiColumn
             | Self::RetainedIndexedLong => u32::MAX as usize,
         }
     }
@@ -58,7 +63,8 @@ impl Grammar {
             Self::Retained
             | Self::RetainedFixedScalars
             | Self::RetainedWideValues
-            | Self::RetainedEmpty => u32::MAX as usize,
+            | Self::RetainedEmpty
+            | Self::RetainedMultiColumn => u32::MAX as usize,
         }
     }
 
@@ -84,6 +90,7 @@ impl Grammar {
             | Self::RetainedLongColumnBatch
             | Self::RetainedCurrencyColumnBatch
             | Self::RetainedFixedScalarColumnBatch
+            | Self::RetainedMultiColumn
             | Self::RetainedIndexedLong => binding::retained_length(length),
         }
     }
@@ -103,6 +110,7 @@ impl Grammar {
             | Self::RetainedLongColumnBatch
             | Self::RetainedCurrencyColumnBatch
             | Self::RetainedFixedScalarColumnBatch
+            | Self::RetainedMultiColumn
             | Self::RetainedIndexedLong => binding::digest_retained(before, budget, cancelled),
         }
     }
@@ -113,6 +121,7 @@ impl Grammar {
         family: Family,
     ) -> Result<carrier::Encoded<'_>, NativeIntentError> {
         match self {
+            Self::RetainedMultiColumn => multi_column_carrier::view(value, family),
             Self::RetainedCurrencyColumnBatch => {
                 if family != Family::Fixed || !matches!(value, Value::Null | Value::Currency(_)) {
                     return Err(NativeIntentError::InvalidRecord);
@@ -144,6 +153,9 @@ impl Grammar {
         cancelled: &dyn Fn() -> bool,
     ) -> Result<carrier::Borrowed<'a>, NativeIntentError> {
         match self {
+            Self::RetainedMultiColumn => {
+                multi_column_carrier::parse(tag, bytes, family, budget, cancelled)
+            }
             Self::RetainedCurrencyColumnBatch => {
                 if family != Family::Fixed {
                     return Err(NativeIntentError::InvalidRecord);

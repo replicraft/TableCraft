@@ -10,7 +10,7 @@ use tablecraft_core::{
 };
 
 const NULL: u8 = 0;
-const GUID: u8 = 12;
+pub(super) const GUID: u8 = 12;
 const DECIMAL: u8 = 13;
 const GUID_BYTES: usize = size_of::<[u8; 16]>();
 const DECIMAL_BYTES: usize = size_of::<i128>() + size_of::<u8>();

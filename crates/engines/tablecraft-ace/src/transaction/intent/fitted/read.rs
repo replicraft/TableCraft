@@ -4,11 +4,15 @@ use super::{
     carrier::{self, Borrowed},
     codec,
     grammar::Grammar,
-    model::{Family, NativeFittedEditIntent, NativeFittedIntentGroup, NativeFittedUpdates},
+    model::{
+        Family, GroupDescriptor, NativeFittedEditIntent, NativeFittedIntentGroup,
+        NativeFittedUpdates,
+    },
     profile::WireProfile,
 };
 use crate::{
-    EditError, FixedScalarUpdate, InspectError, NativeFixedScalarKind, SlotScalarUpdate,
+    EditError, FixedScalarUpdate, InspectError, NativeFixedScalarKind, NativeRetainedFixedKind,
+    SlotScalarUpdate,
     header::check,
     transaction::intent::{NativeIntentError, model as names},
 };
@@ -28,7 +32,7 @@ struct Cursor<'a> {
 }
 
 struct Group<'a> {
-    fixed_scalar_kind: Option<NativeFixedScalarKind>,
+    descriptor: GroupDescriptor,
     name: &'a str,
     count: usize,
     family: Family,
@@ -83,16 +87,17 @@ impl<'a> Cursor<'a> {
         let header = self.take(codec::GROUP_HEADER_BYTES)?;
         let total = u32_at(header, codec::GROUP_TOTAL_AT) as usize;
         let count = u32_at(header, codec::GROUP_COUNT_AT_IN_GROUP) as usize;
-        let fixed_scalar_kind = if self.grammar == Grammar::RetainedFixedScalarColumnBatch {
-            Some(
+        let descriptor = match self.grammar {
+            Grammar::RetainedFixedScalarColumnBatch => GroupDescriptor::Fixed6(
                 NativeFixedScalarKind::from_native_type(header[codec::GROUP_SCALAR_KIND_AT])
                     .ok_or(NativeIntentError::InvalidRecord)?,
-            )
-        } else {
-            if header[codec::GROUP_SCALAR_KIND_AT] != 0 {
-                return Err(NativeIntentError::InvalidRecord);
-            }
-            None
+            ),
+            Grammar::RetainedMultiColumn => GroupDescriptor::Multi(
+                NativeRetainedFixedKind::from_native_type(header[codec::GROUP_SCALAR_KIND_AT])
+                    .ok_or(NativeIntentError::InvalidRecord)?,
+            ),
+            _ if header[codec::GROUP_SCALAR_KIND_AT] == 0 => GroupDescriptor::None,
+            _ => return Err(NativeIntentError::InvalidRecord),
         };
         if header[codec::GROUP_SCALAR_KIND_AT + 1..codec::GROUP_RESERVED_AT]
             .iter()
@@ -109,6 +114,7 @@ impl<'a> Cursor<'a> {
         if matches!(
             self.grammar,
             Grammar::RetainedFixedScalars
+                | Grammar::RetainedMultiColumn
                 | Grammar::RetainedFixedScalarColumnBatch
                 | Grammar::RetainedEmpty
                 | Grammar::RetainedLongColumnBatch
@@ -152,7 +158,7 @@ impl<'a> Cursor<'a> {
             return Err(NativeIntentError::InvalidRecord);
         }
         Ok(Group {
-            fixed_scalar_kind,
+            descriptor,
             name,
             count,
             family,
@@ -282,6 +288,9 @@ fn scan<'a>(
     if groups == 0 || groups > grammar.groups() || assignments > grammar.assignments() {
         return Err(InspectError::StructureLimit.into());
     }
+    if grammar == Grammar::RetainedMultiColumn && groups < 2 {
+        return Err(NativeIntentError::InvalidRecord);
+    }
     if grammar == Grammar::RetainedLongColumnBatch && assignments < 2 {
         return Err(NativeIntentError::InvalidRecord);
     }
@@ -337,13 +346,13 @@ fn scan<'a>(
         };
         for _ in 0..group.count {
             let update = cells.update(group.family, budget, cancelled)?;
-            if let Some(kind) = group.fixed_scalar_kind {
+            if group.descriptor != GroupDescriptor::None {
                 let (Borrowed::Scalar(expected), Borrowed::Scalar(value)) =
                     (&update.expected, &update.value)
                 else {
                     return Err(NativeIntentError::InvalidRecord);
                 };
-                if !kind.accepts(expected) || !kind.accepts(value) {
+                if !group.descriptor.accepts(expected) || !group.descriptor.accepts(value) {
                     return Err(NativeIntentError::InvalidRecord);
                 }
             }
@@ -441,7 +450,7 @@ pub(super) fn decode(
             group.name,
             updates,
             grammar,
-            group.fixed_scalar_kind,
+            group.descriptor,
             budget,
             cancelled,
         )?);

@@ -32,6 +32,19 @@ pub(super) fn rebuild_verified_binding(
 
     let plan = match (intent.profile(), intent.body()) {
         #[cfg(feature = "ace16-create")]
+        (NativeUpdateProfile::Ace16RetainedMultiColumnRows, NativeUpdateBody::Fitted(original)) => {
+            original.require_retained_multi_column()?;
+            let kinds = original.retained_multi_column_kinds(budget, cancelled)?;
+            let groups = original.borrowed_groups(budget, cancelled)?;
+            image.plan_retained_multi_column_updates(
+                original.table(),
+                &groups,
+                &kinds,
+                budget,
+                cancelled,
+            )?
+        }
+        #[cfg(feature = "ace16-create")]
         (
             NativeUpdateProfile::Ace16RetainedFixedScalarColumnBatch,
             NativeUpdateBody::Fitted(original),

@@ -1,11 +1,11 @@
 //! Owned immutable original fitted requests, without native admission authority.
 use super::{carrier, codec, grammar::Grammar, profile::WireProfile};
-use crate::NativeFixedScalarKind;
 use crate::{
     EditError, FittedColumnUpdates, FixedScalarUpdate, InspectError, SlotScalarUpdate,
     header::check,
     transaction::intent::{NativeIntentError, model as names},
 };
+use crate::{NativeFixedScalarKind, NativeRetainedFixedKind};
 use tablecraft_core::{
     limits::{Resource, ResourceBudget},
     values::Value,
@@ -43,9 +43,45 @@ impl NativeFittedUpdates {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum GroupDescriptor {
+    None,
+    Fixed6(NativeFixedScalarKind),
+    Multi(NativeRetainedFixedKind),
+}
+
+impl GroupDescriptor {
+    pub(super) fn matches(self, grammar: Grammar) -> bool {
+        match self {
+            Self::None => !matches!(
+                grammar,
+                Grammar::RetainedFixedScalarColumnBatch | Grammar::RetainedMultiColumn
+            ),
+            Self::Fixed6(_) => grammar == Grammar::RetainedFixedScalarColumnBatch,
+            Self::Multi(_) => grammar == Grammar::RetainedMultiColumn,
+        }
+    }
+
+    pub(super) fn accepts(self, value: &Value) -> bool {
+        match self {
+            Self::None => true,
+            Self::Fixed6(kind) => kind.accepts(value),
+            Self::Multi(kind) => kind.accepts(value),
+        }
+    }
+
+    pub(super) const fn native_type(self) -> u8 {
+        match self {
+            Self::None => 0,
+            Self::Fixed6(kind) => kind.native_type(),
+            Self::Multi(kind) => kind.native_type(),
+        }
+    }
+}
+
 /// An owned column spelling and moved original requests, never final cells.
 pub struct NativeFittedIntentGroup {
-    fixed_scalar_kind: Option<NativeFixedScalarKind>,
+    pub(super) descriptor: GroupDescriptor,
     column: SchemaName,
     updates: NativeFittedUpdates,
 }
@@ -140,7 +176,7 @@ impl NativeFittedIntentGroup {
             column,
             updates,
             Grammar::RetainedFixedScalarColumnBatch,
-            Some(kind),
+            GroupDescriptor::Fixed6(kind),
             budget,
             cancelled,
         )
@@ -148,7 +184,40 @@ impl NativeFittedIntentGroup {
 
     /// Exact TCNI28 descriptor, absent from every older original group.
     pub const fn fixed_scalar_kind(&self) -> Option<NativeFixedScalarKind> {
-        self.fixed_scalar_kind
+        match self.descriptor {
+            GroupDescriptor::Fixed6(kind) => Some(kind),
+            _ => None,
+        }
+    }
+
+    /// Exact TCNI29 descriptor, absent from every older original group.
+    pub const fn retained_fixed_kind(&self) -> Option<NativeRetainedFixedKind> {
+        match self.descriptor {
+            GroupDescriptor::Multi(kind) => Some(kind),
+            _ => None,
+        }
+    }
+
+    /// Move one typed TCNI29 group, including an empty original membership.
+    ///
+    /// # Errors
+    /// Refuses a descriptor/carrier mismatch, duplicate original rows, invalid
+    /// names, unsupported family, cancellation and exhausted caller resources.
+    pub fn new_retained_multi_column(
+        column: &str,
+        kind: NativeRetainedFixedKind,
+        updates: NativeFittedUpdates,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, NativeIntentError> {
+        Self::new_with_descriptor(
+            column,
+            updates,
+            Grammar::RetainedMultiColumn,
+            GroupDescriptor::Multi(kind),
+            budget,
+            cancelled,
+        )
     }
 
     /// Retain only TCNI21 original exact fixed-scalar carriers.
@@ -193,18 +262,25 @@ impl NativeFittedIntentGroup {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, NativeIntentError> {
-        Self::new_with_descriptor(column, updates, grammar, None, budget, cancelled)
+        Self::new_with_descriptor(
+            column,
+            updates,
+            grammar,
+            GroupDescriptor::None,
+            budget,
+            cancelled,
+        )
     }
 
     pub(super) fn new_with_descriptor(
         column: &str,
         updates: NativeFittedUpdates,
         grammar: Grammar,
-        fixed_scalar_kind: Option<NativeFixedScalarKind>,
+        descriptor: GroupDescriptor,
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, NativeIntentError> {
-        if (grammar == Grammar::RetainedFixedScalarColumnBatch) != fixed_scalar_kind.is_some() {
+        if !descriptor.matches(grammar) {
             return Err(NativeIntentError::UnsupportedProfile);
         }
 
@@ -212,6 +288,7 @@ impl NativeFittedIntentGroup {
         if matches!(
             grammar,
             Grammar::RetainedFixedScalars
+                | Grammar::RetainedMultiColumn
                 | Grammar::RetainedFixedScalarColumnBatch
                 | Grammar::RetainedEmpty
                 | Grammar::RetainedLongColumnBatch
@@ -231,13 +308,13 @@ impl NativeFittedIntentGroup {
         {
             return Err(NativeIntentError::InvalidRecord);
         }
-        if let Some(kind) = fixed_scalar_kind {
+        if descriptor != GroupDescriptor::None {
             let NativeFittedUpdates::Fixed(cells) = &updates else {
                 return Err(NativeIntentError::InvalidRecord);
             };
             for cell in cells {
                 check(budget, cancelled)?;
-                if !kind.accepts(cell.expected()) || !kind.accepts(cell.value()) {
+                if !descriptor.accepts(cell.expected()) || !descriptor.accepts(cell.value()) {
                     return Err(NativeIntentError::InvalidRecord);
                 }
             }
@@ -289,7 +366,7 @@ impl NativeFittedIntentGroup {
         Ok(Self {
             column,
             updates,
-            fixed_scalar_kind,
+            descriptor,
         })
     }
 
@@ -431,6 +508,68 @@ impl NativeFittedEditIntent {
         )
     }
 
+    /// Bind ordered mixed fixed groups to one immutable complete BEFORE image.
+    ///
+    /// # Errors
+    /// Refuses fewer than two fields, duplicate names or rows, wrong typed
+    /// carriers, invalid framing, allocation, cancellation or exhausted work.
+    pub fn new_retained_multi_column(
+        table: &str,
+        groups: Vec<NativeFittedIntentGroup>,
+        before: &[u8],
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, NativeIntentError> {
+        Self::new_with_grammar(
+            table,
+            groups,
+            before,
+            Grammar::RetainedMultiColumn,
+            budget,
+            cancelled,
+        )
+    }
+
+    pub(in crate::transaction) fn require_retained_multi_column(
+        &self,
+    ) -> Result<(), NativeIntentError> {
+        if self.grammar != Grammar::RetainedMultiColumn {
+            return Err(NativeIntentError::UnsupportedProfile);
+        }
+        if self.groups.len() < 2 {
+            return Err(NativeIntentError::InvalidRecord);
+        }
+        Ok(())
+    }
+
+    #[cfg(feature = "ace16-create")]
+    pub(in crate::transaction) fn retained_multi_column_kinds(
+        &self,
+        budget: &mut ResourceBudget,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Vec<NativeRetainedFixedKind>, NativeIntentError> {
+        self.require_retained_multi_column()?;
+        budget
+            .charge_allocation(
+                self.groups.len() as u64,
+                size_of::<NativeRetainedFixedKind>() as u64,
+            )
+            .map_err(InspectError::from)?;
+        let mut kinds = Vec::new();
+        kinds
+            .try_reserve_exact(self.groups.len())
+            .map_err(|_| InspectError::Allocation)?;
+        for group in &self.groups {
+            check(budget, cancelled)?;
+            kinds.push(
+                group
+                    .retained_fixed_kind()
+                    .ok_or(NativeIntentError::InvalidRecord)?,
+            );
+        }
+        Ok(kinds)
+    }
+
     /// Bind TCNI28 typed original groups to exact complete BEFORE bytes.
     ///
     /// # Errors
@@ -463,7 +602,7 @@ impl NativeFittedEditIntent {
             return Err(NativeIntentError::InvalidRecord);
         };
         group
-            .fixed_scalar_kind
+            .fixed_scalar_kind()
             .ok_or(NativeIntentError::InvalidRecord)
     }
 
@@ -651,6 +790,9 @@ pub(super) fn validate_groups(
     if groups.is_empty() || groups.len() > grammar.groups() {
         return Err(InspectError::StructureLimit.into());
     }
+    if grammar == Grammar::RetainedMultiColumn && groups.len() < 2 {
+        return Err(NativeIntentError::InvalidRecord);
+    }
     if matches!(
         grammar,
         Grammar::RetainedLongColumnBatch
@@ -682,17 +824,18 @@ pub(super) fn validate_groups(
     }
     for group in groups {
         check(budget, cancelled)?;
-        if (grammar == Grammar::RetainedFixedScalarColumnBatch) != group.fixed_scalar_kind.is_some()
-        {
+        if !group.descriptor.matches(grammar) {
             return Err(NativeIntentError::UnsupportedProfile);
         }
-        if let Some(kind) = group.fixed_scalar_kind {
+        if group.descriptor != GroupDescriptor::None {
             let NativeFittedUpdates::Fixed(updates) = group.updates() else {
                 return Err(NativeIntentError::InvalidRecord);
             };
             for update in updates {
                 check(budget, cancelled)?;
-                if !kind.accepts(update.expected()) || !kind.accepts(update.value()) {
+                if !group.descriptor.accepts(update.expected())
+                    || !group.descriptor.accepts(update.value())
+                {
                     return Err(NativeIntentError::InvalidRecord);
                 }
             }
@@ -705,6 +848,7 @@ pub(super) fn validate_groups(
         if matches!(
             grammar,
             Grammar::RetainedFixedScalars
+                | Grammar::RetainedMultiColumn
                 | Grammar::RetainedFixedScalarColumnBatch
                 | Grammar::RetainedEmpty
                 | Grammar::RetainedLongColumnBatch

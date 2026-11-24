@@ -10,12 +10,12 @@ use tablecraft_core::{
 };
 
 const NULL: u8 = 0;
-const INT64: u8 = 3;
-const DATE: u8 = 5;
-const BYTE: u8 = 8;
-const INT16: u8 = 9;
-const SINGLE: u8 = 10;
-const DOUBLE: u8 = 11;
+pub(super) const INT64: u8 = 3;
+pub(super) const DATE: u8 = 5;
+pub(super) const BYTE: u8 = 8;
+pub(super) const INT16: u8 = 9;
+pub(super) const SINGLE: u8 = 10;
+pub(super) const DOUBLE: u8 = 11;
 
 pub(super) fn view(value: &Value, family: Family) -> Result<Encoded<'_>, NativeIntentError> {
     if family != Family::Fixed {

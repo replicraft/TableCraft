@@ -14,6 +14,8 @@ const ACE_PROFILE: u16 = 2;
 /// A versioned validation route, never a serialized native permission.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NativeUpdateProfile {
+    /// One atomic retained multi-column original with exact mixed fixed descriptors.
+    Ace16RetainedMultiColumnRows,
     /// Atomic descriptor-bound Byte/Int16/Int64/Single/Double/legacy DateTime column batches.
     Ace16RetainedFixedScalarColumnBatch,
     /// Atomic unindexed Currency column batches; zero or at least two original rows.
@@ -86,7 +88,7 @@ pub enum NativeUpdateBody {
     Int32(NativeInt32EditIntent),
     /// Original ordered fixed groups for closed TCNI0003/4/8/9/10/11/12/13/14 records.
     Fixed(NativeFixedEditIntent),
-    /// Ordered original variable/fixed requests for TCNI0005/15/16/17/18/19/20/21/22/23/24/25/26/27/28.
+    /// Ordered original variable/fixed requests for TCNI0005/15/16/17/18/19/20/21/22/23/24/25/26/27/28/29.
     Fitted(NativeFittedEditIntent),
     /// Original fixed/variable groups for explicit TCNI0006 owned-page growth.
     OwnedGrowth(NativeFittedEditIntent),
@@ -133,6 +135,9 @@ impl NativeUpdateIntent {
                     NativeUpdateProfile::Ace16RetainedCurrencyColumnBatch => {
                         WireProfile::RetainedCurrencyColumnBatch
                     }
+                    NativeUpdateProfile::Ace16RetainedMultiColumnRows => {
+                        WireProfile::RetainedMultiColumn
+                    }
                     NativeUpdateProfile::Ace16RetainedFixedScalarColumnBatch => {
                         WireProfile::RetainedFixedScalarColumnBatch
                     }
@@ -155,6 +160,16 @@ impl NativeUpdateIntent {
             NativeUpdateBody::Int32(_) | NativeUpdateBody::Fixed(_) => return Ok(()),
         };
         original.require_wire_profile(wire)
+    }
+
+    pub(super) fn from_retained_multi_column(
+        original: NativeFittedEditIntent,
+    ) -> Result<Self, NativeIntentError> {
+        original.require_retained_multi_column()?;
+        Ok(Self {
+            profile: NativeUpdateProfile::Ace16RetainedMultiColumnRows,
+            body: NativeUpdateBody::Fitted(original),
+        })
     }
 
     pub(super) fn from_retained_fixed_scalar_column_batch(
@@ -491,6 +506,10 @@ impl NativeUpdateIntent {
         match (&self.body, self.profile) {
             (
                 NativeUpdateBody::Fitted(original),
+                NativeUpdateProfile::Ace16RetainedMultiColumnRows,
+            ) => original.encode_retained_multi_column(budget, cancelled),
+            (
+                NativeUpdateBody::Fitted(original),
                 NativeUpdateProfile::Ace16RetainedFixedScalarColumnBatch,
             ) => original.encode_retained_fixed_scalar_column_batch(budget, cancelled),
             (
@@ -604,6 +623,12 @@ impl NativeUpdateIntent {
         budget: &mut ResourceBudget,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Self, NativeIntentError> {
+        if bytes.get(..super::fitted::RETAINED_MULTI_COLUMN_MAGIC.len())
+            == Some(super::fitted::RETAINED_MULTI_COLUMN_MAGIC.as_slice())
+        {
+            return NativeFittedEditIntent::decode_retained_multi_column(bytes, budget, cancelled)
+                .and_then(Self::from_retained_multi_column);
+        }
         if bytes.get(..super::fitted::RETAINED_FIXED_SCALAR_COLUMN_BATCH_MAGIC.len())
             == Some(super::fitted::RETAINED_FIXED_SCALAR_COLUMN_BATCH_MAGIC.as_slice())
         {

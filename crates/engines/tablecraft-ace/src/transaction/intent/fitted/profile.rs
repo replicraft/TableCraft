@@ -47,8 +47,12 @@ pub(in crate::transaction::intent) const RETAINED_FIXED_SCALAR_COLUMN_BATCH_MAGI
     b"TCNI0028";
 const RETAINED_FIXED_SCALAR_COLUMN_BATCH_PROFILE: u16 = 28;
 
+pub(in crate::transaction::intent) const RETAINED_MULTI_COLUMN_MAGIC: &[u8; 8] = b"TCNI0029";
+const RETAINED_MULTI_COLUMN_PROFILE: u16 = 29;
+
 #[derive(Clone, Copy)]
 pub(in crate::transaction::intent) enum WireProfile {
+    RetainedMultiColumn,
     Fitted,
     OwnedOnly,
     AllocateEof,
@@ -71,6 +75,7 @@ pub(in crate::transaction::intent) enum WireProfile {
 impl WireProfile {
     pub(super) const fn grammar(self) -> Grammar {
         match self {
+            Self::RetainedMultiColumn => Grammar::RetainedMultiColumn,
             Self::RetainedFixedScalarColumnBatch => Grammar::RetainedFixedScalarColumnBatch,
             Self::RetainedIndexedLong => Grammar::RetainedIndexedLong,
             Self::RetainedLongColumnBatch => Grammar::RetainedLongColumnBatch,
@@ -89,6 +94,7 @@ impl WireProfile {
 
     pub(super) const fn magic(self) -> &'static [u8; 8] {
         match self {
+            Self::RetainedMultiColumn => RETAINED_MULTI_COLUMN_MAGIC,
             Self::RetainedFixedScalarColumnBatch => RETAINED_FIXED_SCALAR_COLUMN_BATCH_MAGIC,
             Self::RetainedIndexedLong => RETAINED_INDEXED_LONG_MAGIC,
             Self::RetainedLongColumnBatch => RETAINED_LONG_COLUMN_BATCH_MAGIC,
@@ -111,6 +117,7 @@ impl WireProfile {
 
     pub(super) const fn number(self) -> u16 {
         match self {
+            Self::RetainedMultiColumn => RETAINED_MULTI_COLUMN_PROFILE,
             Self::RetainedFixedScalarColumnBatch => RETAINED_FIXED_SCALAR_COLUMN_BATCH_PROFILE,
             Self::RetainedIndexedLong => RETAINED_INDEXED_LONG_PROFILE,
             Self::RetainedLongColumnBatch => RETAINED_LONG_COLUMN_BATCH_PROFILE,

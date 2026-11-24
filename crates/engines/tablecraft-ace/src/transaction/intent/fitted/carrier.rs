@@ -10,11 +10,11 @@ use tablecraft_core::{
 pub(in crate::transaction::intent) const MAX_VARIABLE_BYTES: usize = 8 * 1024;
 pub(in crate::transaction::intent) const HEADER_BYTES: usize = 8;
 pub(in crate::transaction::intent) const COPY_BYTES: usize = 4096;
-const NULL: u8 = 0;
+pub(super) const NULL: u8 = 0;
 const BOOLEAN: u8 = 1;
-const INT32: u8 = 2;
+pub(super) const INT32: u8 = 2;
 const INT64: u8 = 3;
-const CURRENCY: u8 = 4;
+pub(super) const CURRENCY: u8 = 4;
 const DATE: u8 = 5;
 const TEXT: u8 = 6;
 const BINARY: u8 = 7;
