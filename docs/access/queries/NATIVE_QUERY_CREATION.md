@@ -12,6 +12,31 @@ to that service. The source-pinned
 records local qualification and explicit reuse of earlier unchanged-owner checks.
 Existing TCQE expression replacement keeps its own admission.
 
+## Normal creation over mixed QueryDefs
+
+Normal Constant, Local SELECT, clause-bearing local SELECT, UPDATE and DELETE
+creation plans now use their existing typed native factories with a source
+policy derived from the actual complete BEFORE. This admits qualified ordinary
+action bystanders and known inert crosstab, append, make-table, DDL, pass-through,
+UNION and joined/multiple-source DELETE metadata without executing them. Emitted
+query family and selected serializer remain separate from source qualification.
+
+Initial planning and cold TCQC reconstruction share five sealed consuming parts
+factories. Every existing original still verifies its complete BEFORE binding
+before construction and fresh whole AFTER comparison. Public candidate APIs
+retain fixed source admission and have no conversion into these effects. Literal
+wire formats and existing identity/storage-change checks remain unchanged.
+
+Positive indexed Constant selection and missing-system-table initialization keep
+their own existing routes and refusals. The additional cohorts are qualified for
+the retained unencoded ACE16/subversion0 direct unindexed system-storage profile;
+new indexed cohorts and broader selected serializers remain separate work.
+
+The [creation preservation checkpoint](../../../tests/results/queries/query-creation-preservation-workflows-2026-11-24.json)
+records independent full-file/wire/cold-recovery checks, actual Desktop naming
+Cancel/OK and dirty-original Save As, plus MCP creation and stored copies. Save
+remains inert; action parameters and row effects require separate explicit Run.
+
 ## Clause-bearing SELECT candidate
 
 `SelectQueryCreationDefinition::capture` and

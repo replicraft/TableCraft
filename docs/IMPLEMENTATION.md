@@ -1,5 +1,21 @@
 # Implementation status
 
+## Mixed-QueryDef New Save and Save As — 24 November 2026
+
+All five existing normal creation routes now preserve qualified mixed QueryDefs
+through their own sealed native factories and freshly reconstructed TCQC
+originals. Source qualification stays separate from emitted family. Fixed
+candidate APIs, indexed Constant templates, missing-storage initialization and
+literal wire contracts retain their existing boundaries.
+
+The [checkpoint](../tests/results/queries/query-creation-preservation-workflows-2026-11-24.json)
+records 4,824 passing unit tests, strict seven-package all-target Clippy and
+separate replacement/creation journal-only checks. Actual Desktop naming
+Cancel/OK, dirty-original Save As and MCP creation/stored copies preserve
+independent complete images and guard publication. Saving never executes a query.
+Ignored tests, additional indexed cohorts, broader selected serializers and
+native Windows/Access parity remain unqualified.
+
 ## Mixed-QueryDef existing Save and recovery — 24 November 2026
 
 Normal existing-definition Save and cold TCQR3 reconstruction now share native
@@ -12,8 +28,9 @@ The [checkpoint](../tests/results/queries/query-body-preservation-save-recovery-
 records 4,820 passing unit tests, strict seven-package all-target Clippy and three
 journal-only checks. Independent mixed-source cold recovery and actual Runtime
 Save growth/shrink preserve raw records and Memo history. Ignored tests remain
-unqualified. New Query Save/Save As source parity, broader selected serializers,
-older/indexed write profiles and native Windows/Access parity remain unfinished.
+unqualified. New Query Save/Save As have their separate creation qualification
+above; broader selected serializers, older/indexed write profiles and native
+Windows/Access parity remain unfinished.
 
 ## DELETE action workflows and inert QueryDef preservation — 24 November 2026
 

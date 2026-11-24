@@ -1,0 +1,194 @@
+{
+  "date": "2026-11-24",
+  "scope": "Normal new QueryDef creation and cold recovery preserve qualified mixed QueryDefs through the five existing Constant/Local SELECT/general local SELECT/UPDATE/DELETE routes; actual Desktop New Save/Save As and MCP creation/stored copies.",
+  "source": "35d0811b04362b3513ce363290a710a2ee3e7d96",
+  "profile": "release",
+  "target_directory": "target/",
+  "verification": [
+    {
+      "name": "unit",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--lib",
+        "--bins",
+        "--no-fail-fast"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 285.0320210456848,
+      "log": ".cache/querydef-creation-preservation-20261124-unit.log"
+    },
+    {
+      "name": "strict",
+      "command": [
+        "cargo",
+        "clippy",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-builders",
+        "-p",
+        "tablecraft-ace",
+        "-p",
+        "tablecraft-access",
+        "-p",
+        "tablecraft-runtime",
+        "-p",
+        "tablecraft-ui",
+        "-p",
+        "tablecraft-desktop",
+        "-p",
+        "tablecraft-mcp",
+        "--all-features",
+        "--all-targets",
+        "--keep-going",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 65.42263603210449,
+      "log": ".cache/querydef-creation-preservation-20261124-strict.log"
+    },
+    {
+      "name": "journal-only",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "--lib",
+        "--no-fail-fast",
+        "query_replacement::body"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 75.21771597862244,
+      "log": ".cache/querydef-creation-preservation-20261124-journal-only.log"
+    },
+    {
+      "name": "creation-journal-only",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "tablecraft-ace",
+        "--no-default-features",
+        "--features",
+        "journal",
+        "--lib",
+        "--no-fail-fast",
+        "transaction::intent::query_creation"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.39531922340393066,
+      "log": ".cache/querydef-creation-preservation-20261124-creation-journal-only.log"
+    }
+  ],
+  "unit": {
+    "tablecraft-access": {
+      "passed": 410,
+      "failed": 0,
+      "ignored": 2,
+      "filtered": 0
+    },
+    "tablecraft-ace": {
+      "passed": 2364,
+      "failed": 0,
+      "ignored": 274,
+      "filtered": 0
+    },
+    "tablecraft-builders": {
+      "passed": 78,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    "tablecraft-desktop": {
+      "passed": 510,
+      "failed": 0,
+      "ignored": 2,
+      "filtered": 0
+    },
+    "tablecraft-mcp": {
+      "passed": 100,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    },
+    "tablecraft-runtime": {
+      "passed": 521,
+      "failed": 0,
+      "ignored": 1,
+      "filtered": 0
+    },
+    "tablecraft-ui": {
+      "passed": 841,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 0
+    }
+  },
+  "unit_passed": 4824,
+  "unit_ignored": 279,
+  "minimal_checks": {
+    "replacement_body_journal_only": {
+      "passed": 3,
+      "filtered": 965
+    },
+    "creation_journal_only": {
+      "passed": 20,
+      "filtered": 948
+    },
+    "counting": "Filtered targets are compilation evidence only. These checks are separate from unfiltered all-feature totals."
+  },
+  "behaviors": [
+    "Five actual sealed Parts factories serve their normal initial plans and fresh TCQC reconstruction; public candidates retain fixed source admission.",
+    "Source policy is derived from the actual captured BEFORE, independently of emitted query family; ordinary UPDATE/DELETE and known opaque query bystanders qualify under their checked profiles.",
+    "Every original retains complete BEFORE length/digest verification; fresh AFTER, real next identity, source/TDEF/projection facts and checked V3 remain required.",
+    "Indexed Constant templates and missing-system-table initialization retain their existing positive selection, outputs and refusals; no failure chooses another source path.",
+    "All five typed normal plans are compared to complete independent raw images and literal existing wire frames on both ordinary action mixes and the seven known bystanders.",
+    "Actual cold pending/mixed/committed/settled journeys preserve old raw records, Memo history and native user contents.",
+    "Altered bound BEFORE and checksummed AFTER refuse before target effects.",
+    "Desktop scratch naming Cancel preserves exact SQL/tab and consults no clock; actual OK performs Memo-growing native Save and guarded publication with one clock read.",
+    "Desktop saved DELETE Save As consumes an actual issued review and actor, checks native ID/body witness and Created receipt, then retains dirty original SQL/epoch across acknowledged reopen.",
+    "MCP existing creation/stored-copy journey now also runs over the seven known bystanders, including full-image mismatch refusal and read-only retry.",
+    "Saving definitions never prompts for action parameters or executes rows; existing application/data permission separation remains."
+  ],
+  "pre_execution_corrections": [
+    "Three private authority tests referenced removed candidate conversions. Before any batch ran, they were migrated to the real sealed factories; wrong-family and IdentityMismatch assertions remain unchanged."
+  ],
+  "boundaries": [
+    "Retained unencoded ACE16/subversion0 with qualified direct unindexed system storage for the additional cohorts; no new indexed-cohort qualification.",
+    "Selected declarations retain their existing bounded grammars and typed parameter support; preserving other families does not add selected writers for them.",
+    "Joins, named/derived/external selected serializers, QueryDef rename/drop and broader native write profiles remain unfinished.",
+    "Ignored tests are not native qualification. Headless implementation evidence does not establish Windows/Access interaction or filesystem power-loss behavior."
+  ]
+}

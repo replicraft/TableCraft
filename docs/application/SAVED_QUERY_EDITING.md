@@ -4,8 +4,10 @@ Qualified existing-definition Save also preserves known inert crosstab, append,
 make-table, DDL, pass-through, UNION and joined DELETE bystanders through the
 shared native factory. The [mixed-source checkpoint](../../tests/results/queries/query-body-preservation-save-recovery-2026-11-24.json)
 records real Runtime Save and cold recovery with complete-image witnesses.
-Selected writers remain bounded; this does not yet extend the distinct New Save
-or Save As creation source profiles.
+The distinct New Save and Save As creation routes also qualify those bystanders
+through their own sealed native factories. The [creation checkpoint](../../tests/results/queries/query-creation-preservation-workflows-2026-11-24.json)
+records real naming Cancel/OK, dirty-original Save As and guarded publication.
+Selected serializers and physical write profiles remain bounded.
 
 ## Four-body existing-query Save — 24 November 2026
 

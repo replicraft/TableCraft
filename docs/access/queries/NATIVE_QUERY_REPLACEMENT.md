@@ -118,5 +118,5 @@ do not establish native Access interaction or filesystem power-loss behavior.
 The [mixed-source normal Save checkpoint](../../../tests/results/queries/query-body-preservation-save-recovery-2026-11-24.json)
 records actual Runtime Save, cold reconstruction, independent complete-image
 preservation, source selection and no-effect corruption checks. New Query Save
-and Save As use their distinct creation services; mixed-bystander admission there
-remains unfinished.
+and Save As use their distinct [creation services](NATIVE_QUERY_CREATION.md#normal-creation-over-mixed-querydefs),
+which independently qualify mixed bystanders through their own native factories.
