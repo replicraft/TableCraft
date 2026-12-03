@@ -10,7 +10,7 @@ use std::io::ErrorKind;
 use std::mem::size_of;
 use std::path::Path;
 use tablecraft_core::limits::{Resource, ResourceBudget};
-use windows_sys::Win32::Storage::FileSystem::FILE_RENAME_INFO;
+use windows_sys::Wdk::Storage::FileSystem::FILE_RENAME_INFORMATION;
 
 const MAX_COMPONENT_UNITS: usize = filesystem::MAX_COMPONENT_UNITS;
 const RANDOM_BYTES: usize = 16;
@@ -86,7 +86,7 @@ impl Backend for Windows {
     fn terminal_work(&self) -> u64 {
         // Fixed rename-buffer initialization plus bounded UTF-16 copy. Reserve
         // this before publication, when caller cancellation/budgets still apply.
-        (size_of::<FILE_RENAME_INFO>() + MAX_COMPONENT_UNITS * size_of::<u16>()) as u64
+        (size_of::<FILE_RENAME_INFORMATION>() + MAX_COMPONENT_UNITS * size_of::<u16>()) as u64
             + self.final_name.len() as u64
     }
 
