@@ -245,13 +245,15 @@ parent actually captured, not a later interpretation of its path.
 A random staging file is created exclusively relative to that parent through
 `NtCreateFile`, with synchronous write-through I/O and no sharing. The retained
 file is written and flushed, then renamed through the same handle using
-`SetFileInformationByHandle(FileRenameInfo)`, a parent-relative final name and
+`NtSetInformationFile(FileRenameInformation)`, a parent-relative final name and
 replacement disabled. A known successful rename consumes the temporary name;
 cleanup never deletes that final file. The terminal operation flushes the retained
 renamed file. A collision refuses without replacing the existing output; other
 unresolved rename failures retain the visibility-uncertain outcome.
-[FILE_RENAME_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_rename_info)
-documents parent-relative names and no-replacement behavior.
+[FILE_RENAME_INFORMATION](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/ns-ntifs-_file_rename_information)
+documents the RootDirectory-relative name and no-replacement behavior. The Win32
+`SetFileInformationByHandle(FileRenameInfo)` wrapper refuses a non-null
+RootDirectory with `ERROR_INVALID_PARAMETER`, so it cannot express this rename.
 
 The receipt exposes `PublicationGuarantee`: Unix returns
 `CapturedParentBarrier`; the Windows route returns `NtfsWriteThroughRename`.
@@ -349,7 +351,7 @@ rename with failed flush permits one explicit held-file barrier retry. Retired
 confirmation verifies identities and flushes without renaming or replaying a
 native edit. Known native completion survives every namespace failure. This is
 `RetirementGuarantee::NtfsWriteThroughRename`, not a fabricated Unix directory
-barrier. See [FILE_RENAME_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_rename_info)
+barrier. See [FILE_RENAME_INFORMATION](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/ns-ntifs-_file_rename_information)
 and [write-through metadata behavior](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew#caching-behavior).
 
 Windows uses `RetiredCleanupPolicy::RetainIntact`. Successful strict
