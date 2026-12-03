@@ -174,7 +174,21 @@ fn decoded_text_encoded_storage_native_budget_and_cancellation_are_separate() {
     let text = vec![b'x'; 1024 * 1024 + 1];
     let compressed = [b"\xff\xfe".as_slice(), &text].concat();
     let bytes = chained_database(6, false, &compressed);
-    assert_eq!(read(&bytes).err(), Some(InspectError::StructureLimit));
+    let mut source = LongValueReadSource::new(Cursor::new(&bytes), LongValueReadLimits::default())
+        .with_text_limits(LongTextReadLimits::new(1024 * 1024).unwrap());
+    assert_eq!(
+        read_stored_calculation(
+            &mut source,
+            CatalogScope::new(1),
+            "Items",
+            "Score",
+            &mut budget(),
+            &|| false,
+        )
+        .err(),
+        Some(InspectError::StructureLimit)
+    );
+
     let mut source = LongValueReadSource::new(Cursor::new(&bytes), LongValueReadLimits::default())
         .with_text_limits(LongTextReadLimits::new(2 * 1024 * 1024).unwrap());
     let stored = read_stored_calculation(
@@ -196,8 +210,11 @@ fn decoded_text_encoded_storage_native_budget_and_cancellation_are_separate() {
         false,
         &text.iter().flat_map(|byte| [*byte, 0]).collect::<Vec<_>>(),
     );
-    let mut source = LongValueReadSource::new(Cursor::new(&bytes), LongValueReadLimits::default())
-        .with_text_limits(LongTextReadLimits::new(2 * 1024 * 1024).unwrap());
+    let mut source = LongValueReadSource::new(
+        Cursor::new(&bytes),
+        LongValueReadLimits::new(2 * 1024 * 1024).unwrap(),
+    )
+    .with_text_limits(LongTextReadLimits::new(2 * 1024 * 1024).unwrap());
     assert_eq!(
         read_stored_calculation(
             &mut source,
