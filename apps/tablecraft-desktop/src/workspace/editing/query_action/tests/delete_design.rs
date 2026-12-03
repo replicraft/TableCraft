@@ -1,12 +1,11 @@
 //! Actual QBE DELETE Build, decision, native save and fresh Design restoration.
 use super::{PARKED, ReviewedAction, assert_image, confirm_parameter, park_saved_sql};
 use crate::workspace::{
-    Desktop,
     query_design::tests::{design, run, scratch, sql},
     test_support::{finish_reads, finish_save, opened},
 };
 use egui::accesskit::Role;
-use egui_kittest::{Harness, kittest::Queryable};
+use egui_kittest::kittest::Queryable;
 use std::fs;
 use tablecraft_builders::query::{DesignDeleteRole, DesignDeleteTargetMode, DesignOperation};
 use tablecraft_runtime::{SaveOutcome, journal_path};

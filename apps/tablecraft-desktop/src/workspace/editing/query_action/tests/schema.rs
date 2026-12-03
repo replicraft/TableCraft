@@ -6,12 +6,13 @@ mod index_drop;
 mod unique_lifecycle;
 
 use super::{finish_reads, finish_save, opened, reviewed, run};
-use crate::workspace::{Desktop, PendingOperation};
+use crate::workspace::Desktop;
+#[cfg(unix)]
+use crate::workspace::PendingOperation;
 use egui::{Key, accesskit::Role};
-use egui_kittest::{
-    Harness,
-    kittest::{NodeT, Queryable},
-};
+#[cfg(unix)]
+use egui_kittest::kittest::NodeT;
+use egui_kittest::{Harness, kittest::Queryable};
 #[cfg(unix)]
 use std::time::{Duration, Instant};
 use tablecraft_runtime::{SaveOutcome, SaveSchemaChange, journal_path};
