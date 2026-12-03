@@ -1915,7 +1915,7 @@ disabled. Its target-local WDK Foundation/Storage FileSystem and Win32
 Foundation/Security/Storage FileSystem/System IO/System Threading
 features expose the working handle-relative local-NTFS publisher: exclusive
 `NtCreateFile` staging, file/device identity and filesystem qualification,
-no-replacement `FILE_RENAME_INFO`, owned temporary disposition and retained-handle
+no-replacement `FILE_RENAME_INFORMATION`, owned temporary disposition and retained-handle
 flushes. The existing `windows-link` dependency supplies import linkage. Neither
 a new registry version nor a GUI/network runtime is introduced into IO or the CLI.
 Existing getrandom supplies the Windows staging name as well.

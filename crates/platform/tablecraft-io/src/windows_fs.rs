@@ -10,8 +10,9 @@ use std::os::windows::io::{AsRawHandle, FromRawHandle};
 use std::ptr::{null, null_mut};
 use windows_sys::Wdk::Foundation::OBJECT_ATTRIBUTES;
 use windows_sys::Wdk::Storage::FileSystem::{
-    FILE_CREATE, FILE_NON_DIRECTORY_FILE, FILE_OPEN_REPARSE_POINT, FILE_SYNCHRONOUS_IO_NONALERT,
-    FILE_WRITE_THROUGH, FileFsDeviceInformation, NtCreateFile, NtQueryVolumeInformationFile,
+    FILE_CREATE, FILE_NON_DIRECTORY_FILE, FILE_OPEN_REPARSE_POINT, FILE_RENAME_INFORMATION,
+    FILE_SYNCHRONOUS_IO_NONALERT, FILE_WRITE_THROUGH, FileFsDeviceInformation,
+    FileRenameInformation, NtCreateFile, NtQueryVolumeInformationFile, NtSetInformationFile,
 };
 use windows_sys::Wdk::System::SystemServices::FILE_FS_DEVICE_INFORMATION;
 use windows_sys::Win32::Foundation::{
@@ -22,10 +23,10 @@ use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, DELETE, FILE_ADD_FILE, FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_NORMAL,
     FILE_ATTRIBUTE_REPARSE_POINT, FILE_ATTRIBUTE_TAG_INFO, FILE_DISPOSITION_INFO,
     FILE_FLAG_BACKUP_SEMANTICS, FILE_FLAG_OPEN_REPARSE_POINT, FILE_ID_INFO,
-    FILE_INFO_BY_HANDLE_CLASS, FILE_LIST_DIRECTORY, FILE_READ_ATTRIBUTES, FILE_RENAME_INFO,
-    FILE_SHARE_READ, FILE_SHARE_WRITE, FILE_TRAVERSE, FileAttributeTagInfo, FileDispositionInfo,
-    FileIdInfo, FileRenameInfo, GetFileInformationByHandleEx, GetVolumeInformationByHandleW,
-    OPEN_EXISTING, SYNCHRONIZE, SetFileInformationByHandle,
+    FILE_INFO_BY_HANDLE_CLASS, FILE_LIST_DIRECTORY, FILE_READ_ATTRIBUTES, FILE_SHARE_READ,
+    FILE_SHARE_WRITE, FILE_TRAVERSE, FileAttributeTagInfo, FileDispositionInfo, FileIdInfo,
+    GetFileInformationByHandleEx, GetVolumeInformationByHandleW, OPEN_EXISTING, SYNCHRONIZE,
+    SetFileInformationByHandle,
 };
 use windows_sys::Win32::System::IO::IO_STATUS_BLOCK;
 
@@ -320,22 +321,31 @@ fn relative_file(
 /// Rename through the retained file into a retained parent without replacement.
 /// The caller supplies a prevalidated ordinary component and handles uncertain
 /// visibility on failure; success alone is not a terminal durability barrier.
+///
+/// The native rename class resolves the name relative to RootDirectory.
+/// SetFileInformationByHandle refuses a non-null RootDirectory with
+/// ERROR_INVALID_PARAMETER, so it cannot express this descriptor-relative rename.
 pub(crate) fn rename_no_replace(file: &File, parent: &File, name: &[u16]) -> Result<(), IoError> {
     if name.is_empty() || name.len() > MAX_COMPONENT_UNITS {
         return Err(invalid());
     }
-    // Fixed maximum buffer retains FILE_RENAME_INFO alignment and avoids
+
+    // Fixed maximum buffer retains FILE_RENAME_INFORMATION alignment and avoids
     // any allocation beyond the visibility boundary. Only initialized bytes
     // through the supplied UTF-16 name are passed to Windows.
     let mut storage = [0usize;
-        (size_of::<FILE_RENAME_INFO>() + MAX_COMPONENT_UNITS * size_of::<u16>())
+        (size_of::<FILE_RENAME_INFORMATION>() + MAX_COMPONENT_UNITS * size_of::<u16>())
             .div_ceil(size_of::<usize>())];
-    let header = storage.as_mut_ptr().cast::<FILE_RENAME_INFO>();
+    let header = storage.as_mut_ptr().cast::<FILE_RENAME_INFORMATION>();
+    let name_offset = offset_of!(FILE_RENAME_INFORMATION, FileName);
     let name_bytes = size_of_val(name);
-    let length = offset_of!(FILE_RENAME_INFO, FileName) + name_bytes;
+    let length = name_offset + name_bytes;
+    let mut status = IO_STATUS_BLOCK::default();
+
     // SAFETY: storage is sufficiently sized/aligned for header plus bounded
-    // name. RootDirectory remains alive and ReplaceIfExists stays false.
-    let success = unsafe {
+    // name. RootDirectory remains alive and ReplaceIfExists stays false. The
+    // file handle is synchronous, so status and storage outlive the call.
+    let result = unsafe {
         (*header).Anonymous.ReplaceIfExists = false;
         (*header).RootDirectory = handle(parent);
         (*header).FileNameLength = name_bytes as u32;
@@ -344,14 +354,20 @@ pub(crate) fn rename_no_replace(file: &File, parent: &File, name: &[u16]) -> Res
             storage
                 .as_mut_ptr()
                 .cast::<u8>()
-                .add(offset_of!(FILE_RENAME_INFO, FileName))
+                .add(name_offset)
                 .cast::<u16>(),
             name.len(),
         );
-        SetFileInformationByHandle(handle(file), FileRenameInfo, header.cast(), length as u32)
+        NtSetInformationFile(
+            handle(file),
+            &mut status,
+            header.cast(),
+            length as u32,
+            FileRenameInformation,
+        )
     };
-    if success == 0 {
-        return Err(last_error());
+    if result < 0 {
+        return Err(nt_error(result));
     }
     Ok(())
 }
